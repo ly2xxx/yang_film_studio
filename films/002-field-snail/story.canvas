@@ -7,94 +7,157 @@
    "y": -420,
    "width": 1000,
    "height": 300,
-   "text": "# Unknown\n\nA family trip leads to a series of events involving siblings and a mysterious object."
+   "text": "# The Field Snail · story board\n\nA family day out turns to horror when a brother and sister secretly cook a field snail they found, and the whole family must pull together to lure the thing back out.\n\nStyle: ink thriller. Theme: don't grab a freebie you know nothing about.\nBoard written by hand from the notebook spread; unsure words are marked `[guess: …]` in each scene card."
   },
   {
-   "id": "g-1",
+   "id": "source",
+   "type": "file",
+   "file": "films/002-field-snail/sources/notebook-spread.jpg",
+   "x": 1080,
+   "y": -520,
+   "width": 560,
+   "height": 420
+  },
+  {
+   "id": "g-s1",
    "type": "group",
-   "label": "Scene 1 · Arrival (reality)",
+   "label": "Scene 1 · A day out in the fields (reality)",
    "x": 0,
    "y": 0,
    "width": 440,
    "height": 760
   },
   {
-   "id": "sc-1",
+   "id": "sk-s1",
    "type": "file",
-   "file": "films/002-field-snail/scenes/1-arrival.md",
+   "file": "films/002-field-snail/sketches/s1-field-trip.jpg",
+   "x": 20,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "sc-s1",
+   "type": "file",
+   "file": "films/002-field-snail/scenes/s1-field-trip.md",
    "x": 20,
    "y": 300,
    "width": 400,
    "height": 440
   },
   {
-   "id": "g-2",
+   "id": "g-s2",
    "type": "group",
-   "label": "Scene 2 · The Discovery (reality)",
+   "label": "Scene 2 · The secret stew (reality)",
    "x": 520,
    "y": 0,
    "width": 440,
    "height": 760
   },
   {
-   "id": "sc-2",
+   "id": "sk-s2",
    "type": "file",
-   "file": "films/002-field-snail/scenes/2-the-discovery.md",
+   "file": "films/002-field-snail/sketches/s2-secret-stew.jpg",
+   "x": 540,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "sc-s2",
+   "type": "file",
+   "file": "films/002-field-snail/scenes/s2-secret-stew.md",
    "x": 540,
    "y": 300,
    "width": 400,
    "height": 440
   },
   {
-   "id": "g-3",
+   "id": "g-s3",
    "type": "group",
-   "label": "Scene 3 · The Conflict (reality)",
+   "label": "Scene 3 · It strikes (reality)",
    "x": 1040,
    "y": 0,
    "width": 440,
    "height": 760
   },
   {
-   "id": "sc-3",
+   "id": "sk-s3",
    "type": "file",
-   "file": "films/002-field-snail/scenes/3-the-conflict.md",
+   "file": "films/002-field-snail/sketches/s3-it-strikes.jpg",
+   "x": 1060,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "sc-s3",
+   "type": "file",
+   "file": "films/002-field-snail/scenes/s3-it-strikes.md",
    "x": 1060,
    "y": 300,
    "width": 400,
    "height": 440
   },
   {
-   "id": "g-4",
+   "id": "g-s4",
    "type": "group",
-   "label": "Scene 4 · The Resolution (reality)",
+   "label": "Scene 4 · Lure it out (reality)",
    "x": 1560,
    "y": 0,
    "width": 440,
    "height": 760
   },
   {
-   "id": "sc-4",
+   "id": "sk-s4",
    "type": "file",
-   "file": "films/002-field-snail/scenes/4-the-resolution.md",
+   "file": "films/002-field-snail/sketches/s4-lure-it-out.jpg",
+   "x": 1580,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "sc-s4",
+   "type": "file",
+   "file": "films/002-field-snail/scenes/s4-lure-it-out.md",
    "x": 1580,
    "y": 300,
    "width": 400,
    "height": 440
   },
   {
-   "id": "card-younger-sister",
+   "id": "card-sister",
    "type": "file",
-   "file": "cards/characters/younger-sister.md",
-   "x": 3140,
+   "file": "cards/characters/sister.md",
+   "x": 100,
    "y": 1000,
    "width": 520,
    "height": 420
   },
   {
-   "id": "card-egg",
+   "id": "card-brother",
    "type": "file",
-   "file": "cards/props/egg.md",
-   "x": 3900,
+   "file": "cards/characters/brother.md",
+   "x": 860,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-parents",
+   "type": "file",
+   "file": "cards/characters/parents.md",
+   "x": 1620,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-snail",
+   "type": "file",
+   "file": "cards/props/field-snail.md",
+   "x": 2380,
    "y": 1000,
    "width": 520,
    "height": 420
@@ -102,8 +165,8 @@
   {
    "id": "card-style",
    "type": "file",
-   "file": "cards/styles/2p5d-ink.md",
-   "x": 1620,
+   "file": "cards/styles/ink-thriller.md",
+   "x": 3140,
    "y": 1000,
    "width": 520,
    "height": 420
@@ -112,7 +175,7 @@
    "id": "card-ip",
    "type": "file",
    "file": "cards/rules/ip-blocklist.md",
-   "x": 2380,
+   "x": 3900,
    "y": 1000,
    "width": 520,
    "height": 420
@@ -120,145 +183,28 @@
  ],
  "edges": [
   {
-   "id": "flow-1-2",
-   "fromNode": "g-1",
+   "id": "flow-s1-s2",
+   "fromNode": "g-s1",
    "fromSide": "right",
-   "toNode": "g-2",
+   "toNode": "g-s2",
    "toSide": "left",
    "toEnd": "arrow"
   },
   {
-   "id": "flow-2-3",
-   "fromNode": "g-2",
+   "id": "flow-s2-s3",
+   "fromNode": "g-s2",
    "fromSide": "right",
-   "toNode": "g-3",
+   "toNode": "g-s3",
    "toSide": "left",
    "toEnd": "arrow"
   },
   {
-   "id": "flow-3-4",
-   "fromNode": "g-3",
+   "id": "flow-s3-s4",
+   "fromNode": "g-s3",
    "fromSide": "right",
-   "toNode": "g-4",
+   "toNode": "g-s4",
    "toSide": "left",
    "toEnd": "arrow"
-  },
-  {
-   "id": "1-younger-sister",
-   "fromNode": "sc-1",
-   "fromSide": "bottom",
-   "toNode": "card-younger-sister",
-   "toSide": "top",
-   "toEnd": "arrow",
-   "label": "character"
-  },
-  {
-   "id": "1-egg",
-   "fromNode": "sc-1",
-   "fromSide": "bottom",
-   "toNode": "card-egg",
-   "toSide": "top",
-   "toEnd": "arrow",
-   "label": "prop"
-  },
-  {
-   "id": "1-style",
-   "fromNode": "sc-1",
-   "fromSide": "bottom",
-   "toNode": "card-style",
-   "toSide": "top",
-   "toEnd": "arrow",
-   "label": "style"
-  },
-  {
-   "id": "2-younger-sister",
-   "fromNode": "sc-2",
-   "fromSide": "bottom",
-   "toNode": "card-younger-sister",
-   "toSide": "top",
-   "toEnd": "arrow",
-   "label": "character"
-  },
-  {
-   "id": "2-egg",
-   "fromNode": "sc-2",
-   "fromSide": "bottom",
-   "toNode": "card-egg",
-   "toSide": "top",
-   "toEnd": "arrow",
-   "label": "prop"
-  },
-  {
-   "id": "2-style",
-   "fromNode": "sc-2",
-   "fromSide": "bottom",
-   "toNode": "card-style",
-   "toSide": "top",
-   "toEnd": "arrow",
-   "label": "style"
-  },
-  {
-   "id": "3-younger-sister",
-   "fromNode": "sc-3",
-   "fromSide": "bottom",
-   "toNode": "card-younger-sister",
-   "toSide": "top",
-   "toEnd": "arrow",
-   "label": "character"
-  },
-  {
-   "id": "3-egg",
-   "fromNode": "sc-3",
-   "fromSide": "bottom",
-   "toNode": "card-egg",
-   "toSide": "top",
-   "toEnd": "arrow",
-   "label": "prop"
-  },
-  {
-   "id": "3-style",
-   "fromNode": "sc-3",
-   "fromSide": "bottom",
-   "toNode": "card-style",
-   "toSide": "top",
-   "toEnd": "arrow",
-   "label": "style"
-  },
-  {
-   "id": "4-younger-sister",
-   "fromNode": "sc-4",
-   "fromSide": "bottom",
-   "toNode": "card-younger-sister",
-   "toSide": "top",
-   "toEnd": "arrow",
-   "label": "character"
-  },
-  {
-   "id": "4-egg",
-   "fromNode": "sc-4",
-   "fromSide": "bottom",
-   "toNode": "card-egg",
-   "toSide": "top",
-   "toEnd": "arrow",
-   "label": "prop"
-  },
-  {
-   "id": "4-style",
-   "fromNode": "sc-4",
-   "fromSide": "bottom",
-   "toNode": "card-style",
-   "toSide": "top",
-   "toEnd": "arrow",
-   "label": "style"
-  },
-  {
-   "id": "style-ip",
-   "fromNode": "card-style",
-   "fromSide": "right",
-   "toNode": "card-ip",
-   "toSide": "left",
-   "toEnd": "arrow",
-   "label": "banned words"
   }
  ]
 }
