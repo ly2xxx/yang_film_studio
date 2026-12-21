@@ -1,0 +1,110 @@
+{
+  "1-p1": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [
+      "no sketch for scene 1"
+    ],
+    "passed": false,
+    "scores": {}
+  },
+  "1-p2": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [
+      "no sketch for scene 1"
+    ],
+    "passed": false,
+    "scores": {}
+  },
+  "1-p3": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [
+      "no sketch for scene 1"
+    ],
+    "passed": false,
+    "scores": {}
+  },
+  "2-p1": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [
+      "no sketch for scene 2"
+    ],
+    "passed": false,
+    "scores": {}
+  },
+  "2-p2": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [
+      "no sketch for scene 2"
+    ],
+    "passed": false,
+    "scores": {}
+  },
+  "2-p3": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [
+      "no sketch for scene 2"
+    ],
+    "passed": false,
+    "scores": {}
+  },
+  "3-p1": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [
+      "no sketch for scene 3"
+    ],
+    "passed": false,
+    "scores": {}
+  },
+  "3-p2": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [
+      "no sketch for scene 3"
+    ],
+    "passed": false,
+    "scores": {}
+  },
+  "3-p3": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [
+      "no sketch for scene 3"
+    ],
+    "passed": false,
+    "scores": {}
+  },
+  "4-p1": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [
+      "no sketch for scene 4"
+    ],
+    "passed": false,
+    "scores": {}
+  },
+  "4-p2": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [
+      "no sketch for scene 4"
+    ],
+    "passed": false,
+    "scores": {}
+  },
+  "4-p3": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [
+      "no sketch for scene 4"
+    ],
+    "passed": false,
+    "scores": {}
+  }
+}
