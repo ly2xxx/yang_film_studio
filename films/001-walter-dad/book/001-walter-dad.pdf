@@ -268,7 +268,7 @@ endobj
 endobj
 27 0 obj
 <<
-/Author (anonymous) /CreationDate (D:20261221135534+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20261221135534+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+/Author (anonymous) /CreationDate (D:20261221135655+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20261221135655+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
   /Subject (unspecified) /Title (untitled) /Trapped /False
 >>
 endobj
@@ -9631,7 +9631,7 @@ endstream
 endobj
 43 0 obj
 <<
-/Length 6035
+/Length 6126
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -10146,10 +10146,11 @@ Q
 1 1 1 rg
 0 0 0 RG
 .75 w
-n 32 222.8127 355.5276 26 re B*
+n 32 208.8127 355.5276 40 re B*
 0 0 0 rg
 BT /F1 11 Tf 13.2 TL ET
-BT 1 0 0 1 36 232.8127 Tm (Title card: Everyone has a dream.) Tj T* ET
+BT 1 0 0 1 36 232.8127 Tm (Back at his desk, Dad sits alone among the quiet rows of screens.) Tj T* ET
+BT 1 0 0 1 36 218.8127 Tm (Everyone has a dream.) Tj T* ET
  
 endstream
 endobj
@@ -10202,7 +10203,7 @@ xref
 trailer
 <<
 /ID 
-[<e56e9bcbb2144b12479f5f8bd168ca6d><e56e9bcbb2144b12479f5f8bd168ca6d>]
+[<7f9f029622c51d66661c26dd7b3d871b><7f9f029622c51d66661c26dd7b3d871b>]
 % ReportLab generated PDF document -- digest (opensource)
 
 /Info 27 0 R
@@ -10210,5 +10211,5 @@ trailer
 /Size 44
 >>
 startxref
-569175
+569266
 %%EOF
