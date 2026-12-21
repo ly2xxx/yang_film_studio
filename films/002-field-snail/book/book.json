@@ -9,6 +9,7 @@
       "scene": "1",
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/1-p1.jpg",
+      "illustration": null,
       "narration": "A family day out in the countryside begins under a bright sun, beside flooded fields.",
       "dialogue": [],
       "shot": "Wide shot: four figures walk in single file along a narrow earth bank between flooded fields under a bright sun.",
@@ -26,6 +27,7 @@
       "scene": "1",
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/1-p2.jpg",
+      "illustration": null,
       "narration": "On the bank, the younger woman stops and points into the shallows.",
       "dialogue": [],
       "shot": "Medium shot: one figure stops at the water’s edge and leans down, pointing into the shallows; another figure pauses behind.",
@@ -43,6 +45,7 @@
       "scene": "1",
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/1-p3.jpg",
+      "illustration": null,
       "narration": "She reaches down and picks something small from the water, unnoticed by the others.",
       "dialogue": [],
       "shot": "Close-up: fingers reach into shallow water and close around a small object, lifting it clear.",
@@ -60,6 +63,7 @@
       "scene": "2",
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/2-p1.jpg",
+      "illustration": null,
       "narration": "At home, the siblings secretly cook a small field snail in a simmering pot, hiding from their parents.",
       "dialogue": [],
       "shot": "Wide shot from a kitchen doorway: two figures crouch at a counter around a small steaming pot, keeping low, the room beyond dark and quiet.",
@@ -77,6 +81,7 @@
       "scene": "2",
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/2-p2.jpg",
+      "illustration": null,
       "narration": "They ladle the stew into one bowl and share it, passing the spoon back and forth, listening for footsteps.",
       "dialogue": [],
       "shot": "Medium close-up: two figures sit close on the floor, a single bowl between them, a spoon passing hand to hand in low kitchen light.",
@@ -94,6 +99,7 @@
       "scene": "2",
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/2-p3.jpg",
+      "illustration": null,
       "narration": "Halfway through, the stew turns in the bowl. A dark spiral opens at the center and pulls the broth down like a drain.",
       "dialogue": [],
       "shot": "Extreme close-up: the surface inside the bowl churns into a tight whirlpool, drawing inward and sinking out of sight.",
@@ -111,6 +117,7 @@
       "scene": "2",
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/2-p4.jpg",
+      "illustration": null,
       "narration": "The bowl is empty. The two look at each other, frozen. Something is very wrong.",
       "dialogue": [],
       "shot": "Two-shot across the table: two figures stare at each other over an empty bowl, faces half in shadow.",
@@ -128,6 +135,7 @@
       "scene": "3",
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/3-p1.jpg",
+      "illustration": null,
       "narration": "She doubles over, stomach knotted with pain. Then her arms and legs begin to twitch.",
       "dialogue": [],
       "shot": "Medium close-up: one figure doubles over, clutching her stomach, arms and legs twitching in the dim kitchen.",
@@ -145,6 +153,7 @@
       "scene": "3",
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/3-p2.jpg",
+      "illustration": null,
       "narration": "She straightens, eyes wide, lips stretching into a jagged, fanged grin. The thing inside her speaks.",
       "dialogue": [
         {
@@ -168,6 +177,7 @@
       "scene": "3",
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/3-p3.jpg",
+      "illustration": null,
       "narration": "He backs away as a small antennaed shape appears beside her, watching. Its motive stays hidden.",
       "dialogue": [],
       "shot": "Low-angle medium shot: a small shape appears beside the grinning figure, watching; the backing figure remains at the edge of frame, the kitchen shadowed.",
@@ -185,6 +195,7 @@
       "scene": "4",
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/4-p1.jpg",
+      "illustration": null,
       "narration": "They gather around the kitchen table, trembling hands setting a trap. The parents hold the line while the siblings call the thing toward the bait.",
       "dialogue": [],
       "shot": "Wide shot: figures arrange a ring on the tabletop in a dark kitchen, keeping their distance.",
@@ -202,6 +213,7 @@
       "scene": "4",
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/4-p2.jpg",
+      "illustration": null,
       "narration": "The pale thing slides out of her and onto the table, twisting toward the trap. The brother points, voice cracking.",
       "dialogue": [
         {
@@ -225,6 +237,7 @@
       "scene": "4",
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/4-p3.jpg",
+      "illustration": null,
       "narration": "The lid clicks shut. The family backs away, shaken but together. The lesson settles in the dark: never grab a freebie you know nothing about.",
       "dialogue": [
         {
@@ -243,5 +256,6 @@
       }
     }
   ],
-  "backend": "sketch"
+  "backend": "sketch",
+  "pdf": "the-field-snail.pdf"
 }
