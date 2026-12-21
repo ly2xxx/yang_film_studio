@@ -1,0 +1,93 @@
+{
+  "1-p1": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
+  "1-p2": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
+  "1-p3": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
+  "2-p1": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
+  "2-p2": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
+  "2-p3": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
+  "3-p1": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
+  "3-p2": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
+  "3-p3": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
+  "4-p1": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
+  "4-p2": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
+  "4-p3": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
+  "4-p4": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  }
+}
