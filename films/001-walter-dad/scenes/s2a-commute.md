@@ -26,7 +26,7 @@ status: draft
 
 ## Action
 
-- First day back. Dad stands in a crowded bus or train [guess: the notebook only says "public transport"], computer bag on his shoulder.
+- First day back. Dad stands in a crowded bus, computer bag on his shoulder.
 - His eyes drift to the window. The daydream starts: cut to [Scene 2B](s2b-longboard.md).
 
 ## Dialogue

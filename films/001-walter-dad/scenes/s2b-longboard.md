@@ -27,19 +27,19 @@ Two numbered panels under Scene 2:
 | Notebook | Meaning | Confidence |
 |---|---|---|
 | 宽阔的马路 | a wide, open road | fairly sure |
-| 散开的银杏 | ginkgo trees, leaves scattering | [guess: first character could be 散 or another; reading as "scattering ginkgo"] |
-| 经过悬转楼梯 | passing a spiral staircase | [guess: written 悬转, read as 旋转 "spiral"] |
+| 散开的银杏 | ginkgo trees, leaves scattering | |
+| 经过悬转楼梯 | passing a spiral staircase | sure: 悬 is a slip of the pen for 旋转, a spiral staircase |
 | 有路人 admire 滑板技术 | passers-by admire his skateboarding skills | sure |
 
 ## Action
 
 1. Dad carves down a wide avenue on a longboard, lined with ginkgo trees, yellow leaves swirling behind him. The sketch shows him low on the board between two road lines with a row of trees.
-2. He rides past (or down around) a spiral staircase, seen from above in the sketch; small figures at the edge watch and admire his moves.
+2. He rides past a spiral staircase, seen from above in the sketch; small figures at the edge watch and admire his moves.
 - The computer bag on his back has become a sports bag (see the prop card).
 
 ## Dialogue
 
-None in the notebook. Passers-by react without words [guess].
+None in the notebook. Passers-by react without words.
 
 ## Ad slot
 

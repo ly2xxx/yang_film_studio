@@ -23,7 +23,7 @@ status: draft
 
 ## Action
 
-Title card over the last frame of Scene 4 (dad at his desk), or over a brief return of the ginkgo avenue [guess: the notebook only gives the line, not the picture].
+Title card over the last frame of Scene 4: Dad alone at his desk.
 
 ## Ad slot
 
