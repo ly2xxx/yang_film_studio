@@ -37,8 +37,10 @@ status: draft
 
 ## Dialogue
 
-- Co-worker 1: Hi dummy [guess]
-- Co-worker 2: Hi dummy [guess]
+Both lines are a guess from the sketch [guess].
+
+- Co-worker 1: Hi dummy (Hi, dummy.)
+- Co-worker 2: Hi dummy (Hi, dummy.)
 
 ## Ad slot
 
