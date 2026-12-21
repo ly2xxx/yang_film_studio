@@ -1,0 +1,10 @@
+*.mp4
+*.mov
+*.wav
+*.png
+.obsidian/workspace*.json
+.trash/
+.vdlc-engine/
+__pycache__/
+*.pyc
+.pytest_cache/
