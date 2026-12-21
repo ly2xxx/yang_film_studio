@@ -1,0 +1,263 @@
+{
+  "film": "001-walter-dad",
+  "title": "001 walter-dad",
+  "logline": "Dad goes back to his old company; nobody at home listens; on the commute he daydreams a longboard ride into the office, chased by security, until the lift opens on reality.",
+  "pages": [
+    {
+      "page": 2,
+      "panel": "1-p1",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/001-walter-dad/book/pictures/1-p1.jpg",
+      "narration": "At dinner, Dad sits at one end, eager to share his news. He leans toward the others as the plates settle.",
+      "dialogue": [
+        {
+          "speaker": "Dad",
+          "line": "我原来的公司让我回去了……",
+          "gloss": "My old company wants me back…"
+        }
+      ],
+      "shot": "Wide shot of a long dinner table; at the left end, a figure leans forward and speaks toward two figures at the right end.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 3,
+      "panel": "1-p2",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/001-walter-dad/book/pictures/1-p2.jpg",
+      "narration": "A phone notification sounds. One listener stays fixed on the screen; the other scrapes back a chair and leaves the table.",
+      "dialogue": [],
+      "shot": "Medium shot from the left end of the table; a shoulder is in the foreground as one figure at the right keeps looking down and the other pushes back to leave.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 4,
+      "panel": "1-p3",
+      "scene": "1",
+      "layer": "reality",
+      "picture": "films/001-walter-dad/book/pictures/1-p3.jpg",
+      "narration": "Dad keeps talking to the empty end of the table. The chair at the right is still pushed back.",
+      "dialogue": [],
+      "shot": "Wide shot of the long table; the figure at the left end remains speaking toward empty chairs at the right end.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 5,
+      "panel": "2A-p1",
+      "scene": "2A",
+      "layer": "reality",
+      "picture": "films/001-walter-dad/book/pictures/2A-p1.jpg",
+      "narration": "First day back. Dad stands in a packed bus, the bag strap pressing into his shoulder.",
+      "dialogue": [],
+      "shot": "Wide shot inside a crowded bus; the central figure stands among commuters, one hand on an overhead rail, gaze angled toward the window.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 6,
+      "panel": "2A-p2",
+      "scene": "2A",
+      "layer": "reality",
+      "picture": "films/001-walter-dad/book/pictures/2A-p2.jpg",
+      "narration": "His eyes drift to the window. The passing city softens into a daydream.",
+      "dialogue": [],
+      "shot": "Close-up of the standing figure's face beside the window; reflected city light slides across his eyes as his focus softens.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 7,
+      "panel": "2B-p1",
+      "scene": "2B",
+      "layer": "daydream",
+      "picture": "films/001-walter-dad/book/pictures/2B-p1.jpg",
+      "narration": "Ginkgo leaves spin in his wake as he carves down the avenue, low between the lines.",
+      "dialogue": [],
+      "shot": "Wide low tracking shot down a broad avenue lined with ginkgo trees; a low carving path between two road lines, yellow leaves swirling behind.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 8,
+      "panel": "2B-p2",
+      "scene": "2B",
+      "layer": "daydream",
+      "picture": "films/001-walter-dad/book/pictures/2B-p2.jpg",
+      "narration": "He sweeps around a spiral staircase seen from above; small onlookers pause at the edge, watching.",
+      "dialogue": [],
+      "shot": "High overhead shot looking down a spiral staircase; small figures at the edge pause and watch as the path sweeps around them.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 9,
+      "panel": "3-p1",
+      "scene": "3",
+      "layer": "daydream",
+      "picture": "films/001-walter-dad/book/pictures/3-p1.jpg",
+      "narration": "A towering glass office block rises ahead, a billboard perched on its roof. He rolls toward the entrance without slowing.",
+      "dialogue": [],
+      "shot": "Wide low-angle shot of a tall glass tower with a rooftop billboard; rapid approach toward entrance doors.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 10,
+      "panel": "3-p2",
+      "scene": "3",
+      "layer": "daydream",
+      "picture": "films/001-walter-dad/book/pictures/3-p2.jpg",
+      "narration": "He bursts through the doors mid-ride, bag front and centre—like a “Bag ad.”",
+      "dialogue": [],
+      "shot": "Medium tracking shot through glass doors into a marble lobby; centered composition, motion streaks, straight-line entry.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 11,
+      "panel": "3-p3",
+      "scene": "3",
+      "layer": "daydream",
+      "picture": "films/001-walter-dad/book/pictures/3-p3.jpg",
+      "narration": "In the atrium, a near-miss sends a worker sprawling; papers scatter as he weaves past stunned onlookers.",
+      "dialogue": [],
+      "shot": "Wide shot in a bright atrium: polished floor, scattered papers, one sprawled figure, nearby figures frozen mid-step.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 12,
+      "panel": "3-p4",
+      "scene": "3",
+      "layer": "daydream",
+      "picture": "films/001-walter-dad/book/pictures/3-p4.jpg",
+      "narration": "He races up the escalator as security guards give chase, boots pounding behind him.",
+      "dialogue": [],
+      "shot": "Low-angle tracking shot up a long escalator; rapid ascent with pursuit close behind.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 13,
+      "panel": "4-p1",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/001-walter-dad/book/pictures/4-p1.jpg",
+      "narration": "The lift opens on his floor. The daydream drops away—no board, no sports bag. He trudges out, bent forward, dragging the ordinary computer bag.",
+      "dialogue": [],
+      "shot": "Wide shot facing open elevator doors onto a bland office floor; open-plan desks and fluorescent light beyond. A hunched exit, one arm trailing low behind.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 14,
+      "panel": "4-p2",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/001-walter-dad/book/pictures/4-p2.jpg",
+      "narration": "Two co-workers pass him, barely breaking stride. One glances up from a document, offers a flat greeting; the other echoes it without looking.",
+      "dialogue": [
+        {
+          "speaker": "Co-worker 1",
+          "line": "Hi dummy",
+          "gloss": "Hi, dummy."
+        },
+        {
+          "speaker": "Co-worker 2",
+          "line": "Hi dummy",
+          "gloss": "Hi, dummy."
+        }
+      ],
+      "shot": "Medium shot in a narrow aisle between desks; passing motion left to right, one head lifting from a document, the other focused ahead.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 15,
+      "panel": "outro-p1",
+      "scene": "outro",
+      "layer": "title-card",
+      "picture": "films/001-walter-dad/book/pictures/outro-p1.jpg",
+      "narration": "Title card: Everyone has a dream.",
+      "dialogue": [],
+      "shot": "Static wide shot across an open-plan office; a seated figure at a desk stares forward, shoulders rounded. Title text overlays the lower third.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    }
+  ],
+  "backend": "sketch"
+}
