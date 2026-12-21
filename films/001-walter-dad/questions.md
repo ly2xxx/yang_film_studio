@@ -94,3 +94,11 @@ File: scenes/outro.md
 Line: Title card over the last frame of Scene 4 (dad at his desk), or over a brief return of the ginkgo avenue [guess: the notebook only gives the line, not the picture].
 Question: Title card over the last frame of Scene 4 (dad at his desk), or over a brief return of the ginkgo avenue [guess: the notebook only gives the line, not the picture].
 Answer: 
+
+## qc-1
+
+Scene: 3
+File: scenes/s3-atrium.md
+Question: The bag's emblem and the rooftop billboard use a yellow chevron because the bag card says "Emblem: TODO". What is the sponsor's mark, so the bag, its kit and the billboard can show it?
+Answer:
+Status: open
