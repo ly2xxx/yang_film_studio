@@ -2,24 +2,23 @@
 
 Verdict: needs author
 
-The story reads clearly in 13 panels and the turn into horror lands: a sunny day out, a snail picked from the paddy, a secret stew that drains away in the bowl, the sister possessed ("中计啦！"), and the family luring the creature into a jar. All 13 narration lines are English, 10 to 25 words, with no Chinese characters, and all three dialogue lines have English glosses.
+The story still reads clearly in 13 panels: a sunny day out, a snail picked from the paddy, a secret stew that drains away in the bowl, the sister possessed ("中计啦！"), and the family luring the creature into a jar. The narration is English, 10 to 25 words a panel, and all three dialogue lines have English glosses. This build adds a Cast page after the title page, so the book now has 15 pages.
 
 ## Changes made
 
-- Drew one illustration per panel, 13 in all, in `book/illustrations/` (1-p1 to 4-p3). They follow the cards:
-  - The sister has shoulder-length black hair; the brother has short hair and a day-trip backpack; the parents are grey-haired and wear sun hats.
-  - The snail is brown with a dark spiral shell. The creature is a pale, hand-sized shape with two antennae and a small face.
-  - Following the ink-thriller style card, scene 1 is sunny greens and blues; scenes 2 to 4 are a dark kitchen under one hanging lamp.
-  - There is no gore: the horror stays in faces, shadows and the creature.
-- 1-p2 narration: "the younger woman" became "the sister", so the reader knows who finds the snail.
-- 3-p3 narration: removed "Its motive stays hidden.", which came from the notebook's planning note 目的可以再议 ("the motive is still open"), not from the story. It now reads "…appears beside her, watching him."
-- 4-p1 narration: "The parents hold the line" became "The parents stand guard", which is clearer for a picture of people around a table.
+- Drew the character kit, shared in `cards/kit/`: `sister.svg`, `brother.svg`, `parents.svg` and `field-snail.svg`. Each one uses the colours and ink outlines of the existing illustrations: the sister in coral with shoulder-length hair, the brother in blue with his day-trip backpack, the parents grey-haired in sun hats, and the snail shown both as a brown field snail and as the pale creature with antennae. All four pass the engine's kit check, and the book shows them on the new Cast page.
+- Added two notes for the author to `questions.md` (`qc-1`, `qc-2`), on the possessed sibling and where the creature is.
+- No text changes: the narration and glosses needed no fixes this time.
+- The caption gap is fixed. On the illustrated pages with dialogue (12, 14 and 15), the first dialogue line now sits clear of the caption box.
 
 ## Findings for the author
 
-1. **Which sibling is possessed.** The scene 3 sketch labels the possessed figure 变异的哥（帅） (the brother, mutated), and the notes add 这里性别可以交换 (the roles can be swapped). The script chose the sister. Keep it if intended; otherwise swap the speakers in 3-p2 and 4-p3 and the pronouns in scene 3.
-2. **Where the creature is.** In 3-p3 the creature appears beside the sister, but in 4-p2 it slides out of her body. Decide whether scene 3 shows it outside her (a second creature, or a glimpse of what is inside) or only in her face.
-3. **The parents in scene 4.** The transcription reads 兄妹在父母帮助下 ("the siblings, with their parents' help"), but the line is marked hard to read. The middle word could be 瞒着 ("hiding it from"), which fits scene 2's secrecy and would leave the parents out of the trap. Please confirm.
-4. **Dialogue speakers are guesses.** The notebook doesn't say who says 封住！ and 别再祸害人间！; the script gives them to the brother and the sister.
-5. **Scene 4 has no drawing.** Its sketch is text only, so all three scene 4 panels reuse the written page. The illustrations stand in for now.
-6. **Layout (engine).** On illustrated pages the first dialogue line sits 8 pt below the caption box and touches its border (pages 10, 12 and 13). The fix (ly2xxx/.vdlc-films#105) wasn't merged when this book was built; rebuilding after it merges will correct those pages.
+1. **15 open questions in `films/002-field-snail/questions.md`.** These are 13 from the book and the two notes above. The ones that matter most:
+   - `4-9c36b4`: do the parents help in scene 4, or do the siblings hide it from them?
+   - `4-b544d9`: who says 封住！ and 别再祸害人间！?
+   - `qc-1`: the brother or the sister as the one possessed.
+   - `qc-2`: where the creature is in scene 3.
+   Answer after `Answer:` and rerun from `script`.
+2. **Four questions you can skip.** `1-c36560`, `2-c36560`, `3-c36560` and `4-c36560` come from each scene's header line, "unsure words are marked [guess: …]". That line explains the marker; it isn't a guess. Answer `keep` to clear them. (Engine follow-up: skip the marker's own explanation.)
+3. **Scene 4 has no drawing.** Its sketch is text only, so all three scene 4 panels reuse the written page; the illustrations stand in for now.
+4. **The snail's card has no `name`.** The Cast page labels it `field-snail`. Adding `name: Field snail` to `cards/props/field-snail.md` would give it a proper label.
