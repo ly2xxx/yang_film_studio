@@ -100,5 +100,5 @@ Answer:
 Scene: 3
 File: scenes/s3-atrium.md
 Question: The bag's emblem and the rooftop billboard use a yellow chevron because the bag card says "Emblem: TODO". What is the sponsor's mark, so the bag, its kit and the billboard can show it?
-Answer:
+Answer: 
 Status: open
