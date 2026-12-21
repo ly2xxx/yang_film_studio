@@ -268,7 +268,7 @@ endobj
 endobj
 27 0 obj
 <<
-/Author (anonymous) /CreationDate (D:20261221090856+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20261221090856+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+/Author (anonymous) /CreationDate (D:20261221135655+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20261221135655+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
   /Subject (unspecified) /Title (untitled) /Trapped /False
 >>
 endobj
@@ -1044,9 +1044,9 @@ BT /F1 11 Tf 13.2 TL ET
 BT 1 0 0 1 36 161.2756 Tm (At dinner, Dad sits at one end, eager to share his news. He leans) Tj T* ET
 BT 1 0 0 1 36 147.2756 Tm (toward the others as the plates settle.) Tj T* ET
 BT /F2 11 Tf 13.2 TL ET
-BT 1 0 0 1 36 129.2756 Tm /F2 11 Tf 13.2 TL (\000D\000a\000d\000:\000 b\021S\237gev\204QlS\370\213\251b\021V\336S\273N\206 & &) Tj T* ET
+BT 1 0 0 1 36 119.2756 Tm /F2 11 Tf 13.2 TL (\000D\000a\000d\000:\000 b\021S\237gev\204QlS\370\213\251b\021V\336S\273N\206 & &) Tj T* ET
 BT /F3 10 Tf 12 TL ET
-BT 1 0 0 1 48 115.2756 Tm (My old company wants me back\205) Tj T* ET
+BT 1 0 0 1 48 105.2756 Tm (My old company wants me back\205) Tj T* ET
  
 endstream
 endobj
@@ -9619,19 +9619,19 @@ BT /F1 11 Tf 13.2 TL ET
 BT 1 0 0 1 36 161.2756 Tm (Two co-workers pass him, barely breaking stride. One glances up from) Tj T* ET
 BT 1 0 0 1 36 147.2756 Tm (a document, offers a flat greeting; the other echoes it without looking.) Tj T* ET
 BT /F1 11 Tf 13.2 TL ET
-BT 1 0 0 1 36 129.2756 Tm (Co-worker 1: Hi dummy) Tj T* ET
+BT 1 0 0 1 36 119.2756 Tm (Co-worker 1: Hi dummy) Tj T* ET
 BT /F3 10 Tf 12 TL ET
-BT 1 0 0 1 48 115.2756 Tm (Hi, dummy.) Tj T* ET
+BT 1 0 0 1 48 105.2756 Tm (Hi, dummy.) Tj T* ET
 BT /F1 11 Tf 13.2 TL ET
-BT 1 0 0 1 36 102.2756 Tm (Co-worker 2: Hi dummy) Tj T* ET
+BT 1 0 0 1 36 92.27559 Tm (Co-worker 2: Hi dummy) Tj T* ET
 BT /F3 10 Tf 12 TL ET
-BT 1 0 0 1 48 88.27559 Tm (Hi, dummy.) Tj T* ET
+BT 1 0 0 1 48 78.27559 Tm (Hi, dummy.) Tj T* ET
  
 endstream
 endobj
 43 0 obj
 <<
-/Length 6035
+/Length 6126
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -10146,10 +10146,11 @@ Q
 1 1 1 rg
 0 0 0 RG
 .75 w
-n 32 222.8127 355.5276 26 re B*
+n 32 208.8127 355.5276 40 re B*
 0 0 0 rg
 BT /F1 11 Tf 13.2 TL ET
-BT 1 0 0 1 36 232.8127 Tm (Title card: Everyone has a dream.) Tj T* ET
+BT 1 0 0 1 36 232.8127 Tm (Back at his desk, Dad sits alone among the quiet rows of screens.) Tj T* ET
+BT 1 0 0 1 36 218.8127 Tm (Everyone has a dream.) Tj T* ET
  
 endstream
 endobj
@@ -10202,7 +10203,7 @@ xref
 trailer
 <<
 /ID 
-[<75c5ce54175e85842afdaeab16dfc970><75c5ce54175e85842afdaeab16dfc970>]
+[<7f9f029622c51d66661c26dd7b3d871b><7f9f029622c51d66661c26dd7b3d871b>]
 % ReportLab generated PDF document -- digest (opensource)
 
 /Info 27 0 R
@@ -10210,5 +10211,5 @@ trailer
 /Size 44
 >>
 startxref
-569175
+569266
 %%EOF
