@@ -10,9 +10,9 @@
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/1-p1.jpg",
       "illustration": "films/002-field-snail/book/illustrations/1-p1.svg",
-      "narration": "A family day out in the countryside begins under a bright sun, beside flooded fields.",
+      "narration": "A family leaves the city behind for a day in the countryside.",
       "dialogue": [],
-      "shot": "Wide shot: four figures walk in single file along a narrow earth bank between flooded fields under a bright sun.",
+      "shot": "Wide shot: figures walk along a narrow earthen bank between sunlit paddy fields.",
       "check": {
         "attempts": 0,
         "backend": "sketch",
@@ -28,9 +28,9 @@
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/1-p2.jpg",
       "illustration": "films/002-field-snail/book/illustrations/1-p2.svg",
-      "narration": "On the bank, the sister stops and points into the shallows.",
+      "narration": "Sunlight glitters across the paddy water as they walk the narrow bank.",
       "dialogue": [],
-      "shot": "Medium shot: one figure stops at the water’s edge and leans down, pointing into the shallows; another figure pauses behind.",
+      "shot": "Medium tracking shot along the bank: one figure ahead, two slower figures behind; water reflects the sky.",
       "check": {
         "attempts": 0,
         "backend": "sketch",
@@ -46,9 +46,9 @@
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/1-p3.jpg",
       "illustration": "films/002-field-snail/book/illustrations/1-p3.svg",
-      "narration": "She reaches down and picks something small from the water, unnoticed by the others.",
+      "narration": "At the water’s edge, the sister spots a small brown shell, wet and half hidden.",
       "dialogue": [],
-      "shot": "Close-up: fingers reach into shallow water and close around a small object, lifting it clear.",
+      "shot": "Close shot at the water’s edge: one figure crouches, then reaches toward the shallows.",
       "check": {
         "attempts": 0,
         "backend": "sketch",
@@ -59,14 +59,14 @@
     },
     {
       "page": 6,
-      "panel": "2-p1",
-      "scene": "2",
+      "panel": "1-p4",
+      "scene": "1",
       "layer": "reality",
-      "picture": "films/002-field-snail/book/pictures/2-p1.jpg",
-      "illustration": "films/002-field-snail/book/illustrations/2-p1.svg",
-      "narration": "At home, the siblings secretly cook a small field snail in a simmering pot, hiding from their parents.",
+      "picture": "films/002-field-snail/book/pictures/1-p4.jpg",
+      "illustration": "films/002-field-snail/book/illustrations/1-p4.svg",
+      "narration": "She lifts it from the shallows and cups it carefully in her palm.",
       "dialogue": [],
-      "shot": "Wide shot from a kitchen doorway: two figures crouch at a counter around a small steaming pot, keeping low, the room beyond dark and quiet.",
+      "shot": "Extreme close-up: fingers lift a small wet spiral from the water; droplets fall.",
       "check": {
         "attempts": 0,
         "backend": "sketch",
@@ -77,14 +77,14 @@
     },
     {
       "page": 7,
-      "panel": "2-p2",
+      "panel": "2-p1",
       "scene": "2",
       "layer": "reality",
-      "picture": "films/002-field-snail/book/pictures/2-p2.jpg",
-      "illustration": "films/002-field-snail/book/illustrations/2-p2.svg",
-      "narration": "They ladle the stew into one bowl and share it, passing the spoon back and forth, listening for footsteps.",
+      "picture": "films/002-field-snail/book/pictures/2-p1.jpg",
+      "illustration": "films/002-field-snail/book/illustrations/2-p1.svg",
+      "narration": "Back home, they slip into the kitchen and set a small lidded pot on the stove.",
       "dialogue": [],
-      "shot": "Medium close-up: two figures sit close on the floor, a single bowl between them, a spoon passing hand to hand in low kitchen light.",
+      "shot": "Close shot in a kitchen: fingers lower a small dark spiral into a covered vessel on a lit stove; the door is ajar behind.",
       "check": {
         "attempts": 0,
         "backend": "sketch",
@@ -95,14 +95,14 @@
     },
     {
       "page": 8,
-      "panel": "2-p3",
+      "panel": "2-p2",
       "scene": "2",
       "layer": "reality",
-      "picture": "films/002-field-snail/book/pictures/2-p3.jpg",
-      "illustration": "films/002-field-snail/book/illustrations/2-p3.svg",
-      "narration": "Halfway through, the stew turns in the bowl. A dark spiral opens at the center and pulls the broth down like a drain.",
+      "picture": "films/002-field-snail/book/pictures/2-p2.jpg",
+      "illustration": "films/002-field-snail/book/illustrations/2-p2.svg",
+      "narration": "They lift the lid and spoon the stew into one bowl, keeping quiet.",
       "dialogue": [],
-      "shot": "Extreme close-up: the surface inside the bowl churns into a tight whirlpool, drawing inward and sinking out of sight.",
+      "shot": "Medium close shot at a counter: a lid lifts, steam rises, and a ladle fills one bowl; two figures lean in.",
       "check": {
         "attempts": 0,
         "backend": "sketch",
@@ -113,14 +113,14 @@
     },
     {
       "page": 9,
-      "panel": "2-p4",
+      "panel": "2-p3",
       "scene": "2",
       "layer": "reality",
-      "picture": "films/002-field-snail/book/pictures/2-p4.jpg",
-      "illustration": "films/002-field-snail/book/illustrations/2-p4.svg",
-      "narration": "The bowl is empty. The two look at each other, frozen. Something is very wrong.",
+      "picture": "films/002-field-snail/book/pictures/2-p3.jpg",
+      "illustration": "films/002-field-snail/book/illustrations/2-p3.svg",
+      "narration": "Halfway through, the stew in the bowl begins to turn, pulling into a tight spiral.",
       "dialogue": [],
-      "shot": "Two-shot across the table: two figures stare at each other over an empty bowl, faces half in shadow.",
+      "shot": "Close shot at a table: the liquid in one bowl turns into a tight whirlpool; two seated figures watch from either side.",
       "check": {
         "attempts": 0,
         "backend": "sketch",
@@ -131,14 +131,14 @@
     },
     {
       "page": 10,
-      "panel": "3-p1",
-      "scene": "3",
+      "panel": "2-p4",
+      "scene": "2",
       "layer": "reality",
-      "picture": "films/002-field-snail/book/pictures/3-p1.jpg",
-      "illustration": "films/002-field-snail/book/illustrations/3-p1.svg",
-      "narration": "She doubles over, stomach knotted with pain. Then her arms and legs begin to twitch.",
+      "picture": "films/002-field-snail/book/pictures/2-p4.jpg",
+      "illustration": "films/002-field-snail/book/illustrations/2-p4.svg",
+      "narration": "The spiral shrinks to a point and vanishes, as if drained away. The two look at each other, frozen.",
       "dialogue": [],
-      "shot": "Medium close-up: one figure doubles over, clutching her stomach, arms and legs twitching in the dim kitchen.",
+      "shot": "Close two-shot at a table: the bowl sits empty and glistening; two faces turn toward each other, eyes wide.",
       "check": {
         "attempts": 0,
         "backend": "sketch",
@@ -149,20 +149,14 @@
     },
     {
       "page": 11,
-      "panel": "3-p2",
+      "panel": "3-p1",
       "scene": "3",
       "layer": "reality",
-      "picture": "films/002-field-snail/book/pictures/3-p2.jpg",
-      "illustration": "films/002-field-snail/book/illustrations/3-p2.svg",
-      "narration": "She straightens, eyes wide, lips stretching into a jagged, fanged grin. The thing inside her speaks.",
-      "dialogue": [
-        {
-          "speaker": "sister",
-          "line": "中计啦！",
-          "gloss": "Gotcha!"
-        }
-      ],
-      "shot": "Close-up: the same figure straightens with wide eyes and a jagged grin; another figure steps back, half out of frame.",
+      "picture": "films/002-field-snail/book/pictures/3-p1.jpg",
+      "illustration": "films/002-field-snail/book/illustrations/3-p1.svg",
+      "narration": "The sister doubles over, stomach twisting. Then her arms and legs begin to twitch.",
+      "dialogue": [],
+      "shot": "Medium shot at the dining table: a seated woman doubles over, clutching her stomach; her limbs jerk, and the empty bowl sits before her.",
       "check": {
         "attempts": 0,
         "backend": "sketch",
@@ -173,14 +167,20 @@
     },
     {
       "page": 12,
-      "panel": "3-p3",
+      "panel": "3-p2",
       "scene": "3",
       "layer": "reality",
-      "picture": "films/002-field-snail/book/pictures/3-p3.jpg",
-      "illustration": "films/002-field-snail/book/illustrations/3-p3.svg",
-      "narration": "He backs away as a small antennaed shape appears beside her, watching him.",
-      "dialogue": [],
-      "shot": "Low-angle medium shot: a small shape appears beside the grinning figure, watching; the backing figure remains at the edge of frame, the kitchen shadowed.",
+      "picture": "films/002-field-snail/book/pictures/3-p2.jpg",
+      "illustration": "films/002-field-snail/book/illustrations/3-p2.svg",
+      "narration": "She straightens, eyes too wide, and grins with jagged fangs. Something else speaks through her.",
+      "dialogue": [
+        {
+          "speaker": "Sister, possessed",
+          "line": "中计啦！",
+          "gloss": "Gotcha!"
+        }
+      ],
+      "shot": "Close shot at the table: a woman straightens with wide eyes and a jagged, fanged grin; across from her, a young man freezes.",
       "check": {
         "attempts": 0,
         "backend": "sketch",
@@ -191,14 +191,20 @@
     },
     {
       "page": 13,
-      "panel": "4-p1",
-      "scene": "4",
+      "panel": "3-p3",
+      "scene": "3",
       "layer": "reality",
-      "picture": "films/002-field-snail/book/pictures/4-p1.jpg",
-      "illustration": "films/002-field-snail/book/illustrations/4-p1.svg",
-      "narration": "They gather around the kitchen table, trembling hands setting a trap. The parents stand guard while the siblings call the thing toward the bait.",
-      "dialogue": [],
-      "shot": "Wide shot: figures arrange a ring on the tabletop in a dark kitchen, keeping their distance.",
+      "picture": "films/002-field-snail/book/pictures/3-p3.jpg",
+      "illustration": "films/002-field-snail/book/illustrations/3-p3.svg",
+      "narration": "The brother backs away. A small pale creature peeks out beside her, taunts him, then slips back inside.",
+      "dialogue": [
+        {
+          "speaker": "The creature (field-snail), beside her",
+          "line": "爸妈前怎么交待？",
+          "gloss": "What will you tell Mum and Dad?"
+        }
+      ],
+      "shot": "Medium shot at the table: a young man steps back; beside the woman’s shoulder a small pale form peeks out, then withdraws into her.",
       "check": {
         "attempts": 0,
         "backend": "sketch",
@@ -209,20 +215,14 @@
     },
     {
       "page": 14,
-      "panel": "4-p2",
+      "panel": "4-p1",
       "scene": "4",
       "layer": "reality",
-      "picture": "films/002-field-snail/book/pictures/4-p2.jpg",
-      "illustration": "films/002-field-snail/book/illustrations/4-p2.svg",
-      "narration": "The pale thing slides out of her and onto the table, twisting toward the trap. The brother points, voice cracking.",
-      "dialogue": [
-        {
-          "speaker": "brother",
-          "line": "封住！",
-          "gloss": "Seal it in!"
-        }
-      ],
-      "shot": "Close-up: a small pale shape slides onto the tabletop as hands close around a container; other figures lean in from the kitchen shadows.",
+      "picture": "films/002-field-snail/book/pictures/4-p1.jpg",
+      "illustration": "films/002-field-snail/book/illustrations/4-p1.svg",
+      "narration": "Footsteps grow in the hall. The siblings shove the empty bowl aside and set a warm, salty dish on the floor, pretending to clean.",
+      "dialogue": [],
+      "shot": "Medium shot in a small bedroom: two figures kneel by the door, listening; one slides a shallow dish across the floor as a shadow passes beneath the door.",
       "check": {
         "attempts": 0,
         "backend": "sketch",
@@ -233,20 +233,43 @@
     },
     {
       "page": 15,
+      "panel": "4-p2",
+      "scene": "4",
+      "layer": "reality",
+      "picture": "films/002-field-snail/book/pictures/4-p2.jpg",
+      "illustration": "films/002-field-snail/book/illustrations/4-p2.svg",
+      "narration": "The small pale creature slides from her mouth and stretches toward the bait, thin antennae twitching.",
+      "dialogue": [],
+      "shot": "Close shot low to the floor: a pale form emerges from a figure's mouth and stretches toward a dish; nearby hands hold a glass container ready.",
+      "check": {
+        "attempts": 0,
+        "backend": "sketch",
+        "issues": [],
+        "passed": true,
+        "scores": {}
+      }
+    },
+    {
+      "page": 16,
       "panel": "4-p3",
       "scene": "4",
       "layer": "reality",
       "picture": "films/002-field-snail/book/pictures/4-p3.jpg",
       "illustration": "films/002-field-snail/book/illustrations/4-p3.svg",
-      "narration": "The lid clicks shut. The family backs away, shaken but together. The lesson settles in the dark: never grab a freebie you know nothing about.",
+      "narration": "The lid clicks shut. The creature curls inside the glass. They sit together, shaking, and vow never to take what they do not understand.",
       "dialogue": [
         {
-          "speaker": "sister",
+          "speaker": "Brother",
+          "line": "封住！",
+          "gloss": "Seal it in!"
+        },
+        {
+          "speaker": "Sister",
           "line": "别再祸害人间！",
           "gloss": "Never harm anyone again!"
         }
       ],
-      "shot": "Close-up: a lid is pressed down and twisted shut; behind it, figures stand close, breathing hard in the dim kitchen.",
+      "shot": "Close shot on hands forcing a lid onto a glass container; the figure beside presses down, then both sit back on the floor.",
       "check": {
         "attempts": 0,
         "backend": "sketch",
@@ -265,10 +288,6 @@
     {
       "card": "brother",
       "kit": "cards/kit/brother.svg"
-    },
-    {
-      "card": "parents",
-      "kit": "cards/kit/parents.svg"
     },
     {
       "card": "field-snail",

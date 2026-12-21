@@ -1,6 +1,7 @@
 ---
 type: prop
 id: field-snail
+name: Field snail
 status: draft
 refs: []
 ---
@@ -15,7 +16,7 @@ The 田螺 the family picks up in the fields in Scene 1. One snail, two forms: a
 | Snail creature | [[s3-it-strikes]], [[s4-lure-it-out]] | a pale soft creature the size of a hand, thin antennae, a small knowing face |
 
 - In Scene 2 it slips out of the stew, spiralling away in the bowl like water down a drain.
-- In the sketch for Scene 3 the creature has two antennae and a speech bubble [guess: its words are not legible].
+- In the sketch for Scene 3 the creature has two antennae and a speech bubble: 爸妈前怎么交待？ (What will you tell Mum and Dad?)
 
 ## Banned
 

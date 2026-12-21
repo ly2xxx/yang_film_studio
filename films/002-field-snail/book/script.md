@@ -6,25 +6,33 @@ A family day out turns to horror when a brother and sister secretly cook a field
 
 **1-p1**
 
-Narration: A family day out in the countryside begins under a bright sun, beside flooded fields.
+Narration: A family leaves the city behind for a day in the countryside.
 
-Shot: Wide shot: four figures walk in single file along a narrow earth bank between flooded fields under a bright sun.
+Shot: Wide shot: figures walk along a narrow earthen bank between sunlit paddy fields.
 
 Dialogue: _(none)_
 
 **1-p2**
 
-Narration: On the bank, the younger woman stops and points into the shallows.
+Narration: Sunlight glitters across the paddy water as they walk the narrow bank.
 
-Shot: Medium shot: one figure stops at the water’s edge and leans down, pointing into the shallows; another figure pauses behind.
+Shot: Medium tracking shot along the bank: one figure ahead, two slower figures behind; water reflects the sky.
 
 Dialogue: _(none)_
 
 **1-p3**
 
-Narration: She reaches down and picks something small from the water, unnoticed by the others.
+Narration: At the water’s edge, the sister spots a small brown shell, wet and half hidden.
 
-Shot: Close-up: fingers reach into shallow water and close around a small object, lifting it clear.
+Shot: Close shot at the water’s edge: one figure crouches, then reaches toward the shallows.
+
+Dialogue: _(none)_
+
+**1-p4**
+
+Narration: She lifts it from the shallows and cups it carefully in her palm.
+
+Shot: Extreme close-up: fingers lift a small wet spiral from the water; droplets fall.
 
 Dialogue: _(none)_
 
@@ -32,33 +40,33 @@ Dialogue: _(none)_
 
 **2-p1**
 
-Narration: At home, the siblings secretly cook a small field snail in a simmering pot, hiding from their parents.
+Narration: Back home, they slip into the kitchen and set a small lidded pot on the stove.
 
-Shot: Wide shot from a kitchen doorway: two figures crouch at a counter around a small steaming pot, keeping low, the room beyond dark and quiet.
+Shot: Close shot in a kitchen: fingers lower a small dark spiral into a covered vessel on a lit stove; the door is ajar behind.
 
 Dialogue: _(none)_
 
 **2-p2**
 
-Narration: They ladle the stew into one bowl and share it, passing the spoon back and forth, listening for footsteps.
+Narration: They lift the lid and spoon the stew into one bowl, keeping quiet.
 
-Shot: Medium close-up: two figures sit close on the floor, a single bowl between them, a spoon passing hand to hand in low kitchen light.
+Shot: Medium close shot at a counter: a lid lifts, steam rises, and a ladle fills one bowl; two figures lean in.
 
 Dialogue: _(none)_
 
 **2-p3**
 
-Narration: Halfway through, the stew turns in the bowl. A dark spiral opens at the center and pulls the broth down like a drain.
+Narration: Halfway through, the stew in the bowl begins to turn, pulling into a tight spiral.
 
-Shot: Extreme close-up: the surface inside the bowl churns into a tight whirlpool, drawing inward and sinking out of sight.
+Shot: Close shot at a table: the liquid in one bowl turns into a tight whirlpool; two seated figures watch from either side.
 
 Dialogue: _(none)_
 
 **2-p4**
 
-Narration: The bowl is empty. The two look at each other, frozen. Something is very wrong.
+Narration: The spiral shrinks to a point and vanishes, as if drained away. The two look at each other, frozen.
 
-Shot: Two-shot across the table: two figures stare at each other over an empty bowl, faces half in shadow.
+Shot: Close two-shot at a table: the bowl sits empty and glistening; two faces turn toward each other, eyes wide.
 
 Dialogue: _(none)_
 
@@ -66,54 +74,55 @@ Dialogue: _(none)_
 
 **3-p1**
 
-Narration: She doubles over, stomach knotted with pain. Then her arms and legs begin to twitch.
+Narration: The sister doubles over, stomach twisting. Then her arms and legs begin to twitch.
 
-Shot: Medium close-up: one figure doubles over, clutching her stomach, arms and legs twitching in the dim kitchen.
+Shot: Medium shot at the dining table: a seated woman doubles over, clutching her stomach; her limbs jerk, and the empty bowl sits before her.
 
 Dialogue: _(none)_
 
 **3-p2**
 
-Narration: She straightens, eyes wide, lips stretching into a jagged, fanged grin. The thing inside her speaks.
+Narration: She straightens, eyes too wide, and grins with jagged fangs. Something else speaks through her.
 
-Shot: Close-up: the same figure straightens with wide eyes and a jagged grin; another figure steps back, half out of frame.
+Shot: Close shot at the table: a woman straightens with wide eyes and a jagged, fanged grin; across from her, a young man freezes.
 
 Dialogue:
-- sister: 中计啦！ (Gotcha!)
+- Sister, possessed: 中计啦！ (Gotcha!)
 
 **3-p3**
 
-Narration: He backs away as a small antennaed shape appears beside her, watching. Its motive stays hidden.
+Narration: The brother backs away. A small pale creature peeks out beside her, taunts him, then slips back inside.
 
-Shot: Low-angle medium shot: a small shape appears beside the grinning figure, watching; the backing figure remains at the edge of frame, the kitchen shadowed.
+Shot: Medium shot at the table: a young man steps back; beside the woman’s shoulder a small pale form peeks out, then withdraws into her.
 
-Dialogue: _(none)_
+Dialogue:
+- The creature (field-snail), beside her: 爸妈前怎么交待？ (What will you tell Mum and Dad?)
 
 ## 4 · Lure it out
 
 **4-p1**
 
-Narration: They gather around the kitchen table, trembling hands setting a trap. The parents hold the line while the siblings call the thing toward the bait.
+Narration: Footsteps grow in the hall. The siblings shove the empty bowl aside and set a warm, salty dish on the floor, pretending to clean.
 
-Shot: Wide shot: figures arrange a ring on the tabletop in a dark kitchen, keeping their distance.
+Shot: Medium shot in a small bedroom: two figures kneel by the door, listening; one slides a shallow dish across the floor as a shadow passes beneath the door.
 
 Dialogue: _(none)_
 
 **4-p2**
 
-Narration: The pale thing slides out of her and onto the table, twisting toward the trap. The brother points, voice cracking.
+Narration: The small pale creature slides from her mouth and stretches toward the bait, thin antennae twitching.
 
-Shot: Close-up: a small pale shape slides onto the tabletop as hands close around a container; other figures lean in from the kitchen shadows.
+Shot: Close shot low to the floor: a pale form emerges from a figure's mouth and stretches toward a dish; nearby hands hold a glass container ready.
 
-Dialogue:
-- brother: 封住！ (Seal it in!)
+Dialogue: _(none)_
 
 **4-p3**
 
-Narration: The lid clicks shut. The family backs away, shaken but together. The lesson settles in the dark: never grab a freebie you know nothing about.
+Narration: The lid clicks shut. The creature curls inside the glass. They sit together, shaking, and vow never to take what they do not understand.
 
-Shot: Close-up: a lid is pressed down and twisted shut; behind it, figures stand close, breathing hard in the dim kitchen.
+Shot: Close shot on hands forcing a lid onto a glass container; the figure beside presses down, then both sit back on the floor.
 
 Dialogue:
-- sister: 别再祸害人间！ (Never harm anyone again!)
+- Brother: 封住！ (Seal it in!)
+- Sister: 别再祸害人间！ (Never harm anyone again!)
 
