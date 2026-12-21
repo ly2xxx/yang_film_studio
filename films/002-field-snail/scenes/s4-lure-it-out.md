@@ -19,8 +19,8 @@ status: draft
 
 ## Transcribed from the notebook
 
-> ④ Scene 4 — 齐心协力 摆脱 [guess: 摆脱]
-> 兄妹在父母帮助下… [guess: the rest of this line is hard to read]
+> ④ Scene 4 — 齐心协力 摆脱
+> 兄妹在父母面前要瞒着
 > 两人设计把魔鬼引出身体，封住！别再祸害人间
 > (no sketch on the page; the crop is the written scene)
 
@@ -30,15 +30,15 @@ Read by hand from the spread; unsure words are marked [guess: …].
 
 ## Action
 
-- The whole family pulls together, the parents helping [guess].
+- The siblings must keep it hidden from their parents.
 - The siblings set a trap to lure the creature out of the sister's body.
 - The creature slides out and they seal it away in a jar.
-- The family, shaken but together; the lesson: don't grab a freebie you know nothing about.
+- The siblings, shaken but together; the lesson: don't grab a freebie you know nothing about.
 - Card ids for this scene: brother, sister, parents.
 
 ## Dialogue
 
-Lines drawn from the notebook's last sentence [guess: who says them is not written]:
+Lines drawn from the notebook's last sentence:
 
 - Brother: 封住！ (Seal it in!)
 - Sister: 别再祸害人间！ (Never harm anyone again!)

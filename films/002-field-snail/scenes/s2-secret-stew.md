@@ -20,16 +20,16 @@ status: draft
 ## Transcribed from the notebook
 
 > ② Scene 2
-> 兄妹偷偷煮了它，瞒着父母 [guess: 瞒着父母]
-> (pot) — 炖… [guess: a stew pot]
+> 兄妹偷偷煮了它，瞒着父母
+> (pot) — 炖盅: a lidded stewing pot
 > 吃到一半，碗里螺在一段漩涡中消失了，知道不对
-> (swirl) — 像抽水马桶一般消失 [guess: 像抽水马桶一般]
+> (swirl) — 像抽水马桶一般消失
 
 Read by hand from the spread; unsure words are marked [guess: …].
 
 ## Action
 
-- Back home, the siblings secretly cook the snail in a small stew pot, hiding it from their parents.
+- Back home, the siblings secretly cook the snail in a small lidded stewing pot, hiding it from their parents.
 - They share the stew from one bowl.
 - Halfway through, the snail in the bowl spirals away into a whirlpool and vanishes, like water down a drain.
 - The two look at each other: something is wrong.
