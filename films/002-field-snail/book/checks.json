@@ -20,6 +20,13 @@
     "passed": true,
     "scores": {}
   },
+  "1-p4": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
   "2-p1": {
     "attempts": 0,
     "backend": "sketch",
