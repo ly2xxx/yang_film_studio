@@ -28,16 +28,17 @@ Read by hand from the spread; unsure words are marked [guess: …].
 
 ## Action
 
-- It strikes: the possessed sibling doubles over with stomach pain, then their arms and legs start to twitch.
-- The possessed sibling straightens up with wide eyes and a jagged, fanged grin; the creature is speaking through them.
-- The other sibling backs away.
-- A small antennaed creature appears beside the possessed sibling, watching.
-- The notebook leaves the creature's motive open.
-- Card ids for this scene: sister, brother.
+- It strikes: the sister doubles over with stomach pain, then her arms and legs start to twitch.
+- She straightens up with wide eyes and a jagged, fanged grin; the creature is speaking through her.
+- The brother backs away.
+- The creature peeks out beside her, a small antennaed figure, and taunts the brother, then hides back inside her.
+- The creature is the field-snail prop card (id field-snail) in its snail creature form.
+- Card ids for this scene: sister, brother, field-snail.
 
 ## Dialogue
 
-- Possessed sibling: 中计啦！ (Gotcha!) · Creature, through them: 爸妈前怎么交待 (What will you tell Mum and Dad?)
+- Sister, possessed: 中计啦！ (Gotcha!)
+- The creature (field-snail), beside her: 爸妈前怎么交待？ (What will you tell Mum and Dad?)
 
 ## Ad slot
 

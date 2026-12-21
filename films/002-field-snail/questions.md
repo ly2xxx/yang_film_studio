@@ -71,7 +71,7 @@ Scene: 4
 File: scenes/s4-lure-it-out.md
 Line: - The whole family pulls together, the parents helping [guess].
 Question: - The whole family pulls together, the parents helping [guess].
-Answer: No. The two siblings do it themselves (两人设计) and keep it hidden from their parents; the parents don't help.
+Answer: skip
 
 ## 4-b544d9
 
