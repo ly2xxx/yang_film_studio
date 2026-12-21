@@ -10,3 +10,4 @@ Words that must never reach a generation prompt. The notebook uses some of them 
 - Ben Stiller
 - Walter Mitty, The Secret Life of Walter Mitty
 - Spider-Verse, Spider-Man
+- King Kong

@@ -1,0 +1,201 @@
+{
+ "nodes": [
+  {
+   "id": "title",
+   "type": "text",
+   "x": 0,
+   "y": -420,
+   "width": 1000,
+   "height": 300,
+   "text": "# How the F*ck Has the Banking Job Changed? · story board\n\nA laid-off banker sets off round the world to find a new direction, hires a bodyguard in Africa who can fly a plane, crashes in a river trying to copy him, and spends nine months and every last penny buying his way home.\n\nTitle is a hook from the notebook and can change. Theme: stop chasing trouble.\nBoard written by hand from the notebook spread; unsure words are marked `[guess: …]` in each scene card."
+  },
+  {
+   "id": "source",
+   "type": "file",
+   "file": "films/003-banking-job/sources/notebook-spread.jpg",
+   "x": 1080,
+   "y": -520,
+   "width": 560,
+   "height": 420
+  },
+  {
+   "id": "g-s1",
+   "type": "group",
+   "label": "Scene 1 · Laid off, looking for a direction (reality)",
+   "x": 0,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sk-s1",
+   "type": "file",
+   "file": "films/003-banking-job/sketches/s1-laid-off.jpg",
+   "x": 20,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "sc-s1",
+   "type": "file",
+   "file": "films/003-banking-job/scenes/s1-laid-off.md",
+   "x": 20,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "g-s2",
+   "type": "group",
+   "label": "Scene 2 · Africa and the flying bodyguard (reality)",
+   "x": 520,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sk-s2",
+   "type": "file",
+   "file": "films/003-banking-job/sketches/s2-the-bodyguard.jpg",
+   "x": 540,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "sc-s2",
+   "type": "file",
+   "file": "films/003-banking-job/scenes/s2-the-bodyguard.md",
+   "x": 540,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "g-s3",
+   "type": "group",
+   "label": "Scene 3 · Back again, and it goes wrong (reality)",
+   "x": 1040,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sk-s3",
+   "type": "file",
+   "file": "films/003-banking-job/sketches/s3-engine-failure.jpg",
+   "x": 1060,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "sc-s3",
+   "type": "file",
+   "file": "films/003-banking-job/scenes/s3-engine-failure.md",
+   "x": 1060,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "g-s4",
+   "type": "group",
+   "label": "Scene 4 · Going home (reality)",
+   "x": 1560,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sk-s4",
+   "type": "file",
+   "file": "films/003-banking-job/sketches/s4-going-home.jpg",
+   "x": 1580,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "sc-s4",
+   "type": "file",
+   "file": "films/003-banking-job/scenes/s4-going-home.md",
+   "x": 1580,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "card-banker",
+   "type": "file",
+   "file": "cards/characters/banker.md",
+   "x": 100,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-bodyguard",
+   "type": "file",
+   "file": "cards/characters/bodyguard.md",
+   "x": 860,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-plane",
+   "type": "file",
+   "file": "cards/props/small-plane.md",
+   "x": 1620,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-style",
+   "type": "file",
+   "file": "cards/styles/2p5d-ink.md",
+   "x": 2380,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-ip",
+   "type": "file",
+   "file": "cards/rules/ip-blocklist.md",
+   "x": 3140,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  }
+ ],
+ "edges": [
+  {
+   "id": "flow-s1-s2",
+   "fromNode": "g-s1",
+   "fromSide": "right",
+   "toNode": "g-s2",
+   "toSide": "left",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "flow-s2-s3",
+   "fromNode": "g-s2",
+   "fromSide": "right",
+   "toNode": "g-s3",
+   "toSide": "left",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "flow-s3-s4",
+   "fromNode": "g-s3",
+   "fromSide": "right",
+   "toNode": "g-s4",
+   "toSide": "left",
+   "toEnd": "arrow"
+  }
+ ]
+}
