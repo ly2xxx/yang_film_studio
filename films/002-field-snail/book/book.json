@@ -257,5 +257,23 @@
     }
   ],
   "backend": "sketch",
+  "cast": [
+    {
+      "card": "sister",
+      "kit": null
+    },
+    {
+      "card": "brother",
+      "kit": null
+    },
+    {
+      "card": "parents",
+      "kit": null
+    },
+    {
+      "card": "field-snail",
+      "kit": null
+    }
+  ],
   "pdf": "the-field-snail.pdf"
 }
