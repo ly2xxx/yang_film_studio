@@ -72,6 +72,7 @@ File: scenes/s4-lure-it-out.md
 Line: - The whole family pulls together, the parents helping [guess].
 Question: - The whole family pulls together, the parents helping [guess].
 Answer: skip
+Status: skipped
 
 ## 4-b544d9
 
