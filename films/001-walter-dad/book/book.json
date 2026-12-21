@@ -9,6 +9,7 @@
       "scene": "1",
       "layer": "reality",
       "picture": "films/001-walter-dad/book/pictures/1-p1.jpg",
+      "illustration": "films/001-walter-dad/book/illustrations/1-p1.svg",
       "narration": "At dinner, Dad sits at one end, eager to share his news. He leans toward the others as the plates settle.",
       "dialogue": [
         {
@@ -32,6 +33,7 @@
       "scene": "1",
       "layer": "reality",
       "picture": "films/001-walter-dad/book/pictures/1-p2.jpg",
+      "illustration": "films/001-walter-dad/book/illustrations/1-p2.svg",
       "narration": "A phone notification sounds. One listener stays fixed on the screen; the other scrapes back a chair and leaves the table.",
       "dialogue": [],
       "shot": "Medium shot from the left end of the table; a shoulder is in the foreground as one figure at the right keeps looking down and the other pushes back to leave.",
@@ -49,6 +51,7 @@
       "scene": "1",
       "layer": "reality",
       "picture": "films/001-walter-dad/book/pictures/1-p3.jpg",
+      "illustration": "films/001-walter-dad/book/illustrations/1-p3.svg",
       "narration": "Dad keeps talking to the empty end of the table. The chair at the right is still pushed back.",
       "dialogue": [],
       "shot": "Wide shot of the long table; the figure at the left end remains speaking toward empty chairs at the right end.",
@@ -66,6 +69,7 @@
       "scene": "2A",
       "layer": "reality",
       "picture": "films/001-walter-dad/book/pictures/2A-p1.jpg",
+      "illustration": "films/001-walter-dad/book/illustrations/2A-p1.svg",
       "narration": "First day back. Dad stands in a packed bus, the bag strap pressing into his shoulder.",
       "dialogue": [],
       "shot": "Wide shot inside a crowded bus; the central figure stands among commuters, one hand on an overhead rail, gaze angled toward the window.",
@@ -83,6 +87,7 @@
       "scene": "2A",
       "layer": "reality",
       "picture": "films/001-walter-dad/book/pictures/2A-p2.jpg",
+      "illustration": "films/001-walter-dad/book/illustrations/2A-p2.svg",
       "narration": "His eyes drift to the window. The passing city softens into a daydream.",
       "dialogue": [],
       "shot": "Close-up of the standing figure's face beside the window; reflected city light slides across his eyes as his focus softens.",
@@ -100,6 +105,7 @@
       "scene": "2B",
       "layer": "daydream",
       "picture": "films/001-walter-dad/book/pictures/2B-p1.jpg",
+      "illustration": "films/001-walter-dad/book/illustrations/2B-p1.svg",
       "narration": "Ginkgo leaves spin in his wake as he carves down the avenue, low between the lines.",
       "dialogue": [],
       "shot": "Wide low tracking shot down a broad avenue lined with ginkgo trees; a low carving path between two road lines, yellow leaves swirling behind.",
@@ -117,6 +123,7 @@
       "scene": "2B",
       "layer": "daydream",
       "picture": "films/001-walter-dad/book/pictures/2B-p2.jpg",
+      "illustration": "films/001-walter-dad/book/illustrations/2B-p2.svg",
       "narration": "He sweeps around a spiral staircase seen from above; small onlookers pause at the edge, watching.",
       "dialogue": [],
       "shot": "High overhead shot looking down a spiral staircase; small figures at the edge pause and watch as the path sweeps around them.",
@@ -134,6 +141,7 @@
       "scene": "3",
       "layer": "daydream",
       "picture": "films/001-walter-dad/book/pictures/3-p1.jpg",
+      "illustration": "films/001-walter-dad/book/illustrations/3-p1.svg",
       "narration": "A towering glass office block rises ahead, a billboard perched on its roof. He rolls toward the entrance without slowing.",
       "dialogue": [],
       "shot": "Wide low-angle shot of a tall glass tower with a rooftop billboard; rapid approach toward entrance doors.",
@@ -151,7 +159,8 @@
       "scene": "3",
       "layer": "daydream",
       "picture": "films/001-walter-dad/book/pictures/3-p2.jpg",
-      "narration": "He bursts through the doors mid-ride, bag front and centre—like a “Bag ad.”",
+      "illustration": "films/001-walter-dad/book/illustrations/3-p2.svg",
+      "narration": "He bursts through the doors mid-ride, the bag front and centre like an advert for it.",
       "dialogue": [],
       "shot": "Medium tracking shot through glass doors into a marble lobby; centered composition, motion streaks, straight-line entry.",
       "check": {
@@ -168,6 +177,7 @@
       "scene": "3",
       "layer": "daydream",
       "picture": "films/001-walter-dad/book/pictures/3-p3.jpg",
+      "illustration": "films/001-walter-dad/book/illustrations/3-p3.svg",
       "narration": "In the atrium, a near-miss sends a worker sprawling; papers scatter as he weaves past stunned onlookers.",
       "dialogue": [],
       "shot": "Wide shot in a bright atrium: polished floor, scattered papers, one sprawled figure, nearby figures frozen mid-step.",
@@ -185,6 +195,7 @@
       "scene": "3",
       "layer": "daydream",
       "picture": "films/001-walter-dad/book/pictures/3-p4.jpg",
+      "illustration": "films/001-walter-dad/book/illustrations/3-p4.svg",
       "narration": "He races up the escalator as security guards give chase, boots pounding behind him.",
       "dialogue": [],
       "shot": "Low-angle tracking shot up a long escalator; rapid ascent with pursuit close behind.",
@@ -202,6 +213,7 @@
       "scene": "4",
       "layer": "reality",
       "picture": "films/001-walter-dad/book/pictures/4-p1.jpg",
+      "illustration": "films/001-walter-dad/book/illustrations/4-p1.svg",
       "narration": "The lift opens on his floor. The daydream drops away—no board, no sports bag. He trudges out, bent forward, dragging the ordinary computer bag.",
       "dialogue": [],
       "shot": "Wide shot facing open elevator doors onto a bland office floor; open-plan desks and fluorescent light beyond. A hunched exit, one arm trailing low behind.",
@@ -219,6 +231,7 @@
       "scene": "4",
       "layer": "reality",
       "picture": "films/001-walter-dad/book/pictures/4-p2.jpg",
+      "illustration": "films/001-walter-dad/book/illustrations/4-p2.svg",
       "narration": "Two co-workers pass him, barely breaking stride. One glances up from a document, offers a flat greeting; the other echoes it without looking.",
       "dialogue": [
         {
@@ -247,6 +260,7 @@
       "scene": "outro",
       "layer": "title-card",
       "picture": "films/001-walter-dad/book/pictures/outro-p1.jpg",
+      "illustration": "films/001-walter-dad/book/illustrations/outro-p1.svg",
       "narration": "Title card: Everyone has a dream.",
       "dialogue": [],
       "shot": "Static wide shot across an open-plan office; a seated figure at a desk stares forward, shoulders rounded. Title text overlays the lower third.",
@@ -259,5 +273,6 @@
       }
     }
   ],
-  "backend": "sketch"
+  "backend": "sketch",
+  "pdf": "001-walter-dad.pdf"
 }
