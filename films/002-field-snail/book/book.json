@@ -4,7 +4,7 @@
   "logline": "A family day out turns to horror when a brother and sister secretly cook a field snail they found, and the whole family must pull together to lure the thing back out.",
   "pages": [
     {
-      "page": 2,
+      "page": 3,
       "panel": "1-p1",
       "scene": "1",
       "layer": "reality",
@@ -22,7 +22,7 @@
       }
     },
     {
-      "page": 3,
+      "page": 4,
       "panel": "1-p2",
       "scene": "1",
       "layer": "reality",
@@ -40,7 +40,7 @@
       }
     },
     {
-      "page": 4,
+      "page": 5,
       "panel": "1-p3",
       "scene": "1",
       "layer": "reality",
@@ -58,7 +58,7 @@
       }
     },
     {
-      "page": 5,
+      "page": 6,
       "panel": "2-p1",
       "scene": "2",
       "layer": "reality",
@@ -76,7 +76,7 @@
       }
     },
     {
-      "page": 6,
+      "page": 7,
       "panel": "2-p2",
       "scene": "2",
       "layer": "reality",
@@ -94,7 +94,7 @@
       }
     },
     {
-      "page": 7,
+      "page": 8,
       "panel": "2-p3",
       "scene": "2",
       "layer": "reality",
@@ -112,7 +112,7 @@
       }
     },
     {
-      "page": 8,
+      "page": 9,
       "panel": "2-p4",
       "scene": "2",
       "layer": "reality",
@@ -130,7 +130,7 @@
       }
     },
     {
-      "page": 9,
+      "page": 10,
       "panel": "3-p1",
       "scene": "3",
       "layer": "reality",
@@ -148,7 +148,7 @@
       }
     },
     {
-      "page": 10,
+      "page": 11,
       "panel": "3-p2",
       "scene": "3",
       "layer": "reality",
@@ -172,7 +172,7 @@
       }
     },
     {
-      "page": 11,
+      "page": 12,
       "panel": "3-p3",
       "scene": "3",
       "layer": "reality",
@@ -190,7 +190,7 @@
       }
     },
     {
-      "page": 12,
+      "page": 13,
       "panel": "4-p1",
       "scene": "4",
       "layer": "reality",
@@ -208,7 +208,7 @@
       }
     },
     {
-      "page": 13,
+      "page": 14,
       "panel": "4-p2",
       "scene": "4",
       "layer": "reality",
@@ -232,7 +232,7 @@
       }
     },
     {
-      "page": 14,
+      "page": 15,
       "panel": "4-p3",
       "scene": "4",
       "layer": "reality",
@@ -257,5 +257,23 @@
     }
   ],
   "backend": "sketch",
+  "cast": [
+    {
+      "card": "sister",
+      "kit": "cards/kit/sister.svg"
+    },
+    {
+      "card": "brother",
+      "kit": "cards/kit/brother.svg"
+    },
+    {
+      "card": "parents",
+      "kit": "cards/kit/parents.svg"
+    },
+    {
+      "card": "field-snail",
+      "kit": "cards/kit/field-snail.svg"
+    }
+  ],
   "pdf": "the-field-snail.pdf"
 }
