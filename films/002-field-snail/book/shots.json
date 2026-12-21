@@ -1,7 +1,7 @@
 {
   "film": "002-field-snail",
   "source": "ollama",
-  "seconds": 69,
+  "seconds": 71,
   "shots": [
     {
       "panel": "1-p1",
@@ -11,36 +11,41 @@
     {
       "panel": "1-p2",
       "seconds": 4,
-      "move": "zoom-in"
+      "move": "pan-right"
     },
     {
       "panel": "1-p3",
-      "seconds": 4,
+      "seconds": 5,
       "move": "zoom-in"
     },
     {
-      "panel": "2-p1",
-      "seconds": 6,
+      "panel": "1-p4",
+      "seconds": 5,
       "move": "hold"
     },
     {
-      "panel": "2-p2",
-      "seconds": 6,
+      "panel": "2-p1",
+      "seconds": 5,
       "move": "zoom-in"
     },
     {
-      "panel": "2-p3",
+      "panel": "2-p2",
       "seconds": 4,
+      "move": "pan-right"
+    },
+    {
+      "panel": "2-p3",
+      "seconds": 5,
       "move": "zoom-in"
     },
     {
       "panel": "2-p4",
-      "seconds": 5,
+      "seconds": 6,
       "move": "hold"
     },
     {
       "panel": "3-p1",
-      "seconds": 5,
+      "seconds": 4,
       "move": "zoom-in"
     },
     {
@@ -51,12 +56,12 @@
     {
       "panel": "3-p3",
       "seconds": 5,
-      "move": "pan-left"
+      "move": "zoom-out"
     },
     {
       "panel": "4-p1",
-      "seconds": 7,
-      "move": "pan-right"
+      "seconds": 6,
+      "move": "pan-left"
     },
     {
       "panel": "4-p2",
@@ -65,7 +70,7 @@
     },
     {
       "panel": "4-p3",
-      "seconds": 8,
+      "seconds": 7,
       "move": "zoom-out"
     }
   ]
