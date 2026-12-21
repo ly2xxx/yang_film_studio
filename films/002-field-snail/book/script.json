@@ -1,0 +1,235 @@
+{
+  "film": "002-field-snail",
+  "title": "The Field Snail",
+  "logline": "A family day out turns to horror when a brother and sister secretly cook a field snail they found, and the whole family must pull together to lure the thing back out.",
+  "scenes": [
+    {
+      "scene": "1",
+      "title": "A day out in the fields",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "1-p1",
+          "narration": "A family day out in the countryside begins under a bright sun, beside flooded fields.",
+          "dialogue": [],
+          "shot": "Wide shot: four figures walk in single file along a narrow earth bank between flooded fields under a bright sun.",
+          "characters": [
+            "sister",
+            "brother",
+            "parents"
+          ],
+          "props": []
+        },
+        {
+          "id": "1-p2",
+          "narration": "On the bank, the younger woman stops and points into the shallows.",
+          "dialogue": [],
+          "shot": "Medium shot: one figure stops at the water’s edge and leans down, pointing into the shallows; another figure pauses behind.",
+          "characters": [
+            "sister",
+            "brother"
+          ],
+          "props": [
+            {
+              "id": "field-snail",
+              "form": "Field snail"
+            }
+          ]
+        },
+        {
+          "id": "1-p3",
+          "narration": "She reaches down and picks something small from the water, unnoticed by the others.",
+          "dialogue": [],
+          "shot": "Close-up: fingers reach into shallow water and close around a small object, lifting it clear.",
+          "characters": [
+            "sister"
+          ],
+          "props": [
+            {
+              "id": "field-snail",
+              "form": "Field snail"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "2",
+      "title": "The secret stew",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "2-p1",
+          "narration": "At home, the siblings secretly cook a small field snail in a simmering pot, hiding from their parents.",
+          "dialogue": [],
+          "shot": "Wide shot from a kitchen doorway: two figures crouch at a counter around a small steaming pot, keeping low, the room beyond dark and quiet.",
+          "characters": [
+            "brother",
+            "sister"
+          ],
+          "props": [
+            {
+              "id": "field-snail",
+              "form": "Field snail"
+            }
+          ]
+        },
+        {
+          "id": "2-p2",
+          "narration": "They ladle the stew into one bowl and share it, passing the spoon back and forth, listening for footsteps.",
+          "dialogue": [],
+          "shot": "Medium close-up: two figures sit close on the floor, a single bowl between them, a spoon passing hand to hand in low kitchen light.",
+          "characters": [
+            "brother",
+            "sister"
+          ],
+          "props": [
+            {
+              "id": "field-snail",
+              "form": "Field snail"
+            }
+          ]
+        },
+        {
+          "id": "2-p3",
+          "narration": "Halfway through, the stew turns in the bowl. A dark spiral opens at the center and pulls the broth down like a drain.",
+          "dialogue": [],
+          "shot": "Extreme close-up: the surface inside the bowl churns into a tight whirlpool, drawing inward and sinking out of sight.",
+          "characters": [],
+          "props": [
+            {
+              "id": "field-snail",
+              "form": "Field snail"
+            }
+          ]
+        },
+        {
+          "id": "2-p4",
+          "narration": "The bowl is empty. The two look at each other, frozen. Something is very wrong.",
+          "dialogue": [],
+          "shot": "Two-shot across the table: two figures stare at each other over an empty bowl, faces half in shadow.",
+          "characters": [
+            "brother",
+            "sister"
+          ],
+          "props": []
+        }
+      ]
+    },
+    {
+      "scene": "3",
+      "title": "It strikes",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "3-p1",
+          "narration": "She doubles over, stomach knotted with pain. Then her arms and legs begin to twitch.",
+          "dialogue": [],
+          "shot": "Medium close-up: one figure doubles over, clutching her stomach, arms and legs twitching in the dim kitchen.",
+          "characters": [
+            "sister"
+          ],
+          "props": []
+        },
+        {
+          "id": "3-p2",
+          "narration": "She straightens, eyes wide, lips stretching into a jagged, fanged grin. The thing inside her speaks.",
+          "dialogue": [
+            {
+              "speaker": "sister",
+              "line": "中计啦！",
+              "gloss": "Gotcha!"
+            }
+          ],
+          "shot": "Close-up: the same figure straightens with wide eyes and a jagged grin; another figure steps back, half out of frame.",
+          "characters": [
+            "sister",
+            "brother"
+          ],
+          "props": []
+        },
+        {
+          "id": "3-p3",
+          "narration": "He backs away as a small antennaed shape appears beside her, watching. Its motive stays hidden.",
+          "dialogue": [],
+          "shot": "Low-angle medium shot: a small shape appears beside the grinning figure, watching; the backing figure remains at the edge of frame, the kitchen shadowed.",
+          "characters": [
+            "sister",
+            "brother"
+          ],
+          "props": [
+            {
+              "id": "field-snail",
+              "form": "Snail creature"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "4",
+      "title": "Lure it out",
+      "layer": "reality",
+      "panels": [
+        {
+          "id": "4-p1",
+          "narration": "They gather around the kitchen table, trembling hands setting a trap. The parents hold the line while the siblings call the thing toward the bait.",
+          "dialogue": [],
+          "shot": "Wide shot: figures arrange a ring on the tabletop in a dark kitchen, keeping their distance.",
+          "characters": [
+            "brother",
+            "sister",
+            "parents"
+          ],
+          "props": []
+        },
+        {
+          "id": "4-p2",
+          "narration": "The pale thing slides out of her and onto the table, twisting toward the trap. The brother points, voice cracking.",
+          "dialogue": [
+            {
+              "speaker": "brother",
+              "line": "封住！",
+              "gloss": "Seal it in!"
+            }
+          ],
+          "shot": "Close-up: a small pale shape slides onto the tabletop as hands close around a container; other figures lean in from the kitchen shadows.",
+          "characters": [
+            "brother",
+            "sister",
+            "parents"
+          ],
+          "props": [
+            {
+              "id": "field-snail",
+              "form": "Snail creature"
+            }
+          ]
+        },
+        {
+          "id": "4-p3",
+          "narration": "The lid clicks shut. The family backs away, shaken but together. The lesson settles in the dark: never grab a freebie you know nothing about.",
+          "dialogue": [
+            {
+              "speaker": "sister",
+              "line": "别再祸害人间！",
+              "gloss": "Never harm anyone again!"
+            }
+          ],
+          "shot": "Close-up: a lid is pressed down and twisted shut; behind it, figures stand close, breathing hard in the dim kitchen.",
+          "characters": [
+            "brother",
+            "sister",
+            "parents"
+          ],
+          "props": [
+            {
+              "id": "field-snail",
+              "form": "Snail creature"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

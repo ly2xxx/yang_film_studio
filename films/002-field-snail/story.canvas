@@ -1,0 +1,210 @@
+{
+ "nodes": [
+  {
+   "id": "title",
+   "type": "text",
+   "x": 0,
+   "y": -420,
+   "width": 1000,
+   "height": 300,
+   "text": "# The Field Snail · story board\n\nA family day out turns to horror when a brother and sister secretly cook a field snail they found, and the whole family must pull together to lure the thing back out.\n\nStyle: ink thriller. Theme: don't grab a freebie you know nothing about.\nBoard written by hand from the notebook spread; unsure words are marked `[guess: …]` in each scene card."
+  },
+  {
+   "id": "source",
+   "type": "file",
+   "file": "films/002-field-snail/sources/notebook-spread.jpg",
+   "x": 1080,
+   "y": -520,
+   "width": 560,
+   "height": 420
+  },
+  {
+   "id": "g-s1",
+   "type": "group",
+   "label": "Scene 1 · A day out in the fields (reality)",
+   "x": 0,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sk-s1",
+   "type": "file",
+   "file": "films/002-field-snail/sketches/s1-field-trip.jpg",
+   "x": 20,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "sc-s1",
+   "type": "file",
+   "file": "films/002-field-snail/scenes/s1-field-trip.md",
+   "x": 20,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "g-s2",
+   "type": "group",
+   "label": "Scene 2 · The secret stew (reality)",
+   "x": 520,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sk-s2",
+   "type": "file",
+   "file": "films/002-field-snail/sketches/s2-secret-stew.jpg",
+   "x": 540,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "sc-s2",
+   "type": "file",
+   "file": "films/002-field-snail/scenes/s2-secret-stew.md",
+   "x": 540,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "g-s3",
+   "type": "group",
+   "label": "Scene 3 · It strikes (reality)",
+   "x": 1040,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sk-s3",
+   "type": "file",
+   "file": "films/002-field-snail/sketches/s3-it-strikes.jpg",
+   "x": 1060,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "sc-s3",
+   "type": "file",
+   "file": "films/002-field-snail/scenes/s3-it-strikes.md",
+   "x": 1060,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "g-s4",
+   "type": "group",
+   "label": "Scene 4 · Lure it out (reality)",
+   "x": 1560,
+   "y": 0,
+   "width": 440,
+   "height": 760
+  },
+  {
+   "id": "sk-s4",
+   "type": "file",
+   "file": "films/002-field-snail/sketches/s4-lure-it-out.jpg",
+   "x": 1580,
+   "y": 40,
+   "width": 400,
+   "height": 220
+  },
+  {
+   "id": "sc-s4",
+   "type": "file",
+   "file": "films/002-field-snail/scenes/s4-lure-it-out.md",
+   "x": 1580,
+   "y": 300,
+   "width": 400,
+   "height": 440
+  },
+  {
+   "id": "card-sister",
+   "type": "file",
+   "file": "cards/characters/sister.md",
+   "x": 100,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-brother",
+   "type": "file",
+   "file": "cards/characters/brother.md",
+   "x": 860,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-parents",
+   "type": "file",
+   "file": "cards/characters/parents.md",
+   "x": 1620,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-snail",
+   "type": "file",
+   "file": "cards/props/field-snail.md",
+   "x": 2380,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-style",
+   "type": "file",
+   "file": "cards/styles/ink-thriller.md",
+   "x": 3140,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  },
+  {
+   "id": "card-ip",
+   "type": "file",
+   "file": "cards/rules/ip-blocklist.md",
+   "x": 3900,
+   "y": 1000,
+   "width": 520,
+   "height": 420
+  }
+ ],
+ "edges": [
+  {
+   "id": "flow-s1-s2",
+   "fromNode": "g-s1",
+   "fromSide": "right",
+   "toNode": "g-s2",
+   "toSide": "left",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "flow-s2-s3",
+   "fromNode": "g-s2",
+   "fromSide": "right",
+   "toNode": "g-s3",
+   "toSide": "left",
+   "toEnd": "arrow"
+  },
+  {
+   "id": "flow-s3-s4",
+   "fromNode": "g-s3",
+   "fromSide": "right",
+   "toNode": "g-s4",
+   "toSide": "left",
+   "toEnd": "arrow"
+  }
+ ]
+}
