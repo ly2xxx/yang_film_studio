@@ -4,7 +4,7 @@
   "logline": "Dad goes back to his old company; nobody at home listens; on the commute he daydreams a longboard ride into the office, chased by security, until the lift opens on reality.",
   "pages": [
     {
-      "page": 2,
+      "page": 3,
       "panel": "1-p1",
       "scene": "1",
       "layer": "reality",
@@ -28,7 +28,7 @@
       }
     },
     {
-      "page": 3,
+      "page": 4,
       "panel": "1-p2",
       "scene": "1",
       "layer": "reality",
@@ -46,7 +46,7 @@
       }
     },
     {
-      "page": 4,
+      "page": 5,
       "panel": "1-p3",
       "scene": "1",
       "layer": "reality",
@@ -64,7 +64,7 @@
       }
     },
     {
-      "page": 5,
+      "page": 6,
       "panel": "2A-p1",
       "scene": "2A",
       "layer": "reality",
@@ -82,7 +82,7 @@
       }
     },
     {
-      "page": 6,
+      "page": 7,
       "panel": "2A-p2",
       "scene": "2A",
       "layer": "reality",
@@ -100,7 +100,7 @@
       }
     },
     {
-      "page": 7,
+      "page": 8,
       "panel": "2B-p1",
       "scene": "2B",
       "layer": "daydream",
@@ -118,7 +118,7 @@
       }
     },
     {
-      "page": 8,
+      "page": 9,
       "panel": "2B-p2",
       "scene": "2B",
       "layer": "daydream",
@@ -136,7 +136,7 @@
       }
     },
     {
-      "page": 9,
+      "page": 10,
       "panel": "3-p1",
       "scene": "3",
       "layer": "daydream",
@@ -154,13 +154,13 @@
       }
     },
     {
-      "page": 10,
+      "page": 11,
       "panel": "3-p2",
       "scene": "3",
       "layer": "daydream",
       "picture": "films/001-walter-dad/book/pictures/3-p2.jpg",
       "illustration": "films/001-walter-dad/book/illustrations/3-p2.svg",
-      "narration": "He bursts through the doors mid-ride, the bag front and centre like an advert for it.",
+      "narration": "He bursts through the doors mid-ride, the bag front and centre like an advert.",
       "dialogue": [],
       "shot": "Medium tracking shot through glass doors into a marble lobby; centered composition, motion streaks, straight-line entry.",
       "check": {
@@ -172,7 +172,7 @@
       }
     },
     {
-      "page": 11,
+      "page": 12,
       "panel": "3-p3",
       "scene": "3",
       "layer": "daydream",
@@ -190,7 +190,7 @@
       }
     },
     {
-      "page": 12,
+      "page": 13,
       "panel": "3-p4",
       "scene": "3",
       "layer": "daydream",
@@ -208,7 +208,7 @@
       }
     },
     {
-      "page": 13,
+      "page": 14,
       "panel": "4-p1",
       "scene": "4",
       "layer": "reality",
@@ -226,7 +226,7 @@
       }
     },
     {
-      "page": 14,
+      "page": 15,
       "panel": "4-p2",
       "scene": "4",
       "layer": "reality",
@@ -255,7 +255,7 @@
       }
     },
     {
-      "page": 15,
+      "page": 16,
       "panel": "outro-p1",
       "scene": "outro",
       "layer": "title-card",
@@ -274,5 +274,15 @@
     }
   ],
   "backend": "sketch",
+  "cast": [
+    {
+      "card": "dad-v2",
+      "kit": "cards/kit/dad-v2.svg"
+    },
+    {
+      "card": "bag-chevron",
+      "kit": "cards/kit/bag-chevron.svg"
+    }
+  ],
   "pdf": "001-walter-dad.pdf"
 }
