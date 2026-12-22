@@ -1,0 +1,14 @@
+# Build log
+
+## Phase 1: Number reader
+
+Status: built. Files: `shows/sports-daily/tools/write.py`, `shows/sports-daily/tests/test_flow.py`.
+
+`write.numbers` now reads whole amounts in figures, English words and Chinese numerals, and keeps decimals as one number. Every row of the old number tests keeps its result.
+
+- `python -m pytest shows/sports-daily/tests/test_flow.py -v`: 109 passed.
+- Old and new reading compared on every line of the committed episodes: the only differences are decimals (49.1 instead of 49 and 1) and numbers that were wrongly joined across a full stop ("forty. ONE more!" was 41).
+
+Deviations:
+- The plan's word recipe adds words up, so "nineteen thirty-six" would be 55, and it has no ordinals. Both are rows of the existing tests, so the existing word reader was extended instead of replaced.
+- "two point five" and 两点五 are read as 2.5. Before, 2.5 and "two point five" both gave 2 and 5; now that 2.5 is one number, a true line in words would have been rejected.

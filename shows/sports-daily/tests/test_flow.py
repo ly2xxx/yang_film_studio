@@ -107,7 +107,12 @@ def test_slug_cuts_at_a_word():
 
 @pytest.mark.parametrize("text, expected", [
     ("Nineteen thirty-six!", {1936}), ("thirteen titles", {13}), ("four of the 34", {4, 34}),
-    ("twenty-first", {21}), ("3-2 after 7 minutes", {2, 3, 7}), ("the fifth defeat", {5})])
+    ("twenty-first", {21}), ("3-2 after 7 minutes", {2, 3, 7}), ("the fifth defeat", {5}),
+    ("Two million fans", {2000000}), ("2.5 million", {2500000}), ("£50m", {50000000}), ("50m", {50000000}), ("a hundred goals", {100}),
+    ("two hundred thousand", {200000}), ("3亿", {300000000}), ("三亿五千万", {350000000}), ("2.3 goals", {2.3}), ("hundreds of fans", set()),
+    ("50k and £2bn", {50000, 2000000000}), ("1,204 runs", {1204}), ("a hundred and eighty", {180}), ("two hundred, three times", {200, 3}),
+    ("two thousand and twenty-six", {2026}), ("nineteen point four overs", {19.4}), ("two point five million", {2500000}),
+    ("场均两点五个", {2.5}), ("八点四十开球", {8, 40}), ("one hundred fans and three dogs", {100, 3})])
 def test_numbers(text, expected):
     assert write.numbers(text) == expected
 
@@ -531,3 +536,11 @@ def test_the_episode_job_has_time_limits():
 def test_the_workflow_concurrency_gives_each_pick_its_own_group():
     assert ("concurrency:\n  group: bounce-back-${{ (github.event_name == 'issue_comment' || inputs.issue) && github.run_id || 'topics' }}\n"
             "  cancel-in-progress: false") in workflow()
+
+
+# --- checks that catch what the model invents ---
+
+@pytest.mark.parametrize("text", ["Two million fans", "2.5 million", "£50m", "50m", "a hundred goals", "two hundred thousand", "3亿", "三亿五千万"])
+def test_whole_amounts_are_ints(text):
+    assert [type(n) for n in write.numbers(text)] == [int]
+    assert [type(n) for n in write.numbers("2.3 goals")] == [float]
