@@ -184,8 +184,8 @@ class Show:
         self.audio, self.mouth = None, None
         self.seats = audience_seats()
         self.segments = []
-        for segment in script["segments"]:
-            rows = [r for r in self.rows if r["segment"] == segment["name"]]
+        for index, segment in enumerate(script["segments"]):
+            rows = [r for r in self.rows if r["index"] == index]
             card = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             book.screen(card, segment.get("graphic", {}))
             hook = Image.new("RGBA", (W, H), (0, 0, 0, 0))

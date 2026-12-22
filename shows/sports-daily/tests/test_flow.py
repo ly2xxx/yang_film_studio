@@ -793,3 +793,64 @@ def test_find_checks_done_stories_with_its_day(tmp_path, monkeypatch, marked, su
 def test_readme_says_news_is_left_out_for_seven_days():
     text = (TOOLS.parent / "README.md").read_text(encoding="utf-8").lower()
     assert all(word in text for word in (":team:", ":athlete:", ":news:", "seven days", "undated", "match"))
+
+
+# --- cards and pages that hold their text ---
+
+@pytest.fixture
+def vera(monkeypatch):
+    """The drawing tools with the fonts inside reportlab, which every machine that runs these tests has."""
+    import animate
+    import book
+    import reportlab
+    fonts = Path(reportlab.__file__).parent / "fonts"
+    latin = tuple(str(fonts / name) for name in ("Vera.ttf", "VeraBd.ttf", "VeraIt.ttf"))
+    for name, value in (("LATIN_FONTS", latin), ("CJK_FONT", latin[0]), ("FONT", latin[0]), ("FONT_BOLD", latin[1]), ("FONT_ITALIC", latin[2]), ("LANG", "en")):
+        monkeypatch.setattr(book, name, value)
+    animate.font.cache_clear()
+    yield book
+    animate.font.cache_clear()
+
+
+@pytest.fixture
+def pdf_pages(vera, monkeypatch, tmp_path):
+    """Builds a book and gives its pages, each a list of (height from the bottom, text)."""
+    from PIL import Image
+    pages = [[]]
+    for name in ("drawString", "drawRightString"):
+        def draw(self, x, y, text, *args, real=getattr(vera.canvas.Canvas, name), **more):
+            pages[-1].append((y, text))
+            return real(self, x, y, text, *args, **more)
+        monkeypatch.setattr(vera.canvas.Canvas, name, draw)
+    monkeypatch.setattr(vera.canvas.Canvas, "showPage", lambda self, real=vera.canvas.Canvas.showPage: (pages.append([]), real(self))[1])
+    picture = tmp_path / "p.png"
+    Image.new("RGB", (1280, 720), "white").save(picture)
+
+    def build(script, facts=None):
+        vera.build_pdf(tmp_path, script, facts, [picture] * len(script["segments"]), picture)
+        return [page for page in pages if page]
+    return build
+
+
+def two_segments_with_one_name():
+    script = facts_and_script()[1]
+    first = script["segments"][0]
+    script["segments"] = [{**first, "name": "Same", "lines": [{**first["lines"][0], "text": text}]} for text in ("Alpha unique line.", "Beta unique line.")]
+    return script
+
+
+def test_duplicate_segment_names_get_distinct_timeline_and_card_starts(vera):
+    import animate
+    script = two_segments_with_one_name()
+    rows = vera.timeline(script)
+    assert [r["index"] for r in rows] == [0, 1] and rows[0]["start"] < rows[1]["start"]
+    show = animate.Show(script)
+    assert [s["start"] for s in show.segments] == [r["start"] for r in show.rows] and len(set(s["start"] for s in show.segments)) == 2
+
+
+def test_duplicate_segment_names_keep_markdown_and_pdf_pages_apart(vera, pdf_pages):
+    script = two_segments_with_one_name()
+    text = vera.markdown(script, None)
+    assert text.count("Alpha unique line.") == text.count("Beta unique line.") == 1
+    pages = [" ".join(text for _, text in page) for page in pdf_pages(script)]
+    assert [("Alpha" in page, "Beta" in page) for page in pages if "unique" in page] == [(True, False), (False, True)]

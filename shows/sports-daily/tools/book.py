@@ -237,9 +237,9 @@ def apply_timing(folder: Path, script: dict) -> dict | None:
 
 def timeline(script: dict) -> list[dict]:
     out, t = [], 0.0
-    for segment in script["segments"]:
+    for index, segment in enumerate(script["segments"]):   # rows are found by index: two segments may share a name
         for line in segment["lines"]:
-            out.append({"segment": segment["name"], "line": line, "start": round(t, 1), "seconds": line_seconds(line)})
+            out.append({"index": index, "segment": segment["name"], "line": line, "start": round(t, 1), "seconds": line_seconds(line)})
             t += out[-1]["seconds"]
         t += 0.4
     return out
@@ -380,8 +380,8 @@ def markdown(script: dict, facts: dict | None) -> str:
            script.get("logline", ""), ""]
     if script.get("facts_note"):
         out += [f"*{script['facts_note']}*", ""]
-    for segment in script["segments"]:
-        seg = [r for r in rows if r["segment"] == segment["name"]]
+    for index, segment in enumerate(script["segments"]):
+        seg = [r for r in rows if r["index"] == index]
         out += [f"## {segment['name']} ({clock(seg[0]['start'])})", ""]
         if segment.get("hook"):
             out += [f"**{T('hook')}:** {segment['hook']}", ""]
@@ -505,7 +505,7 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
 
     # segment pages
     for i, (segment, picture) in enumerate(zip(script["segments"], pictures), 1):
-        seg = [r for r in rows if r["segment"] == segment["name"]]
+        seg = [r for r in rows if r["index"] == i - 1]
         y = pdf.h - 22 * mm
         c.setFont("Sans-Bold", 16)
         c.setFillColorRGB(0, 0, 0)
