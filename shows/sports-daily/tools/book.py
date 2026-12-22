@@ -188,6 +188,10 @@ def wrap_with(measure, text: str, width: float) -> list[str]:
 
 # ---------------------------------------------------------------- timing
 
+# The sounds sfx.cue can make: a beat needs one of these words, or the room stays silent.
+BEAT_WORDS: tuple[str, ...] = ("rimshot", "air horn", "trombone", "groan", "gasp", "shout", "cheer", "applause", "roar", "laugh")
+
+
 def beat_seconds(beat: str) -> float:
     """How long the room reacts before the next line."""
     b = beat.lower()

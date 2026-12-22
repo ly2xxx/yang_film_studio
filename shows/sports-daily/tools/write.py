@@ -208,6 +208,8 @@ def clean(answer) -> dict:
                         line.pop(key, None)
                     else:
                         line[key] = str(line[key])
+                if "beat" in line:
+                    line["beat"] = line["beat"].lower()   # the sounds and the audience's laughs are looked up in lower case
     answer["title"], answer["logline"] = _text(answer.get("title")).strip(), _text(answer.get("logline")).strip()
     if isinstance(answer.get("end_card"), list):
         answer["end_card"] = [_text(item) for item in answer["end_card"]]
@@ -316,6 +318,10 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
         extra = sorted(n for n in numbers(text) - known if n not in FREE)
         if extra:
             problems.append(f"{where}: {', '.join(map(str, extra))} not in the facts ({text[:90]!r})")
+    for i, seg in enumerate(segments, 1):
+        for j, line in enumerate(seg["lines"], 1):
+            if "beat" in line and not any(word in _text(line["beat"]).lower() for word in book.BEAT_WORDS):
+                problems.append(f"segment {i} line {j} beat must be one of {', '.join(book.BEAT_WORDS)}")
     lower = source.lower()
     names = set()
     for _, text in script_text(script):
