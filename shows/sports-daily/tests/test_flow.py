@@ -4,6 +4,7 @@
 """
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -1128,3 +1129,27 @@ def test_topics_markdown_has_no_placeholderless_f_string():
     specs = {id(node.format_spec) for node in ast.walk(tree) if isinstance(node, ast.FormattedValue)}   # the "02d" in {n:02d} is one too
     assert not [node.lineno for node in ast.walk(tree) if isinstance(node, ast.JoinedStr) and id(node) not in specs
                 and not any(isinstance(part, ast.FormattedValue) for part in node.values)]
+
+
+@pytest.mark.parametrize("name, count", [("bounce-back.yml", 6), ("lint.yml", 2)])
+def test_every_action_in_bounce_back_and_lint_is_an_approved_pinned_commit(name, count):
+    approved = {"actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0", "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0",
+                "actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0", "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2"}
+    used = [line.split("uses:")[1].strip() for line in (ROOT / ".github/workflows" / name).read_text(encoding="utf-8").splitlines() if "uses:" in line]
+    assert len(used) == count and set(used) <= approved
+    assert all(re.fullmatch(r"actions/[a-z-]+@[0-9a-f]{40} # v[0-9.]+", ref) for ref in used)
+
+
+def test_lint_workflow_has_pull_request_push_main_and_read_only_contents():
+    text = (ROOT / ".github/workflows/lint.yml").read_text(encoding="utf-8")
+    assert "on:\n  pull_request:\n  push:\n    branches: [main]\n" in text and "permissions:\n  contents: read\n" in text
+    assert "write" not in text and "secrets." not in text
+
+
+def test_lint_workflow_runs_ruff_and_sha_verified_actionlint():
+    text = (ROOT / ".github/workflows/lint.yml").read_text(encoding="utf-8")
+    steps = ["pip install ruff==0.17.8", "ruff check shows",
+             "https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz",
+             "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  actionlint.tar.gz\" | sha256sum -c -", "./actionlint -shellcheck= -pyflakes="]
+    places = [text.find(step) for step in steps]
+    assert -1 not in places and places == sorted(places)   # the hash is checked before it runs
