@@ -38,3 +38,17 @@ Deviations:
 - The longest text the limits allow was drawn on every kind of card, and three more cuts showed. They are fixed here, because the piece's goal is that nothing is cut off: five large list items ran onto the card's border (the rows now close up); a 46-letter item in capitals was too wide at the smallest size (it may now go down to 14); a 75-letter label in capitals lost its fourth line (it now shrinks to three).
 - The Man United set has no list card, so the tests write their own.
 - The limits are in `write.CARD_LIMITS`.
+
+## Phase 4: PDF segment pages break before the footer
+
+Status: built. Files: `shows/sports-daily/tools/book.py`, `shows/sports-daily/tests/test_flow.py`.
+
+Before each line of the script, `build_pdf` works out how far down it goes, with its direction and its sound. If that passes 16 mm from the bottom, it writes the footer and goes on under the segment's heading on a new page.
+
+- `python -m pytest shows/sports-daily/tests/test_flow.py -v`: 233 passed.
+- `verify --full`: the whole suite and all four phases passed.
+- Both Man United books were built again: 12 and 13 pages as before, the same `script.md`, and `write.py check` finds 0 problems.
+
+Deviations:
+- The heading and the height are the functions `segment_heading` and `line_height`, not closures. Text is measured with `pdfmetrics.stringWidth`, as `Pdf.para` does, with its 1.38 leading.
+- The test also checks that every page of a segment has the heading and the footer, and that no word is lost at a break.
