@@ -17,8 +17,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import book, episode, feeds, topics
-from . import write as writer
+from . import feeds, topics   # what needs Pillow, NumPy and the others is imported by the command that uses it
 
 
 def _find(out_dir: Path) -> int:
@@ -78,8 +77,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         if args.command == "book":
+            from . import book
             print(book.make(args.folder))
             return 0
+        if args.command in ("film", "report"):
+            from . import episode
         if args.command == "film":
             episode.film(args.folder)
             return 0
@@ -87,10 +89,12 @@ def main(argv: list[str] | None = None) -> int:
             episode.report(args.made, args.out_dir)
             return 0
         if args.command == "write":
+            from . import write as writer
             return writer.run(args.pick, args.root, args.made)
         return _find(args.out_dir) if args.command == "find" else _pick(args.body_file, args.pick, args.comment, args.out)
-    except ValueError as error:
-        print(f"error: {error}", file=sys.stderr)
+    except (OSError, ValueError) as error:   # a file that is missing, damaged or can't be written
+        filename = getattr(error, "filename", None)
+        print(f"error: {filename}: {error.strerror}" if filename else f"error: {error}", file=sys.stderr)
         return 2
 
 

@@ -11,6 +11,7 @@ import sys
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 
@@ -22,13 +23,15 @@ SECTION_DROP = {"culture", "health", "cars"}
 CLOSING = {"read full article", "comments"}   # the last lines of every Ars Technica excerpt
 ENCODED = "{http://purl.org/rss/1.0/modules/content/}encoded"
 # A comedy show leaves these alone: party politics, crime, deaths, war and minors. Whole words, so "deadline" stays.
+KILLS = (r"kills(?=(?:[^\w\n]+\w+){0,2}?[^\w\n]+(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\w+teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|dozens?|hundreds?|thousands?|millions?"
+         r"|people|persons?|m[ae]n|wom[ae]n|workers?|drivers?|passengers?|users?)\b)")   # "kills two", never "kills battery life"
 UNSAFE_TERMS = (
     "election", "elections", "electoral", "ballot", "ballots", "senate", "senator", "senators", "congress", "parliament", "prime minister",
     "democrat", "democrats", "republican", "republicans", "politician", "politicians", "trump", "white house",
     "presidential", "us president", "u.s. president", "president of the united states", "lawmaker", "lawmakers", "supreme court", "on trial",
     "crime", "crimes", "criminal", "criminals", "arrest", "arrested", "arrests", "police", "prison", "jailed", "jail", "indicted", "indictment",
     "rape", "abuse", "abused", "assault", "assaulted", "trafficking", "shooting", "shootings", "gunman",
-    "death", "deaths", "died", "dies", "dying", "killed", "kills", "fatal", "fatality", "fatalities", "murder", "murdered", "murders",
+    "death", "deaths", "died", "dies", "dying", "killed", KILLS, "fatal", "fatality", "fatalities", "murder", "murdered", "murders",
     "suicide", "suicides", "war", "wars", "warfare", "invasion", "invaded", "missile", "missiles", "bomb", "bombs", "bombing", "bombings",
     "airstrike", "airstrikes", "child", "children", "kids", "a minor(?! [a-z])", "minors", "underage", "teen", "teens", "teenager", "teenagers")
 UNSAFE = re.compile(r"\b(?:" + "|".join(term.replace(".", r"\.") for term in UNSAFE_TERMS) + r")\b", re.IGNORECASE)
@@ -85,33 +88,33 @@ def _item(key: str, source: str, section: str, title: str, when: dt.datetime, ur
             "text": text, "points": points, "comments": comments}
 
 
-def _rss(data: bytes) -> list[tuple[ET.Element, str, str, str, dt.datetime]]:
-    """Each complete item: its element, section, title, link and time. One without a title, a link or a readable time is left out."""
+def _rss(data: bytes, source: str, details: Callable[[ET.Element, str], tuple[str, list[str]]]) -> list[dict]:
+    """The feed's items; `details` gives an item's key and text. One without a title, a link or a readable time, or an odd one, is left out alone."""
     out = []
     for element in ET.fromstring(data).iter("item"):
         title, link = (element.findtext("title") or "").strip(), (element.findtext("link") or "").strip()
+        if not title or not link:
+            continue
         try:
             when = parsedate_to_datetime(element.findtext("pubDate") or "")
-        except ValueError:
-            continue
-        if title and link:
-            out.append((element, (element.findtext("category") or "").strip(), title, link, when))
+            key, text = details(element, link)
+            out.append(_item(key, source, (element.findtext("category") or "").strip(), title, when, link, text))
+        except Exception as error:
+            print(f"warning: left out one {source} item ({type(error).__name__}: {error})", file=sys.stderr)
     return out
 
 
 def _ars(data: bytes) -> list[dict]:
-    return [_item(f"ars:{_last_part(link)}", "Ars Technica", section, title, when, link,
-                  _paragraphs(element.findtext(ENCODED) or element.findtext("description") or ""))
-            for element, section, title, link, when in _rss(data)]
+    return _rss(data, "Ars Technica", lambda element, link: (
+        f"ars:{_last_part(link)}", _paragraphs(element.findtext(ENCODED) or element.findtext("description") or "")))
 
 
 def _techcrunch(data: bytes) -> list[dict]:
-    out = []
-    for element, section, title, link, when in _rss(data):
+    def details(element: ET.Element, link: str) -> tuple[str, list[str]]:
         number = urllib.parse.parse_qs(urllib.parse.urlsplit(element.findtext("guid") or "").query).get("p", [_last_part(link)])[0]
         text = " ".join(_paragraphs(element.findtext("description") or ""))
-        out.append(_item(f"tc:{number}", "TechCrunch", section, title, when, link, [text] if text else []))
-    return out
+        return f"tc:{number}", [text] if text else []
+    return _rss(data, "TechCrunch", details)
 
 
 def _hacker_news(data: bytes) -> list[dict]:
