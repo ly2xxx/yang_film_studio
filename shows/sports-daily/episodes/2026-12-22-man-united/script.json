@@ -1,0 +1,96 @@
+{
+  "show": "Bounce Back",
+  "host": "Max",
+  "style": "stand-up",
+  "episode": "2026-12-22-man-united",
+  "title": "Bottom at Christmas",
+  "logline": "One story, one set: Manchester United are bottom of the Premier League at Christmas for the first time since 1936, and Max, a comic who has never finished a jog, has thoughts.",
+  "facts_note": "Facts: ESPN's match report, table and results for Arsenal 3, Manchester United 2 (Premier League, 20 December 2026); see the fact sheet.",
+  "end_card": ["Will Man United go down?", "Comment: YES or NO", "New show every day"],
+  "segments": [
+    {
+      "name": "Bottom",
+      "hook": "MAN UNITED: BOTTOM AT CHRISTMAS",
+      "graphic": {"type": "stat", "big": "20th", "label": "of 20 · the Premier League table at Christmas"},
+      "games": ["401879204"],
+      "lines": [
+        {"direction": "Max walks on into the spotlight.", "text": "Thank you! Sit down, sit down. Tonight, one story. Manchester United. Thirteen Premier League titles. The most famous club on the planet.", "mood": "happy"},
+        {"text": "And this Christmas, they are bottom of the table. Twentieth out of twenty. You cannot go lower. There is no twenty-first. I checked.", "mood": "deadpan", "beat": "audience laughs"}
+      ]
+    },
+    {
+      "name": "1936",
+      "hook": "LAST TIME THIS HAPPENED: 1936",
+      "graphic": {"type": "stat", "big": "1936", "label": "the last time United were bottom of the top division on Christmas Day"},
+      "games": [],
+      "lines": [
+        {"text": "The last time United were bottom of the top division on Christmas Day… was nineteen thirty-six.", "mood": "shock", "beat": "crowd gasps"},
+        {"text": "Nineteen thirty-six! Back then, kids got an orange for Christmas. This year, United fans got a lump of coal… and a league table.", "mood": "excited", "beat": "audience laughs"}
+      ]
+    },
+    {
+      "name": "Two wins",
+      "hook": "2 WINS. 16 GAMES.",
+      "graphic": {"type": "stat", "big": "2", "label": "wins in 16 league games · 5 draws, 9 defeats · 11 points"},
+      "games": [],
+      "lines": [
+        {"text": "Sixteen games this season. Two wins. Two!", "mood": "shock"},
+        {"direction": "Act-out: feeding coins into a vending machine, nothing comes out.", "text": "I've had more wins against the vending machine at work. And the vending machine also takes your money and gives you nothing back. So… same as a season ticket.", "mood": "deadpan", "beat": "big laugh"},
+        {"text": "Their last five games? Three points. That's not a run of form. That's a cry for help.", "mood": "excited", "beat": "audience laughs"}
+      ]
+    },
+    {
+      "name": "Seven minutes",
+      "hook": "LOSING AFTER 7 MINUTES",
+      "graphic": {"type": "score", "away": {"name": "Man United", "score": 2}, "home": {"name": "Arsenal", "score": 3}, "note": "Tzolis 7' · Hincapié · Havertz · Fernandes 2"},
+      "games": ["401879204"],
+      "lines": [
+        {"text": "Sunday, they went to Arsenal, and Arsenal scored after seven minutes. Seven! I take longer than that to find the remote.", "mood": "excited", "beat": "audience laughs"},
+        {"text": "Two-nil. Three-one. Then Bruno Fernandes scored twice, United were the better team in the second half, and Diogo Dalot hit the post.", "mood": "happy"},
+        {"direction": "Mimes the ball pinging off the post.", "text": "The post! That's football's way of saying, 'Lovely effort. Now go home.'", "mood": "deadpan", "beat": "rimshot"}
+      ]
+    },
+    {
+      "name": "Who was watching",
+      "hook": "GUESS WHO WAS WATCHING",
+      "graphic": {"type": "title", "title": "IN THE STANDS", "subtitle": "Sir Jim Ratcliffe · Arsène Wenger"},
+      "games": [],
+      "lines": [
+        {"text": "And who was in the stands? United's co-owner, Sir Jim Ratcliffe. And Arsène Wenger, the old Arsenal manager.", "mood": "happy"},
+        {"text": "Wenger spent years fighting United for the title, and now he gets to sit back and watch… this. That's not a match ticket. That's a Christmas present.", "mood": "excited", "beat": "big laugh"}
+      ]
+    },
+    {
+      "name": "The odds",
+      "hook": "ONLY 4 OF 34 SURVIVED",
+      "graphic": {"type": "stat", "big": "4 of 34", "label": "teams bottom of the Premier League on Christmas Day that stayed up"},
+      "games": [],
+      "lines": [
+        {"direction": "Slows right down.", "text": "Now, the scary bit. Thirty-four teams have been bottom of the Premier League on Christmas Day. Only four stayed up.", "mood": "deadpan", "beat": "crowd gasps"},
+        {"text": "Four out of thirty-four! Those are worse odds than my Christmas jumper getting a compliment.", "mood": "excited", "beat": "audience laughs"},
+        {"text": "And the gap to safety? Two points. They can see safety from where they are. They just can't get there. Like me and the gym.", "mood": "happy", "beat": "big laugh"}
+      ]
+    },
+    {
+      "name": "The manager",
+      "hook": "8 GAMES. 5 DEFEATS.",
+      "graphic": {"type": "stat", "big": "5", "label": "defeats in Mauricio Pochettino's 8 games in charge"},
+      "games": [],
+      "lines": [
+        {"text": "The manager, Mauricio Pochettino, has been in charge for eight games. He's lost five.", "mood": "shock"},
+        {"text": "He's been in the job less time than the leftovers in my fridge. And honestly? The leftovers look more confident.", "mood": "deadpan", "beat": "audience laughs"}
+      ]
+    },
+    {
+      "name": "Closer",
+      "hook": "WILL THEY GO DOWN?",
+      "graphic": {"type": "title", "title": "WILL THEY GO DOWN?", "subtitle": "Comment: YES or NO"},
+      "games": [],
+      "lines": [
+        {"direction": "Crowd work: spots someone in a United shirt in the front row.", "text": "Oh, sir. You're wearing the shirt. At Christmas. That's brave. Here, have a mince pie. Have two. You've got till May.", "mood": "happy", "beat": "audience laughs"},
+        {"text": "Thirteen titles say they'll stay up. History says thirty out of thirty-four go down. So, will United go down? Tell me in the comments.", "mood": "excited"},
+        {"direction": "Waves and walks off.", "text": "I'm Max, this was Bounce Back. Stay on the couch, and merry Christmas. Even to you, United fans!", "mood": "excited", "beat": "cheers and applause"}
+      ]
+    }
+  ]
+}

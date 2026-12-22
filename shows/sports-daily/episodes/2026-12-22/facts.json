@@ -1,0 +1,3338 @@
+{
+  "from": "2026-12-19",
+  "to": "2026-12-21",
+  "fetched": "2026-12-22T04:07Z",
+  "source": "https://site.api.espn.com/apis/site/v2/sports/<sport>/<league>/scoreboard?dates=<date>",
+  "leagues": [
+    "NFL",
+    "NBA",
+    "NHL",
+    "Premier League",
+    "LaLiga",
+    "College football"
+  ],
+  "rule": "Only games ESPN marks final are used; every number and claim in the script comes from this file.",
+  "games": [
+    {
+      "id": "401873125",
+      "league": "NFL",
+      "date": "2026-12-19",
+      "home": {
+        "name": "Philadelphia Eagles",
+        "short": "Eagles",
+        "score": "17",
+        "record": "4-10",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Seattle Seahawks",
+        "short": "Seahawks",
+        "score": "25",
+        "record": "9-5",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Seahawks bounce back from allowing big plays to beat the Eagles 25-17 and aid their playoff hopes",
+      "recap": "It was beyond halftime when Joe Milton connected with DeVonta Smith on a 77-yard touchdown pass, so it was too long to call it just a slow start for the Seattle Seahawks."
+    },
+    {
+      "id": "401873126",
+      "league": "NFL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Buffalo Bills",
+        "short": "Bills",
+        "score": "34",
+        "record": "12-2",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Chicago Bears",
+        "short": "Bears",
+        "score": "28",
+        "record": "11-3",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Josh Allen throws 4 TD passes and Bills clinch AFC East with 34-28 win over Chicago Bears",
+      "recap": "After reaching 100th regular-season victories with his 13th four-TD passing outing and clinching the Buffalo Bills their sixth division title in seven years, Josh Allen couldn’t be bothered with the..."
+    },
+    {
+      "id": "401910145",
+      "league": "NBA",
+      "date": "2026-12-19",
+      "home": {
+        "name": "Charlotte Hornets",
+        "short": "Hornets",
+        "score": "108",
+        "record": "9-18",
+        "leaders": {
+          "points": {
+            "player": "Coby White",
+            "value": "30"
+          },
+          "rebounds": {
+            "player": "Moussa Diabate",
+            "value": "9"
+          },
+          "assists": {
+            "player": "Coby White",
+            "value": "4"
+          },
+          "rating": {
+            "player": "Naz Reid",
+            "value": "28 PTS, 8 REB, 3 STL"
+          }
+        }
+      },
+      "away": {
+        "name": "Portland Trail Blazers",
+        "short": "Trail Blazers",
+        "score": "119",
+        "record": "17-11",
+        "leaders": {
+          "points": {
+            "player": "Ja Morant",
+            "value": "31"
+          },
+          "rebounds": {
+            "player": "Deni Avdija",
+            "value": "12"
+          },
+          "assists": {
+            "player": "Deni Avdija",
+            "value": "9"
+          },
+          "rating": {
+            "player": "Ja Morant",
+            "value": "31 PTS, 7 AST"
+          }
+        }
+      },
+      "status": "Final/OT",
+      "recap_title": "Toumani Camara's eight points in OT help Trail Blazers end Hornets' 4-game win streak, 119-108",
+      "recap": "Ja Morant scored a season-high 31 points, Toumani Camara scored eight of his 23 points in overtime and the Portland Trail Blazers overcame a 12-point second-half deficit and beat the Charlotte Hornets 119-108 on Saturday night."
+    },
+    {
+      "id": "401910146",
+      "league": "NBA",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Atlanta Hawks",
+        "short": "Hawks",
+        "score": "99",
+        "record": "17-10",
+        "leaders": {
+          "points": {
+            "player": "Nickeil Alexander-Walker",
+            "value": "24"
+          },
+          "rebounds": {
+            "player": "Dyson Daniels",
+            "value": "9"
+          },
+          "assists": {
+            "player": "Dyson Daniels",
+            "value": "7"
+          },
+          "rating": {
+            "player": "Nickeil Alexander-Walker",
+            "value": "24 PTS, 7 REB, 6 AST"
+          }
+        }
+      },
+      "away": {
+        "name": "Orlando Magic",
+        "short": "Magic",
+        "score": "91",
+        "record": "14-13",
+        "leaders": {
+          "points": {
+            "player": "Desmond Bane",
+            "value": "22"
+          },
+          "rebounds": {
+            "player": "Goga Bitadze",
+            "value": "12"
+          },
+          "assists": {
+            "player": "Nikola Vucevic",
+            "value": "6"
+          },
+          "rating": {
+            "player": "Desmond Bane",
+            "value": "22 PTS"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Alexander-Walker has 24 points as Hawks hold on for 99-91 win to end Magic's hot streak on road",
+      "recap": "Nickeil Alexander-Walker scored 24 points and the Atlanta Hawks held off Orlando's fourth-quarter comeback for a 99-91 win on Saturday night to snap the Magic's streak of six consecutive road wins."
+    },
+    {
+      "id": "401910147",
+      "league": "NBA",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Dallas Mavericks",
+        "short": "Mavericks",
+        "score": "128",
+        "record": "16-11",
+        "leaders": {
+          "points": {
+            "player": "Cooper Flagg",
+            "value": "48"
+          },
+          "rebounds": {
+            "player": "Morez Johnson Jr.",
+            "value": "9"
+          },
+          "assists": {
+            "player": "Cooper Flagg",
+            "value": "8"
+          },
+          "rating": {
+            "player": "Cooper Flagg",
+            "value": "48 PTS, 7 REB, 8 AST, 3 STL"
+          }
+        }
+      },
+      "away": {
+        "name": "Chicago Bulls",
+        "short": "Bulls",
+        "score": "107",
+        "record": "12-16",
+        "leaders": {
+          "points": {
+            "player": "Tre Jones",
+            "value": "23"
+          },
+          "rebounds": {
+            "player": "Patrick Williams",
+            "value": "6"
+          },
+          "assists": {
+            "player": "Josh Giddey",
+            "value": "6"
+          },
+          "rating": {
+            "player": "Tre Jones",
+            "value": "23 PTS"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Flagg scores season-high 48 in final game as a teen, leading the Mavericks over the Bulls 128-107",
+      "recap": "Cooper Flagg scored a season-high 48 points in his final game as a teenager, three short of his NBA high, as the Dallas Mavericks beat the Chicago Bulls 128-107 on Saturday night."
+    },
+    {
+      "id": "401910148",
+      "league": "NBA",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Denver Nuggets",
+        "short": "Nuggets",
+        "score": "106",
+        "record": "14-12",
+        "leaders": {
+          "points": {
+            "player": "Jamal Murray",
+            "value": "29"
+          },
+          "rebounds": {
+            "player": "Jamal Murray",
+            "value": "7"
+          },
+          "assists": {
+            "player": "Jamal Murray",
+            "value": "10"
+          },
+          "rating": {
+            "player": "Jamal Murray",
+            "value": "29 PTS, 7 REB, 10 AST, 3 STL"
+          }
+        }
+      },
+      "away": {
+        "name": "Los Angeles Lakers",
+        "short": "Lakers",
+        "score": "114",
+        "record": "22-6",
+        "leaders": {
+          "points": {
+            "player": "Austin Reaves",
+            "value": "27"
+          },
+          "rebounds": {
+            "player": "Walker Kessler",
+            "value": "13"
+          },
+          "assists": {
+            "player": "Austin Reaves",
+            "value": "8"
+          },
+          "rating": {
+            "player": "Quentin Grimes",
+            "value": "25 PTS, 7 AST"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Reaves scores 27, Lakers beat Nuggets without Doncic, 114-106",
+      "recap": "Austin Reaves scored 27 points, and the short-handed Los Angeles Lakers spoiled the debut of three Denver players with a 114-106 win over the Nuggets on Saturday night."
+    },
+    {
+      "id": "401892961",
+      "league": "NHL",
+      "date": "2026-12-19",
+      "home": {
+        "name": "New Jersey Devils",
+        "short": "Devils",
+        "score": "5",
+        "record": "27-9-0",
+        "leaders": {
+          "goals": {
+            "player": "Arseny Gritsyuk",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Arseny Gritsyuk",
+            "value": "2"
+          },
+          "points": {
+            "player": "Arseny Gritsyuk",
+            "value": "3"
+          }
+        }
+      },
+      "away": {
+        "name": "Boston Bruins",
+        "short": "Bruins",
+        "score": "2",
+        "record": "19-15-1",
+        "leaders": {
+          "goals": {
+            "player": "Jonathan Aspirot",
+            "value": "1"
+          },
+          "assists": {
+            "player": "David Pastrnak",
+            "value": "1"
+          },
+          "points": {
+            "player": "Jonathan Aspirot",
+            "value": "1"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Devils surge past Bruins for 5-2 victory",
+      "recap": "Arseny Gritsyuk had one goal and two assists, and Luke Hughes had a goal and an assist, lifting the New Jersey Devils to a 5-2 win over the Boston Bruins on Saturday."
+    },
+    {
+      "id": "401892962",
+      "league": "NHL",
+      "date": "2026-12-19",
+      "home": {
+        "name": "Florida Panthers",
+        "short": "Panthers",
+        "score": "4",
+        "record": "21-10-5",
+        "leaders": {
+          "goals": {
+            "player": "Sam Reinhart",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Sam Reinhart",
+            "value": "1"
+          },
+          "points": {
+            "player": "Seth Jones",
+            "value": "2"
+          }
+        }
+      },
+      "away": {
+        "name": "Calgary Flames",
+        "short": "Flames",
+        "score": "1",
+        "record": "14-19-4",
+        "leaders": {
+          "goals": {
+            "player": "Matvei Gridin",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Jonathan Huberdeau",
+            "value": "1"
+          },
+          "points": {
+            "player": "Matvei Gridin",
+            "value": "1"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Jacob Markström stays red-hot, Matthew Tkachuk scores against former club, Panthers beat Flames 4-1",
+      "recap": "Matthew Tkachuk had a goal and an assist against his former team, Jacob Markström remained red-hot while making 30 saves, and the Florida Panthers beat the Calgary Flames 4-1 on Saturday."
+    },
+    {
+      "id": "401892963",
+      "league": "NHL",
+      "date": "2026-12-19",
+      "home": {
+        "name": "Edmonton Oilers",
+        "short": "Oilers",
+        "score": "3",
+        "record": "26-8-4",
+        "leaders": {
+          "goals": {
+            "player": "Connor McDavid",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Leon Draisaitl",
+            "value": "2"
+          },
+          "points": {
+            "player": "Connor McDavid",
+            "value": "2"
+          }
+        }
+      },
+      "away": {
+        "name": "Utah Mammoth",
+        "short": "Mammoth",
+        "score": "2",
+        "record": "20-13-5",
+        "leaders": {
+          "goals": {
+            "player": "John Marino",
+            "value": "2"
+          },
+          "assists": {
+            "player": "Nate Schmidt",
+            "value": "1"
+          },
+          "points": {
+            "player": "John Marino",
+            "value": "2"
+          }
+        }
+      },
+      "status": "Final/OT",
+      "recap_title": "McDavid scores in OT to push Oilers past Mammoth 3-2",
+      "recap": "Connor McDavid scored in overtime and added an assist as the Edmonton Oilers defeated the Utah Mammoth 3-2 on Saturday."
+    },
+    {
+      "id": "401892964",
+      "league": "NHL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Toronto Maple Leafs",
+        "short": "Maple Leafs",
+        "score": "1",
+        "record": "12-19-6",
+        "leaders": {
+          "goals": {
+            "player": "Darren Raddysh",
+            "value": "1"
+          },
+          "assists": {
+            "player": "John Tavares",
+            "value": "1"
+          },
+          "points": {
+            "player": "Darren Raddysh",
+            "value": "1"
+          }
+        }
+      },
+      "away": {
+        "name": "Tampa Bay Lightning",
+        "short": "Lightning",
+        "score": "5",
+        "record": "20-11-4",
+        "leaders": {
+          "goals": {
+            "player": "Nikita Kucherov",
+            "value": "2"
+          },
+          "assists": {
+            "player": "John Carlson",
+            "value": "2"
+          },
+          "points": {
+            "player": "Nikita Kucherov",
+            "value": "3"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Lightning beat the Maple Leafs 5-1 as Nikita Kucherov scores 2 goals and adds an assist",
+      "recap": "Nikita Kucherov had two goals and an assist, Victor Hedman also scored twice, and the Tampa Bay Lightning handed the Toronto Maple Leafs their fourth straight loss, 5-1 on Saturday night."
+    },
+    {
+      "id": "401892965",
+      "league": "NHL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Washington Capitals",
+        "short": "Capitals",
+        "score": "2",
+        "record": "18-15-0",
+        "leaders": {
+          "goals": {
+            "player": "Ryan Leonard",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Ilya Protas",
+            "value": "1"
+          },
+          "points": {
+            "player": "Dylan Strome",
+            "value": "1"
+          }
+        }
+      },
+      "away": {
+        "name": "St. Louis Blues",
+        "short": "Blues",
+        "score": "5",
+        "record": "19-14-4",
+        "leaders": {
+          "goals": {
+            "player": "Robert Thomas",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Robert Thomas",
+            "value": "1"
+          },
+          "points": {
+            "player": "Robert Thomas",
+            "value": "2"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Holloway's freak deflection helps the Blues to a 5-2 win over Washington",
+      "recap": "Dylan Holloway scored on a fluky deflection with 3:10 remaining in the third period to lift the St. Louis Blues to a 5-2 victory over the Washington Capitals on Saturday night."
+    },
+    {
+      "id": "401892966",
+      "league": "NHL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Columbus Blue Jackets",
+        "short": "Blue Jackets",
+        "score": "6",
+        "record": "16-17-1",
+        "leaders": {
+          "goals": {
+            "player": "Denton Mateychuk",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Valeri Nichushkin",
+            "value": "4"
+          },
+          "points": {
+            "player": "Valeri Nichushkin",
+            "value": "4"
+          }
+        }
+      },
+      "away": {
+        "name": "Los Angeles Kings",
+        "short": "Kings",
+        "score": "5",
+        "record": "14-16-3",
+        "leaders": {
+          "goals": {
+            "player": "Alex Laferriere",
+            "value": "3"
+          },
+          "assists": {
+            "player": "Artemi Panarin",
+            "value": "4"
+          },
+          "points": {
+            "player": "Artemi Panarin",
+            "value": "4"
+          }
+        }
+      },
+      "status": "Final/SO",
+      "recap_title": "Blue Jackets score four in third period, beat Kings 6-5 in shootout",
+      "recap": "Kent Johnson scored the only goal in the shootout after the Columbus Bule Jackets rallied from a two-goal deficit with four third-period goals to beat the Los Angeles Kings 6-5 on Saturday. The Blue Jackets won a second-straight home game and handed..."
+    },
+    {
+      "id": "401892967",
+      "league": "NHL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Minnesota Wild",
+        "short": "Wild",
+        "score": "3",
+        "record": "24-7-7",
+        "leaders": {
+          "goals": {
+            "player": "Kirill Kaprizov",
+            "value": "2"
+          },
+          "assists": {
+            "player": "Matt Boldy",
+            "value": "2"
+          },
+          "points": {
+            "player": "Kirill Kaprizov",
+            "value": "2"
+          }
+        }
+      },
+      "away": {
+        "name": "Montreal Canadiens",
+        "short": "Canadiens",
+        "score": "4",
+        "record": "18-12-7",
+        "leaders": {
+          "goals": {
+            "player": "Nick Suzuki",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Nick Suzuki",
+            "value": "1"
+          },
+          "points": {
+            "player": "Nick Suzuki",
+            "value": "2"
+          }
+        }
+      },
+      "status": "Final/OT",
+      "recap_title": "Canadiens win in Minnesota for the first time in 15 years, beating Wild 4-3 in OT",
+      "recap": "Dylan Larkin scored 36 seconds into overtime, Jacob Fowler made 42 saves and the Montreal Canadiens won in Minnesota for the first time in 15 years, beating the Wild 4-3 on Saturday night."
+    },
+    {
+      "id": "401892968",
+      "league": "NHL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Winnipeg Jets",
+        "short": "Jets",
+        "score": "4",
+        "record": "18-14-5",
+        "leaders": {
+          "goals": {
+            "player": "Alex Iafallo",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Dylan Samberg",
+            "value": "2"
+          },
+          "points": {
+            "player": "Alex Iafallo",
+            "value": "2"
+          }
+        }
+      },
+      "away": {
+        "name": "Dallas Stars",
+        "short": "Stars",
+        "score": "2",
+        "record": "20-12-2",
+        "leaders": {
+          "goals": {
+            "player": "Wyatt Johnston",
+            "value": "2"
+          },
+          "assists": {
+            "player": "Jamie Benn",
+            "value": "1"
+          },
+          "points": {
+            "player": "Wyatt Johnston",
+            "value": "2"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Iafallo's goal and assist help Jets to a 4-2 victory over the Stars",
+      "recap": "Alex Iafallo had a goal and assist to lead the Winnipeg Jets to a 4-2 victory over the Dallas Stars on Saturday night."
+    },
+    {
+      "id": "401892969",
+      "league": "NHL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Vancouver Canucks",
+        "short": "Canucks",
+        "score": "1",
+        "record": "7-29-2",
+        "leaders": {
+          "goals": {
+            "player": "Brendan Gallagher",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Jacob Quillan",
+            "value": "1"
+          },
+          "points": {
+            "player": "Brendan Gallagher",
+            "value": "1"
+          }
+        }
+      },
+      "away": {
+        "name": "San Jose Sharks",
+        "short": "Sharks",
+        "score": "2",
+        "record": "18-18-3",
+        "leaders": {
+          "goals": {
+            "player": "Cam Lund",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Will Smith",
+            "value": "1"
+          },
+          "points": {
+            "player": "Cam Lund",
+            "value": "1"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Cam Lund scores late in the second period as the Sharks beat the Canucks 2-1",
+      "recap": "Cam Lund scored his first goal of the season with less than a minute to play in the second period and the San Jose Sharks beat the Vancouver Canucks 2-1 on Saturday night to extend their unbeaten streak to four games."
+    },
+    {
+      "id": "401879203",
+      "league": "Premier League",
+      "date": "2026-12-19",
+      "home": {
+        "name": "Brentford",
+        "short": "Brentford",
+        "score": "1",
+        "record": "6-7-3",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Newcastle United",
+        "short": "Newcastle",
+        "score": "4",
+        "record": "7-4-5",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "Ten-man Brentford thumped at home by Newcastle",
+      "recap": "Brentford were thrashed 4-1 at home by Newcastle United after an early red card for goalkeeper Caoimhin Kelleher."
+    },
+    {
+      "id": "401878740",
+      "league": "Premier League",
+      "date": "2026-12-19",
+      "home": {
+        "name": "AFC Bournemouth",
+        "short": "Bournemouth",
+        "score": "1",
+        "record": "6-5-5",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Coventry City",
+        "short": "Coventry",
+        "score": "1",
+        "record": "5-1-10",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "Late Sakamoto equaliser sees Bournemouth's winless run go on",
+      "recap": "Substitute Tatsuhiro Sakamoto headed an 89th-minute equaliser as Coventry snatched a 1-1 draw at Bournemouth to edge four points clear of the Premier League relegation zone."
+    },
+    {
+      "id": "401879201",
+      "league": "Premier League",
+      "date": "2026-12-19",
+      "home": {
+        "name": "Leeds United",
+        "short": "Leeds",
+        "score": "3",
+        "record": "7-6-3",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Fulham",
+        "short": "Fulham",
+        "score": "0",
+        "record": "2-7-7",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "Calvert-Lewin leads Leeds past 10-man Fulham",
+      "recap": "Dominic Calvert-Lewin's late double helped seal Leeds a 3-0 win against 10-man Fulham."
+    },
+    {
+      "id": "401879199",
+      "league": "Premier League",
+      "date": "2026-12-19",
+      "home": {
+        "name": "Manchester City",
+        "short": "Man City",
+        "score": "2",
+        "record": "9-4-3",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Hull City",
+        "short": "Hull",
+        "score": "1",
+        "record": "6-6-4",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "Haaland strikes twice, Man City edge past Hull",
+      "recap": "Erling Haaland struck twice as Manchester City survived a Gianluigi Donnarumma gaffe to hold on for a 2-1 win over Hull at the Etihad Stadium."
+    },
+    {
+      "id": "401879200",
+      "league": "Premier League",
+      "date": "2026-12-19",
+      "home": {
+        "name": "Liverpool",
+        "short": "Liverpool",
+        "score": "2",
+        "record": "8-5-3",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Tottenham Hotspur",
+        "short": "Spurs",
+        "score": "1",
+        "record": "5-5-6",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "Silky Gakpo double downs Spurs as Liverpool remain in title picture",
+      "recap": "Cody Gakpo continued his fine scoring form against Tottenham as the Liverpool forward's brace saw off Roberto De Zerbi's spirited side."
+    },
+    {
+      "id": "401882758",
+      "league": "LaLiga",
+      "date": "2026-12-19",
+      "home": {
+        "name": "Sevilla",
+        "short": "Sevilla",
+        "score": "4",
+        "record": "8-5-4",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Racing Santander",
+        "short": "Racing",
+        "score": "0",
+        "record": "6-3-8",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "",
+      "recap": ""
+    },
+    {
+      "id": "401882757",
+      "league": "LaLiga",
+      "date": "2026-12-19",
+      "home": {
+        "name": "Valencia",
+        "short": "Valencia",
+        "score": "0",
+        "record": "4-5-8",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Espanyol",
+        "short": "Espanyol",
+        "score": "2",
+        "record": "5-6-6",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "",
+      "recap": ""
+    },
+    {
+      "id": "401882760",
+      "league": "LaLiga",
+      "date": "2026-12-19",
+      "home": {
+        "name": "Osasuna",
+        "short": "Osasuna",
+        "score": "1",
+        "record": "5-4-8",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Villarreal",
+        "short": "Villarreal",
+        "score": "3",
+        "record": "8-3-6",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "",
+      "recap": ""
+    },
+    {
+      "id": "401882762",
+      "league": "LaLiga",
+      "date": "2026-12-19",
+      "home": {
+        "name": "Barcelona",
+        "short": "Barcelona",
+        "score": "3",
+        "record": "17-0-1",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Real Sociedad",
+        "short": "Real Sociedad",
+        "score": "0",
+        "record": "8-1-9",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "Raphinha scores 2 early goals as Barça cruise to win despite Martín red card",
+      "recap": "Raphinha scored twice in five minutes, including a 34-second opener, to propel Barcelona to a 3-0 win over Real Sociedad in LaLiga on Saturday."
+    },
+    {
+      "id": "401874297",
+      "league": "College football",
+      "date": "2026-12-19",
+      "home": {
+        "name": "Texas Longhorns",
+        "short": "Texas",
+        "score": "44",
+        "record": "11-3",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Boise State Broncos",
+        "short": "Boise St",
+        "score": "18",
+        "record": "11-3",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Manning and Wingo power No. 5 Texas over No. 12 Boise State 44-18 in CFP first round",
+      "recap": "Two weeks ago, Arch Manning wore a sling on his throwing arm after taking a beating in a loss in the Southeastern Conference title game."
+    },
+    {
+      "id": "401874296",
+      "league": "College football",
+      "date": "2026-12-19",
+      "home": {
+        "name": "Tennessee Volunteers",
+        "short": "Tennessee",
+        "score": "24",
+        "record": "10-3",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Iowa Hawkeyes",
+        "short": "Iowa",
+        "score": "25",
+        "record": "11-2",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "A fumble, a scramble and a score: Iowa’s late twist to topple Tennessee 25-24 in CFP",
+      "recap": "Kirk Ferentz is more than happy to stay in the moment even after the biggest win arguably in Iowa football history."
+    },
+    {
+      "id": "401874298",
+      "league": "College football",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Miami Hurricanes",
+        "short": "Miami",
+        "score": "35",
+        "record": "12-2",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Texas Tech Red Raiders",
+        "short": "Texas Tech",
+        "score": "33",
+        "record": "11-3",
+        "leaders": {}
+      },
+      "status": "Final/2OT",
+      "recap_title": "Inside the Miami comebacks: How the Hurricanes pulled off a CFP win over Texas Tech",
+      "recap": "Miami had to erase three deficits in the fourth quarter and overtime to keep its season alive Saturday night in the opening round of the College Football Playoff."
+    },
+    {
+      "id": "401935634",
+      "league": "College football",
+      "date": "2026-12-19",
+      "home": {
+        "name": "South Dakota State Jackrabbits",
+        "short": "S Dakota St",
+        "score": "38",
+        "record": "13-2",
+        "leaders": {}
+      },
+      "away": {
+        "name": "South Dakota Coyotes",
+        "short": "South Dakota",
+        "score": "14",
+        "record": "11-4",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "",
+      "recap": ""
+    },
+    {
+      "id": "401935635",
+      "league": "College football",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Montana State Bobcats",
+        "short": "Montana St",
+        "score": "32",
+        "record": "14-1",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Stephen F. Austin Lumberjacks",
+        "short": "SF Austin",
+        "score": "20",
+        "record": "13-2",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Adam Jones has 100 yards rushing and 2 TDs, Montana State beats Stephen F Austin in FCS semis",
+      "recap": "Adam Jones had 100 yards rushing and two touchdowns on 22 carries to help No. 1 seed Montana State beat fifth-seeded Stephen F. Austin 32-20 on Saturday night in the semifinals of the Football Championship Subdivision playoffs."
+    },
+    {
+      "id": "401873133",
+      "league": "NFL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Green Bay Packers",
+        "short": "Packers",
+        "score": "28",
+        "record": "8-6",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Miami Dolphins",
+        "short": "Dolphins",
+        "score": "7",
+        "record": "1-13",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Jordan Love accounts for 3 TDs as the Packers beat the Dolphins 28-7",
+      "recap": "The Green Bay Packers finally are establishing a rushing attack just in time to remain in the running for a fourth straight playoff berth."
+    },
+    {
+      "id": "401873131",
+      "league": "NFL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Tennessee Titans",
+        "short": "Titans",
+        "score": "20",
+        "record": "3-11",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Indianapolis Colts",
+        "short": "Colts",
+        "score": "14",
+        "record": "4-10",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Titans hold off a late Colts rally for a 20-14 win and rare AFC South sweep of division rival",
+      "recap": "The Tennessee Titans finally have their first sweep of an AFC South opponent since 2022 with a win they hope gave glimpses of a brighter future for a franchise mired in five straight losing seasons."
+    },
+    {
+      "id": "401873130",
+      "league": "NFL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "New York Giants",
+        "short": "Giants",
+        "score": "21",
+        "record": "8-5-1",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Cleveland Browns",
+        "short": "Browns",
+        "score": "13",
+        "record": "8-6",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Abdul Carter and Malik Nabers take over as the Giants rally to beat the Browns 21-13",
+      "recap": "Down 10 at halftime, John Harbaugh's message was the rest of the game would show who the New York Giants are as a team. Abdul Carter also had something to say."
+    },
+    {
+      "id": "401873128",
+      "league": "NFL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Pittsburgh Steelers",
+        "short": "Steelers",
+        "score": "13",
+        "record": "8-5-1",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Baltimore Ravens",
+        "short": "Ravens",
+        "score": "13",
+        "record": "4-9-1",
+        "leaders": {}
+      },
+      "status": "Final/OT",
+      "recap_title": "Steelers and Ravens play to an ugly and mystifying 13-13 tie",
+      "recap": "A chance to move into a tie for first in the AFC North around 15 or so yards away and the clock ticking in overtime against Baltimore on Sunday, the Pittsburgh Steelers needed urgency."
+    },
+    {
+      "id": "401873134",
+      "league": "NFL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Tampa Bay Buccaneers",
+        "short": "Buccaneers",
+        "score": "20",
+        "record": "5-9",
+        "leaders": {}
+      },
+      "away": {
+        "name": "New Orleans Saints",
+        "short": "Saints",
+        "score": "32",
+        "record": "4-10",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Rattler, Young help Saints rally for 33-20 win to stop 4-game skid and end Buccaneers' playoff hopes",
+      "recap": "The New Orleans Saints aren't content to simply go through the motions to finish up another losing season."
+    },
+    {
+      "id": "401873127",
+      "league": "NFL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Washington Commanders",
+        "short": "Commanders",
+        "score": "21",
+        "record": "6-7-1",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Atlanta Falcons",
+        "short": "Falcons",
+        "score": "22",
+        "record": "4-10",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Andy Dalton leads Falcons rally with late touchdown, 2-point conversion to stun Commanders 22-21",
+      "recap": "The Commanders had what seemed to be a golden opportunity in front of them. Facing an Atlanta Falcons team that had lost eight of its last nine, all Washington had to do was run out the clock to secure a win."
+    },
+    {
+      "id": "401873129",
+      "league": "NFL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Carolina Panthers",
+        "short": "Panthers",
+        "score": "45",
+        "record": "8-6",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Cincinnati Bengals",
+        "short": "Bengals",
+        "score": "20",
+        "record": "9-5",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Bryce Young throws 4 TDs as Panthers clobber Bengals 45-20 to clinch 2nd straight NFC South title",
+      "recap": "The Carolina Panthers didn't get to celebrate last year's NFC South championship in front of their home fans because they lost their Week 18 game on the road, then had to"
+    },
+    {
+      "id": "401873132",
+      "league": "NFL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Houston Texans",
+        "short": "Texans",
+        "score": "10",
+        "record": "5-9",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Jacksonville Jaguars",
+        "short": "Jaguars",
+        "score": "16",
+        "record": "10-4",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Jaguars grind out a gritty 16-10 win over the Texans to clinch a second straight AFC South title",
+      "recap": "Playing without star quarterback Trevor Lawrence on Sunday, the Jacksonville Jaguars knew they'd need a strong defensive performance to beat the Houston Texans."
+    },
+    {
+      "id": "401873135",
+      "league": "NFL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Arizona Cardinals",
+        "short": "Cardinals",
+        "score": "14",
+        "record": "4-10",
+        "leaders": {}
+      },
+      "away": {
+        "name": "New York Jets",
+        "short": "Jets",
+        "score": "35",
+        "record": "5-9",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Geno Smith throws 2 TDs and Jets top Cardinals 35-14 in their highest-scoring game of the season",
+      "recap": "Part of the deal when playing for the Jets is the noise of the New York media market, and the decibel-level was deafening this week after a last-second..."
+    },
+    {
+      "id": "401873137",
+      "league": "NFL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Las Vegas Raiders",
+        "short": "Raiders",
+        "score": "30",
+        "record": "5-9",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Denver Broncos",
+        "short": "Broncos",
+        "score": "31",
+        "record": "11-3",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Bo Nix sparks another late stunner, lifting the Broncos past the Raiders 31-30",
+      "recap": "Even Bo Nix is amazed he and his Denver Broncos teammates keep pulling off these comeback victories, but there seems to be almost an inevitably when they get the ball late and down a possession."
+    },
+    {
+      "id": "401873136",
+      "league": "NFL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Los Angeles Rams",
+        "short": "Rams",
+        "score": "30",
+        "record": "8-6",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Dallas Cowboys",
+        "short": "Cowboys",
+        "score": "23",
+        "record": "5-9",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Rams eliminate Cowboys from playoff race with 30-23 victory led by Blake Corum, Matthew Stafford",
+      "recap": "Myles Garrett grew up 10 miles from the Dallas Cowboys' stadium, and his mother is among several big Cowboys fans in his family."
+    },
+    {
+      "id": "401873138",
+      "league": "NFL",
+      "date": "2026-12-21",
+      "home": {
+        "name": "Minnesota Vikings",
+        "short": "Vikings",
+        "score": "24",
+        "record": "10-4",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Detroit Lions",
+        "short": "Lions",
+        "score": "27",
+        "record": "11-3",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Lions defense delivers a 27-24 victory over the Vikings to force a tie for first with the Bears",
+      "recap": "The Detroit Lions got yet another gritty win under coach Dan Campbell."
+    },
+    {
+      "id": "401910149",
+      "league": "NBA",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Brooklyn Nets",
+        "short": "Nets",
+        "score": "105",
+        "record": "10-18",
+        "leaders": {
+          "points": {
+            "player": "Trey Murphy III",
+            "value": "22"
+          },
+          "rebounds": {
+            "player": "Mikel Brown Jr.",
+            "value": "8"
+          },
+          "assists": {
+            "player": "Julius Randle",
+            "value": "8"
+          },
+          "rating": {
+            "player": "Mikel Brown Jr.",
+            "value": "20 PTS, 8 REB"
+          }
+        }
+      },
+      "away": {
+        "name": "Washington Wizards",
+        "short": "Wizards",
+        "score": "102",
+        "record": "10-19",
+        "leaders": {
+          "points": {
+            "player": "Anthony Davis",
+            "value": "23"
+          },
+          "rebounds": {
+            "player": "Anthony Davis",
+            "value": "9"
+          },
+          "assists": {
+            "player": "Trae Young",
+            "value": "9"
+          },
+          "rating": {
+            "player": "Anthony Davis",
+            "value": "23 PTS, 9 REB, 3 STL, 3 BLK"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Trey Murphy III scores 22 and makes a key steal as the Nets beat the Wizards 105-102",
+      "recap": "Trey Murphy III scored 22 points and had a game-clinching steal to lead the Brooklyn Nets to a 105-102 victory over the Washington Wizards on Sunday."
+    },
+    {
+      "id": "401910150",
+      "league": "NBA",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Toronto Raptors",
+        "short": "Raptors",
+        "score": "108",
+        "record": "12-16",
+        "leaders": {
+          "points": {
+            "player": "Collin Murray-Boyles",
+            "value": "20"
+          },
+          "rebounds": {
+            "player": "RJ Barrett",
+            "value": "9"
+          },
+          "assists": {
+            "player": "Immanuel Quickley",
+            "value": "7"
+          },
+          "rating": {
+            "player": "Collin Murray-Boyles",
+            "value": "20 PTS, 8 REB, 6 AST, 3 STL, 5 BLK"
+          }
+        }
+      },
+      "away": {
+        "name": "Houston Rockets",
+        "short": "Rockets",
+        "score": "106",
+        "record": "21-8",
+        "leaders": {
+          "points": {
+            "player": "Alperen Sengun",
+            "value": "26"
+          },
+          "rebounds": {
+            "player": "Alperen Sengun",
+            "value": "10"
+          },
+          "assists": {
+            "player": "Alperen Sengun",
+            "value": "7"
+          },
+          "rating": {
+            "player": "Alperen Sengun",
+            "value": "26 PTS, 10 REB, 7 AST"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Murray-Boyles leads Toronto with 20, Raptors rally from 16-point deficit to beat Rockets 108-106",
+      "recap": "Collin Murray-Boyles scored the go-ahead basket with 28 seconds remaining in the fourth quarter and the Toronto Raptors rallied from a 16-point deficit to beat the Houston Rockets 108-106 on Sunday afternoon."
+    },
+    {
+      "id": "401910151",
+      "league": "NBA",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Memphis Grizzlies",
+        "short": "Grizzlies",
+        "score": "96",
+        "record": "19-11",
+        "leaders": {
+          "points": {
+            "player": "Cedric Coward",
+            "value": "31"
+          },
+          "rebounds": {
+            "player": "Zach Edey",
+            "value": "8"
+          },
+          "assists": {
+            "player": "Cam Spencer",
+            "value": "7"
+          },
+          "rating": {
+            "player": "Cedric Coward",
+            "value": "31 PTS, 6 REB"
+          }
+        }
+      },
+      "away": {
+        "name": "Phoenix Suns",
+        "short": "Suns",
+        "score": "105",
+        "record": "14-14",
+        "leaders": {
+          "points": {
+            "player": "Devin Booker",
+            "value": "35"
+          },
+          "rebounds": {
+            "player": "Devin Booker",
+            "value": "9"
+          },
+          "assists": {
+            "player": "Devin Booker",
+            "value": "5"
+          },
+          "rating": {
+            "player": "Devin Booker",
+            "value": "35 PTS, 9 REB"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Devin Booker leads third-quarter rally as Suns defeat Grizzlies 105-96 for fourth straight win",
+      "recap": "Devin Booker scored 35 points — including 15 in the third quarter — to lead the Phoenix Suns to a 105-96 victory over the Memphis Grizzlies on Sunday."
+    },
+    {
+      "id": "401910152",
+      "league": "NBA",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Cleveland Cavaliers",
+        "short": "Cavaliers",
+        "score": "119",
+        "record": "12-17",
+        "leaders": {
+          "points": {
+            "player": "Donovan Mitchell",
+            "value": "28"
+          },
+          "rebounds": {
+            "player": "Evan Mobley",
+            "value": "9"
+          },
+          "assists": {
+            "player": "James Harden",
+            "value": "8"
+          },
+          "rating": {
+            "player": "James Harden",
+            "value": "22 PTS, 8 AST"
+          }
+        }
+      },
+      "away": {
+        "name": "Utah Jazz",
+        "short": "Jazz",
+        "score": "115",
+        "record": "7-23",
+        "leaders": {
+          "points": {
+            "player": "Ace Bailey",
+            "value": "24"
+          },
+          "rebounds": {
+            "player": "Lauri Markkanen",
+            "value": "9"
+          },
+          "assists": {
+            "player": "Keyonte George",
+            "value": "12"
+          },
+          "rating": {
+            "player": "Keyonte George",
+            "value": "21 PTS, 6 REB, 12 AST, 3 STL"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Cavaliers beat Jazz 119-115 for first home victory in exactly one month",
+      "recap": "Evan Mobley made the go-ahead 3-pointer with 2:38 remaining and the Cleveland Cavaliers held on for a 119-115 victory over the Utah Jazz on Sunday night, winning for the first time at home in exactly one month."
+    },
+    {
+      "id": "401910153",
+      "league": "NBA",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Miami Heat",
+        "short": "Heat",
+        "score": "119",
+        "record": "19-9",
+        "leaders": {
+          "points": {
+            "player": "Giannis Antetokounmpo",
+            "value": "33"
+          },
+          "rebounds": {
+            "player": "Bam Adebayo",
+            "value": "15"
+          },
+          "assists": {
+            "player": "Davion Mitchell",
+            "value": "9"
+          },
+          "rating": {
+            "player": "Giannis Antetokounmpo",
+            "value": "33 PTS, 10 REB, 6 AST, 3 STL, 6 BLK"
+          }
+        }
+      },
+      "away": {
+        "name": "Sacramento Kings",
+        "short": "Kings",
+        "score": "107",
+        "record": "4-23",
+        "leaders": {
+          "points": {
+            "player": "Darius Acuff Jr.",
+            "value": "25"
+          },
+          "rebounds": {
+            "player": "Domantas Sabonis",
+            "value": "15"
+          },
+          "assists": {
+            "player": "Darius Acuff Jr.",
+            "value": "13"
+          },
+          "rating": {
+            "player": "Darius Acuff Jr.",
+            "value": "25 PTS, 13 AST"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Giannis Antetokounmpo, Bam Adebayo lead Heat to 12th straight home win, 119-107 over Kings",
+      "recap": "Giannis Antetokounmpo had 33 points, 10 rebounds, six assists and six blocked shots, and the Miami Heat extended their home winning streak to 12 games by topping the Sacramento Kings 119-107 on Sunday night."
+    },
+    {
+      "id": "401910154",
+      "league": "NBA",
+      "date": "2026-12-21",
+      "home": {
+        "name": "Atlanta Hawks",
+        "short": "Hawks",
+        "score": "110",
+        "record": "17-11",
+        "leaders": {
+          "points": {
+            "player": "Onyeka Okongwu",
+            "value": "28"
+          },
+          "rebounds": {
+            "player": "Onyeka Okongwu",
+            "value": "10"
+          },
+          "assists": {
+            "player": "Kingston Flemings",
+            "value": "8"
+          },
+          "rating": {
+            "player": "Onyeka Okongwu",
+            "value": "28 PTS, 10 REB"
+          }
+        }
+      },
+      "away": {
+        "name": "Oklahoma City Thunder",
+        "short": "Thunder",
+        "score": "120",
+        "record": "15-13",
+        "leaders": {
+          "points": {
+            "player": "Shai Gilgeous-Alexander",
+            "value": "34"
+          },
+          "rebounds": {
+            "player": "Isaiah Hartenstein",
+            "value": "16"
+          },
+          "assists": {
+            "player": "Shai Gilgeous-Alexander",
+            "value": "6"
+          },
+          "rating": {
+            "player": "Shai Gilgeous-Alexander",
+            "value": "34 PTS, 6 REB, 6 AST"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Shai Gilgeous-Alexander scores 34, leads Thunder to 120-110 win over Hawks",
+      "recap": "Shai Gilgeous-Alexander scored 34 points and Jared McCain had a season-high 25, leading the Oklahoma City Thunder to a 120-110 victory over the Atlanta Hawks on Sunday night in a matchup of short-handed teams."
+    },
+    {
+      "id": "401910155",
+      "league": "NBA",
+      "date": "2026-12-21",
+      "home": {
+        "name": "New Orleans Pelicans",
+        "short": "Pelicans",
+        "score": "96",
+        "record": "8-22",
+        "leaders": {
+          "points": {
+            "player": "Zion Williamson",
+            "value": "17"
+          },
+          "rebounds": {
+            "player": "Michael Porter Jr.",
+            "value": "11"
+          },
+          "assists": {
+            "player": "Jalen Green",
+            "value": "5"
+          },
+          "rating": {
+            "player": "Michael Porter Jr.",
+            "value": "12 PTS, 11 REB"
+          }
+        }
+      },
+      "away": {
+        "name": "San Antonio Spurs",
+        "short": "Spurs",
+        "score": "109",
+        "record": "24-6",
+        "leaders": {
+          "points": {
+            "player": "Victor Wembanyama",
+            "value": "27"
+          },
+          "rebounds": {
+            "player": "Victor Wembanyama",
+            "value": "12"
+          },
+          "assists": {
+            "player": "Stephon Castle",
+            "value": "9"
+          },
+          "rating": {
+            "player": "Victor Wembanyama",
+            "value": "27 PTS, 12 REB, 4 BLK"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Wembanyama's 27 points and 12 rebounds lead the Spurs past the struggling Pelicans, 109-96",
+      "recap": "Victor Wembanyama had 27 points, 12 rebounds and four blocked shots, and the San Antonio Spurs defeated the New Orleans Pelicans 109-96 on Sunday night."
+    },
+    {
+      "id": "401910156",
+      "league": "NBA",
+      "date": "2026-12-21",
+      "home": {
+        "name": "Boston Celtics",
+        "short": "Celtics",
+        "score": "118",
+        "record": "21-8",
+        "leaders": {
+          "points": {
+            "player": "Jayson Tatum",
+            "value": "35"
+          },
+          "rebounds": {
+            "player": "Mitchell Robinson",
+            "value": "11"
+          },
+          "assists": {
+            "player": "Derrick White",
+            "value": "7"
+          },
+          "rating": {
+            "player": "Jayson Tatum",
+            "value": "35 PTS, 9 REB"
+          }
+        }
+      },
+      "away": {
+        "name": "Detroit Pistons",
+        "short": "Pistons",
+        "score": "115",
+        "record": "16-12",
+        "leaders": {
+          "points": {
+            "player": "Daniss Jenkins",
+            "value": "23"
+          },
+          "rebounds": {
+            "player": "John Collins",
+            "value": "10"
+          },
+          "assists": {
+            "player": "Ausar Thompson",
+            "value": "7"
+          },
+          "rating": {
+            "player": "Daniss Jenkins",
+            "value": "23 PTS"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Tatum pours in 35 as the Celtics survive the Pistons 118-115 for 9th straight win",
+      "recap": "Jayson Tatum scored 35 points, including 14 of the Celtics’ final 16, as Boston held on to beat the Detroit Pistons 118-115 on Sunday night."
+    },
+    {
+      "id": "401910157",
+      "league": "NBA",
+      "date": "2026-12-21",
+      "home": {
+        "name": "Milwaukee Bucks",
+        "short": "Bucks",
+        "score": "101",
+        "record": "5-25",
+        "leaders": {
+          "points": {
+            "player": "Gary Trent Jr.",
+            "value": "26"
+          },
+          "rebounds": {
+            "player": "Ryan Rollins",
+            "value": "7"
+          },
+          "assists": {
+            "player": "Ousmane Dieng",
+            "value": "7"
+          },
+          "rating": {
+            "player": "Ryan Rollins",
+            "value": "24 PTS, 7 REB"
+          }
+        }
+      },
+      "away": {
+        "name": "Golden State Warriors",
+        "short": "Warriors",
+        "score": "116",
+        "record": "15-13",
+        "leaders": {
+          "points": {
+            "player": "Stephen Curry",
+            "value": "31"
+          },
+          "rebounds": {
+            "player": "Charles Bassey",
+            "value": "13"
+          },
+          "assists": {
+            "player": "Stephen Curry",
+            "value": "6"
+          },
+          "rating": {
+            "player": "Stephen Curry",
+            "value": "31 PTS, 6 AST"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Curry scores 31 points, Lendeborg 26 to lead Warriors past Bucks 116-101",
+      "recap": "Stephen Curry scored 31 points and Yaxel Lendeborg 26 to lead the Golden State Warriors past the Milwaukee Bucks 116-101 on Sunday night."
+    },
+    {
+      "id": "401910158",
+      "league": "NBA",
+      "date": "2026-12-21",
+      "home": {
+        "name": "LA Clippers",
+        "short": "Clippers",
+        "score": "124",
+        "record": "5-22",
+        "leaders": {
+          "points": {
+            "player": "Max Strus",
+            "value": "25"
+          },
+          "rebounds": {
+            "player": "Baba Miller",
+            "value": "9"
+          },
+          "assists": {
+            "player": "Darius Garland",
+            "value": "13"
+          },
+          "rating": {
+            "player": "Max Strus",
+            "value": "25 PTS"
+          }
+        }
+      },
+      "away": {
+        "name": "Indiana Pacers",
+        "short": "Pacers",
+        "score": "132",
+        "record": "12-16",
+        "leaders": {
+          "points": {
+            "player": "Pascal Siakam",
+            "value": "24"
+          },
+          "rebounds": {
+            "player": "Ivica Zubac",
+            "value": "13"
+          },
+          "assists": {
+            "player": "Andrew Nembhard",
+            "value": "10"
+          },
+          "rating": {
+            "player": "Andrew Nembhard",
+            "value": "21 PTS, 10 AST"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Pascal Siakam, Andrew Nembhard carry Pacers past Clippers 132-124",
+      "recap": "Pascal Siakam scored 24 points and Andrew Nembhard had 21 points and 10 assists as the Indiana Pacers earned a 132-124 victory over the Los Angeles Clippers on Sunday night."
+    },
+    {
+      "id": "401891811",
+      "league": "NHL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Chicago Blackhawks",
+        "short": "Blackhawks",
+        "score": "2",
+        "record": "13-21-2",
+        "leaders": {
+          "goals": {
+            "player": "Oliver Moore",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Teuvo Teravainen",
+            "value": "1"
+          },
+          "points": {
+            "player": "Sam Rinzel",
+            "value": "1"
+          }
+        }
+      },
+      "away": {
+        "name": "Ottawa Senators",
+        "short": "Senators",
+        "score": "5",
+        "record": "23-10-5",
+        "leaders": {
+          "goals": {
+            "player": "Drake Batherson",
+            "value": "2"
+          },
+          "assists": {
+            "player": "Tyler Kleven",
+            "value": "2"
+          },
+          "points": {
+            "player": "Drake Batherson",
+            "value": "3"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Drake Batherson scores 2 to spark Senators over Blackhawks 5-2 and a series split in Germany",
+      "recap": "Tim Stutzle scored in his home country and Drake Batherson added two more goals Sunday to give the Ottawa Senators a 5-2 victory over the Chicago Blackhawks and a split in the NHL’s Global Series in Germany."
+    },
+    {
+      "id": "401892970",
+      "league": "NHL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Boston Bruins",
+        "short": "Bruins",
+        "score": "1",
+        "record": "19-16-1",
+        "leaders": {
+          "goals": {
+            "player": "Charlie McAvoy",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Ivan Ivan",
+            "value": "1"
+          },
+          "points": {
+            "player": "Charlie McAvoy",
+            "value": "1"
+          }
+        }
+      },
+      "away": {
+        "name": "Philadelphia Flyers",
+        "short": "Flyers",
+        "score": "4",
+        "record": "15-17-6",
+        "leaders": {
+          "goals": {
+            "player": "Noah Cates",
+            "value": "2"
+          },
+          "assists": {
+            "player": "Porter Martone",
+            "value": "1"
+          },
+          "points": {
+            "player": "Noah Cates",
+            "value": "2"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Noah Cates scores twice in Flyers' 4-1 victory over Bruins that extends win streak to 5",
+      "recap": "Noah Cates scored twice in the first period, Aleksei Kolosov stopped 23 shots in his first start this season and the Philadelphia Flyers beat the Boston Bruins 4-1 on Sunday afternoon, extending their season-high winning streak to five games."
+    },
+    {
+      "id": "401892971",
+      "league": "NHL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Detroit Red Wings",
+        "short": "Red Wings",
+        "score": "4",
+        "record": "13-18-5",
+        "leaders": {
+          "goals": {
+            "player": "Justin Faulk",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Andrew Copp",
+            "value": "2"
+          },
+          "points": {
+            "player": "Justin Faulk",
+            "value": "2"
+          }
+        }
+      },
+      "away": {
+        "name": "Tampa Bay Lightning",
+        "short": "Lightning",
+        "score": "1",
+        "record": "20-12-4",
+        "leaders": {
+          "goals": {
+            "player": "Nikita Kucherov",
+            "value": "1"
+          },
+          "points": {
+            "player": "Nikita Kucherov",
+            "value": "1"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Faulk, Edvinsson score goals to lift Red Wings to 4-1 victory over Lightning",
+      "recap": "Justin Faulk had a goal and an assist, Simon Edvinsson scored his first goal of the season, and the Detroit Red Wings beat the Tampa Bay Lightning 4-1 on Sunday."
+    },
+    {
+      "id": "401892973",
+      "league": "NHL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Winnipeg Jets",
+        "short": "Jets",
+        "score": "3",
+        "record": "18-15-5",
+        "leaders": {
+          "goals": {
+            "player": "Adam Lowry",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Morgan Barron",
+            "value": "1"
+          },
+          "points": {
+            "player": "Adam Lowry",
+            "value": "1"
+          }
+        }
+      },
+      "away": {
+        "name": "Dallas Stars",
+        "short": "Stars",
+        "score": "5",
+        "record": "21-12-2",
+        "leaders": {
+          "goals": {
+            "player": "Jamie Benn",
+            "value": "2"
+          },
+          "assists": {
+            "player": "Nils Lundkvist",
+            "value": "2"
+          },
+          "points": {
+            "player": "Jamie Benn",
+            "value": "3"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Benn has 2 goals and an assist, Stars beat Jets 5-3 to avenge Saturday loss",
+      "recap": "Jamie Benn had two goals and an assist and the Dallas Stars beat Winnipeg 5-3 on Sunday night, avenging a 4-2 loss to the Jets on Saturday."
+    },
+    {
+      "id": "401892972",
+      "league": "NHL",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Buffalo Sabres",
+        "short": "Sabres",
+        "score": "5",
+        "record": "18-13-5",
+        "leaders": {
+          "goals": {
+            "player": "Zach Benson",
+            "value": "2"
+          },
+          "assists": {
+            "player": "Braden Schneider",
+            "value": "2"
+          },
+          "points": {
+            "player": "Zach Benson",
+            "value": "3"
+          }
+        }
+      },
+      "away": {
+        "name": "Los Angeles Kings",
+        "short": "Kings",
+        "score": "2",
+        "record": "14-17-3",
+        "leaders": {
+          "goals": {
+            "player": "Mats Zuccarello",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Mats Zuccarello",
+            "value": "1"
+          },
+          "points": {
+            "player": "Mats Zuccarello",
+            "value": "2"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Sabres beat the Kings 5-2 for their 5th straight victory",
+      "recap": "Zach Benson had two goals and an assist, Josh Doan also scored twice and the Buffalo Sabres beat the Los Angeles Kings 5-2 on Sunday night for their fifth straight victory."
+    },
+    {
+      "id": "401892974",
+      "league": "NHL",
+      "date": "2026-12-21",
+      "home": {
+        "name": "New Jersey Devils",
+        "short": "Devils",
+        "score": "2",
+        "record": "27-10-0",
+        "leaders": {
+          "goals": {
+            "player": "Timo Meier",
+            "value": "2"
+          },
+          "assists": {
+            "player": "Jack Hughes",
+            "value": "1"
+          },
+          "points": {
+            "player": "Timo Meier",
+            "value": "2"
+          }
+        }
+      },
+      "away": {
+        "name": "Nashville Predators",
+        "short": "Predators",
+        "score": "3",
+        "record": "19-10-7",
+        "leaders": {
+          "goals": {
+            "player": "Nils Hoglander",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Roman Josi",
+            "value": "2"
+          },
+          "points": {
+            "player": "Roman Josi",
+            "value": "2"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Shane Wright scores a third-period goal to lift the Predators to a 3-2 win over the Devils",
+      "recap": "Shane Wright and Nils Hoglander scored third-period goals and backup Justus Annunen made 19 saves as the Nashville Predators rallied to beat the New Jersey Devils 3-2 on Sunday night."
+    },
+    {
+      "id": "401892975",
+      "league": "NHL",
+      "date": "2026-12-21",
+      "home": {
+        "name": "New York Islanders",
+        "short": "Islanders",
+        "score": "4",
+        "record": "17-12-7",
+        "leaders": {
+          "goals": {
+            "player": "Matthew Schaefer",
+            "value": "2"
+          },
+          "assists": {
+            "player": "Mathew Barzal",
+            "value": "2"
+          },
+          "points": {
+            "player": "Matthew Schaefer",
+            "value": "2"
+          }
+        }
+      },
+      "away": {
+        "name": "New York Rangers",
+        "short": "Rangers",
+        "score": "3",
+        "record": "18-16-3",
+        "leaders": {
+          "goals": {
+            "player": "Alexis Lafreniere",
+            "value": "2"
+          },
+          "assists": {
+            "player": "Gabe Perreault",
+            "value": "1"
+          },
+          "points": {
+            "player": "Alexis Lafreniere",
+            "value": "2"
+          }
+        }
+      },
+      "status": "Final/OT",
+      "recap_title": "Matthew Schaefer scores twice, lifts Islanders past Rangers 4-3 in overtime",
+      "recap": "Matthew Schaefer scored his second goal of the game at 1:47 of overtime and the New York Islanders rallied to beat the New York Rangers 4-3 on Sunday bight."
+    },
+    {
+      "id": "401892976",
+      "league": "NHL",
+      "date": "2026-12-21",
+      "home": {
+        "name": "Edmonton Oilers",
+        "short": "Oilers",
+        "score": "3",
+        "record": "27-8-4",
+        "leaders": {
+          "goals": {
+            "player": "Connor McDavid",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Connor McDavid",
+            "value": "1"
+          },
+          "points": {
+            "player": "Leon Draisaitl",
+            "value": "2"
+          }
+        }
+      },
+      "away": {
+        "name": "Anaheim Ducks",
+        "short": "Ducks",
+        "score": "2",
+        "record": "17-18-3",
+        "leaders": {
+          "goals": {
+            "player": "Mikael Granlund",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Beckett Sennecke",
+            "value": "1"
+          },
+          "points": {
+            "player": "Mikael Granlund",
+            "value": "1"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "McDavid, Draisaitl roll on as Oilers beat Ducks to take NHL points lead",
+      "recap": "Connor McDavid and Leon Draisaitl each had a goal and an assist and the Edmonton Oilers took the NHL points lead, beating the Anaheim Ducks 3-2 on Sunday night for their third straight victory."
+    },
+    {
+      "id": "401892977",
+      "league": "NHL",
+      "date": "2026-12-21",
+      "home": {
+        "name": "Colorado Avalanche",
+        "short": "Avalanche",
+        "score": "5",
+        "record": "22-9-5",
+        "leaders": {
+          "goals": {
+            "player": "Nathan MacKinnon",
+            "value": "2"
+          },
+          "assists": {
+            "player": "Cale Makar",
+            "value": "3"
+          },
+          "points": {
+            "player": "Cale Makar",
+            "value": "3"
+          }
+        }
+      },
+      "away": {
+        "name": "Seattle Kraken",
+        "short": "Kraken",
+        "score": "4",
+        "record": "15-13-7",
+        "leaders": {
+          "goals": {
+            "player": "Brandon Montour",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Jordan Eberle",
+            "value": "1"
+          },
+          "points": {
+            "player": "Jared McCann",
+            "value": "1"
+          }
+        }
+      },
+      "status": "Final/OT",
+      "recap_title": "MacKinnon has 2 goals in his return, Kadri scores in OT, and Avalanche beat Kraken 5-4",
+      "recap": "Nathan MacKinnon scored the tying goal with 22.6 seconds left in regulation in his return from a 16-game injury absence and Nazem Kadri scored 2:03 into overtime to lift the Colorado Avalanche to a 5-4 victory over the Seattle Kraken on Sunday night."
+    },
+    {
+      "id": "401878739",
+      "league": "Premier League",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Brighton & Hove Albion",
+        "short": "Brighton",
+        "score": "4",
+        "record": "9-3-4",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Ipswich Town",
+        "short": "Ipswich",
+        "score": "0",
+        "record": "3-3-10",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "Diego Gómez brace helps Brighton thrash Ipswich, go third in Prem",
+      "recap": "Diego Gómez scored twice as high-flying Brighton piled more pressure on under-fire Ipswich manager Gary O'Neil with a thumping 4-0 Premier League success."
+    },
+    {
+      "id": "401879198",
+      "league": "Premier League",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Nottingham Forest",
+        "short": "Nottm Forest",
+        "score": "2",
+        "record": "4-6-6",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Everton",
+        "short": "Everton",
+        "score": "1",
+        "record": "4-6-6",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "Liam Delap fires Nottingham Forest past Everton to move clear of relegation danger",
+      "recap": "Liam Delap's goal proved decisive as Nottingham Forest earned a 2-1 win over Everton."
+    },
+    {
+      "id": "401878738",
+      "league": "Premier League",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Sunderland",
+        "short": "Sunderland",
+        "score": "2",
+        "record": "3-5-8",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Crystal Palace",
+        "short": "C Palace",
+        "score": "2",
+        "record": "3-3-10",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "Kevin Danso snatches a late point for Sunderland against Crystal Palace",
+      "recap": "Kevin Danso's last-gasp equaliser salvaged a point for Sunderland as they snatched an unlikely 2-2 draw with fellow Premier League strugglers Crystal Palace at the Stadium of Light."
+    },
+    {
+      "id": "401879204",
+      "league": "Premier League",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Arsenal",
+        "short": "Arsenal",
+        "score": "3",
+        "record": "11-4-1",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Manchester United",
+        "short": "Man Utd",
+        "score": "2",
+        "record": "2-5-9",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "Arsenal hold on to leave Man United bottom at Christmas",
+      "recap": "Manchester United will spend Christmas rooted to the foot of the Premier League after a 3-2 defeat to Arsenal at the Emirates Stadium."
+    },
+    {
+      "id": "401882759",
+      "league": "LaLiga",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Rayo Vallecano",
+        "short": "Rayo",
+        "score": "3",
+        "record": "6-3-8",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Málaga",
+        "short": "Málaga",
+        "score": "2",
+        "record": "0-5-12",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "",
+      "recap": ""
+    },
+    {
+      "id": "401882764",
+      "league": "LaLiga",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Celta Vigo",
+        "short": "Celta Vigo",
+        "score": "0",
+        "record": "2-8-7",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Atlético Madrid",
+        "short": "Atlético",
+        "score": "2",
+        "record": "12-2-4",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "Atlético Madrid return to winning ways with 2-0 win over Celta Vigo to close gap with Real Madrid",
+      "recap": "Atlético Madrid returned to winning ways in LaLiga as goals from Marcos Llorente and Dávid Hancko sealed a 2-0 win at Celta Vigo."
+    },
+    {
+      "id": "401882766",
+      "league": "LaLiga",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Alavés",
+        "short": "Alavés",
+        "score": "2",
+        "record": "6-6-5",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Elche",
+        "short": "Elche",
+        "score": "0",
+        "record": "2-6-9",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "",
+      "recap": ""
+    },
+    {
+      "id": "401882761",
+      "league": "LaLiga",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Getafe",
+        "short": "Getafe",
+        "score": "1",
+        "record": "4-4-9",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Levante",
+        "short": "Levante",
+        "score": "0",
+        "record": "2-7-8",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "",
+      "recap": ""
+    },
+    {
+      "id": "401882763",
+      "league": "LaLiga",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Deportivo",
+        "short": "Deportivo",
+        "score": "0",
+        "record": "4-7-6",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Real Madrid",
+        "short": "Real Madrid",
+        "score": "3",
+        "record": "14-1-3",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "Mbappé scores twice as Real Madrid top Deportivo to keep pace with Barcelona",
+      "recap": "Kylian Mbappé celebrated his 28th birthday with two goals and an assist as Real Madrid beat Deportivo La Coruña."
+    },
+    {
+      "id": "401910159",
+      "league": "NBA",
+      "date": "2026-12-22",
+      "home": {
+        "name": "Charlotte Hornets",
+        "short": "Hornets",
+        "score": "107",
+        "record": "10-18",
+        "leaders": {
+          "points": {
+            "player": "Grayson Allen",
+            "value": "22"
+          },
+          "rebounds": {
+            "player": "Naz Reid",
+            "value": "16"
+          },
+          "assists": {
+            "player": "Grayson Allen",
+            "value": "4"
+          },
+          "rating": {
+            "player": "Grayson Allen",
+            "value": "22 PTS, 6 REB"
+          }
+        }
+      },
+      "away": {
+        "name": "Philadelphia 76ers",
+        "short": "76ers",
+        "score": "96",
+        "record": "19-10",
+        "leaders": {
+          "points": {
+            "player": "Jaylen Brown",
+            "value": "25"
+          },
+          "rebounds": {
+            "player": "VJ Edgecombe",
+            "value": "7"
+          },
+          "assists": {
+            "player": "LeBron James",
+            "value": "9"
+          },
+          "rating": {
+            "player": "LeBron James",
+            "value": "21 PTS, 9 AST"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Grayson Allen scores 22, Coby White comes up big late as Hornets hold off 76ers 107-96",
+      "recap": "Grayson Allen scored 22 points on five 3s, Naz Reid had 17 points and 16 rebounds and the Charlotte Hornets held on to beat the Philadelphia 76ers 107-96 on Monday night for their fifth win in the last six games."
+    },
+    {
+      "id": "401910160",
+      "league": "NBA",
+      "date": "2026-12-22",
+      "home": {
+        "name": "Cleveland Cavaliers",
+        "short": "Cavaliers",
+        "score": "107",
+        "record": "13-17",
+        "leaders": {
+          "points": {
+            "player": "Sam Merrill",
+            "value": "26"
+          },
+          "rebounds": {
+            "player": "Evan Mobley",
+            "value": "12"
+          },
+          "assists": {
+            "player": "Donovan Mitchell",
+            "value": "7"
+          },
+          "rating": {
+            "player": "Evan Mobley",
+            "value": "22 PTS, 12 REB"
+          }
+        }
+      },
+      "away": {
+        "name": "New York Knicks",
+        "short": "Knicks",
+        "score": "100",
+        "record": "15-14",
+        "leaders": {
+          "points": {
+            "player": "Karl-Anthony Towns",
+            "value": "22"
+          },
+          "rebounds": {
+            "player": "Karl-Anthony Towns",
+            "value": "19"
+          },
+          "assists": {
+            "player": "Karl-Anthony Towns",
+            "value": "6"
+          },
+          "rating": {
+            "player": "Karl-Anthony Towns",
+            "value": "22 PTS, 19 REB, 6 AST"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Merrill makes 8 3-pointers as Cavaliers defeat Knicks 107-100",
+      "recap": "Sam Merrill scored a season-high 26 points and the Cleveland Cavaliers led wire to wire in a 107-100 victory over the short-handed New York Knicks on Monday night."
+    },
+    {
+      "id": "401910161",
+      "league": "NBA",
+      "date": "2026-12-22",
+      "home": {
+        "name": "Orlando Magic",
+        "short": "Magic",
+        "score": "136",
+        "record": "15-13",
+        "leaders": {
+          "points": {
+            "player": "Desmond Bane",
+            "value": "30"
+          },
+          "rebounds": {
+            "player": "Nikola Vucevic",
+            "value": "7"
+          },
+          "assists": {
+            "player": "Jalen Suggs",
+            "value": "11"
+          },
+          "rating": {
+            "player": "Desmond Bane",
+            "value": "30 PTS"
+          }
+        }
+      },
+      "away": {
+        "name": "Sacramento Kings",
+        "short": "Kings",
+        "score": "103",
+        "record": "4-24",
+        "leaders": {
+          "points": {
+            "player": "De'Andre Hunter",
+            "value": "18"
+          },
+          "rebounds": {
+            "player": "Dylan Cardwell",
+            "value": "9"
+          },
+          "assists": {
+            "player": "Darius Acuff Jr.",
+            "value": "6"
+          },
+          "rating": {
+            "player": "De'Andre Hunter",
+            "value": "18 PTS"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Desmond Bane and Jalen Suggs power the Magic to a 136-103 win over the Kings",
+      "recap": "Desmond Bane scored a season-high 30 and Jalen Suggs added 22 as the Orlando Magic beat the Sacramento Kings 136-103 on Monday night."
+    },
+    {
+      "id": "401910162",
+      "league": "NBA",
+      "date": "2026-12-22",
+      "home": {
+        "name": "Brooklyn Nets",
+        "short": "Nets",
+        "score": "112",
+        "record": "11-18",
+        "leaders": {
+          "points": {
+            "player": "Tyler Bilodeau",
+            "value": "19"
+          },
+          "rebounds": {
+            "player": "Danny Wolf",
+            "value": "10"
+          },
+          "assists": {
+            "player": "Grant Nelson",
+            "value": "7"
+          },
+          "rating": {
+            "player": "Tyler Bilodeau",
+            "value": "19 PTS, 6 REB"
+          }
+        }
+      },
+      "away": {
+        "name": "Portland Trail Blazers",
+        "short": "Trail Blazers",
+        "score": "95",
+        "record": "17-12",
+        "leaders": {
+          "points": {
+            "player": "Jrue Holiday",
+            "value": "14"
+          },
+          "rebounds": {
+            "player": "Donovan Clingan",
+            "value": "8"
+          },
+          "assists": {
+            "player": "Jrue Holiday",
+            "value": "6"
+          },
+          "rating": {
+            "player": "Jrue Holiday",
+            "value": "14 PTS, 6 AST, 5 STL"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Bilodeau, Demin each score 19 as Nets to Trail Blazers 112-95",
+      "recap": "Tyler Bilodeau scored a career-high 19 points and Egor Demin also had 19 as the Brooklyn Nets defeated the Portland Trail Blazers 112-95 on Monday night."
+    },
+    {
+      "id": "401910163",
+      "league": "NBA",
+      "date": "2026-12-22",
+      "home": {
+        "name": "Miami Heat",
+        "short": "Heat",
+        "score": "128",
+        "record": "20-9",
+        "leaders": {
+          "points": {
+            "player": "Giannis Antetokounmpo",
+            "value": "24"
+          },
+          "rebounds": {
+            "player": "Pelle Larsson",
+            "value": "10"
+          },
+          "assists": {
+            "player": "Davion Mitchell",
+            "value": "9"
+          },
+          "rating": {
+            "player": "Giannis Antetokounmpo",
+            "value": "24 PTS, 9 REB"
+          }
+        }
+      },
+      "away": {
+        "name": "Chicago Bulls",
+        "short": "Bulls",
+        "score": "122",
+        "record": "12-17",
+        "leaders": {
+          "points": {
+            "player": "Norman Powell",
+            "value": "40"
+          },
+          "rebounds": {
+            "player": "Josh Giddey",
+            "value": "10"
+          },
+          "assists": {
+            "player": "Josh Giddey",
+            "value": "14"
+          },
+          "rating": {
+            "player": "Norman Powell",
+            "value": "40 PTS"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Adebayo, Antetokounmpo each score 24, Thompson makes milestone 3 and Heat hold off Bulls 128-122",
+      "recap": "Bam Adebayo and Giannis Antetokounmpo each scored 24 points, Klay Thompson made the 3,000th 3-pointer of his career in a big moment down the..."
+    },
+    {
+      "id": "401910164",
+      "league": "NBA",
+      "date": "2026-12-22",
+      "home": {
+        "name": "Minnesota Timberwolves",
+        "short": "Timberwolves",
+        "score": "113",
+        "record": "20-10",
+        "leaders": {
+          "points": {
+            "player": "LaMelo Ball",
+            "value": "39"
+          },
+          "rebounds": {
+            "player": "Rudy Gobert",
+            "value": "14"
+          },
+          "assists": {
+            "player": "LaMelo Ball",
+            "value": "7"
+          },
+          "rating": {
+            "player": "LaMelo Ball",
+            "value": "39 PTS, 7 AST"
+          }
+        }
+      },
+      "away": {
+        "name": "Phoenix Suns",
+        "short": "Suns",
+        "score": "119",
+        "record": "15-14",
+        "leaders": {
+          "points": {
+            "player": "Devin Booker",
+            "value": "40"
+          },
+          "rebounds": {
+            "player": "Oso Ighodaro",
+            "value": "9"
+          },
+          "assists": {
+            "player": "Devin Booker",
+            "value": "7"
+          },
+          "rating": {
+            "player": "Devin Booker",
+            "value": "40 PTS, 7 AST"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Devin Booker's 40-point game helps to rally Suns past Timberwolves 119-113",
+      "recap": "Devin Booker had 40 points and seven assists on Monday night as the Phoenix Suns rallied late for their fifth straight win, beating the Minnesota Timberwolves 119-113."
+    },
+    {
+      "id": "401910165",
+      "league": "NBA",
+      "date": "2026-12-22",
+      "home": {
+        "name": "New Orleans Pelicans",
+        "short": "Pelicans",
+        "score": "90",
+        "record": "8-23",
+        "leaders": {
+          "points": {
+            "player": "Jalen Green",
+            "value": "16"
+          },
+          "rebounds": {
+            "player": "Michael Porter Jr.",
+            "value": "10"
+          },
+          "assists": {
+            "player": "Jalen Green",
+            "value": "5"
+          },
+          "rating": {
+            "player": "Jeremiah Fears",
+            "value": "16 PTS, 6 STL"
+          }
+        }
+      },
+      "away": {
+        "name": "Memphis Grizzlies",
+        "short": "Grizzlies",
+        "score": "102",
+        "record": "20-11",
+        "leaders": {
+          "points": {
+            "player": "Cedric Coward",
+            "value": "18"
+          },
+          "rebounds": {
+            "player": "Cedric Coward",
+            "value": "9"
+          },
+          "assists": {
+            "player": "Cam Spencer",
+            "value": "7"
+          },
+          "rating": {
+            "player": "Cedric Coward",
+            "value": "18 PTS, 9 REB, 6 AST"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Coward's 18 points and Memphis' defensive play lift the Grizzlies to a 102-90 win over the Pelicans",
+      "recap": "Cedric Coward hit four 3-pointers on his way to scoring 18 points, Cam Spencer added 14 points, and the Memphis Grizzlies used swarming defense to grind out a 102-90 victory over the reeling New Orleans Pelicans on Monday night."
+    },
+    {
+      "id": "401910166",
+      "league": "NBA",
+      "date": "2026-12-22",
+      "home": {
+        "name": "San Antonio Spurs",
+        "short": "Spurs",
+        "score": "118",
+        "record": "25-6",
+        "leaders": {
+          "points": {
+            "player": "Dylan Harper",
+            "value": "30"
+          },
+          "rebounds": {
+            "player": "Tarris Reed Jr.",
+            "value": "9"
+          },
+          "assists": {
+            "player": "Dylan Harper",
+            "value": "7"
+          },
+          "rating": {
+            "player": "Dylan Harper",
+            "value": "30 PTS, 7 AST"
+          }
+        }
+      },
+      "away": {
+        "name": "Milwaukee Bucks",
+        "short": "Bucks",
+        "score": "103",
+        "record": "5-26",
+        "leaders": {
+          "points": {
+            "player": "Ryan Rollins",
+            "value": "20"
+          },
+          "rebounds": {
+            "player": "Kel'el Ware",
+            "value": "10"
+          },
+          "assists": {
+            "player": "Ryan Rollins",
+            "value": "6"
+          },
+          "rating": {
+            "player": "Ryan Rollins",
+            "value": "20 PTS, 6 AST, 3 STL"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Harper, Castle lead short-handed Spurs past Bucks 118-103 with Wembanyama sitting out",
+      "recap": "Dylan Harper had 30 points, Stephon Castle added 25, and the short-handed San Antonio Spurs playing without a resting Victor Wembanyama beat the Milwaukee Bucks 118-103 on Monday night."
+    },
+    {
+      "id": "401892978",
+      "league": "NHL",
+      "date": "2026-12-21",
+      "home": {
+        "name": "Toronto Maple Leafs",
+        "short": "Maple Leafs",
+        "score": "0",
+        "record": "12-20-6",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Washington Capitals",
+        "short": "Capitals",
+        "score": "3",
+        "record": "19-15-0",
+        "leaders": {
+          "goals": {
+            "player": "Ryan Leonard",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Vincent Desharnais",
+            "value": "2"
+          },
+          "points": {
+            "player": "Vincent Desharnais",
+            "value": "2"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Thompson stops 24 shots in 3rd shutout of the season as Capitals top Maple Leafs 3-0",
+      "recap": "Logan Thompson made 24 saves for his third shutout of the season as the Washington Capitals defeated the Toronto Maple Leafs 3-0 on Monday."
+    },
+    {
+      "id": "401892979",
+      "league": "NHL",
+      "date": "2026-12-22",
+      "home": {
+        "name": "Florida Panthers",
+        "short": "Panthers",
+        "score": "5",
+        "record": "21-11-5",
+        "leaders": {
+          "goals": {
+            "player": "Matthew Tkachuk",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Sam Bennett",
+            "value": "2"
+          },
+          "points": {
+            "player": "Matthew Tkachuk",
+            "value": "2"
+          }
+        }
+      },
+      "away": {
+        "name": "St. Louis Blues",
+        "short": "Blues",
+        "score": "7",
+        "record": "20-14-4",
+        "leaders": {
+          "goals": {
+            "player": "Pavel Buchnevich",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Pavel Buchnevich",
+            "value": "2"
+          },
+          "points": {
+            "player": "Pavel Buchnevich",
+            "value": "3"
+          }
+        }
+      },
+      "status": "Final",
+      "recap_title": "Blues get 7 different goalscorers, rally to top Panthers 7-5",
+      "recap": "St. Louis had seven different players score a goal in a game for the third time this season, and the Blues rallied from a third-period deficit to beat the Florida Panthers 7-5 on Monday night."
+    },
+    {
+      "id": "401892980",
+      "league": "NHL",
+      "date": "2026-12-22",
+      "home": {
+        "name": "Philadelphia Flyers",
+        "short": "Flyers",
+        "score": "3",
+        "record": "15-17-7",
+        "leaders": {
+          "goals": {
+            "player": "Christian Dvorak",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Christian Dvorak",
+            "value": "1"
+          },
+          "points": {
+            "player": "Christian Dvorak",
+            "value": "2"
+          }
+        }
+      },
+      "away": {
+        "name": "Columbus Blue Jackets",
+        "short": "Blue Jackets",
+        "score": "4",
+        "record": "17-17-1",
+        "leaders": {
+          "goals": {
+            "player": "Adam Fantilli",
+            "value": "2"
+          },
+          "assists": {
+            "player": "Denton Mateychuk",
+            "value": "2"
+          },
+          "points": {
+            "player": "Adam Fantilli",
+            "value": "2"
+          }
+        }
+      },
+      "status": "Final/OT",
+      "recap_title": "Fantilli's 2nd goal of the game gives the Blue Jackets a 4-3 overtime victory over the Flyers",
+      "recap": "Adam Fantilli's second goal of the game came at 2:18 of overtime as the Columbus Blue Jackets rallied to beat the Philadelphia Flyers 4-3 on Monday night."
+    },
+    {
+      "id": "401879202",
+      "league": "Premier League",
+      "date": "2026-12-21",
+      "home": {
+        "name": "Chelsea",
+        "short": "Chelsea",
+        "score": "0",
+        "record": "7-2-7",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Aston Villa",
+        "short": "Aston Villa",
+        "score": "2",
+        "record": "6-7-3",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "10-man Villa survive VAR drama to win at Chelsea",
+      "recap": "Aston Villa hung on with 10 men to beat Chelsea 2-0 in a pulsating game at Stamford Bridge to extend their unbeaten Premier League run to 12 games."
+    },
+    {
+      "id": "401882765",
+      "league": "LaLiga",
+      "date": "2026-12-21",
+      "home": {
+        "name": "Athletic Club",
+        "short": "Athletic",
+        "score": "2",
+        "record": "7-6-4",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Real Betis",
+        "short": "Betis",
+        "score": "1",
+        "record": "9-4-4",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "",
+      "recap": ""
+    },
+    {
+      "id": "401874407",
+      "league": "College football",
+      "date": "2026-12-21",
+      "home": {
+        "name": "Middle Tennessee Blue Raiders",
+        "short": "MTSU",
+        "score": "10",
+        "record": "7-6",
+        "leaders": {}
+      },
+      "away": {
+        "name": "App State Mountaineers",
+        "short": "App State",
+        "score": "45",
+        "record": "8-5",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Appalachian State uses 2 52-yard touchdowns to beat Middle Tennessee 45-10 in Myrtle Beach Bowl",
+      "recap": "Malachi Singleton threw for 243 yards, Jaquari Lewis rushed for 94 yards and three touchdowns, and Appalachian State used two 52-yard touchdowns in the second quarter to beat Middle Tennessee 45-10 on Monday in the Myrtle Beach Bowl."
+    },
+    {
+      "id": "401874408",
+      "league": "College football",
+      "date": "2026-12-21",
+      "home": {
+        "name": "Texas State Bobcats",
+        "short": "Texas St",
+        "score": "65",
+        "record": "8-5",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Western Michigan Broncos",
+        "short": "W Michigan",
+        "score": "17",
+        "record": "8-5",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Burgess runs for 174 yards and 4 TDs as Texas State routs WMU 65-17 in Famous Idaho Potato Bowl",
+      "recap": "Torrance Burgess Jr. ran for 174 yards and four touchdowns, Brad Jackson accounted for 272 yards and two scores, and Texas State rolled to a 65-17 victory over Western Michigan on Monday in the Famous Idaho Potato Bowl at Albertsons Stadium."
+    }
+  ],
+  "not_final": [
+    {
+      "id": "401873139",
+      "league": "NFL",
+      "date": "2026-12-22",
+      "home": {
+        "name": "Kansas City Chiefs",
+        "short": "Chiefs",
+        "score": "20",
+        "record": "9-4",
+        "leaders": {}
+      },
+      "away": {
+        "name": "New England Patriots",
+        "short": "Patriots",
+        "score": "16",
+        "record": "7-6",
+        "leaders": {}
+      },
+      "status": "In Progress"
+    },
+    {
+      "id": "401910167",
+      "league": "NBA",
+      "date": "2026-12-22",
+      "home": {
+        "name": "Los Angeles Lakers",
+        "short": "Lakers",
+        "score": "53",
+        "record": "22-6",
+        "leaders": {
+          "points": {
+            "player": "Luka Doncic",
+            "value": "21"
+          },
+          "rebounds": {
+            "player": "Walker Kessler",
+            "value": "9"
+          },
+          "assists": {
+            "player": "Austin Reaves",
+            "value": "5"
+          },
+          "rating": {
+            "player": "Luka Doncic",
+            "value": "21 PTS"
+          }
+        }
+      },
+      "away": {
+        "name": "Indiana Pacers",
+        "short": "Pacers",
+        "score": "55",
+        "record": "12-16",
+        "leaders": {
+          "points": {
+            "player": "Aaron Nesmith",
+            "value": "14"
+          },
+          "rebounds": {
+            "player": "Ivica Zubac",
+            "value": "5"
+          },
+          "assists": {
+            "player": "Andrew Nembhard",
+            "value": "5"
+          },
+          "rating": {
+            "player": "Aaron Nesmith",
+            "value": "14 PTS"
+          }
+        }
+      },
+      "status": "In Progress"
+    },
+    {
+      "id": "401910168",
+      "league": "NBA",
+      "date": "2026-12-22",
+      "home": {
+        "name": "LA Clippers",
+        "short": "Clippers",
+        "score": "20",
+        "record": "5-22",
+        "leaders": {
+          "points": {
+            "player": "Aaron Gordon",
+            "value": "6"
+          },
+          "rebounds": {
+            "player": "Yanic Konan Niederhauser",
+            "value": "3"
+          },
+          "assists": {
+            "player": "Brook Lopez",
+            "value": "1"
+          },
+          "rating": {
+            "player": "Yanic Konan Niederhauser",
+            "value": "4 PTS"
+          }
+        }
+      },
+      "away": {
+        "name": "Denver Nuggets",
+        "short": "Nuggets",
+        "score": "32",
+        "record": "14-12",
+        "leaders": {
+          "points": {
+            "player": "Rui Hachimura",
+            "value": "13"
+          },
+          "rebounds": {
+            "player": "Derrick Jones Jr.",
+            "value": "5"
+          },
+          "assists": {
+            "player": "Nikola Jokic",
+            "value": "5"
+          },
+          "rating": {
+            "player": "Rui Hachimura",
+            "value": "13 PTS"
+          }
+        }
+      },
+      "status": "In Progress"
+    },
+    {
+      "id": "401892981",
+      "league": "NHL",
+      "date": "2026-12-22",
+      "home": {
+        "name": "Vancouver Canucks",
+        "short": "Canucks",
+        "score": "3",
+        "record": "7-29-2",
+        "leaders": {
+          "goals": {
+            "player": "Brock Boeser",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Liam Ohgren",
+            "value": "1"
+          },
+          "points": {
+            "player": "Brock Boeser",
+            "value": "1"
+          }
+        }
+      },
+      "away": {
+        "name": "Utah Mammoth",
+        "short": "Mammoth",
+        "score": "0",
+        "record": "20-13-5",
+        "leaders": {}
+      },
+      "status": "In Progress"
+    },
+    {
+      "id": "401892982",
+      "league": "NHL",
+      "date": "2026-12-22",
+      "home": {
+        "name": "Vegas Golden Knights",
+        "short": "Golden Knights",
+        "score": "3",
+        "record": "19-8-9",
+        "leaders": {
+          "goals": {
+            "player": "Mark Stone",
+            "value": "1"
+          },
+          "assists": {
+            "player": "Nic Dowd",
+            "value": "1"
+          },
+          "points": {
+            "player": "Mark Stone",
+            "value": "1"
+          }
+        }
+      },
+      "away": {
+        "name": "Carolina Hurricanes",
+        "short": "Hurricanes",
+        "score": "0",
+        "record": "27-5-3",
+        "leaders": {}
+      },
+      "status": "In Progress"
+    }
+  ]
+}

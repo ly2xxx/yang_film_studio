@@ -1,0 +1,129 @@
+{
+  "from": "2026-12-20",
+  "to": "2026-12-20",
+  "fetched": "2026-12-22T04:45Z",
+  "source": "https://site.api.espn.com/apis/…/soccer/eng.1/(summary, standings, team schedule)",
+  "rule": "Every number, quote and claim in the script comes from this file.",
+  "games": [
+    {
+      "id": "401879204",
+      "league": "Premier League",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Arsenal",
+        "short": "Arsenal",
+        "score": "3",
+        "record": "",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Manchester United",
+        "short": "Man Utd",
+        "score": "2",
+        "record": "",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "Arsenal hold on to leave Man United bottom at Christmas",
+      "recap": "Manchester United will spend Christmas rooted to the foot of the Premier League after a 3-2 defeat to Arsenal at the Emirates Stadium."
+    }
+  ],
+  "not_final": [],
+  "sections": [
+    {
+      "title": "Arsenal 3, Manchester United 2: goals and cards",
+      "lines": [
+        "7' Goal! Arsenal 1, Manchester United 0. Christos Tzolis (Arsenal) right footed shot from the left side of the box to the top right corner. Assisted by Gabriel Magalhães with a headed pass following a set piece situation.",
+        "32' Goal! Arsenal 2, Manchester United 0. Piero Hincapié (Arsenal) header from the centre of the box to the bottom right corner. Assisted by Ben White.",
+        "35' Mason Mount (Manchester United) is shown the yellow card for a bad foul.",
+        "45'+1' Christos Tzolis (Arsenal) is shown the yellow card for a bad foul.",
+        "45'+2' Gabriel Magalhães (Arsenal) is shown the yellow card for a bad foul.",
+        "45'+4' Goal! Arsenal 2, Manchester United 1. Bruno Fernandes (Manchester United) converts the penalty with a right footed shot to the bottom right corner.",
+        "49' Goal! Arsenal 3, Manchester United 1. Kai Havertz (Arsenal) left footed shot from very close range to the high centre of the goal. Assisted by Ben White with a headed pass.",
+        "52' Goal! Arsenal 3, Manchester United 2. Bruno Fernandes (Manchester United) header from very close range to the centre of the goal. Assisted by Marcus Rashford with a cross.",
+        "64' Andrey Santos (Manchester United) is shown the yellow card for a bad foul.",
+        "74' Marcus Rashford (Manchester United) is shown the yellow card.",
+        "83' Noussair Mazraoui (Manchester United) is shown the yellow card for a bad foul."
+      ]
+    },
+    {
+      "title": "Match statistics",
+      "lines": [
+        "Arsenal: possession % 49.1, shots 11, on target 6, corners 4, yellow cards 2",
+        "Manchester United: possession % 50.9, shots 16, on target 6, corners 6, yellow cards 4"
+      ]
+    },
+    {
+      "title": "Match report: Arsenal hold on to leave Man United bottom at Christmas",
+      "lines": [
+        "Manchester United will spend Christmas rooted to the foot of the Premier League after a 3-2 defeat to Arsenal at the Emirates Stadium.",
+        "United were demoted to 20th and last place when Crystal Palace took a point at Sunderland prior to Sunday's contest in north London and Mauricio Pochettino's side were behind after just seven minutes following Christos Tzolis' crackerjack opener.",
+        "Piero Hincapié doubled the champions' lead with a diving header in the 31st minute before Bruno Fernandes handed United a lifeline from the penalty spot in first-half stoppage time.",
+        "Kai Havertz extended Arsenal's advantage four minutes after half-time, only for Fernandes to land his second moments later.",
+        "A spirited United pushed for a leveller and were comfortably the better team in the second half, with Diogo Dalot hitting a post, but Arsenal survived to leave their opponents bottom of England's top division on Christmas Day for the first time since 1936.",
+        "Arsenal's narrow victory might have restored their six-point lead over Manchester City at the top, but that was merely a sidenote, with United's almost unthinkable plight the chief talking point in town.",
+        "The weight of history is now stacked firmly against them, with only four of the 34 teams previously bottom of the Premier League on December 25 able to avoid relegation.",
+        "Such a predicament would be unimaginable for United, a club which have so often reigned supreme in England's top flight, winning the Premier League 13 times.",
+        "But, despite an impressive second-half display here, they have just two victories from their 16 games so far and their sorry tally of 11 points leaves them two adrift of safety.",
+        "Co-owner Sir Jim Ratcliffe was in the stands to watch United's latest setback, as was Arsène Wenger.",
+        "The Frenchman's duels with Sir Alex Ferguson, when Arsenal and United battled it out for the title, helped make the Premier League the global success story it is today. United are now scrambling to keep their position at the top table.",
+        "Arsenal were ahead in the blink of an eye. Declan Rice's diagonal ball from just inside the United half was met by Tzolis, who exchanged a one-two with Gabriel before taking a touch off his thigh and unleashing an unstoppable half-volley.",
+        "Senne Lammens then diverted Hincapie's shot on to a post, but the United goalkeeper was a bystander when the Ecuador international converted fellow full-back Ben White's cross.",
+        "In the 40th minute, Noni Madueke missed a golden chance to make it three when he prodded Hincapie's cross wide.",
+        "In the second minute of added time, Gabriel had his hands round Harry Maguire's stomach and, when the defender went down, referee Jarred Gillett pointed to the spot. It was soft, but VAR did not intervene and Fernandes sent David Raya the wrong way.",
+        "Hope for United, but their optimism was momentarily short-lived after Havertz volleyed home White's header.",
+        "However, United were soon back in it when Ezri Konsa's wayward pass to Gabriel was gobbled up by Marcus Rashford and his fizzing cross was headed in by Fernandes with 40 minutes still to go.",
+        "Rashford should have done better than to fire his shot from Bryan Mbeumo's cross straight at Raya, but the visitors were gaining momentum and Raya then fumbled Fernandes' long-range shot for a corner.",
+        "A fingertip save from the Arsenal goalkeeper then stopped Rashford's cross from sneaking into the bottom corner before Dalot's effort clipped his near post, while a last-gasp Konsa sliding tackle kept Rashford's breakaway attempt out.",
+        "Arsenal were on the ropes and clinging on and Arteta, marking the seventh anniversary of his first day in charge at the Emirates, was making his feelings known on the touchline.",
+        "But in the end the result painted an all-too-familiar picture for Pochettino -- the fifth defeat of his eight-game tenure and an unwanted moment in history for United."
+      ]
+    },
+    {
+      "title": "League table",
+      "lines": [
+        "1. Arsenal: played 16, won 11, drawn 4, lost 1, goals 28-14, 37 points",
+        "2. Manchester City: played 16, won 9, drawn 4, lost 3, goals 32-21, 31 points",
+        "3. Brighton & Hove Albion: played 16, won 9, drawn 3, lost 4, goals 32-11, 30 points",
+        "4. Liverpool: played 16, won 8, drawn 5, lost 3, goals 23-16, 29 points",
+        "5. Leeds United: played 16, won 7, drawn 6, lost 3, goals 22-12, 27 points",
+        "6. Brentford: played 16, won 6, drawn 7, lost 3, goals 29-17, 25 points",
+        "7. Aston Villa: played 16, won 6, drawn 7, lost 3, goals 29-23, 25 points",
+        "8. Newcastle United: played 16, won 7, drawn 4, lost 5, goals 25-21, 25 points",
+        "9. Hull City: played 16, won 6, drawn 6, lost 4, goals 22-16, 24 points",
+        "10. Chelsea: played 16, won 7, drawn 2, lost 7, goals 30-29, 23 points",
+        "11. AFC Bournemouth: played 16, won 6, drawn 5, lost 5, goals 22-22, 23 points",
+        "12. Tottenham Hotspur: played 16, won 5, drawn 5, lost 6, goals 17-17, 20 points",
+        "13. Nottingham Forest: played 16, won 4, drawn 6, lost 6, goals 17-21, 18 points",
+        "14. Everton: played 16, won 4, drawn 6, lost 6, goals 18-23, 18 points",
+        "15. Coventry City: played 16, won 5, drawn 1, lost 10, goals 17-34, 16 points",
+        "16. Sunderland: played 16, won 3, drawn 5, lost 8, goals 14-25, 14 points",
+        "17. Fulham: played 16, won 2, drawn 7, lost 7, goals 15-23, 13 points",
+        "18. Crystal Palace: played 16, won 3, drawn 3, lost 10, goals 22-38, 12 points",
+        "19. Ipswich Town: played 16, won 3, drawn 3, lost 10, goals 18-35, 12 points",
+        "20. Manchester United: played 16, won 2, drawn 5, lost 9, goals 21-35, 11 points"
+      ]
+    },
+    {
+      "title": "Manchester United: league results",
+      "lines": [
+        "2026-12-20: Arsenal 3, Manchester United 2",
+        "2026-12-13: Crystal Palace 2, Manchester United 1",
+        "2026-12-05: Manchester United 3, Coventry City 1",
+        "2026-12-02: Newcastle United 2, Manchester United 1",
+        "2026-11-28: Manchester United 0, Brentford 4",
+        "2026-11-22: Liverpool 4, Manchester United 0",
+        "2026-11-08: Manchester United 4, Aston Villa 4",
+        "2026-10-31: Chelsea 2, Manchester United 0",
+        "2026-10-25: Manchester United 0, AFC Bournemouth 3",
+        "2026-10-18: Leeds United 1, Manchester United 1",
+        "2026-10-10: Manchester United 1, Tottenham Hotspur 1",
+        "2026-09-20: Fulham 1, Manchester United 1",
+        "2026-09-13: Manchester United 0, Manchester City 1",
+        "2026-09-06: Everton 2, Manchester United 2",
+        "2026-08-30: Manchester United 5, Ipswich Town 2",
+        "2026-08-22: Hull City 2, Manchester United 0"
+      ]
+    }
+  ]
+}
