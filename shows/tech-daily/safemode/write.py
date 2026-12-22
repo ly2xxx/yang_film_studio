@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 from . import facts as fact_sheet
-from . import feeds, llm, numbers, timing
+from . import feeds, llm, numbers, timing, topics
 
 EXAMPLE = "episodes/2026-12-22-pilot/script.json"
 PILOT = Path(__file__).resolve().parents[1] / EXAMPLE
@@ -273,8 +273,21 @@ def _ask(facts: dict) -> tuple[dict | None, list[str], list[str], int]:
     return None, problems, [], TRIES
 
 
-def run(pick: Path, root: Path) -> int:
-    """Write the picked story's episode under root. Without a passing set there is no folder, and the answer is 1."""
+def free_name(root: Path, name: str) -> str:
+    """The episode's folder name, with -2, -3... when it is taken: an earlier episode is never written over."""
+    names = [name, *(f"{name}-{n}" for n in range(2, 1000))]
+    return next(free for free in names if not (root / free).exists())
+
+
+def _marker(episode: str, topic: dict) -> str:
+    """The comment that says this story is made, as `topics.DONE` reads it. Empty for a pick without a day or items."""
+    keys = [key for key in fact_sheet.picked_keys(topic) if re.fullmatch(r"[^\s<>]+", key)]
+    marker = f"<!-- safe-mode-story {episode[:10]} {'ai' if topics.about_ai(topic) else 'other'} {' '.join(keys)} -->"
+    return marker if keys and topics.DONE.fullmatch(marker) else ""
+
+
+def run(pick: Path, root: Path, made: Path | None = None) -> int:
+    """Write the picked story's episode under root, and in `made` where it is. Without a passing set there is no folder, and the answer is 1."""
     try:
         picked = json.loads(pick.read_text(encoding="utf-8"))
     except OSError as error:
@@ -297,10 +310,14 @@ def run(pick: Path, root: Path) -> int:
     if script is None:
         print(f"error: no script passed the checks after {tries} tries" + "".join(f"\n- {problem}" for problem in problems), file=sys.stderr)
         return 1
-    folder = root / episode
-    folder.mkdir(parents=True, exist_ok=True)
+    marker, folder = _marker(episode, topic), root / free_name(root, episode)
+    folder.mkdir(parents=True)
     report = {"problems": [], "names": names, "seconds": round(length(script), 1), "tries": tries}
     for name, content in (("facts", facts), ("script", script), ("check", report)):
         (folder / f"{name}.json").write_text(json.dumps(content, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if made is not None:
+        made.parent.mkdir(parents=True, exist_ok=True)
+        where = {"folder": folder.as_posix(), "episode": folder.name, "marker": marker}
+        made.write_text(json.dumps(where, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{folder}: {script['title']!r}, about {timing.clock(length(script))}; names to read: {', '.join(names) or 'none'}")
     return 0

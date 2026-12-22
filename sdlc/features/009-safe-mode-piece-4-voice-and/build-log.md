@@ -49,3 +49,24 @@
 - The sound has the applause the design's walk-on and walk-off ask for. It is raised to about -16 LUFS with a soft limit, near the level video sites play at. Without that it was -21.5 and sounded quiet beside other videos.
 - ffmpeg gets `-map` and no `-shortest`: the sound and the picture have the same length already.
 - `film` applies `timing.json` itself, and refuses a folder without one.
+
+## Phase 4: Episode film, report, `--made`, and hidden CLI
+
+**Status:** done
+
+**Files:** `shows/tech-daily/safemode/episode.py`, `shows/tech-daily/safemode/__main__.py`, `shows/tech-daily/safemode/write.py`, `shows/tech-daily/tests/test_safe_mode_episode.py`
+
+`film <folder>` makes the book, the voice, the book again with the recorded times, and the video. A voice or a video that fails is reported and the book still goes out. `write --made` says where the episode is and holds its marker, and `report` turns that into `title.txt`, `pr.md` and `report.md`. A taken episode name gets `-2`, `-3`.
+
+**Checks:** the phase's Verify block and the whole suite (`sdlc_stage.py verify --full`). `ruff check shows`: clean. Ten deliberate faults in copies of the code were each caught by a test. All 54 item keys in the live feeds go into the marker whole.
+
+**Deviations**
+
+- `write.run` writes `made.json` itself. The plan's command asks for a free name again after the folder exists, so `made.json` would name `-2`, a folder that isn't there.
+- The marker has the episode's day and `ai` or `other`, as `topics.DONE` reads it. The plan's would hold the whole episode name and `True`, so no made story would be recognised, and stories would repeat.
+- "Names to read" are `check.json`'s names that the facts don't have, which is what a person must check. The plan lists the news sites.
+- The script book's link goes to the PDF on the episode's branch when the run gives `REPO` and `BRANCH`. The video is in the run's artifacts, because videos are never committed.
+- `report.md` holds the whole set inside `<details>`, as the design asks, with the summary above it.
+- `film` clears an earlier voice and video first, and after a failed voice makes the book again with estimated times.
+- `@` gets an invisible space after it. An HTML entity, as in the plan, still makes a mention on GitHub.
+- The commands have no help text instead of `argparse.SUPPRESS`, as `write` and `book` are already hidden. Errors go through the shared handler: a message and 2.
