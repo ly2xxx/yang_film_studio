@@ -4,7 +4,8 @@
 
 Environment: MAIL_USERNAME, MAIL_PASSWORD (for Gmail, an app password), MAIL_TO, and optional
 MAIL_SERVER (default smtp.gmail.com) and MAIL_PORT (default 465, SSL). Without them it prints
-"mail: skipped" and succeeds: the GitHub issue (assigned to you) is the notification then.
+"mail: skipped" and succeeds: the GitHub issue (assigned to you) is the notification then. Wrong
+settings or a mail server that refuses also only print a warning: an email never stops the show.
 Attachments that would take the email past 20 MB are left out and named in the email instead.
 """
 from __future__ import annotations
@@ -41,6 +42,14 @@ def main(argv: list[str] | None = None) -> int:
     if not (user and password and to):
         print("mail: skipped (MAIL_USERNAME, MAIL_PASSWORD and MAIL_TO are not all set)")
         return 0
+    try:
+        send(args, user, password, to)
+    except Exception as error:  # a bad address, port, password or server: say so and carry on
+        print(f"::warning title=Bounce Back mail::not sent ({type(error).__name__}: {' '.join(str(error).split())}). Check the MAIL_* secrets.")
+    return 0
+
+
+def send(args: argparse.Namespace, user: str, password: str, to: str) -> None:
     body = re.sub(r"<!--.*?-->", "", Path(args.body_file).read_text(encoding="utf-8"), flags=re.S).strip()
     message = EmailMessage()
     message["Subject"], message["From"], message["To"] = args.subject, user, to
@@ -63,15 +72,10 @@ def main(argv: list[str] | None = None) -> int:
         kind = (mimetypes.guess_type(path.name)[0] or "application/octet-stream").split("/")
         message.add_attachment(path.read_bytes(), maintype=kind[0], subtype=kind[1], filename=path.name)
     server, port = os.environ.get("MAIL_SERVER") or "smtp.gmail.com", int(os.environ.get("MAIL_PORT") or 465)
-    try:
-        with smtplib.SMTP_SSL(server, port, context=ssl.create_default_context(), timeout=60) as smtp:
-            smtp.login(user, password)
-            smtp.send_message(message)
-    except (smtplib.SMTPException, OSError) as error:
-        print(f"[warn] mail: not sent ({type(error).__name__}: {error})", file=sys.stderr)
-        return 0
+    with smtplib.SMTP_SSL(server, port, context=ssl.create_default_context(), timeout=60) as smtp:
+        smtp.login(user, password)
+        smtp.send_message(message)
     print(f"mail: sent {args.subject!r} with {len(files)} attachment(s)")
-    return 0
 
 
 if __name__ == "__main__":

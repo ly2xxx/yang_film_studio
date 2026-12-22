@@ -12,7 +12,9 @@ TOOLS = Path(__file__).resolve().parents[1] / "tools"
 EPISODE = TOOLS.parent / "episodes" / "2026-12-22-man-united"
 sys.path.insert(0, str(TOOLS))
 
+import episode  # noqa: E402
 import llm  # noqa: E402
+import mail  # noqa: E402
 import topics  # noqa: E402
 import write  # noqa: E402
 
@@ -67,8 +69,8 @@ def test_topics_without_a_key_rank_by_news_and_round_trip_through_the_issue(monk
     chosen = topics.suggest(topics.gather(__import__("datetime").date(2026, 12, 22), fetch=fake_fetch))
     body = topics.markdown(__import__("datetime").date(2026, 12, 22), chosen)
     assert "/pick" in body and "No comedy angles today" in body
-    day, data = topics.read_topics(body)
-    assert day == "2026-12-22" and data[0]["key"] == "soccer/eng.1:401879204"
+    day, lang, data = topics.read_topics(body)
+    assert day == "2026-12-22" and lang == "all" and data[0]["key"] == "soccer/eng.1:401879204"
 
 
 def test_topics_take_the_models_angles_and_ignore_unknown_stories(monkeypatch):
@@ -81,7 +83,10 @@ def test_topics_take_the_models_angles_and_ignore_unknown_stories(monkeypatch):
     assert "**Comedy angle:** a" in topics.markdown(__import__("datetime").date(2026, 12, 22), chosen)
 
 
-@pytest.mark.parametrize("comment, expected", [("/pick 2", (2, "")), ("/pick #3 focus on the manager", (3, "focus on the manager"))])
+@pytest.mark.parametrize("comment, expected", [
+    ("/pick 2", (2, "", "")), ("/pick #3 focus on the manager", (3, "", "focus on the manager")),
+    ("/pick 2 chinese", (2, "zh", "")), ("/pick 2 English: focus on the manager", (2, "en", "focus on the manager")),
+    ("/pick 2 中文\nfocus on the manager", (2, "zh", "focus on the manager")), ("/pick 2 all", (2, "all", ""))])
 def test_parse_pick(comment, expected):
     assert topics.parse_pick(comment) == expected
 
@@ -162,7 +167,8 @@ def test_write_gives_up_after_three_tries(tmp_path, monkeypatch):
 ZH = TOOLS.parent / "episodes" / "2026-12-22-man-united-zh"
 
 
-@pytest.mark.parametrize("text, expected", [("十三次", {13}), ("三十四分之四", {34, 4}), ("第二十一名", {21}), ("一九三六", {1936}), ("两场", {2})])
+@pytest.mark.parametrize("text, expected", [("十三次", {13}), ("三十四分之四", {34, 4}), ("第二十一名", {21}), ("一九三六", {1936}), ("两场", {2}),
+                                            ("百分之五十", {50}), ("七八个人", {7, 8}), ("千万别走，乱七八糟", set()), ("五万人", {50000}), ("7.5万", {75000})])
 def test_chinese_numbers(text, expected):
     assert write.numbers(text) == expected
 
@@ -181,3 +187,152 @@ def test_chinese_lines_break_between_characters_and_keep_punctuation():
     lines = book.wrap_with(len, "上一次曼联圣诞节在顶级联赛垫底……是1936年。", 8)
     assert all(not line.startswith(("…", "。", "，")) for line in lines) and "".join(lines) == "上一次曼联圣诞节在顶级联赛垫底……是1936年。"
     assert book.wrap_with(len, "two words here", 9) == ["two words", "here"]
+
+
+# --- the language switch, both books, and a daily run that nothing optional can stop ---
+
+@pytest.fixture
+def story(tmp_path, monkeypatch):
+    """A picked story with its facts, and a model that answers with the two hand-written sets."""
+    monkeypatch.setattr(write, "WAIT", 0)
+    facts, english = facts_and_script()
+    (tmp_path / "facts.json").write_text(json.dumps(facts))
+    chinese = json.loads((ZH / "script.json").read_text())
+    prompts = []
+
+    def answer(prompt, timeout=300):
+        prompts.append(prompt)
+        return json.loads(json.dumps(chinese if "触底反弹" in prompt else english))
+    monkeypatch.setattr(llm, "chat_json", answer)
+    topic = {"key": "soccer/eng.1:401879204", "episode": "2026-12-22-united", "language": "all", "note": ""}
+    return tmp_path, topic, prompts
+
+
+def made_by(story, **changes):
+    folder, topic, _ = story
+    return episode.make(topic | changes, folder / "facts.json", folder / "episodes")
+
+
+@pytest.mark.parametrize("value, expected", [("All", "all"), ("Chinese", "zh"), ("english", "en"), ("", "all"), ("Klingon", "all")])
+def test_language_switch(value, expected):
+    assert topics.language(value) == expected
+
+
+@pytest.mark.parametrize("chosen, comment, expected", [("Chinese", "/pick 1", "zh"), ("Chinese", "/pick 1 all", "all"), ("", "/pick 1", "all")])
+def test_a_pick_follows_the_days_language_unless_it_names_one(tmp_path, monkeypatch, chosen, comment, expected):
+    monkeypatch.setattr(topics, "gather", lambda day, real=topics.gather: real(day, fetch=fake_fetch))
+    monkeypatch.setattr(topics.done_stories, "__defaults__", (tmp_path,))
+    monkeypatch.delenv("OLLAMA_API_KEY", raising=False)
+    assert topics.main(["find", "--date", "2026-12-22", "--out-dir", str(tmp_path), "--language", chosen]) == 0
+    assert topics.main(["pick", "--body-file", str(tmp_path / "topics.md"), "--comment", comment, "--out", str(tmp_path / "t.json")]) == 0
+    assert json.loads((tmp_path / "t.json").read_text())["language"] == expected
+
+
+def test_a_story_already_made_is_not_suggested_again(tmp_path):
+    stories = topics.gather(__import__("datetime").date(2026, 12, 22), fetch=fake_fetch)
+    done = topics.done_stories("a pull request\n<!-- bounce-back-story soccer/eng.1:team:363 -->\n", tmp_path)
+    assert [s["key"] for s in stories if not topics.is_done(s, done)] == ["soccer/eng.1:401879204"]
+    in_repository = topics.done_stories("")   # the Man United episode is one story: its game is done
+    assert [s["key"] for s in stories if not topics.is_done(s, in_repository)] == ["soccer/eng.1:team:363"]
+
+
+def test_all_makes_both_and_the_chinese_set_adapts_the_english(story):
+    made = made_by(story)
+    assert [(b["lang"], Path(b["folder"]).name) for b in made["books"]] == [("en", "2026-12-22-united"), ("zh", "2026-12-22-united-zh")]
+    chinese = json.loads((Path(made["books"][1]["folder"]) / "script.json").read_text())
+    assert chinese["lang"] == "zh" and chinese["adapted_from"] == "2026-12-22-united" and chinese["adaptation"] and chinese["names"]
+    assert "There is no twenty-first" in story[2][1] and "改编" in story[2][1]
+
+
+@pytest.mark.parametrize("language", ["en", "zh"])
+def test_one_language_makes_one_book(story, language):
+    made = made_by(story, language=language)
+    assert [b["lang"] for b in made["books"]] == [language] and len(story[2]) == 1
+    if language == "zh":   # nothing to adapt, so no notes that compare it with an English version
+        script = json.loads((Path(made["books"][0]["folder"]) / "script.json").read_text())
+        assert "adaptation" not in script and "adapted_from" not in script
+
+
+def test_one_language_failing_leaves_the_other_and_is_reported(story, monkeypatch):
+    answer = llm.chat_json
+    monkeypatch.setattr(llm, "chat_json", lambda prompt, timeout=300: {"segments": []} if "触底反弹" in prompt else answer(prompt))
+    made = made_by(story)
+    assert [b["lang"] for b in made["books"]] == ["en"] and [f["lang"] for f in made["failed"]] == ["zh"]
+    assert not (story[0] / "episodes" / "2026-12-22-united-zh").exists()
+    _, pr, comment = episode.report(made)
+    assert "No Chinese version" in pr and "No Chinese version" in comment and "<!-- bounce-back-story soccer/eng.1:401879204 -->" in pr
+
+
+def test_the_report_links_both_books(story, monkeypatch):
+    for key, value in {"REPO": "o/r", "BRANCH": "bounce-back/x-1", "ISSUE": "5", "RUN_URL": "https://run", "PR": "https://pr"}.items():
+        monkeypatch.setenv(key, value)
+    title, pr, comment = episode.report(made_by(story))
+    assert "/ 圣诞快乐，倒数第一" in title
+    for name in ("bounce-back-2026-12-22-united.pdf", "bounce-back-2026-12-22-united-zh.pdf"):
+        assert f"/{name})" in pr and f"/{name})" in comment
+    assert "曼联 = Manchester United" in pr and "https://pr" in comment
+
+
+def test_a_second_episode_of_a_story_gets_its_own_folder_in_both_languages(story):
+    made_by(story, language="zh")
+    assert made_by(story)["episode"] == "2026-12-22-united-2"
+
+
+def test_a_chinese_set_must_be_in_chinese_with_names_from_the_facts():
+    facts, script = json.loads((ZH / "facts.json").read_text()), json.loads((ZH / "script.json").read_text())
+    script["segments"][1]["lines"][0]["text"] = "The last time was 1936."
+    script["names"].append({"en": "Lionel Messi", "zh": "梅西"})
+    problems, _ = write.check(script, facts)
+    assert any("segment 2 line 1 must be in Chinese" in p for p in problems) and any("Lionel Messi" in p for p in problems)
+
+
+def test_the_models_own_pitch_is_not_a_fact():
+    facts, script = facts_and_script()
+    facts["story"] = {"joke": "57 titles"}
+    script["segments"][0]["lines"][0]["text"] = "Fifty-seven titles!"
+    assert any("57 not in the facts" in p for p in write.check(script, facts)[0])
+
+
+def test_harmless_slips_in_the_answer_are_put_right():
+    facts, script = facts_and_script()
+    script["segments"][0]["lines"][0]["beat"] = None
+    script["segments"][0]["games"] = None
+    card = next(s["graphic"] for s in script["segments"] if s["graphic"]["type"] == "score")
+    card["home"]["score"] = str(card["home"]["score"])
+    assert write.check(write.clean(script), facts)[0] == [] and card["home"]["score"] == 3
+    assert write.check(write.clean(["not", "a", "set"]), facts)[0]
+
+
+def test_a_model_outage_is_retried(story, monkeypatch):
+    answer, calls = llm.chat_json, []
+
+    def flaky(prompt, timeout=300):
+        calls.append(1)
+        if len(calls) == 1:
+            raise OSError("503")
+        return answer(prompt)
+    monkeypatch.setattr(llm, "chat_json", flaky)
+    assert [b["lang"] for b in made_by(story, language="en")["books"]] == ["en"] and len(calls) == 2
+
+
+@pytest.mark.parametrize("settings", [
+    {}, {"MAIL_USERNAME": "a@b.c"}, {"MAIL_PORT": "abc"}, {"MAIL_USERNAME": "a\nb"}, {"MAIL_SERVER": "no.such.host.invalid"}, {"MAIL_TO": "not an address"}])
+def test_mail_never_stops_the_show(tmp_path, monkeypatch, capsys, settings):
+    base = {} if set(settings) <= {"MAIL_USERNAME"} and "\n" not in settings.get("MAIL_USERNAME", "") else \
+        {"MAIL_USERNAME": "a@b.c", "MAIL_PASSWORD": "secret-word", "MAIL_TO": "a@b.c", "MAIL_SERVER": "127.0.0.1", "MAIL_PORT": "9"}
+    for key in ("MAIL_USERNAME", "MAIL_PASSWORD", "MAIL_TO", "MAIL_SERVER", "MAIL_PORT"):
+        monkeypatch.delenv(key, raising=False)
+    for key, value in (base | settings).items():
+        monkeypatch.setenv(key, value)
+    (tmp_path / "body.md").write_text("hello")
+    assert mail.main(["--subject", "s", "--body-file", str(tmp_path / "body.md")]) == 0
+    out = capsys.readouterr().out
+    assert ("::warning" if base else "skipped") in out and "secret-word" not in out
+
+
+def test_without_a_key_it_gives_up_at_once(tmp_path, monkeypatch):
+    monkeypatch.delenv("OLLAMA_API_KEY", raising=False)
+    monkeypatch.setattr(write.time, "sleep", lambda s: pytest.fail("waited for nothing"))
+    (tmp_path / "facts.json").write_text((EPISODE / "facts.json").read_text())
+    assert write.write(tmp_path, {}) == 1
+    assert "OLLAMA_API_KEY is not set" in (tmp_path / "check.json").read_text()

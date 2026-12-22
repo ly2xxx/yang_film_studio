@@ -1,6 +1,6 @@
 """Find today's sports stories for Bounce Back and suggest the stand-up angles; parse the pick.
 
-    python topics.py find --out-dir out/            # topics.json + topics.md (the issue body)
+    python topics.py find --out-dir out/ [--language All]   # topics.json + topics.md (the issue body)
     python topics.py pick --body-file issue.md --pick 3 --out topic.json
 
 find: reads the last two days of final scores (feed.py's leagues) and the latest ESPN news
@@ -10,7 +10,11 @@ the comedy angle, an on-screen hook and a sample joke. Without OLLAMA_API_KEY it
 stories, ranked by how much news they have, and leaves the angles to you.
 
 topics.md ends with the stories as JSON in an HTML comment, so a "/pick N" reply on the issue
-can be turned into the story to collect facts for (pick).
+can be turned into the story to collect facts for (pick). It also keeps the language chosen for the
+day (All, English or Chinese), which a pick follows unless it names its own: "/pick 2 chinese".
+
+--done is a file of earlier pull request descriptions: the stories they were made from are left out,
+so the daily run never makes the same story twice. So are the one-story episodes already in the repository.
 """
 from __future__ import annotations
 
@@ -27,7 +31,13 @@ from feed import LEAGUES, SCOREBOARD, get_json, parse  # noqa: E402
 
 NEWS = "https://site.api.espn.com/apis/site/v2/sports/{path}/news?limit=40"
 MARK = "bounce-back-topics"
+DONE = "bounce-back-story"   # marks the story in an episode's pull request (see episode.py)
+EPISODES = Path(__file__).resolve().parents[1] / "episodes"
 SHOW = 8
+LANGUAGES = {"all": "All", "en": "English", "zh": "Chinese"}
+LANGUAGE_WORDS = {"all": "all", "both": "all", "bilingual": "all", "双语": "all",
+                  "english": "en", "en": "en", "英文": "en", "英语": "en",
+                  "chinese": "zh", "zh": "zh", "mandarin": "zh", "中文": "zh", "汉语": "zh"}
 # A comedy show leaves these alone: they never reach the topics, the facts or the model.
 SENSITIVE = re.compile(r"\b(indict\w*|arrest\w*|charged|charges|domestic|violen\w*|assault\w*|abus\w*|police|court|lawsuit|"
                        r"sued|trial|prison|jail\w*|dies|died|death|dead|killed|suicide|shooting|gun|cancer|DUI|harass\w*|"
@@ -162,10 +172,34 @@ def suggest(stories: list[dict]) -> list[dict]:
     return [s | {"why": "", "angle": "", "hook": "", "joke": ""} for s in stories[:SHOW]]
 
 
-def markdown(day: dt.date, topics: list[dict]) -> str:
-    out = [f"Today's stories for a **Bounce Back** stand-up episode, best first. Pick one and Max gets a 2–3 minute set out of it.", "",
-           "**To make an episode, reply to this issue with `/pick <number>`**, for example `/pick 2`. "
-           "Add a note after it to steer the jokes: `/pick 2 focus on the manager`.", ""]
+def language(text: str, default: str = "all") -> str:
+    """all, en or zh from the switch's value; a word it doesn't know never stops the show."""
+    word = (text or "").strip().lower()
+    if word and word not in LANGUAGE_WORDS:
+        print(f"[warn] unknown language {text!r}; using {LANGUAGES[default]}", file=sys.stderr)
+    return LANGUAGE_WORDS.get(word, default)
+
+
+def done_stories(text: str, episodes: Path = EPISODES) -> set[str]:
+    """Stories already made: the keys marked in earlier pull requests, and the games of one-story episodes here."""
+    done = set(re.findall(rf"<!-- {DONE} (\S+) -->", text))
+    for path in episodes.glob("*/facts.json"):
+        games = json.loads(path.read_text(encoding="utf-8")).get("games", [])
+        if len(games) == 1:
+            done.add(f"event:{games[0]['id']}")
+    return done
+
+
+def is_done(story: dict, done: set[str]) -> bool:
+    return story["key"] in done or f"event:{story['event']}" in done
+
+
+def markdown(day: dt.date, topics: list[dict], lang: str = "all") -> str:
+    out = [f"Today's stories for a **Bounce Back** stand-up episode, best first.", "",
+           f"**Story 1 is being made now** (or the next one, if its script does not pass the checks), language: **{LANGUAGES[lang]}**. The pull request will be linked in a comment here for you to review.", "",
+           "**For another story, reply to this issue with `/pick <number>`**, for example `/pick 2`. "
+           "Add a language to change it (`/pick 2 chinese`, `english` or `all`), and a note to steer the jokes: "
+           "`/pick 2 chinese focus on the manager`.", ""]
     for i, t in enumerate(topics, 1):
         out += [f"### {i}. {t['title']}", "", f"*{t['league']}*" + (f" · {t['score']}" if t["score"] else ""), ""]
         for label, key in (("Why it's hot", "why"), ("Comedy angle", "angle"), ("Hook", "hook"), ("Sample joke", "joke")):
@@ -181,22 +215,27 @@ def markdown(day: dt.date, topics: list[dict]) -> str:
         out += ["*No comedy angles today: OLLAMA_API_KEY is not set or the model did not answer, so these are ranked by news volume.*", ""]
     data = json.dumps([{k: t.get(k) for k in ("key", "league", "path", "event", "team", "teams", "score", "title", "summary", "why", "angle", "hook", "joke", "news")} for t in topics],
                       ensure_ascii=False).replace("--", "\\u002d\\u002d")
-    out += [f"<!-- {MARK} {day.isoformat()}", data, "-->", ""]
+    out += [f"<!-- {MARK} {day.isoformat()} {lang}", data, "-->", ""]
     return "\n".join(out)
 
 
-def read_topics(body: str) -> tuple[str, list[dict]]:
-    found = re.search(rf"<!-- {MARK} (\d{{4}}-\d{{2}}-\d{{2}})\n(.*?)\n-->", body, re.S)
+def read_topics(body: str) -> tuple[str, str, list[dict]]:
+    """(the day, the language chosen for it, its stories)."""
+    found = re.search(rf"<!-- {MARK} (\d{{4}}-\d{{2}}-\d{{2}})(?: (all|en|zh))?\r?\n(.*?)\r?\n-->", body, re.S)
     if not found:
         raise SystemExit("this issue has no Bounce Back topics data")
-    return found.group(1), json.loads(found.group(2))
+    return found.group(1), found.group(2) or "all", json.loads(found.group(3))
 
 
-def parse_pick(comment: str) -> tuple[int, str]:
+def parse_pick(comment: str) -> tuple[int, str, str]:
+    """(number, language or "", note) from "/pick 2 chinese focus on the manager"."""
     found = re.match(r"\s*/pick\s+#?(\d+)\s*(.*)", comment, re.S)
     if not found:
         raise SystemExit("write /pick <number>, e.g. /pick 2")
-    return int(found.group(1)), found.group(2).strip()[:500]
+    note = found.group(2).strip()
+    first, rest = (note.split(None, 1) + ["", ""])[:2]
+    lang = LANGUAGE_WORDS.get(first.strip(":,.，：。").lower(), "")
+    return int(found.group(1)), lang, (rest if lang else note).strip()[:500]
 
 
 def slug(text: str) -> str:
@@ -210,30 +249,35 @@ def main(argv: list[str] | None = None) -> int:
     f = sub.add_parser("find")
     f.add_argument("--date", help="today, YYYY-MM-DD (default: today in UTC)")
     f.add_argument("--out-dir", required=True)
+    f.add_argument("--language", default="", help="All (default), English or Chinese")
+    f.add_argument("--done", type=Path, help="earlier pull request descriptions, whose stories are left out")
     p = sub.add_parser("pick")
     p.add_argument("--body-file", required=True, help="the topics issue body")
     p.add_argument("--comment", default="", help="the /pick comment (or use --pick)")
     p.add_argument("--pick", type=int)
     p.add_argument("--note", default="")
+    p.add_argument("--language", default="", help="All, English or Chinese (default: the one chosen for that day's topics)")
     p.add_argument("--out", required=True)
     args = parser.parse_args(argv)
     if args.command == "find":
         day = dt.date.fromisoformat(args.date) if args.date else dt.datetime.now(dt.timezone.utc).date()
-        topics = suggest(gather(day))
+        done = done_stories(args.done.read_text(encoding="utf-8") if args.done and args.done.exists() else "")
+        topics = suggest([s for s in gather(day) if not is_done(s, done)])
         out = Path(args.out_dir)
         out.mkdir(parents=True, exist_ok=True)
         (out / "topics.json").write_text(json.dumps(topics, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-        (out / "topics.md").write_text(markdown(day, topics), encoding="utf-8")
+        (out / "topics.md").write_text(markdown(day, topics, language(args.language)), encoding="utf-8")
         print(f"{len(topics)} topics -> {out}")
         return 0 if topics else 1
-    day, topics = read_topics(Path(args.body_file).read_text(encoding="utf-8"))
-    number, note = (args.pick, args.note) if args.pick else parse_pick(args.comment)
+    day, chosen, topics = read_topics(Path(args.body_file).read_text(encoding="utf-8"))
+    number, lang, note = (args.pick, "", args.note) if args.pick else parse_pick(args.comment)
     if not 1 <= number <= len(topics):
         raise SystemExit(f"pick a number from 1 to {len(topics)}")
-    topic = topics[number - 1] | {"number": number, "note": note or args.note, "date": day}
+    topic = topics[number - 1] | {"number": number, "note": note or args.note, "date": day,
+                                  "language": lang or language(args.language, chosen)}
     topic["episode"] = f"{day}-{slug(topic['title'])}"
     Path(args.out).write_text(json.dumps(topic, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"picked {number}: {topic['title']} -> episode {topic['episode']}")
+    print(f"picked {number}: {topic['title']} -> episode {topic['episode']}, language {LANGUAGES[topic['language']]}")
     return 0
 
 

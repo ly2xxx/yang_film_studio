@@ -1,12 +1,14 @@
 """Write a Bounce Back stand-up set (script.json) from an episode's facts.json with Ollama, and check it.
 
-    python write.py write <episode-folder> [--topic topic.json]   # asks Ollama, checks, writes script.json
-    python write.py check <episode-folder>                        # checks a script.json written by hand
+    python write.py write <folder> [--topic topic.json]                   # asks Ollama, checks, writes script.json
+    python write.py write <folder> --lang zh [--adapt <English folder>]   # in Chinese, adapting the English set if given
+    python write.py check <folder>                                        # checks a script.json written by hand
 
 The checks are code, not the model: the shape the animation and the book need, a running time of
 about two to three minutes, and every number in the set (digits or words, cards included) found in
 facts.json. A failed check goes back to the model with the problems listed, up to three tries.
-Capitalised words that are not in the facts (possible names) are listed for a person to read.
+Capitalised words that are not in the facts (possible names) are listed for a person to read; a
+Chinese set lists each name it uses beside its English original, which must be in the facts.
 """
 from __future__ import annotations
 
@@ -14,6 +16,7 @@ import argparse
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -22,10 +25,12 @@ import llm  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 EXAMPLE = HERE.parent / "episodes" / "2026-12-22-man-united" / "script.json"
+EXAMPLE_ZH = HERE.parent / "episodes" / "2026-12-22-man-united-zh" / "script.json"
 MOODS = ("happy", "excited", "shock", "deadpan")
 CARDS = ("title", "score", "stat", "list")
 SECONDS = (120.0, 185.0)   # the set's estimated length (speech and laughs), before the walk-on and end card
 TRIES = 3
+WAIT = 20   # seconds before asking again when the model service fails
 
 UNITS = {w: i for i, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen "
                                     "fourteen fifteen sixteen seventeen eighteen nineteen".split())}
@@ -41,10 +46,15 @@ Right Nobody Somebody Everybody""".split())
 
 CN_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 CN_UNITS = {"十": 10, "百": 100, "千": 1000}
+CN_NUMERAL = "[零〇一二两三四五六七八九十百千]+"
+CN_SAYINGS = re.compile(r"百分之|乱七八糟|七上八下|万一|千万(?=别|不|要)")   # these are not counts (百分之五十 is 50)
 
 
 def chinese_number(run: str) -> int:
-    """十三 is 13, 三十四 is 34, 二十 is 20, 一九三六 (a year read digit by digit) is 1936."""
+    """十三 is 13, 三十四 is 34, 二十 is 20, 一九三六 (a year read digit by digit) is 1936, 三万五千 is 35000."""
+    if "万" in run:
+        high, low = run.split("万", 1)
+        return chinese_number(high) * 10000 + (chinese_number(low) if low else 0)
     if not any(ch in CN_UNITS for ch in run):
         return int("".join(str(CN_DIGITS[ch]) for ch in run))
     total, digit = 0, None
@@ -59,8 +69,12 @@ def chinese_number(run: str) -> int:
 
 def numbers(text: str) -> set[int]:
     """Every number written in digits, English words ("nineteen thirty-six" is 1936) or Chinese numerals."""
-    out = {int(m.replace(",", "")) for m in re.findall(r"\d[\d,]*", text)}
-    out |= {chinese_number(run) for run in re.findall(r"[零〇一二两三四五六七八九十百千]+", text)}
+    text = CN_SAYINGS.sub(" ", text)
+    out = {round(float(m.replace(",", "")) * 10000) for m in re.findall(r"(\d[\d,]*(?:\.\d+)?)万", text)}
+    out |= {int(m.replace(",", "")) for m in re.findall(r"\d[\d,]*", re.sub(r"\d[\d,]*(?:\.\d+)?万", " ", text))}
+    for run in re.findall(f"{CN_NUMERAL}(?:万{CN_NUMERAL}|万)?", text):
+        # 七八个 is "seven or eight", not 78
+        out |= {CN_DIGITS[ch] for ch in run} if len(run) == 2 and all(ch in CN_DIGITS for ch in run) else {chinese_number(run)}
     value = None
     for word in re.findall(r"[a-z]+", text.lower().replace("-", " ")):
         v = UNITS.get(word, TENS.get(word))
@@ -107,9 +121,77 @@ def estimate(script: dict) -> float:
     return sum(book.line_seconds(line) for seg in script.get("segments", []) for line in seg.get("lines", []))
 
 
+def clean(answer) -> dict:
+    """The model's answer with its harmless slips put right: nulls dropped, text as text, scores as numbers."""
+    if not isinstance(answer, dict):
+        return {}
+    segments = answer.get("segments")
+    for seg in segments if isinstance(segments, list) else []:
+        if not isinstance(seg, dict):
+            continue
+        for key in ("name", "hook"):
+            seg[key] = str(seg.get(key) or "")
+        seg["games"] = [str(x) for x in seg["games"]] if isinstance(seg.get("games"), list) else []
+        g = seg["graphic"] = {k: v for k, v in seg["graphic"].items() if v is not None} if isinstance(seg.get("graphic"), dict) else {}
+        for key in ("title", "subtitle", "note", "big", "label"):
+            if key in g:
+                g[key] = str(g[key])
+        if isinstance(g.get("items"), list):
+            g["items"] = [str(x) for x in g["items"]]
+        for side in ("away", "home"):
+            if isinstance(g.get(side), dict) and re.fullmatch(r"\d+", str(g[side].get("score", "")).strip()):
+                g[side]["score"] = int(g[side]["score"])   # "103" and "95" compare as text the wrong way round
+        for line in seg["lines"] if isinstance(seg.get("lines"), list) else []:
+            if isinstance(line, dict):
+                line["text"] = str(line.get("text") or "")
+                for key in ("beat", "direction"):
+                    if not line.get(key):
+                        line.pop(key, None)
+                    else:
+                        line[key] = str(line[key])
+    return answer
+
+
+def width(text: str) -> int:
+    """In letters: a Chinese character is as wide as two."""
+    return len(text) + len(book.CJK.findall(text))
+
+
+def language_problems(script: dict, facts: dict) -> list[str]:
+    """Is the set in the language it says, and are a Chinese set's names in the facts?"""
+    out = []
+    chinese = script.get("lang") == "zh"
+    for where, text in script_text(script):
+        found = len(book.CJK.findall(text))
+        if not chinese and found:
+            out.append(f"{where} must be in English")
+        elif re.fullmatch(r"segment \d+ card", where):   # a card may be only numbers and names
+            continue
+        elif chinese and ("line" in where and found < len(re.findall(r"[A-Za-z]", text)) or not found):
+            out.append(f"{where} must be in Chinese ({text[:60]!r})")
+    source = json.dumps(facts_only(facts), ensure_ascii=False).lower()
+    for name in script.get("names") or []:
+        if not isinstance(name, dict) or not name.get("en") or not name.get("zh"):
+            out.append('names: each entry needs "en" and "zh"')
+        elif str(name["en"]).lower() not in source:
+            out.append(f"names: {name['en']!r} is not in the facts; spell it as the facts do, or leave the person out")
+    if script.get("adapted_from"):
+        notes = script.get("adaptation")
+        if not isinstance(notes, list) or not 5 <= len(notes) <= 16 or not all(
+                isinstance(n, dict) and all(isinstance(n.get(k), str) and n[k] for k in ("en", "zh", "why")) for n in notes):
+            out.append('adaptation must be a list of 5 to 16 {"en", "zh", "why"} entries')
+    return out
+
+
+def facts_only(facts: dict) -> dict:
+    """The facts without the picked story's own pitch: the model wrote that, so it proves nothing."""
+    return {k: v for k, v in facts.items() if k != "story"}
+
+
 def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
     """(problems the model must fix, words a person should look at)."""
     problems: list[str] = []
+    chinese = script.get("lang") == "zh"
     segments = script.get("segments")
     if not isinstance(segments, list) or not 5 <= len(segments) <= 10:
         problems.append("segments must be a list of 6 to 9 segments")
@@ -126,7 +208,7 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
             continue
         if not seg.get("name") or not seg.get("hook"):
             problems.append(f"{where} needs a name and a hook")
-        elif len(seg["hook"]) + len(book.CJK.findall(seg["hook"])) > 34:   # a Chinese character is as wide as two letters
+        elif width(seg["hook"]) > 34:
             problems.append(f"{where} hook is too long: at most 34 letters or 17 Chinese characters")
         g = seg.get("graphic") or {}
         kind = g.get("type")
@@ -135,12 +217,14 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
             problems.append(f"{where} graphic type must be one of {', '.join(CARDS)}")
         elif any(not g.get(k) for k in need):
             problems.append(f"{where} {kind} card needs {', '.join(need)}")
-        elif kind == "score" and not all(isinstance(g[s], dict) and "name" in g[s] and "score" in g[s] for s in ("away", "home")):
-            problems.append(f"{where} score card: away and home need name and score")
+        elif kind == "score" and not all(isinstance(g[s], dict) and g[s].get("name") and isinstance(g[s].get("score"), int) for s in ("away", "home")):
+            problems.append(f"{where} score card: away and home need a name and a score that is a number")
         elif kind == "list" and (not isinstance(g["items"], list) or len(g["items"]) > 5):
             problems.append(f"{where} list card: items must be a list of at most 5")
-        elif kind == "stat" and len(str(g["big"])) > 8:
-            problems.append(f"{where} stat card: big must be at most 8 characters")
+        elif kind == "stat" and (len(g["big"]) > 8 or width(g["big"]) > 10):
+            problems.append(f"{where} stat card: big must be at most 8 characters (5 in Chinese)")
+        elif width(g.get("title", "")) > 44 or width(g.get("note", "")) > 70:
+            problems.append(f"{where} card: the title must be at most 44 letters (22 Chinese characters), the note 70 (35)")
         lines = seg.get("lines")
         if not isinstance(lines, list) or not 1 <= len(lines) <= 4:
             problems.append(f"{where} needs 1 to 4 lines")
@@ -155,8 +239,9 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
     seconds = estimate(script)
     if not SECONDS[0] <= seconds <= SECONDS[1]:
         problems.append(f"the set runs about {seconds:.0f} seconds; it must run {SECONDS[0]:.0f} to {SECONDS[1]:.0f} "
-                        f"(about 330 to 420 spoken words with the laughs)")
-    source = json.dumps(facts, ensure_ascii=False)
+                        + ("(about 400 to 600 Chinese characters with the laughs)" if chinese else "(about 330 to 420 spoken words with the laughs)"))
+    problems += language_problems(script, facts)
+    source = json.dumps(facts_only(facts), ensure_ascii=False)
     known = numbers(source)
     for where, text in script_text(script):
         extra = sorted(n for n in numbers(text) - known if n not in FREE)
@@ -166,10 +251,12 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
     names = set()
     for _, text in script_text(script):
         text = re.sub(r"(^|[.!?…:;]\s+|[\"'‘“(]\s*)[A-Z][\w'’]*", r"\1", text)   # the word that opens a sentence or a quote
-        for word in re.findall(r"\b[A-Z][a-zA-Z'’]+", text):   # (Chinese has no capitals: its names are read by a person)
+        for word in re.findall(r"\b[A-Z][a-zA-Z'’]+", text):
             base = word.rstrip("'’s") if word.endswith(("'s", "’s")) else word
             if base not in COMMON and base.lower() not in lower and not base.isupper():
                 names.add(base)
+    if chinese:   # no capitals to go by: the list the set came with, for a person to read
+        return problems, [f"{n['zh']} = {n['en']}" for n in script.get("names") or [] if isinstance(n, dict) and n.get("en") and n.get("zh")]
     return problems, sorted(names)
 
 
@@ -213,6 +300,53 @@ its craft, never its facts or jokes):
 """
 
 
+PROMPT_ZH = """你是中文脱口秀节目《触底反弹》（Bounce Back）的编剧。节目每天一期，卡通单口喜剧，2 到 3 分钟，只讲一个体育故事。
+演员叫麦克斯，原创角色：资深沙发球迷，一次步都没跑完过，热情、反应快、爱自嘲。他不是任何真实的喜剧演员，不要模仿真人的口头禅或段子。
+观众是中国大陆的普通年轻人，不一定懂这项运动。用简体中文、地道的口语写，要像在台上说话，不要翻译腔。
+
+【故事】
+{story}
+
+【事实】（唯一的依据，ESPN 英文原文）
+{facts}
+{source}
+【规则】
+- 每一个数字、名字、日期、比分、引语、说法都必须来自【事实】。不许编造或四舍五入，不许加事实里没有的球员、纪录、历史。没有的事实就别用，换一个笑点。
+  数字用阿拉伯数字或中文数字都行，但必须和事实一致；不要用“十分精彩”“一百个不愿意”这类带数字的夸张说法。讲进球顺序、比赛过程时，先核对时间。
+- 笑点对准处境、数字、球迷的痛苦和麦克斯自己；不拿球员的身材、家庭、私生活、种族、宗教、国籍开玩笑；不拿伤病、死亡、犯罪当笑点；不涉及政治；不说脏话。
+- 笑点要长在中国观众的生活里：熬夜看球、外卖、挤地铁、加班、年终奖、过年催婚、办了卡不去的健身房、抢红包、相亲、谐音梗、网络用语。
+  每个比喻一听就懂，一场里不要重复同一个梗，不要照抄下面例子里的梗。谐音梗最多两个，必须真的谐音。
+- 脱口秀的手艺：第一句就把钩子抛出来；先铺垫、再抖包袱，包袱放在句子最后；大约每十秒一个笑点；有现场表演（"direction" 写麦克斯演什么）；
+  有一次和前排观众互动；用三段式；大笑之后冷面补一刀；结尾呼应前面的梗。
+- 结构：{segments} 段，每段 2 到 3 句，台词总共 400 到 600 个汉字（2 到 3 分钟）。
+  第一段交代故事，让外行也听懂；最后一段收尾，用一个“会还是不会”这样的二选一问题引导评论（end_card 里再写一遍）。
+- 每段有一个钩子 "hook"：屏幕上的一行字，最多 17 个汉字，写最惊人的事实。
+- 每段有一张卡片 "graphic"，四选一：
+  {{"type": "title", "title": "……", "subtitle": "……"}}
+  {{"type": "score", "away": {{"name": "……", "score": 2}}, "home": {{"name": "……", "score": 3}}, "note": "……"}}
+  {{"type": "stat", "big": "倒数第一", "label": "……"}}   （big 最多 5 个汉字或 8 个字符）
+  {{"type": "list", "title": "……", "items": ["……", "……"]}}   （最多 5 条）
+- 每句台词："text"（麦克斯说的话，中文），"mood"（只能是英文 happy、excited、shock、deadpan 之一），可选 "direction"（中文，表演说明），
+  可选 "beat"（只能用英文："audience laughs"、"big laugh"、"crowd gasps"、"groans"、"applause"、"cheers"、"rimshot"、"sad trombone"、"air horn"）。
+- "games"：这一段讲到的比赛 id，只能从这里选（{games}），没有就写 []。
+- "names"：台词和卡片里用到的每一个人名、队名，写成 {{"en": "事实里的英文原名", "zh": "你用的中文名"}}。用中国球迷通行的译名；拿不准译名的人就不要提。
+{note}{adaptation}
+只输出 JSON，结构和下面的例子完全一样（例子是另一期节目：学它的结构和手艺，不要用它的事实和笑点）：
+{example}
+"""
+
+ADAPT = """
+【英文版】（这一期已经写好的英文脱口秀）
+{english}
+
+这不是翻译，是改编：段落和事实可以跟着英文版走，但每个笑点都要重新找落点。英文梗在中文里不好笑，就换成中国观众生活里的梗；
+英文版里如果有和【事实】对不上的地方，以【事实】为准。中文版必须和英文版一样好笑，甚至更好笑。
+"""
+
+ADAPT_NOTES = """- "adaptation"：8 到 14 条改编说明，每条 {"en": "英文版原句", "zh": "对应的中文台词", "why": "为什么这么改，一句话"}。中文版新加的笑点，en 写 "(new in Chinese)"。
+"""
+
+
 def facts_text(facts: dict) -> str:
     parts = []
     for g in facts.get("games", []):
@@ -223,45 +357,71 @@ def facts_text(facts: dict) -> str:
     return "\n\n".join(parts)
 
 
-def prompt(facts: dict, topic: dict) -> str:
+def prompt(facts: dict, topic: dict, lang: str = "en", english: dict | None = None) -> str:
     story = facts.get("story") or {}
     story = {**story, **{k: topic[k] for k in ("title", "why", "angle", "hook", "joke") if topic.get(k)}}
     note = topic.get("note") or story.get("note")
-    example = json.loads(EXAMPLE.read_text(encoding="utf-8"))
-    return PROMPT.format(
-        story="\n".join(f"{k}: {v}" for k, v in story.items() if k != "note") or "(see the facts)",
-        facts=facts_text(facts), segments="7 to 9",
-        games=", ".join(g["id"] for g in facts.get("games", [])) or "none",
-        note=f"- The producer asks: {note}\n" if note else "",
-        example=json.dumps({k: example[k] for k in ("title", "logline", "end_card", "segments")}, ensure_ascii=False, indent=1))
+    keys = ["title", "logline", "end_card", "segments"]
+    fields = {
+        "story": "\n".join(f"{k}: {v}" for k, v in story.items() if k != "note") or "(see the facts)",
+        "facts": facts_text(facts),
+        "games": ", ".join(g["id"] for g in facts.get("games", [])) or "none"}
+    if lang != "zh":
+        example = json.loads(EXAMPLE.read_text(encoding="utf-8"))
+        return PROMPT.format(**fields, segments="7 to 9", note=f"- The producer asks: {note}\n" if note else "",
+                             example=json.dumps({k: example[k] for k in keys}, ensure_ascii=False, indent=1))
+    example = json.loads(EXAMPLE_ZH.read_text(encoding="utf-8"))
+    keys += ["names"] + (["adaptation"] if english else [])
+    return PROMPT_ZH.format(
+        **fields, segments="7 到 9", note=f"- 制片人的要求：{note}\n" if note else "",
+        source=ADAPT.format(english=json.dumps({k: english.get(k) for k in ("title", "logline", "end_card", "segments")}, ensure_ascii=False, indent=1)) if english else "",
+        adaptation=ADAPT_NOTES if english else "",
+        example=json.dumps({k: example[k] for k in keys}, ensure_ascii=False, indent=1))
 
 
 def finish(script: dict, facts: dict, folder: Path) -> dict:
     """Add the show's fixed fields and keep only known game ids."""
     ids = {g["id"] for g in facts.get("games", [])}
     for seg in script["segments"]:
-        seg["games"] = [str(x) for x in seg.get("games", []) if str(x) in ids]
-        for line in seg["lines"]:
-            if line.get("beat") in ("", None):
-                line.pop("beat", None)
-            if line.get("direction") in ("", None):
-                line.pop("direction", None)
+        seg["games"] = [x for x in seg["games"] if x in ids]
     names = [f"{g['away']['name']} {g['away']['score']}, {g['home']['name']} {g['home']['score']}" for g in facts.get("games", [])]
-    return {"show": "Bounce Back", "host": "Max", "style": "stand-up", "episode": folder.name,
-            "title": script["title"], "logline": script.get("logline", ""),
-            "facts_note": "Facts: ESPN" + (f" ({'; '.join(names)})" if names else "") + "; see the fact sheet.",
-            "end_card": script["end_card"], "segments": script["segments"]}
+    out = {"show": "Bounce Back", "host": "Max", "style": "stand-up", "episode": folder.name,
+           "title": script["title"], "logline": script.get("logline", ""),
+           "facts_note": "Facts: ESPN" + (f" ({'; '.join(names)})" if names else "") + "; see the fact sheet.",
+           "end_card": script["end_card"], "segments": script["segments"]}
+    if script.get("lang") == "zh":
+        out |= {"show": "触底反弹 Bounce Back", "host": "麦克斯", "lang": "zh", "names": script["names"],
+                "facts_note": "事实来源：ESPN" + (f"（{'; '.join(names)}）" if names else "") + "。书末附英文原文的事实核对表。"}
+        if script.get("adapted_from"):
+            out |= {k: script[k] for k in ("adapted_from", "adaptation")}
+    return out
 
 
-def write(folder: Path, topic: dict) -> int:
+def write(folder: Path, topic: dict, lang: str = "en", english: Path | None = None) -> int:
+    """Ask for a set until one passes the checks. A Chinese set adapts the English one in `english`, if given."""
     facts = json.loads((folder / "facts.json").read_text(encoding="utf-8"))
-    ask = prompt(facts, topic)
+    source = json.loads((english / "script.json").read_text(encoding="utf-8")) if english else None
+    ask = prompt(facts, topic, lang, source)
     problems: list[str] = []
+    text = ask
     for attempt in range(1, TRIES + 1):
-        text = ask if not problems else ask + "\n\nYOUR LAST ANSWER HAD THESE PROBLEMS; fix every one and answer again:\n" + \
-            "\n".join(f"- {p}" for p in problems) + "\n\nYOUR LAST ANSWER:\n" + json.dumps(script, ensure_ascii=False)
-        script = llm.chat_json(text)
+        try:
+            script = clean(llm.chat_json(text))
+        except Exception as error:   # the service, not the set: ask the same again
+            problems = [f"the model did not answer ({type(error).__name__}: {error})"]
+            print(f"try {attempt}: {problems[0]}", file=sys.stderr)
+            if isinstance(error, llm.LlmError) and not llm.available():   # no key: asking again won't help
+                break
+            if attempt < TRIES:
+                time.sleep(WAIT * attempt)
+            continue
+        script["lang"] = lang
+        script.pop("adapted_from", None)
+        if source:
+            script["adapted_from"] = english.name
         problems, names = check(script, facts)
+        if lang == "zh" and not script.get("names"):
+            problems.append("names is missing: list every person and team the set names")
         print(f"try {attempt}: {len(problems)} problem(s)" + (f", about {estimate(script):.0f}s" if not problems else ""))
         for p in problems:
             print(f"  - {p}")
@@ -272,6 +432,8 @@ def write(folder: Path, topic: dict) -> int:
                                                           indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
             print(f"script.json: {final['title']!r}, {len(final['segments'])} segments; names to read: {', '.join(names) or 'none'}")
             return 0
+        text = ask + "\n\nYOUR LAST ANSWER HAD THESE PROBLEMS; fix every one and answer again:\n" + \
+            "\n".join(f"- {p}" for p in problems) + "\n\nYOUR LAST ANSWER:\n" + json.dumps(script, ensure_ascii=False)
     (folder / "check.json").write_text(json.dumps({"tries": TRIES, "problems": problems}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"[ERR] no script passed the checks after {TRIES} tries", file=sys.stderr)
     return 1
@@ -282,11 +444,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("command", choices=("write", "check"))
     parser.add_argument("episode", help="episode folder with facts.json")
     parser.add_argument("--topic", help="the picked story (topics.py pick), for its angle and the producer's note")
+    parser.add_argument("--lang", choices=("en", "zh"), default="en", help="write: the set's language")
+    parser.add_argument("--adapt", type=Path, help="write --lang zh: the English episode folder to adapt")
     args = parser.parse_args(argv)
     folder = Path(args.episode)
     if args.command == "write":
         topic = json.loads(Path(args.topic).read_text(encoding="utf-8")) if args.topic else {}
-        return write(folder, topic)
+        return write(folder, topic, args.lang, args.adapt)
     facts = json.loads((folder / "facts.json").read_text(encoding="utf-8"))
     script = json.loads((folder / "script.json").read_text(encoding="utf-8"))
     problems, names = check(script, facts)

@@ -1,0 +1,138 @@
+"""Make one picked story in the languages chosen for it, and report what was made.
+
+    python episode.py write  --topic out/topic.json --facts out/facts.json --made out/made.json
+    python episode.py report --made out/made.json --out-dir out/
+
+write: the English set goes to episodes/<episode>, the Chinese one to episodes/<episode>-zh. With both,
+the Chinese set adapts the English one. A language whose set fails its checks is left out and reported;
+the other still goes ahead. It fails only when no language passed.
+
+made.json lists the books (language and folder) and the failures. report turns it into title.txt,
+pr.md (the pull request) and report.md (the issue comment and the email).
+Environment for report, all optional: REPO, BRANCH, ISSUE, RUN_URL.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import topics  # noqa: E402
+import write as writer  # noqa: E402
+
+SUFFIX = {"en": "", "zh": "-zh"}
+
+
+def free_name(root: Path, name: str) -> str:
+    """The episode's folder name, with -2, -3… when that story was made before that day (in any language)."""
+    n, out = 1, name
+    while any((root / (out + s)).exists() for s in SUFFIX.values()):
+        n += 1
+        out = f"{name}-{n}"
+    return out
+
+
+def make(topic: dict, facts: Path, root: Path) -> dict:
+    name = free_name(root, topic["episode"])
+    language = topic.get("language", "all")
+    made = {"episode": name, "language": language, "story": topic["key"], "number": topic.get("number"), "books": [], "failed": []}
+    english = None
+    for lang in ("en", "zh") if language == "all" else (language,):
+        folder = root / (name + SUFFIX[lang])
+        folder.mkdir(parents=True)
+        shutil.copyfile(facts, folder / "facts.json")
+        print(f"== {topics.LANGUAGES[lang]}")
+        if writer.write(folder, topic, lang, english if lang == "zh" else None) == 0:
+            made["books"].append({"lang": lang, "folder": folder.as_posix()})
+            english = folder if lang == "en" else english
+        else:
+            made["failed"].append({"lang": lang, "problems": json.loads((folder / "check.json").read_text(encoding="utf-8"))["problems"]})
+            shutil.rmtree(folder)   # half an episode never reaches the pull request
+    return made
+
+
+def load(folder: str, name: str) -> dict:
+    return json.loads((Path(folder) / name).read_text(encoding="utf-8"))
+
+
+def pdf_link(book: dict) -> str:
+    folder = Path(book["folder"])
+    name = f"bounce-back-{folder.name}.pdf"
+    repo, branch = os.environ.get("REPO"), os.environ.get("BRANCH")
+    return f"[{name}](https://github.com/{repo}/blob/{branch}/{folder.as_posix()}/{name})" if repo and branch else name
+
+
+def report(made: dict) -> tuple[str, str, str]:
+    """(title, pull request, issue comment)."""
+    books = [b | {"script": load(b["folder"], "script.json"), "check": load(b["folder"], "check.json"),
+                  "label": topics.LANGUAGES[b["lang"]]} for b in made["books"]]
+    issue, run = os.environ.get("ISSUE", ""), os.environ.get("RUN_URL", "")
+    title = " / ".join(" ".join(b["script"]["title"].split())[:80] for b in books)
+    files = [f"- **{b['label']} script book:** {pdf_link(b)}" for b in books]
+    if any(b["lang"] == "en" for b in books):
+        files.append(f"- **English video:** in the run's artifacts, {run}")
+    if made.get("number"):
+        files.append(f"- **Made from:** story {made['number']} on the topics list")
+    missing = []
+    for f in made["failed"]:
+        missing += [f"**No {topics.LANGUAGES[f['lang']]} version:** its set did not pass the checks after {writer.TRIES} tries.", ""]
+        missing += [f"- {p}" for p in f["problems"][:12]] + [""]
+
+    pr = [f"Bounce Back episode for review, from the topics in #{issue}." if issue else "Bounce Back episode for review.", ""] + files + [""] + missing
+    for b in books:
+        names = b["check"].get("names_to_read") or []
+        pr += [f"### {b['label']}: {b['script']['title']}", "", b["script"].get("logline", ""), "",
+               f"- {len(b['script']['segments'])} segments, about {b['check']['seconds']} s. Passed on try {b['check']['tries']}: "
+               "shape, length, language, and every number in the facts.",
+               (f"- Chinese names, to read before posting: {'、'.join(names)}" if b["lang"] == "zh"
+                else f"- Names not found in the facts, to read before posting: {', '.join(names) or 'none'}"), ""]
+    pr += ["Code checked the numbers. Please check the names, the claims and whether it is funny.", "",
+           "Merge to keep the scripts, facts and books in the repository. Close it to drop the episode: the story is not suggested again.", "",
+           f"<!-- {topics.DONE} {made['story']} -->", ""]
+
+    out = [f"### Episode ready: {title}", "", *files]
+    if os.environ.get("PR"):
+        out.append(f"- **Pull request to review:** {os.environ['PR']}")
+    out += [""] + missing
+    for b in books:
+        out += [f"<details><summary>The {b['label']} set</summary>", ""]
+        for seg in b["script"]["segments"]:
+            out += [f"**{seg['hook']}**", ""]
+            for line in seg["lines"]:
+                extra = f" *({line['direction']})*" if line.get("direction") else ""
+                beat = f" *[{line['beat']}]*" if line.get("beat") else ""
+                out += [f"> {line['text']}{extra}{beat}", ""]
+        out += ["</details>", ""]
+    return title, "\n".join(pr), "\n".join(out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    w = sub.add_parser("write")
+    w.add_argument("--topic", type=Path, required=True, help="the picked story (topics.py pick)")
+    w.add_argument("--facts", type=Path, required=True, help="its facts (story.py)")
+    w.add_argument("--root", type=Path, default=Path("shows/sports-daily/episodes"))
+    w.add_argument("--made", type=Path, required=True)
+    r = sub.add_parser("report")
+    r.add_argument("--made", type=Path, required=True)
+    r.add_argument("--out-dir", type=Path, required=True)
+    args = parser.parse_args(argv)
+    if args.command == "write":
+        made = make(json.loads(args.topic.read_text(encoding="utf-8")), args.facts, args.root)
+        args.made.write_text(json.dumps(made, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"made: {', '.join(b['folder'] for b in made['books']) or 'nothing'}")
+        return 0 if made["books"] else 1
+    title, pr, text = report(json.loads(args.made.read_text(encoding="utf-8")))
+    for name, content in (("title.txt", title), ("pr.md", pr), ("report.md", text)):
+        (args.out_dir / name).write_text(content + "\n", encoding="utf-8")
+    print(title)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
