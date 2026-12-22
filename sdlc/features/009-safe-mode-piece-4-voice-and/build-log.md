@@ -32,3 +32,20 @@
 - `SPEED` has the four moods. "$80/year" is read "80 dollars a year", and "£50m–£60m" as a range.
 - `clear(folder)` takes away an earlier recording, so `timing.json` never belongs to another voice.
 - A voice at another rate than 24000 Hz is refused. The sound could not be mixed.
+
+## Phase 3: Video mixing and rendering
+
+**Status:** done
+
+**Files:** `shows/tech-daily/safemode/video.py`, `shows/tech-daily/tests/test_safe_mode_episode.py`
+
+`mix` puts the voice on each line, the room on each beat and applause at both ends, in exactly the show's length, and sets the show's mouth from the voice. `render` pipes the frames and the sound through ffmpeg. `film` makes `safe-mode-<episode>.mp4` from a recorded folder.
+
+**Checks:** `python -m pytest shows/tech-daily/tests/test_safe_mode_episode.py -v`: 8 passed, with a real two-second render. `ruff check shows`: clean. The whole pilot was rendered with the real voice: 4,366 frames, 3:02, 11 MB, in 89 seconds. Nine of its frames were looked at.
+
+**Deviations**
+
+- The mouth follows how loud the recorded voice is, frame by frame, as the design says ("from the voice alone"). The plan opens it for the whole of every sentence.
+- The sound has the applause the design's walk-on and walk-off ask for. It is raised to about -16 LUFS with a soft limit, near the level video sites play at. Without that it was -21.5 and sounded quiet beside other videos.
+- ffmpeg gets `-map` and no `-shortest`: the sound and the picture have the same length already.
+- `film` applies `timing.json` itself, and refuses a folder without one.
