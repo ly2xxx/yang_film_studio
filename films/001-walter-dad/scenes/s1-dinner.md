@@ -26,19 +26,19 @@ All of this page is in English and reads clearly. No guesses.
 
 ## Action
 
-- Family dinner table. Dad sits at one end, eager, holding his news.
+- Family dinner table. Dad sits at the left end, eager, holding his news.
 - He starts to tell wife and daughter about the return offer from his former company.
-- One of them stays on her phone; the other gets up and walks away.
-- Dad is left talking to an empty table.
+- Daughter gets up and walks away; wife stays on her phone.
+- Dad is left talking to a distracted wife and an empty chair.
 
-The sketch shows a long table, a figure at the left end with excited "!!" marks, and a small figure at the right end with an empty speech bubble. Which figure is dad is not clear from the drawing [guess: dad is the right-hand figure with the speech bubble].
+The sketch shows a long table; Dad is the left-hand figure with excited "!!" marks, and the right-hand figure is his daughter, walking away from the table with an empty speech bubble.
 
 ## Dialogue
 
 The notebook has no lines for this scene; the speech bubble is empty. Draft for the bible stage, not from the sketch:
 
 - Dad: 我原来的公司让我回去了…… (My old company wants me back…)
-- (no answer; a phone notification sound; a chair scrapes back)
+- (no answer; the wife's phone notification sound; the daughter's chair scrapes back as she leaves)
 
 ## Ad slot
 

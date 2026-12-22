@@ -1,7 +1,7 @@
 {
   "film": "001-walter-dad",
   "source": "ollama",
-  "seconds": 66,
+  "seconds": 80,
   "shots": [
     {
       "panel": "1-p1",
@@ -10,53 +10,63 @@
     },
     {
       "panel": "1-p2",
-      "seconds": 5,
+      "seconds": 4,
       "move": "zoom-in"
     },
     {
       "panel": "1-p3",
+      "seconds": 3,
+      "move": "pan-right"
+    },
+    {
+      "panel": "1-p4",
       "seconds": 6,
       "move": "zoom-out"
     },
     {
       "panel": "2A-p1",
       "seconds": 5,
-      "move": "hold"
+      "move": "zoom-in"
     },
     {
       "panel": "2A-p2",
-      "seconds": 6,
+      "seconds": 4,
+      "move": "pan-right"
+    },
+    {
+      "panel": "2A-p3",
+      "seconds": 5,
       "move": "zoom-in"
     },
     {
       "panel": "2B-p1",
-      "seconds": 3,
+      "seconds": 4,
       "move": "pan-right"
     },
     {
       "panel": "2B-p2",
       "seconds": 3,
-      "move": "zoom-out"
+      "move": "zoom-in"
     },
     {
       "panel": "3-p1",
-      "seconds": 4,
+      "seconds": 5,
       "move": "zoom-in"
     },
     {
       "panel": "3-p2",
-      "seconds": 2,
+      "seconds": 3,
       "move": "zoom-in"
     },
     {
       "panel": "3-p3",
       "seconds": 3,
-      "move": "pan-right"
+      "move": "pan-left"
     },
     {
       "panel": "3-p4",
-      "seconds": 3,
-      "move": "zoom-out"
+      "seconds": 4,
+      "move": "pan-right"
     },
     {
       "panel": "4-p1",
@@ -67,6 +77,11 @@
       "panel": "4-p2",
       "seconds": 5,
       "move": "pan-right"
+    },
+    {
+      "panel": "4-p3",
+      "seconds": 5,
+      "move": "pan-left"
     },
     {
       "panel": "outro-p1",

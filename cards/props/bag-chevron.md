@@ -1,6 +1,7 @@
 ---
 type: prop
 id: bag-chevron
+name: The bag
 status: draft
 refs: []               # TODO: reference photos of the real product
 ad_zone: true

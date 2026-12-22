@@ -20,6 +20,13 @@
     "passed": true,
     "scores": {}
   },
+  "1-p4": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
   "2A-p1": {
     "attempts": 0,
     "backend": "sketch",
@@ -28,6 +35,13 @@
     "scores": {}
   },
   "2A-p2": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
+  "2A-p3": {
     "attempts": 0,
     "backend": "sketch",
     "issues": [],
@@ -84,6 +98,13 @@
     "scores": {}
   },
   "4-p2": {
+    "attempts": 0,
+    "backend": "sketch",
+    "issues": [],
+    "passed": true,
+    "scores": {}
+  },
+  "4-p3": {
     "attempts": 0,
     "backend": "sketch",
     "issues": [],

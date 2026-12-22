@@ -26,18 +26,18 @@ status: draft
 |---|---|---|
 | 到达楼层 | arrive at the office floor | sure |
 | 回归现实 | back to reality | sure |
-| 中年无奈打工… | the weary middle-aged wage worker | the line runs off the page; [guess: it ends 打工人] |
-| Hi dummy (twice) | two co-workers greet him | [guess: could also be a name such as "Danny"] |
+| 中年无奈打工… | the weary middle-aged wage worker | the line runs off the page; |
+| Hi dummy (twice) | two co-workers greet him, saying "Hi dummy" (not a name) | sure |
 
 ## Action
 
 - The lift/escalator arrives at his floor. The daydream drops away: no board, no sports bag.
 - Dad trudges out, bent forward, dragging the ordinary computer bag.
-- Two co-workers greet him in passing, "Hi dummy", one of them glancing up from what they are doing.
+- Two co-workers greet him in passing, "Hi dummy" (not a name), one of them glancing up from what they are doing.
 
 ## Dialogue
 
-Both lines are a guess from the sketch [guess].
+Both lines are "Hi dummy", as written in the speech bubbles; the greeting is not a name.
 
 - Co-worker 1: Hi dummy (Hi, dummy.)
 - Co-worker 2: Hi dummy (Hi, dummy.)
