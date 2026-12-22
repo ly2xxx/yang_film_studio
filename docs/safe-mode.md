@@ -41,10 +41,22 @@ Read on 2026-12-22 from the live feeds and the code.
 - `Show(script)` has `rows` (`timeline`'s, with `start` moved by `LEAD` and `speech`), `segments`, `end`, `duration`, `mouth` (`None`, or one bool a frame, which piece 4 sets from the voice) and `frame(t)`. `FPS` 24, `LEAD` 1.4 s of walking on, `WALK_OFF` 1.6 s, `END_CARD` 3.0 s with the script's `end_card`. A line's `parts`, when voiced, are `{"words", "start", "end"}`: that many words between those seconds of the line.
 - He stands at x 430, his head at y 262. The hook band shows for a segment's first 3 seconds, then a small "Safe Mode" plate. The card slides in with the segment. Captions are at most two lines at size 30, a page at a time, amber once said; after the line they show its beat.
 
+### The voice and the report, for pieces 4 and 5
+
+- Heard on 2026-12-22 from `bm_daniel`, `en-gb`. `speakable` changes these and leaves every other capital alone:
+  - Money: "$80" is read "dollar eighty", so it becomes "80 dollars". "$1.5 billion" becomes "1.5 billion dollars", "$3.99" "3 dollars 99", "£50m" "50 million pounds", "€20" "20 euros", "$1" "1 dollar".
+  - Letters, `SPELLED`: EV, LED, AWS, IPO, AR, SEC, FAQ, AGI, each with an optional plural s ("E Vs"). The letter A alone is read "uh", so it is written "eigh": "eigh W S".
+  - Words, `SAID`: ZIP "zip", SaaS "sass", DDoS "dee doss", NVIDIA "Nvidia", 24/7 "24 7".
+  - A dash between figures is "to" ("2-3", "2–3"); a dash with spaces, and an em dash, is a pause; "…" is "...". A hyphen inside a word or a name (Wi-Fi, GPT-5) stays.
+- `timing.json` counts each part's `words` with `timing.tokens` on the script's own sentence, not on what is read aloud.
+- `made.json`, from `write --made`: `{"folder", "episode", "marker"}`. `marker` is `<!-- safe-mode-story <date> <ai|other> <item keys> -->`, what `topics.DONE` reads: the episode's date, `topics.about_ai(topic)` and `facts.picked_keys(topic)`. The report has a video when `<folder>/safe-mode-<episode>.mp4` exists.
+- `pr.md` and `report.md`: the script book's link, the video (in the run's artifacts, or a line saying there is none), the logline, the length, the tries, the names to read before posting, and `marker` as the last line. `report.md` has the whole set inside `<details>`. The environment gives `REPO`, `BRANCH`, `ISSUE`, `RUN_URL` and `PR`, all optional. Text from the script is written so that it can't start a comment, a tag or an `@` mention.
+
 ## Done
 
 - **Piece 1** (merged): `shows/tech-daily/` has `requirements.in`, `requirements.txt` and the package `safemode`. `feeds.py`: `read(fetch=get, now=None)`, `UNSAFE`, `ARS_URL`, `TC_URL`, `HN_URL`. `topics.py`: `suggest(items)`, `markdown(day, topics)`, `read_topics(body)`, `parse_pick(comment)`, `done_keys(text)`, `newest_kind(text)`, `about_ai(story)`, `order_for_marker(topics, newest)`, `slug(text)`. `llm.py`: `available()`, `chat_json(prompt, timeout=300)`. `__main__.py`: `main(argv)` with `find` (reads `<out-dir>/done.txt`, writes `<out-dir>/topics.md`) and `pick`, which writes `{"episode", "topic": {"items", "title", "why", "angle", "hook", "joke", "sources": [{"key", "source", "section", "title", "date", "url", "points", "comments"}]}, "note"}` (`note` only when given). A story's item keys are its `sources`' `key`s; `items` are only that evening's numbers. Tests: `test_safe_mode_feeds.py`, `test_safe_mode_topics.py`, `test_safe_mode_cli.py`.
 - **Piece 2** (merged): `python -m safemode write --pick topic.json --root shows/tech-daily/episodes` writes `facts.json`, `script.json` and `check.json` in `<root>/<episode>`; it ends with 1 and leaves no folder when no set passes, and with 2 for a damaged pick. `facts.py`: `collect(topic, items)`, `picked_keys(topic)`, `words(facts)`. `timing.py`: `tokens`, `beat_seconds`, `speech_seconds`, `line_seconds`, `timeline(script)` (`index` is the segment's position, `segment` its name, `line` the line itself), `apply_timing(folder, script)` (gives the script, or `None` without `timing.json`; `ValueError` when the lines do not match), `clock`. `timing.json` is `{"lines": [{"speech", "voice_file", "parts"}]}`, one entry a line, in order. `numbers.py`: `numbers(text)`, `invented(text, known)`. `write.py`: `check(script, facts)`, `length(script)`, `build_prompt`, `run(pick, root)`, `MOODS`, `BEATS`, `CARD_LIMITS`, `SIDE_LIMITS`, `ITEM_LIMIT`, `BUTTON_LIMIT`, `HOOK_LIMIT`. The pilot is `shows/tech-daily/episodes/2026-12-22-pilot/`. `--help` lists only `find` and `pick`, and a test holds it to that. Tests: `test_safe_mode_numbers.py`, `test_safe_mode_write.py`.
+- **Piece 3** (merged): `python -m safemode book <folder>` writes `script.md` and `safe-mode-<episode>.pdf` from `script.json`, `facts.json` and, if there, `timing.json`; a folder it can't use ends with 2 and leaves the last book alone. `book.py`: `make(folder) -> Path`, `markdown(episode, script, facts, recorded)`. `look.py`: the colours, `font(size, bold=True)`, `drawable(value)`, `fit`, `wrap`, `fit_lines`, `POSES`, `MIC_TALK`, `MIC_REST`, `norbert(img, cx, cy, mood, talking, free, mic, walk, blink)`, `host_sheet()`. `stage.py`: `W`, `H`, `FPS`, `LEAD`, `WALK_OFF`, `END_CARD`, `background(lights, t, laughing)`, `card`, `hook_band` and `Show(script)` with `rows` (each with `start`, `speech`, `beat`, `line`), `segments`, `end`, `duration`, `mouth`, `frame(t)` and `stills()`. A frame takes about 18 ms. A `mouth` shorter than the show leaves him quiet after it. Tests: `test_safe_mode_stage.py`, `test_safe_mode_book.py`.
 
 ## Piece 1: Topics from the tech feeds
 
@@ -84,13 +96,15 @@ Read on 2026-12-22 from the live feeds and the code.
 
 ## Piece 4: Voice and video
 
-`python -m safemode film` gives Norbert a voice and makes the MP4.
+Norbert gets a voice, and the episode becomes an MP4 and a report for a person to read.
 
-- `sfx.py`: laughs, applause, groans, gasp, rimshot, sad trombone, plus `error_chime` and `dial_up`. `room_tone(samples)` takes a number of samples, never seconds.
-- `voice.py`: `bm_daniel`, `en-gb`, or `SAFE_MODE_VOICE`; models in `~/.cache/safe-mode/kokoro`, checked by SHA-256. `speakable(text)` spells the words in `SPELLED` (EV, EVs, LED, AWS, IPO, AR, SEC), reads a dash between figures as "to" and any other dash as a pause, and leaves capitals alone. Writes `voice/*.wav` and `timing.json`.
-- `video.py`: mixes the sound to the exact length and pipes frames to ffmpeg: `safe-mode-<episode>.mp4`, H.264 and AAC, 24 frames a second. The mouth follows the voice.
-- `episode.py`: `write` (makes `episodes/<episode>`, `-2` if taken), `film` (a failed video is reported, and the book still goes out) and `report` (`title.txt`, `pr.md` with the marker, `report.md`).
-- Tests: `test_safe_mode_voice.py`, `test_safe_mode_episode.py`, with a fake voice; one renders a two-second video if ffmpeg is there.
+- `python -m safemode film <folder>` makes the book, then the voice, then the book again with the recorded times, then the video. If the voice fails, `voice/` and `timing.json` are removed and there is no video. If the video fails, its half-made file is removed. Each failure prints `::warning title=Safe Mode video::<why>`, and the command still ends with 0, because the book is there. It ends with 2 only when the book can't be made.
+- `sfx.py`: `RATE` 24000, `cue(beat, seconds)` with a sound for every one of `write.BEATS`, `applause`, `cheer`, `room_tone(samples)`. It starts from `shows/sports-daily/tools/sfx.py`, without the air horn and the shouting. New: `error_chime()` (two soft falling notes, not any system's own sound) and `dial_up()` (a made-up modem). `room_tone` takes a number of samples, never seconds.
+- `voice.py`: `record(folder, script, speak=None)` writes `voice/<segment>-<line>.wav` and `timing.json`. `speak(text, speed) -> (samples, rate)` is Kokoro unless a test passes a fake; `kokoro_onnx` is imported only there. Voice `bm_daniel` or the environment's `SAFE_MODE_VOICE`. `speakable(text)` is what he reads; the captions keep the script's own words. Speeds, breaths and `trim` start from `shows/sports-daily/tools/voice.py`.
+- `video.py`: `mix(show, folder)` gives the sound, exactly `round(show.duration * 24000)` samples, and sets `show.mouth` from the voice alone. `render(show, sound, out, stop=None)` pipes frames to ffmpeg up to `stop` seconds: H.264 and AAC, 1280x720, 24 frames a second. `film(folder, script) -> Path` makes `safe-mode-<episode>.mp4`.
+- `episode.py`: `film(folder)` and `report(made, out_dir)`. `python -m safemode report --made out/made.json --out-dir out` writes `title.txt`, `pr.md` and `report.md`.
+- `write` gets `--made <file>`, and a taken episode name gets `-2`, `-3`, never the old folder. None of the new commands are in `--help`.
+- Tests: `test_safe_mode_voice.py`, `test_safe_mode_episode.py`, with a fake `speak`; one renders two seconds of video if ffmpeg is there.
 
 ## Piece 5: The daily run
 
