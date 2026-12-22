@@ -39,8 +39,8 @@ status: draft
 
 Both lines are "Hi dummy", as written in the speech bubbles; the greeting is not a name.
 
-- Co-worker 1: Hi dummy (as written in the speech bubble; not a name.)
-- Co-worker 2: Hi dummy (as written in the speech bubble; not a name.)
+- Co-worker 1: Hi dummy (Hi, dummy.)
+- Co-worker 2: Hi dummy (Hi, dummy.)
 
 ## Ad slot
 

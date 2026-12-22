@@ -35,7 +35,7 @@ status: draft
 
 1. Still on the board, dad rolls up to a tall office tower; a billboard sits on the top of the building.
 2. He rolls straight in through the doors; the sketch shows him mid-ride with the bag front and centre, labelled "Bag ad".
-3. In the lobby/atrium: one figure is sprawled on the floor with the board, office workers stand around.
+3. In the lobby/atrium: a startled office worker is sprawled on the floor as Dad rides past (a near-miss), office workers stand around.
 4. He rides up the escalator (arrow up a long staircase); security guards follow him up.
 
 ## Dialogue
