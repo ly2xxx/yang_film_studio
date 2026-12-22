@@ -103,16 +103,26 @@ def pinyin(text: str) -> list[list[str]]:
     return out
 
 
+def numbers(text: str) -> str:
+    """Figures as a Chinese speaker says them: a score 2-3 or 223/3 is 比 (4/34 stays a fraction), and 2场 is 两场."""
+    def score(m):
+        a, sign, b = m.groups()
+        return m.group() if sign == "/" and int(a) <= int(b) else f"{a}比{b}"
+    text = re.sub(r"(?<![\d./–-])(\d{1,3})([-–/])(\d{1,3})(?![\d./%–-])", score, text)
+    text = re.sub(r"(?<![\d.第比/–-])2(?=(?:分(?!之)|[场球个支次年轮周天位名座胜平负]))", "两", text)
+    import cn2an
+    return cn2an.transform(text, "an2cn")
+
+
 def mandarin(tts):
     """A function from Chinese text to the model's sounds. Latin letters (VAR, B费) are read as in English."""
     import warnings
     warnings.filterwarnings("ignore", category=SyntaxWarning)
-    import cn2an
     from misaki.zh import ZHG2P
     known = set(tts.tokenizer.vocab)
 
     def sounds(text: str) -> str:
-        text = ZHG2P.map_punctuation(cn2an.transform(re.sub(r"[“”‘’《》（）()·]", "", text).replace("…", "。"), "an2cn"))
+        text = ZHG2P.map_punctuation(numbers(re.sub(r"[“”‘’《》（）()·]", "", text).replace("…", "。")))
         out = ""
         for run in re.findall(r"[\u4e00-\u9fff]+|[A-Za-z][A-Za-z' ]*|[^\u4e00-\u9fffA-Za-z]+", text):
             if book.CJK.match(run):

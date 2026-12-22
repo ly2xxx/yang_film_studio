@@ -24,10 +24,10 @@ changes the VDLC Picture Book (`vdlc-book.yml`).
                GitHub emails it) + an email of its own when the MAIL_* secrets work
            episode   story 1 → story.py (the facts) → episode.py (Ollama writes the English set, then
                      adapts it into Chinese; code checks the shape, length, language and every number
-                     against the facts, up to 3 tries each) → voice.py and animate.py (English) →
+                     against the facts, up to 3 tries each) → voice.py and animate.py →
                      book.py (each language). If no script passes for story 1, it tries 2, then 3
-           ──► a pull request for you to review, with the script books; the English video in the
-               run's artifacts; both sets in a comment on the issue
+           ──► a pull request for you to review, with the script books; the videos in the run's
+               artifacts; both sets in a comment on the issue
 you        review the pull request: merge it to keep the episode, close it to drop it.
            For another story, reply "/pick 2" on the issue
 ```
@@ -52,7 +52,8 @@ for table tennis, badminton, swimming or athletics, so those need another source
 All makes `<episode>` and `<episode>-zh` in one pull request, and the Chinese set adapts the English one
 (with its page of adaptation notes). Chinese alone is written straight from the facts. If one language
 fails its checks, the other still goes ahead and the pull request says what is missing. The Chinese
-version is a script book only: there is no Chinese voice or video yet.
+version has its own video, in Mandarin. If a video fails, the script books still go out for review and
+the pull request says which video is missing.
 
 Only the owner, members and collaborators can start an episode with `/pick`. Run workflow with no issue
 does what the morning run does; with an issue and a pick it makes that episode.
@@ -62,7 +63,8 @@ how much news each story has and without angles, and an episode cannot be writte
 `MAIL_USERNAME`, `MAIL_PASSWORD` (for Gmail, an app password), `MAIL_TO` and `MAIL_SERVER`
 (default smtp.gmail.com) for the emails with the books and video attached: when they are missing or
 wrong, the run prints a warning and carries on to the pull request. Variables: `BOUNCE_BACK_LANGUAGE`, `BOUNCE_BACK_MODEL`
-(default `deepseek-v4.1-flash:cloud`), `OLLAMA_HOST` and `BOUNCE_BACK_VOICE` (default `am_puck`).
+(default `deepseek-v4.1-flash:cloud`), `OLLAMA_HOST` `BOUNCE_BACK_VOICE` (default `am_puck`)
+and `BOUNCE_BACK_VOICE_ZH` (default `zm_yunxi`).
 For the pull request, Settings → Actions → General must allow Actions to create pull requests;
 otherwise the comment links the branch.
 
@@ -109,7 +111,7 @@ trombone) from noise and oscillators, so no sound library is needed.
 
 A Chinese set is read in Mandarin (voice `zm_yunxi`) by the same model. If the voice gets a word wrong,
 add it to `READINGS` in `voice.py`, or give that line a `"say"` with what to read aloud; the captions and
-the book keep `"text"`. The daily run voices only the English set for now.
+the book keep `"text"`.
 
 `animate.py` renders the set as a 1280×720 video with sound (`bounce-back-<date>.mp4`, not committed):
 Max on a comedy-club stage, poses and faces following each line's mood, the hook and card per
