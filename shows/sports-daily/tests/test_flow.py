@@ -168,7 +168,7 @@ ZH = TOOLS.parent / "episodes" / "2026-12-22-man-united-zh"
 
 
 @pytest.mark.parametrize("text, expected", [("十三次", {13}), ("三十四分之四", {34, 4}), ("第二十一名", {21}), ("一九三六", {1936}), ("两场", {2}),
-                                            ("百分之五十", {50}), ("七八个人", {7, 8}), ("千万别走，乱七八糟", set()), ("五万人", {50000}), ("7.5万", {75000})])
+                                            ("百分之五十", {50}), ("七八个人", {7, 8}), ("千万别走，乱七八糟，像双十一", set()), ("五万人", {50000}), ("7.5万", {75000})])
 def test_chinese_numbers(text, expected):
     assert write.numbers(text) == expected
 

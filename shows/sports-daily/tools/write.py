@@ -47,7 +47,7 @@ Right Nobody Somebody Everybody""".split())
 CN_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 CN_UNITS = {"十": 10, "百": 100, "千": 1000}
 CN_NUMERAL = "[零〇一二两三四五六七八九十百千]+"
-CN_SAYINGS = re.compile(r"百分之|乱七八糟|七上八下|万一|千万(?=别|不|要)")   # these are not counts (百分之五十 is 50)
+CN_SAYINGS = re.compile(r"百分之|双十[一二]|乱七八糟|七上八下|万一|千万(?=别|不|要)")   # these are not counts (百分之五十 is 50)
 
 
 def chinese_number(run: str) -> int:
@@ -288,7 +288,7 @@ RULES
   row), the rule of three, a deadpan tag after a big laugh, and a callback in the closer.
 - The viewer may live anywhere and may never have watched this sport. Open with one plain sentence that
   says who, what and why it is surprising; never just read out the hook. No play-by-play: tell only the
-  two or three moments that matter. At most two technical terms in the whole set, each explained by a joke.
+  two or three moments that matter. Never cite a source on stage ("the report says", "according to"). At most two technical terms in the whole set, each explained by a joke.
 - Compare with everyday life anywhere in the world, a different comparison each time. Max's own gag
   (he has never finished a jog) may appear once at most, better not at all.
 - Shape: {segments} segments, 2 or 3 lines each, about 330 to 420 spoken words in all (2-3 minutes).
@@ -327,7 +327,7 @@ PROMPT_ZH = """你是中文脱口秀节目《触底反弹》（Bounce Back）的
 - 笑点对准处境、数字、球迷的痛苦和麦克斯自己；不拿球员的身材、家庭、私生活、种族、宗教、国籍开玩笑；不拿伤病、死亡、犯罪当笑点；不涉及政治；不说脏话。
 - 笑点要长在中国观众的生活里：熬夜看球、外卖、挤地铁、加班、年终奖、过年催婚、办了卡不去的健身房、抢红包、相亲、谐音梗、网络用语。
   每个比喻一听就懂，一场里不要重复同一个梗，不要照抄下面例子里的梗。谐音梗最多两个，必须真的谐音。
-- 观众很可能从没看过这项运动。第一段用一句大白话说清楚：谁、发生了什么、为什么让人吃惊。不要复述比赛流水账，只讲最关键的两三个瞬间。
+- 观众很可能从没看过这项运动。第一段用一句大白话说清楚：谁、发生了什么、为什么让人吃惊。不要复述比赛流水账，只讲最关键的两三个瞬间。台上不要说“报告说”“据报道”。
   整场最多两个专业术语（比如“第四档”“首攻线”这种），每个都要用一个笑话顺便解释清楚。少见的译名第一次出现时说明他是谁。
 - 麦克斯“从没跑完步”这个梗全场最多用一次，最好不用。
 - 脱口秀的手艺：第一句就把钩子抛出来；先铺垫、再抖包袱，包袱放在句子最后；大约每十秒一个笑点；有现场表演（"direction" 写麦克斯演什么）；
