@@ -34,3 +34,14 @@ Status: built. Files: `shows/sports-daily/tools/book.py`, `shows/sports-daily/to
 - The test also asks `sfx.cue` for every word in the list, so the list and the sounds cannot drift apart.
 
 Deviations: a line without a `beat` stays without one, in `clean` and in `check`. The plan's code would add an empty beat to every line and then report it, but a beat is optional and the hand-written sets leave it out. A beat that is written as `""` is reported, as the spec says.
+
+## Phase 4: Remove generated `say`, warn on exaggeration, keep hand-written `say`
+
+Status: built. Files: `shows/sports-daily/tools/write.py`, `shows/sports-daily/tools/voice.py`, `shows/sports-daily/tests/test_flow.py`.
+
+`clean` removes `say` from every line and neither prompt shows it any more, in the example or in the English set a Chinese one adapts. Both prompts tell the model not to exaggerate with numbers, and the voice still reads a `say` that a person wrote.
+
+- `python -m pytest shows/sports-daily/tests/test_flow.py -v`: 127 passed.
+- `verify --full`: the whole suite and all four phases passed.
+
+Deviations: none. The README describes `say` only for a line a person edits, which is still right, so it did not change.

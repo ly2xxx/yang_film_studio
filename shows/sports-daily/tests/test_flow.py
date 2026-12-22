@@ -599,3 +599,26 @@ def test_a_big_laugh_passes_and_an_unknown_or_empty_beat_is_a_problem(beat, know
     script["segments"][0]["lines"][0]["beat"] = beat
     found = [p for p in write.check(script, facts)[0] if p.startswith("segment 1 line 1 beat must be one of ")]
     assert found == [] if known else "laugh" in found[0]
+
+
+def test_clean_removes_say_from_every_line():
+    _, script = facts_and_script()
+    script["segments"][0]["lines"][0]["say"] = script["segments"][0]["lines"][-1]["say"] = "spoken"
+    assert all("say" not in line for seg in write.clean(script)["segments"] for line in seg["lines"])
+
+
+@pytest.mark.parametrize("lang", ["en", "zh"])
+def test_prompts_hide_say_and_warn_about_number_exaggeration(lang):
+    facts, english = facts_and_script()
+    english["segments"][0]["lines"][0]["say"] = "spoken"
+    topic = {"title": "Topic", "key": "sport/league:1", "angle": "angle"}
+    for text in (write.prompt(facts, topic, lang), write.prompt(facts, topic, lang, english)):
+        assert '"say"' not in text and "a million times" in text and "a hundred percent" in text
+    assert english["segments"][0]["lines"][0]["say"] == "spoken"   # the set itself is left alone
+
+
+def test_a_hand_written_say_is_read_by_voice():
+    import voice
+    line = {"text": "caption", "say": "spoken"}
+    assert voice._speech_text(line) == "spoken" and line["text"] == "caption"
+    assert voice._speech_text({"text": "caption"}) == "caption"

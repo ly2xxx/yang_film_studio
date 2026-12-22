@@ -157,6 +157,11 @@ def trim(samples: np.ndarray, rate: int, floor: float = 0.01) -> np.ndarray:
     return samples[max(0, loud[0] - pad):loud[-1] + pad]
 
 
+def _speech_text(line: dict) -> str:
+    """Return the words to speak; a hand-written script may set say."""
+    return line.get("say") or line.get("text", "")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("episode", help="episode folder with script.json")
@@ -180,7 +185,7 @@ def main(argv: list[str] | None = None) -> int:
         for n, line in enumerate(segment["lines"], 1):
             pieces, parts, at = [], [], 0.0
             said = sentences(line["text"])
-            read = sentences(line.get("say") or line["text"])
+            read = sentences(_speech_text(line))
             if len(read) != len(said):
                 raise SystemExit(f"segment {s} line {n}: \"say\" needs the same sentences as \"text\"")
             for i, (sentence, aloud) in enumerate(zip(said, read)):
