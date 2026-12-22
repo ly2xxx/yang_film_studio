@@ -3,6 +3,7 @@
     python -m safemode find --out-dir out                                   # out/topics.md, the issue with tonight's stories
     python -m safemode pick --body-file issue.md --pick 2 --out topic.json  # or --comment "/pick 2 focus on the price"
     python -m safemode write --pick topic.json --root shows/tech-daily/episodes   # the episode's facts and checked script
+    python -m safemode book shows/tech-daily/episodes/2026-12-22-pilot            # the script book: script.md and the PDF
 
 find leaves out the stories marked in <out-dir>/done.txt, when there is one.
 """
@@ -14,7 +15,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import feeds, topics
+from . import book, feeds, topics
 from . import write as writer
 
 
@@ -66,8 +67,12 @@ def main(argv: list[str] | None = None) -> int:
     write = commands.add_parser("write")   # no help text: --help lists the two commands a person uses
     write.add_argument("--pick", type=Path, required=True)
     write.add_argument("--root", type=Path, required=True)
+    commands.add_parser("book").add_argument("folder", type=Path)   # no help text either
     args = parser.parse_args(argv)
     try:
+        if args.command == "book":
+            print(book.make(args.folder))
+            return 0
         if args.command == "write":
             return writer.run(args.pick, args.root)
         return _find(args.out_dir) if args.command == "find" else _pick(args.body_file, args.pick, args.comment, args.out)

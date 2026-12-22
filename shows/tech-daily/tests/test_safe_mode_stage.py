@@ -1,0 +1,347 @@
+"""Safe Mode's pictures: Norbert, his stage, the card, the hook, and the show frame by frame."""
+from __future__ import annotations
+
+import copy
+import json
+import sys
+from pathlib import Path
+
+import pytest
+from PIL import Image, ImageChops, ImageDraw
+
+SHOW = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SHOW))
+from safemode import look, stage, timing, write  # noqa: E402
+
+LIMITS = write.CARD_LIMITS
+
+
+def widest(kind: str, letter: str = "W") -> dict:
+    """A card of this type with every text at its limit."""
+    side = {key: letter * limit for key, limit in write.SIDE_LIMITS.items()}
+    more = {"list": {"items": [letter * write.ITEM_LIMIT] * 4}, "versus": {"left": side, "right": side}}.get(kind, {})
+    return {"type": kind, "button": letter * write.BUTTON_LIMIT} | {key: letter * limit for key, limit in LIMITS[kind].items()} | more
+
+
+def blank(value):
+    """The same card with every text empty."""
+    if isinstance(value, dict):
+        return {key: item if key == "type" else blank(item) for key, item in value.items()}
+    return [blank(item) for item in value] if isinstance(value, list) else " "
+
+
+def drawn(paint, *args) -> Image.Image:
+    img = Image.new("RGB", (stage.W, stage.H), look.CREAM)
+    paint(img, *args)
+    return img
+
+
+def difference(a: Image.Image, b: Image.Image):
+    return ImageChops.difference(a, b).getbbox()
+
+
+def test_drawable_drops_missing_glyphs():
+    assert look.drawable("Safe Mode 😀 中文 ok") == "Safe Mode ok"
+    assert look.drawable("ＣＰＵ\nand a café…") == "CPU and a café…"
+    assert look.drawable({"a": ["one 🎉", 2, None]}) == {"a": ["one", 2, None]}
+
+
+def test_font_fit_reduces_size():
+    draw = ImageDraw.Draw(Image.new("L", (1, 1)))
+    assert look.fit(draw, "W", 200, 32).size == 32
+    smaller = look.fit(draw, "W" * 10, 200, 32)
+    assert 14 < smaller.size < 32 and draw.textlength("W" * 10, font=smaller) <= 200
+    assert look.fit(draw, "W" * 200, 200, 32).size == 14   # it never gets too small to read
+
+
+@pytest.mark.parametrize("text", ["one two three four five six", "W" * 60, "a " + "W" * 30 + " b"])
+def test_wrapped_lines_keep_every_letter_and_stay_in_the_width(text):
+    draw = ImageDraw.Draw(Image.new("L", (1, 1)))
+    lines = look.wrap(lambda words: draw.textlength(words, font=look.font(20)), text, 150)
+    assert "".join(lines).replace(" ", "") == text.replace(" ", "")
+    assert all(draw.textlength(line, font=look.font(20)) <= 150 for line in lines)
+
+
+def test_every_mood_has_its_own_pose():
+    assert set(look.POSES) == write.MOODS
+    assert len(set(look.POSES.values())) == len(look.POSES)
+
+
+@pytest.mark.parametrize("mood", sorted(write.MOODS))
+def test_norbert_draws_inside_the_frame(mood):
+    def at(**more):
+        return drawn(lambda img: look.norbert(img, 430, 262, mood, **more))
+    still = at()
+    assert any(colour == look.VEST for _, colour in still.getcolors(1 << 20))
+    left, top, right, bottom = difference(still, Image.new("RGB", still.size, look.CREAM))
+    box = look.BOX   # nothing of him is cut off at the edge of his own picture
+    assert left > 430 + box[0] and top > 262 + box[1] and right < 430 + box[2] and bottom < 262 + box[3]
+    assert difference(still, at(talking=True)) and difference(still, at(blink=True)) and difference(still, at(walk=1.5))
+    assert difference(still, at(mic=look.MIC_REST))
+
+
+def test_background_has_size_sign_and_audience():
+    img = stage.background()
+    assert img.size == (1280, 720) and stage.SIGN == "Comedy night (booked as maintenance window)"
+    crowd = img.crop((0, 600, 1280, 720))
+    assert sum(n for n, colour in crowd.getcolors(1 << 20) if colour == stage.DARK) > 10_000
+    assert difference(img, stage.background(laughing=1.0, t=0.1))   # they shake when they laugh
+
+
+def test_rack_lights_take_the_state_they_are_given():
+    x, y, _ = stage._lamps()[0]
+    assert [stage.background(state).getpixel((x + 4, y + 4)) for state in ("on", "off", "red")] == [stage.AMBER, stage.OFF, stage.RED]
+
+
+@pytest.mark.parametrize("kind", sorted(LIMITS))
+@pytest.mark.parametrize("letter", ["W", "W ", "g"])
+def test_card_at_limits_keeps_ink_inside_frame(kind, letter, monkeypatch):
+    card = widest(kind)
+    if letter != "W":   # the same length in short words, and in letters that hang below the line
+        text = (letter * 80)[:80]
+        card = {key: ([text[:len(item)] for item in value] if isinstance(value, list) else
+                      {name: text[:len(side)] for name, side in value.items()} if isinstance(value, dict) else
+                      value if key == "type" else text[:len(value)]) for key, value in card.items()}
+    whole, real = [], look.fit_lines
+
+    def lines(draw, text, *args, **more):
+        out = real(draw, text, *args, **more)
+        whole.append((text, "".join(out[1])))
+        return out
+    monkeypatch.setattr(look, "fit_lines", lines)
+    img = drawn(stage.card, card)
+    assert all(text.replace(" ", "") == shown.replace(" ", "") for text, shown in whole) and whole   # no text is cut
+
+    # the card without its texts, with the title bar and the button as large, differs only inside the window's own frame
+    left, top, right, bottom = stage.WINDOW
+    outside = [(0, 0, 1280, top + 3), (0, bottom - 2, 1280, 720), (0, 0, left + 3, 720), (right - 2, 0, 1280, 720)]
+    empty = drawn(stage.card, blank(card))
+    assert difference(img, empty) and not [part for part in outside if difference(img.crop(part), empty.crop(part))]
+
+
+def test_versus_sides_stay_off_the_line_between_them():
+    img = drawn(stage.card, widest("versus"))
+    middle = (stage.WINDOW[0] + stage.WINDOW[2]) // 2
+    column = {img.getpixel((x, y)) for x in (middle - 5, middle + 5) for y in range(300, 390)}
+    assert column == {stage.PAPER}
+
+
+def test_card_shows_its_own_texts_and_button():
+    card = {"type": "stat", "title": "Strava", "big": "$80", "label": "a year", "button": "Oh no"}
+    assert difference(drawn(stage.card, card), drawn(stage.card, card | {"big": "$90"}))
+    assert difference(drawn(stage.card, card), drawn(stage.card, {key: value for key, value in card.items() if key != "button"}))
+
+
+@pytest.mark.parametrize("text", ["A hook", "W" * write.HOOK_LIMIT, "WWWW " * 8])
+def test_hook_band_draws_amber_strip(text):
+    img = drawn(stage.hook_band, text)
+    assert any(colour == look.AMBER for _, colour in img.crop((0, 0, 1280, 120)).getcolors(1 << 20))
+    left, top, right, bottom = stage.BAND
+    changed = difference(img, drawn(stage.hook_band, " "))
+    assert changed[0] >= 262 and changed[2] <= right - 20 and top + 4 <= changed[1] and changed[3] <= bottom - 3
+
+
+def test_host_sheet_shows_every_mood():
+    sheet = look.host_sheet()
+    assert sheet.size == (1280, 520)
+    quarters = [sheet.crop((x, 0, x + 312, 480)) for x in (14, 326, 638, 950)]
+    assert all(difference(a, b) for i, a in enumerate(quarters) for b in quarters[:i])
+
+
+# ---------------------------------------------------------------- the show
+
+PILOT = json.loads((SHOW / "episodes" / "2026-12-22-pilot" / "script.json").read_text(encoding="utf-8"))
+
+
+def small(*moods: str, beat: str = "audience laughs") -> dict:
+    """A script with one segment of one line for each mood."""
+    return {"title": "T", "logline": "L", "end_card": ["Would you?"], "segments": [
+        {"name": f"Part {i}", "hook": f"Hook {i}", "card": {"type": "stat", "title": "T", "big": str(i), "label": "L", "button": "B"},
+         "lines": [{"text": "Hello there users. " * 3, "mood": mood} | ({"beat": beat} if beat else {})]} for i, mood in enumerate(moods or ("happy",), 1)]}
+
+
+@pytest.fixture
+def host(monkeypatch) -> list[dict]:
+    """How Norbert was drawn, instead of drawing him."""
+    calls = []
+    monkeypatch.setattr(look, "norbert", lambda img, **how: calls.append(how))
+    return calls
+
+
+def test_frame_size_and_fps():
+    show = stage.Show(small())
+    assert stage.FPS == 24
+    assert [show.frame(t).size for t in (0, show.rows[0]["start"] + 1, show.end + 0.5, show.duration)] == [(1280, 720)] * 4
+
+
+def test_the_show_starts_after_the_walk_on_and_ends_after_the_end_card():
+    show, plain = stage.Show(PILOT), timing.timeline(PILOT)
+    assert [row["start"] for row in show.rows] == pytest.approx([row["start"] + 1.4 for row in plain])
+    assert [row["speech"] for row in show.rows] == pytest.approx([timing.speech_seconds(row["line"]) for row in plain])
+    assert show.end == pytest.approx(plain[-1]["start"] + plain[-1]["seconds"] + 1.4) and show.duration == pytest.approx(show.end + 1.6 + 3.0)
+
+
+@pytest.mark.parametrize("mood", sorted(write.MOODS))
+def test_norbert_position_mood_and_free_pose(host, mood):
+    show = stage.Show(small(mood))
+    show.frame(show.rows[0]["start"] + show.rows[0]["speech"] + 0.2)
+    assert host[0]["mood"] == mood and host[0]["free"] == look.POSES[mood] and host[0]["mic"] == look.MIC_REST
+    for t in range(20):   # he sways and nods while he talks, and stays on his spot
+        show.frame(show.rows[0]["start"] + t / 10)
+    assert all(abs(how["cx"] - 430) <= 6 and abs(how["cy"] - 262) <= 4 for how in host)
+
+
+def test_his_arm_moves_to_the_next_mood(host):
+    show = stage.Show(small("happy", "shock"))
+    start = show.rows[1]["start"]
+    for t in (start, start + 0.15, start + 0.4):
+        show.frame(t)
+    first, half, last = (how["free"][1][1] for how in host)
+    assert first == look.POSES["happy"][1][1] > half > last == look.POSES["shock"][1][1]
+
+
+def test_walk_on_standing_and_walk_off(host):
+    show = stage.Show(small())
+    for t in (0.0, 0.2, show.rows[0]["start"] + 0.2, show.end + 0.1, show.end + 1.5):
+        show.frame(t)
+    assert [how["walk"] > 0 for how in host] == [True, True, False, True, True]
+    assert host[0]["cx"] < -100 and host[2]["walk"] == 0.0 and host[4]["cx"] < 0   # in from the left, and out again
+
+
+def test_blinks_true_and_false(host):
+    show = stage.Show(small())
+    for n in range(int(5 * stage.FPS)):
+        show.frame(n / stage.FPS)
+    assert 0 < sum(how["blink"] for how in host) < len(host) / 5
+
+
+def test_talking_during_speech_and_beat(host):
+    show = stage.Show(small())
+    row = show.rows[0]
+    show.frame(row["start"] + 0.1)
+    show.frame(row["start"] + row["speech"] + 0.5)
+    assert [how["talking"] for how in host] == [True, False]
+    host.clear()
+    for n in range(24):
+        show.frame(row["start"] + n / 24)
+    assert {how["talking"] for how in host} == {True, False}   # the mouth opens and shuts
+
+
+def test_a_recorded_voice_moves_the_mouth(host):
+    show = stage.Show(small())
+    show.mouth = [False] * 40 + [True]
+    for n in (39, 40, 41):   # past the end of the list he is quiet
+        show.frame((n + 0.5) / stage.FPS)
+    assert [how["talking"] for how in host] == [False, True, False]
+
+
+def test_hook_band_then_safe_mode_plate(monkeypatch):
+    seen = []
+    monkeypatch.setattr(stage, "hook_band", lambda img, text: seen.append(text))
+    monkeypatch.setattr(stage, "_plate", lambda img: seen.append("plate"))
+    show = stage.Show(small("happy", "excited"))
+    for start in (show.segments[0]["start"], show.segments[1]["start"]):
+        show.frame(start + 1.0)
+        show.frame(start + 3.0)
+    assert seen == ["Hook 1", "plate", "Hook 2", "plate"]
+
+
+def test_card_slides_in(monkeypatch):
+    cards, real = [], stage.card
+    monkeypatch.setattr(stage, "card", lambda img, card: (cards.append(card), real(img, card)))
+    monkeypatch.setattr(look, "norbert", lambda img, **how: None)
+    script = small()
+    show = stage.Show(script)
+    assert cards == [script["segments"][0]["card"]]
+    region = (700, 200, 1120, 500)
+
+    def left_edge(t):
+        return difference(show.frame(t).crop(region), stage.background("", t).crop(region))
+    start = show.segments[0]["start"]
+    first, later, settled = (left_edge(start + after) for after in (0.01, 0.2, 0.7))
+    assert first is None and later[0] > settled[0] == 0   # off the picture, coming in, in place
+
+
+def test_caption_state_lights_words_and_beat():
+    show = stage.Show(small())
+    row = show.rows[0]
+    lines, beat = stage._caption_state(row, row["start"] + 0.05)
+    assert not any(said for line in lines for _, said in line) and 0 < len(lines) <= 2 and beat is None and stage.CAPTION_SIZE == 30
+    lines, _ = stage._caption_state(row, row["start"] + row["speech"] / 2)
+    said = [said for line in lines for _, said in line]
+    assert said == sorted(said, reverse=True) and True in said and False in said
+    lines, _ = stage._caption_state(row, row["start"] + row["speech"])
+    assert lines and all(said for line in lines for _, said in line)
+    assert stage._caption_state(row, row["start"] + row["speech"] + 0.5) == ([], "audience laughs")
+
+
+def test_caption_without_beat_has_no_sound():
+    row = stage.Show(small(beat="")).rows[0]
+    assert stage._caption_state(row, row["start"] + row["speech"] + 0.2) == ([], None)
+
+
+def test_every_word_of_the_pilot_is_on_screen_while_it_is_said():
+    draw = ImageDraw.Draw(Image.new("L", (1, 1)))
+    room = stage.CAPTIONS[2] - stage.CAPTIONS[0]
+    for row in stage.Show(PILOT).rows:
+        for i, (start, end) in enumerate(row["times"]):
+            lines, _ = stage._caption_state(row, (start + end) / 2)
+            shown = [word for line in lines for word in line]
+            assert (row["words"][i], False) in shown and len(lines) <= 2
+            assert all(draw.textlength(" ".join(word for word, _ in line), font=look.font(30)) < room for line in lines)
+
+
+def test_recorded_parts_time_the_words():
+    script = small()
+    line = script["segments"][0]["lines"][0] | {"text": "one two three four", "speech": 5.0,
+                                               "parts": [{"words": 2, "start": 0.5, "end": 1.0}, {"words": 2, "start": 3.0, "end": 5.0}]}
+    script["segments"][0]["lines"] = [line]
+    row = stage.Show(script).rows[0]
+    times = [(round(a - row["start"], 2), round(b - row["start"], 2)) for a, b in row["times"]]
+    assert times[0][0] == 0.5 and times[1][1] == 1.0 and times[2][0] == 3.0 and times[3][1] == 5.0
+    line["parts"] = line["parts"][:1]   # a word the parts leave out still shows
+    assert len(stage.Show(script).rows[0]["times"]) == 4
+
+
+def test_background_is_called_and_audience_is_drawn(monkeypatch):
+    calls, real = [], stage.background
+    monkeypatch.setattr(stage, "background", lambda *args: (calls.append(args), real(*args))[1])
+    img = stage.Show(small()).frame(0)
+    assert len(calls) == 1
+    assert sum(n for n, colour in img.crop((0, 600, 1280, 720)).getcolors(1 << 20) if colour == stage.DARK) > 10_000
+
+
+def test_rack_lights_laugh_and_groan(monkeypatch):
+    assert [stage._rack_state("audience laughs", t) for t in (0.0, 0.25, 0.5)] == ["on", "off", "on"]
+    assert {stage._rack_state(beat, 0.0) for beat in ("groans", "sad trombone", "error chime")} == {"red"}
+    assert stage._rack_state("crowd gasps", 0.0) == stage._rack_state("", 0.0) == ""
+    calls, real = [], stage.background
+    monkeypatch.setattr(stage, "background", lambda *args: (calls.append(args), real(*args))[1])
+    for beat in ("audience laughs", "audience groans"):
+        show = stage.Show(small(beat=beat))
+        row = show.rows[0]
+        show.frame(row["start"] + 0.5)
+        show.frame(row["start"] + row["speech"] + 0.5)
+    (calm, _, still), (blinking, _, shaking), (_, _, _), (red, _, sorry) = calls
+    assert calm == "" and still == 0.0 and blinking in ("on", "off") and shaking == 1.0 and red == "red" and sorry == 0.0
+
+
+def test_the_end_card_shows_the_question():
+    show, other = stage.Show(small()), small()
+    other["end_card"] = ["Something else?"]
+    last = show.duration - 0.1
+    assert difference(show.frame(last), stage.Show(other).frame(last))
+    assert show.frame(last).getpixel((20, 20)) == look.BLUE
+
+
+def test_stills_returns_one_image_per_segment_and_empty_list():
+    stills = stage.Show(small("happy", "deadpan")).stills()
+    assert [img.size for img in stills] == [(1280, 720)] * 2 and difference(*stills)
+    assert stage.Show({"segments": []}).stills() == []
+
+
+def test_a_script_is_not_changed_and_loses_its_emoji_on_screen():
+    script = small()
+    script["segments"][0]["lines"][0]["text"] = "One 🎉 two 中 three"
+    before = copy.deepcopy(script)
+    assert stage.Show(script).rows[0]["words"] == ["One", "two", "three"] and script == before
