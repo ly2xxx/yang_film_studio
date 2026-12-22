@@ -1,0 +1,234 @@
+{
+  "show": "Bounce Back",
+  "host": "Max",
+  "style": "stand-up",
+  "episode": "2026-12-22-new-zealand-stun-australia-after-15",
+  "title": "15 Years, 29 Balls",
+  "logline": "One story, one set: New Zealand end a 15-year wait for a Test win in Australia by beating them in Adelaide with 29 balls left, and Max explains why it is like a family group chat.",
+  "facts_note": "Facts: ESPN (New Zealand 384 & 329/8d, Australia 363 & 273 (88.1 ov, target 351)); see the fact sheet.",
+  "end_card": [
+    "Will Australia bounce back?",
+    "Comment: YES or NO",
+    "New show every day"
+  ],
+  "segments": [
+    {
+      "name": "Drought",
+      "hook": "15 YEARS, 29 BALLS LEFT",
+      "graphic": {
+        "type": "title",
+        "title": "15 YEARS LATER",
+        "subtitle": "New Zealand beat Australia by 77 runs in Adelaide"
+      },
+      "games": [
+        "1528712"
+      ],
+      "lines": [
+        {
+          "direction": "Max walks on into the spotlight.",
+          "text": "New Zealand just beat Australia by 77 runs in Adelaide — first Test win in Australia in 15 years, with 29 balls left.",
+          "mood": "happy"
+        },
+        {
+          "text": "Fifteen years! That's like finally replying to the family group chat after 15 years — and still making everyone wait until the last possible moment.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Target",
+      "hook": "AUSTRALIA NEEDED 351",
+      "graphic": {
+        "type": "stat",
+        "big": "351",
+        "label": "runs Australia needed to win · bowled out for 273"
+      },
+      "games": [
+        "1528712"
+      ],
+      "lines": [
+        {
+          "text": "A Test is cricket's long-form match — this one had a day four and a final session. A podcast that refuses to end.",
+          "mood": "deadpan"
+        },
+        {
+          "text": "Australia needed 351 to win. At 223 for 3, they were cruising. That 'for 3' means three batters out — not three people had fainted.",
+          "mood": "happy"
+        },
+        {
+          "text": "Then the final session: Australia lost 7 for 50. Seven batters out for fifty runs. That's not a collapse; that's a family tent in the wind.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Run out",
+      "hook": "ONE-HANDED RUN OUT",
+      "graphic": {
+        "type": "title",
+        "title": "THE TURN",
+        "subtitle": "Glenn Phillips · direct hit · Cameron Green short"
+      },
+      "games": [
+        "1528712"
+      ],
+      "lines": [
+        {
+          "text": "Glenn Phillips swooped one-handed, direct hit. Cameron Green was short. Steven Smith was furious.",
+          "mood": "shock"
+        },
+        {
+          "direction": "Act-out: Max mimes a one-handed pick-up and a rocket throw.",
+          "text": "That's the cricket version of spotting your bus, sprinting, and watching the doors close on your face.",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Except Green didn't even look back. The bus just left.",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "Smith",
+      "hook": "SMITH OUT 4 BALLS LATER",
+      "graphic": {
+        "type": "stat",
+        "big": "61",
+        "label": "Steven Smith's score · out to Michael Rae four balls after the run-out"
+      },
+      "games": [
+        "1528712"
+      ],
+      "lines": [
+        {
+          "text": "Four balls later, Michael Rae got Steven Smith for 61. Smith had just passed Allan Border to second on Australia's all-time runs list.",
+          "mood": "shock"
+        },
+        {
+          "text": "Four balls! That's not a collapse, that's a group project where one person leaves and the PowerPoint catches fire.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Australia went from driving to calling a tow truck.",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "Finish",
+      "hook": "FISHER, RAVINDRA, RAE",
+      "graphic": {
+        "type": "list",
+        "title": "THE FINISHERS",
+        "items": [
+          "Matthew Fisher: 4-48",
+          "Rachin Ravindra: 3-28",
+          "Michael Rae: Smith out",
+          "Ravindra: Swepson caught"
+        ]
+      },
+      "games": [
+        "1528712"
+      ],
+      "lines": [
+        {
+          "text": "Matthew Fisher took Inglis and Boland on consecutive balls. Rachin Ravindra got Renshaw, Carey and finally Swepson, caught.",
+          "mood": "excited"
+        },
+        {
+          "text": "Australia's last pair held on for over 30 minutes. That's like holding a lift door for someone still shopping. Admirable. Stubborn. Doomed.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Then Ravindra ended it. New Zealand won with 29 balls left.",
+          "mood": "excited"
+        }
+      ]
+    },
+    {
+      "name": "15 years",
+      "hook": "FIRST WIN THERE IN 15 YEARS",
+      "graphic": {
+        "type": "stat",
+        "big": "15",
+        "label": "years since New Zealand's last Test win in Australia · Hobart 2011"
+      },
+      "games": [
+        "1528712"
+      ],
+      "lines": [
+        {
+          "text": "Their last Test win in Australia was Hobart in November 2011 — by seven runs. This time: 77 runs.",
+          "mood": "happy"
+        },
+        {
+          "text": "Fifteen years is long enough to forget the family Wi-Fi password. New Zealand waited, then made everyone wait until 29 balls left. That's a season finale, not a win.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "And they lead the series 1-0 after a draw in Perth.",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "name": "Crowd",
+      "hook": "YOU WAITED 15 YEARS",
+      "graphic": {
+        "type": "title",
+        "title": "FRONT ROW",
+        "subtitle": "New Zealand fans · Adelaide · nearly 40 degrees"
+      },
+      "games": [
+        "1528712"
+      ],
+      "lines": [
+        {
+          "direction": "Crowd work: spots someone in a New Zealand shirt in the front row.",
+          "text": "Sir! New Zealand shirt, Adelaide, nearly 40 degrees. That's not support, that's a barbecue with opinions.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "You waited 15 years for this. Did you book the flight before the last session, or are you still deciding?",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Either way, you got the roar. The report says New Zealand's long-suffering fans unleashed an almighty roar.",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "name": "Closer",
+      "hook": "WILL AUSTRALIA BOUNCE BACK?",
+      "graphic": {
+        "type": "title",
+        "title": "BOUNCE BACK?",
+        "subtitle": "Comment: YES or NO"
+      },
+      "games": [
+        "1528712"
+      ],
+      "lines": [
+        {
+          "text": "New Zealand lead 1-0. Australia go to Melbourne. Adelaide says: not so fast.",
+          "mood": "excited"
+        },
+        {
+          "direction": "Waves and walks off.",
+          "text": "I'm Max, this was Bounce Back. New Zealand waited 15 years and 29 balls. Will Australia bounce back? Comment YES or NO.",
+          "mood": "excited",
+          "beat": "cheers"
+        }
+      ]
+    }
+  ]
+}

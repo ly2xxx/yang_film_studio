@@ -1,0 +1,147 @@
+{
+  "from": "2026-12-17",
+  "to": "2026-12-17",
+  "fetched": "2026-12-22T08:07Z",
+  "source": "https://site.api.espn.com/apis/…/cricket/8039/(summary, news, standings, team schedule)",
+  "rule": "Every number, quote and claim in the script comes from this file.",
+  "story": {
+    "title": "New Zealand Stun Australia After 15 Years",
+    "why": "A rare Test win in Australia after a final-session collapse is a clear cricket shock that casual fans can grasp in one line.",
+    "angle": "New Zealand waited 15 years, then won with 29 balls left, like a family finally boarding a train as the doors close.",
+    "hook": "15 YEARS, 29 BALLS LEFT",
+    "joke": "New Zealand waited 15 years to win a Test in Australia, then did it with 29 balls left. That's like finally replying to the family group chat after 15 years and still making everyone wait until the last possible moment."
+  },
+  "games": [
+    {
+      "id": "1528712",
+      "league": "Cricket",
+      "date": "2026-12-17",
+      "home": {
+        "name": "Australia",
+        "short": "Australia",
+        "score": "363 & 273 (88.1 ov, target 351)",
+        "record": "",
+        "leaders": {}
+      },
+      "away": {
+        "name": "New Zealand",
+        "short": "New Zealand",
+        "score": "384 & 329/8d",
+        "record": "",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Ravindra, Fisher, Rae conjure famous NZ win in dramatic finish",
+      "recap": "New Zealand 384 (Latham 82, Duffy 63, Starc 3-73, Swepson 3-93) & 329 for 8 decl (Conway 86, Phillips 65, Boland 3-54, Neser 3-60) beat Australia 363 (Head 151, Inglis 99, Nathan Smith 5-45, Rae 4-64) and 273 (Steven Smith 61, Head 55, Fisher 4-48, Ravindra 3-28) by 77 runs"
+    }
+  ],
+  "not_final": [],
+  "sections": [
+    {
+      "title": "Match report: Ravindra, Fisher, Rae conjure famous NZ win in dramatic finish",
+      "lines": [
+        "New Zealand 384 (Latham 82, Duffy 63, Starc 3-73, Swepson 3-93) & 329 for 8 decl (Conway 86, Phillips 65, Boland 3-54, Neser 3-60) beat Australia 363 (Head 151, Inglis 99, Nathan Smith 5-45, Rae 4-64) and 273 (Steven Smith 61, Head 55, Fisher 4-48, Ravindra 3-28) by 77 runs",
+        "Glenn Phillips produced a spectacular match-turning run-out of Cameron Green while Matthew Fisher and Rachin Ravindra were inspirational with the ball as New Zealand ended a 15-year drought over a beleaguered Australia with a famous 77-run win at the Adelaide Oval.",
+        "In an enthralling finish to a slow burn second Test, New Zealand weathered several periods of dominance from Australia to record victory at around 6.40pm local time with 29 balls left in the match. Australia were bowled out for 273 off 88.1 overs.",
+        "Michael Neser and Mitchell Swepson had defied New Zealand for over 30 minutes before Ravindra returned to the attack and had Swepson edging to second slip, triggering scenes of jubilation from New Zealand's players.",
+        "It was just New Zealand's second victory in Test cricket over Australia since 1993, with their last being a seven-run triumph in November 2011 in Hobart.",
+        "At 223 for 3, Australia were on track to chase down the record 351-run target until a horrible mix-up between Green and Steven Smith early in the final session. An alert Phillips swooped from gully with a one-handed pick up and threw down the stumps at the non-striker's end. Green was well short, further putting into spotlight his suspect running between the wickets.",
+        "Four balls later, a rattled Smith was bowled on 61 by a cracker from Michael Rae. Fisher, in just his second Test match, later claimed Josh Inglis and Scott Boland in consecutive balls, and New Zealand would not be denied despite the resolute efforts of Neser and Swepson.",
+        "After a drawn opener in Perth, New Zealand takesa 1-0 series lead with Tests at the MCG and SCG to come. Their inexperienced attack, missing frontline quicks Matt Henry, Will O'Rourke and Kyle Jamieson, toiled magnificently in fierce heat with temperatures hovering around 40 degrees Celsius.",
+        "It was an especially gritty effort with Nathan Smith, their most experienced seamer who claimed a five-wicket haul earlier in the match, hampered by an ankle issue. Ravindra backed them up with the three crucial wickets, including Matt Renshaw and Alex Carey.",
+        "Australia were left disappointed after falling short of what would have been their fourth-highest successful chase and the greatest ever at the Adelaide Oval. Since Australia's successful chase of 315 against England in 1902, the next best was West Indies' 239 in 1982 at that ground. In the Ashes a year ago, England did reach 352 in the fourth innings but lost by 82 runs.",
+        "The surface remained good to bat on even though deterioration was evident with the up-and-down bounce, while turn became a factor from the notable rough patches.",
+        "Continuing a see-saw match, there were twists and turns on an engrossing final day. Australia started well with Renshaw and Travis Head sharing an opening partnership of 86. Head loomed as the key having scored 151 in Australia's first innings, making it five centuries in his last seven innings at his home ground.",
+        "He played in streaky fashion, dropped on 22 by Daryl Mitchell at first slip, but rolled to a half-century off 66 balls before chopping on in Fisher's first over. It was the tenth time since August that Head has been dismissed in that manner across formats.",
+        "After a hobbled Renshaw, struggling with a hamstring injury, was the only wicket to fall in the middle session, Smith appeared to be moving Australia in position to pull off an improbable victory. Smith had a nervous moment on 40 when he was pinned on the pads by Fisher, but he successfully reviewed with ball-tracking deeming it going over the leg stump narrowly.",
+        "He finally reached a drought-breaking half-century, having not scored one in his last nine innings. In that span, he has been dismissed between 25 and 44 eight times. Smith was hoping to go on and score his first century in the fourth innings, where he averages just under 33 compared to an overall mark of 55.06.",
+        "But Green and Smith fell in succession as Australia fell away.",
+        "Australia will lick their wounds with Renshaw, Carey and Mitchell Starc, along with reserve spinner Matt Kuhnemann, picking up injuries in this match.",
+        "Australia resumed the day at 9 for 0 after Head and Renshaw navigated three overs before the close on day four. Head lived dangerously after edging his first ball off Rae to the boundary. Renshaw, who only made 3 off 27 balls in the first innings, showed his intent by twice whipping Nathan Smith to the boundary.",
+        "Head joined the attack as they rattled 25 runs, including five boundaries, in the opening three overs of the day. Jacob Duffy, who was very wayward earlier in the match, was immediately pulled to the boundary by Head as New Zealand could not stem the runs.",
+        "New Zealand's spirits sank when Head was dropped by Mitchell low to his left off an exasperated Rae, who was New Zealand's best seamer before Fisher was finally deployed by Latham after 21 overs.",
+        "After the dismissal of Head, No. 3 Jack Clayton was not able to back up his remarkable Test debut in Perth after his second failure in the match. In an error of judgement, he did not offer a shot as the ball thumped into his pads to hand a second wicket to Fisher.",
+        "Fisher's quick wickets gave New Zealand the momentum heading into lunch and there was intrigue over whether Renshaw would resume after the interval. He did walk out and whacked Rae into the terraces before being struck in the grill by a fierce short ball from Nathan Smith. Renshaw struggled to get going after that as the game went through a lull.",
+        "Trying to break the shackles, Renshaw unsuccessfully counterattacked Ravindra on 47 and skied to mid-off in a tame dismissal.",
+        "Steven Smith continued to dig in, while playing the occasional attacking stroke, alongside Green, who also this series has not really kicked on from good starts. They put the foot down after tea against a flagging attack, plundering 40 runs in the first 30 minutes of the last session, as Smith passed Allan Border to move into second spot on Australia's all-time runs list.",
+        "But Phillips' moment of magic in the field followed by Rae's cracker to Smith turned the game on its head. Carey came to the crease incapacitated but did not seem overly bothered by his broken finger, while Inglis left off from his 99 in the first innings with superb driving through the covers.",
+        "Just when they looked comfortable, Carey top-edged a sweep off Ravindra to short fine as Australia decided to shut shop. But Fisher found inspiration to nick off Inglis with a 145kmph delivery then followed up with a pearler to rattle Boland's stumps.",
+        "New Zealand thought they had the match wrapped up when Starc fell to Rae, but Neser and Swepson dug deep. That was until Ravindra returned to end Swepson's 21-ball stonewall as New Zealand's long-suffering fans in the heat unleashed an almighty roar in the terraces."
+      ]
+    },
+    {
+      "title": "News",
+      "lines": [
+        "2026-12-21 Phillips did the exceptional so New Zealand could do the unexpected: A direct hit paved the way for a rare and memorable win over Australia in Adelaide",
+        "2026-12-21 Australia's Test ambitions in tatters after year of batting malfunctions: Steven Smith admitted Australia need to adapt quicker to challenging surfaces and play the long game",
+        "2026-12-21 Starc out of Boxing Day Test, Carey hopeful, Renshaw faces fitness test: Starc will miss his first Test in three years after a hamstring injury, while Carey and Renshaw face fitness tests with Cummins and Hazlewood set to be available for Boxing Day",
+        "2026-12-21 'Pretty surreal, isn't it?' - New Zealand's match-winners celebrate drought-breaking win: Australia suffered a seven-wicket collapse in the final session of the Adelaide Test for New Zealand to get their first Test win in Australia in 15 years",
+        "2026-12-21 Ravindra, Fisher, Rae conjure famous NZ win in dramatic finish: In an enthralling finish to a slow burn second Test, New Zealand weathered several periods of dominance from Australia to record victory with just 29 balls left in the match",
+        "2026-12-21 Kuhnemann added to Australia's injury list; Rocchiccioli set to miss start of India: The left-arm spinner has picked up a hamstring problem after fielding in Adelaide while Rocchiccioli hopes to be available for some part of the India series"
+      ]
+    },
+    {
+      "title": "Article: Phillips did the exceptional so New Zealand could do the unexpected (2026-12-21)",
+      "lines": [
+        "Michael Rae is mid pitch, arms aloft, looking skyward, the elastic of his drenched, fluffy white headband clinging to his bald head for dear life in temperatures of nearly 40 degrees celsius.",
+        "Split seconds later, the throw cannons off off stump.",
+        "Unlike Rae and Mitchell, three of the 13 cricketers on the Adelaide Oval were running as quickly as their legs could carry them when that throw was fired in. Two of them are slowing down. Steven Smith is one of the three and slows when he hears the thwock of leather on wood at the non-striker's end. He throws his head back too. Not in jubilation, like Rae, but in frustration and disbelief.",
+        "Cameron Green, who was a moment ago sprinting fastest of all the 13 on the field, has been caught about a metre short by the direct hit. Green is now reduced to striding. He doesn't even look back at Smith as he stomps towards the dressing room, trying to give as little away to the cameras as possible, though the moment is bursting at the seams with meaning, both for him and his team. Green has developed a reputation for being a dodgy runner between the stumps. As reputations go, this is a rough one for a middle-order batter, because implicit in these accusations is the possibility that your cricketing shortcomings are actively hurting your team-mates' careers, not only your own.",
+        "It was Glenn Phillips who swooped on the loose ball from gully, got a decent bounce into his throwing hand, then threw down the stumps, missing Green's back and hamstrings by inches.",
+        "While Green and Smith slow, Phillips only speeds up in his celebration, charging around the offside infield while team-mates attempt to track him down.",
+        "It's a renaissance painting of a fifth-day's cricket, a bowler throwing back his banded head, a fielder carried into the fray by nothing by his own excitement, a captain erupting in furious frustration, a younger batter striding angrily towards the dressing room, while the architect of the run out carves a joyous path around the offside infield, throwing his knees up while team-mates leap into his path.",
+        "It's tempting to think of this as a singular moment of genius that inevitably produced a game-turning dismissal. Before Green was dismissed, the partnership was worth 87 off 124 balls, and was poised to spring Australia towards a famous win, had they kept traveling at somewhere closer to that rate. (It could have been slower, honestly.) Australia only needed 123 at that point.",
+        "But the truth is that although this was the moment upon which New Zealand's victory hinged, New Zealand gave this game a chance to have a variety of hinges that swung in their direction. Phillips' rocket arm was one of these - their best fielder again in the position in which he could most profitably influence the game.",
+        "But New Zealand had created avenues towards victory. This is just the one they happened to tread.",
+        "****",
+        "\"I know it sounds pretty boring, but sometimes boring can kind of work,\" Tom Latham said about an hour after his team had completed a 77-run victory over Australia. There is no nation New Zealand would prefer to beat - in any sport - than Australia, and no country they would prefer to beat them in than in Australia's own backyard. Among compatriots only Ross Taylor and Jeremy Coney have ever accomplished what Latham has accomplished in winning a Test there as captain. But Latham doesn't crow. New Zealand just give themselves chances to win.",
+        "Having held the winning catch, Latham was first to break away and shake the hands of the departing Australia batters. Later, he was in the group to approach the New Zealand supporters in the crowd and cut loose a little, which is when Nicholls and Jacob Duffy launched themselves into their supporters.",
+        "As captain, Latham could have been panned at the end of this game. He has already developed a reputation for being a conservative leader, strategically. The declaration at the end of day four could have come several overs earlier, was one criticism. That New Zealand could have scored faster at other points in this Test is another.",
+        "But you only need to take risks if you are a team that believes it has ground to make up. And under Latham, that is not how they have played. They have trusted their own skills and endurance. They have made boring work.",
+        "****"
+      ]
+    },
+    {
+      "title": "Article: Australia's Test ambitions in tatters after year of batting malfunctions (2026-12-21)",
+      "lines": [
+        "A few months ago, the conversations were about how this Australia team was embarking on a run of Test cricket that could cement their legacy as among the great sides. Those ambitions are now close to being in tatters after a fourth defeat in seven matches with Adelaide joining Darwin, Gqeberha and Cape Town in a list of batting collapses that tell the story of a team in decline.",
+        "A collapse of 7 for 50, sparked by Cameron Green's run out which ended a stand of 87 with Steve Smith when Australia were in a position to push for the target of 351, which would have been their fourth-highest successful chase in Tests, has left them facing just a second series defeat to New Zealand on home soil, and fourth in either country including a one-off Test in 1990.",
+        "\"Results haven't been ideal but we're still getting ourselves into winning positions today, prime example,\" Smith, who had been standing in for the injured Pat Cummins, said. \"We're just probably making some errors at pivotal moments that shifts the momentum in games. On these attritional sorts of surfaces we've just got to be better for longer.\"",
+        "Little more than 20 overs earlier, this was actually shaping as a good day for Australia, and potentially an excellent one. Green and Smith, who became Australia's second-highest Test run-scorer overtaking Allan Border, were moving through the gears after tea and had got the equation down to 129 needed in 31 overs.",
+        "Then Green dropped the ball towards point, took a few steps down the pitch on the shot, but was slow to respond to Smith's call. The ball was also heading towards one of the best fielders in the world. Glenn Phillips picked up one-handed and pinged down the stumps at the non-striker's end. An angry Smith appeared to say it was his call, although the ball had only marginally gone behind square.",
+        "However, Green's running between the wickets is causing a concerning number of alarms at the moment. Earlier in the innings Smith had not hidden his frustration when Green didn't respond to his call for a run.",
+        "\"Just a mix up in the end, wasn't it?\" Smith said. \"I think Greeny might have called yes, I called yes, and then he called no and stopped and I was already committed and I think he had to go around the bowler as well which probably didn't help but probably still wouldn't have made it.\"",
+        "Four balls later Smith had his off stump clipped by a beauty from Michael Rae which nipped just enough to beat the edge, although it was surely not coincidental that Smith missed it only a few moments after the run out. He had, though, managed his first fifty in 10 innings, but still needed some fortune when he was reprieved by the DRS was given lbw on 39 with the ball missing the bails by millimeters.",
+        "\"We got ourselves to a position where we were probably driving the game,\" Smith said. \"And then obviously a run out and losing me in the same over shifted the momentum back into New Zealand's favour and they ran away with it from there. But, yeah, [I'm] a bit flat right now.\"",
+        "The loss to Bangladesh in August set the warning signs flashing and while defeat to an excellent South Africa team on their soil is not a calamity, they were 1-0 up and in a dominant position in the second Test when the wheels came off. But if there were any doubts, the alarm bells are now ringing.",
+        "Australia were dealt a rough hand with injuries during the game. Smith said the fourth day in the field was \"tricky to manage\" as players came and went - even substitute Matt Kuhnemann picked up a series-ending hamstring injury - while on the final day Matt Renshaw was restricted by a hamstring problem during his 47. But, even accepting those challenges, there were repeated errors of not converting innings into substantial scores.",
+        "New Zealand are currently 3-1 up in the series when it comes to century partnerships. They made the only one of this Test when Devon Conway and Tom Latham added 134 on the opening day while Australia's best was the 87 of Smith and Green on the last. For 2026 as a whole, Australia have had just six century stands in eight matches, equal with Sri Lanka (six matches) and Zimbabwe (3 matches), and only Afghanistan and Ireland below them.",
+        "\"I'll talk about the flatter surfaces that we've played on,\" Smith said. \"I'd say it's almost a little foreign to us, if that makes sense, from the last five years and we perhaps haven't been quick enough to adapt and just play the long game. When we talk about batting on trickier surfaces that are seeming around and stuff, it's about really placing bowlers under pressure and get them off their lengths and, you know, almost get them before they get you.",
+        "\"When we get to these kind of surfaces where there's not a heap of seam movement, we're probably not batting as long and taking the game as deep as we can do and having that patience. So [it's] just getting our heads around that. We've got to be quicker to do that and take the game deep, keep the bowlers out there for a long time, tie them down and play old school Test cricket.\"",
+        "Despite Head's 151 in the first innings, it needed a ninth-wicket stand of 63 to get close to New Zealand's total while in Perth, they went from 208 for 3 to 249 for 6 before reaching 379 which brought significantly under par.",
+        "\"Prior to playing on these kind of wickets, on the trickier ones, we kind of figured that out and I think we were playing some good cricket where it's probably two guys that get a 70-run plus score and you put your team in a pretty good position,\" Smith said. \"You might get 300 or 250, [and] that's a good total. I think on these surfaces, you need to at least put a four in front of it to be ahead of the game and that's just extending those partnerships for longer and taking the game deeper and wearing them down.\""
+      ]
+    },
+    {
+      "title": "Article: Starc out of Boxing Day Test, Carey hopeful, Renshaw faces fitness test (2026-12-21)",
+      "lines": [
+        "Mitchell Starc has been ruled out of the Boxing Day Test against New Zealand in Melbourne due to a hamstring injury, but Alex Carey could play despite a fractured finger while Matt Renshaw faces a fitness test after a hamstring issue of his own.",
+        "Left-arm spinner Matthew Kuhnemann, meanwhile, has been ruled out of the rest of the series because of a right hamstring injury sustained while fielding as a substitute in Adelaide as Australia add a swathe of injuries to the insult of their first home Test defeat to New Zealand in 15 years.",
+        "While not yet ruled out of the Sydney Test in early January, Starc is also considered unlikely for the final match of the series. It means Starc's unbroken run of 34 Tests dating back to the 2023 Ashes has been broken.",
+        "\"It's not as serious as first thought, so there is an outside chance for Sydney,\" head coach Andrew McDonald said. \"But a lot will probably have to go right.\"",
+        "In better news for Australia, captain Pat Cummins and his fast-bowling mate Josh Hazlewood look set to be available after missing the Adelaide Test with shoulder and back issues, respectively. The two flew to Melbourne on Monday night and will have a bowl in the MCG nets on Tuesday before having another hit-out at Australia's main session on Thursday.",
+        "Renshaw, Carey and Starc all batted on the final day in Adelaide. Renshaw made 47 from 121 balls at the top of the order but was severely hampered running between the wickets, turning down a number of runs.",
+        "\"Doesn't look too serious,\" McDonald said. \"So he'll be assessed going into Boxing Day. He was limited out there. The turnaround is short, so we'll assess that one.\"",
+        "Carey fell for 13 but did not appear too hampered by his finger. However, he hadn't kept wicket at all in the final two sessions on the fourth afternoon. Starc did not run at all during his nine-ball duck in the final innings because of his hamstring. There are just four days before the Boxing Day Test begins at the MCG but there is a good chance Carey will play through his injury.",
+        "\"That's been assessed by some specialists,\" McDonald said. \"I'm pretty hopeful that he'll be able to play, but that'll be more a function and sort of pain management piece. [He's] not the first sort of keeper to sustain that sort of injury. So, yeah, there is an appetite there that he may play.\"",
+        "Steve Smith, who stood in as captain for the injured Cummins, admitted the growing list of injuries had made the fourth day a challenging scenario where one of the tactics was to use Michael Neser and Scott Boland in one-over spells..",
+        "\"It was tricky to manage. I think we might have had four subs on at one point,\" he said. \"It was hard, particularly when it was a softish ball, and you're trying to be creative with the fields. One guy would go off, someone would come on, they'd be standing somewhere else and not in the position they were and you're kind of moving them little bits and pieces.",
+        "\"It got a little frustrating at that stage but, you know, it's part of the game. Injuries happen unfortunately and I was proud of the way all the guys stuck at it yesterday, particularly Nes [Michael Neser] and Boland after Starcy went down ... they never complained once, they just kept coming and coming and it was a fabulous effort to get ourselves to a position where we thought we could win the game last night and we could win the game probably until an hour to go today when we decided to try and shut up shop.\"",
+        "Australia's selectors will make a decision on Tuesday as to whether they need further additions to the squad. Fast bowler Brendan Doggett and opener Jake Weatherald are with the squad and could come into the selection mix.",
+        "\"I think we've got plenty of options,\" Smith said at the post-match presentation. \"I think Patty [Cummins] and Hoff [Hazlewood] are probably back on the table, as far as I know.",
+        "\"But it's never good when you get a lot of injuries like that, particularly in one game. But we'll keep moving forward. Might test our depths a little bit at certain times, but we've got them there, and we'll turn up [on] Boxing day ready to go.\"",
+        "Kuhnemann is set to stay with the squad to do his rehab with a view to being fit for the tour of India that follows the fourth Test against New Zealand in Sydney. Australia's squad will fly out to a camp in Bengaluru the day after the Sydney Test finishes, with the first Test in India starting on January 21."
+      ]
+    }
+  ]
+}
