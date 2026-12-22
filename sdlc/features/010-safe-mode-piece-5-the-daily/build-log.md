@@ -57,3 +57,18 @@ It has not run on GitHub yet, and the real model has not written for it.
 - Run workflow makes a picked story when it is given an issue, as the design says. The plan looks at the pick, so an issue without a number would have started a new evening.
 - The pins are compared with `bounce-back.yml` by hand, not in a test: this show's tests should not fail when the other show updates an action.
 - Reading a pick needs no installed package, so a wrong `/pick` is answered at once.
+
+## Phase 4: Pipeline install and READMEs
+
+**Status:** done
+
+**Files:** `.github/workflows/sdlc.yml`, `.github/workflows/sdlc-phase.yml`, `README.md`, `shows/tech-daily/README.md`, `shows/tech-daily/tests/test_safe_mode_daily.py`
+
+The pipeline's checks install both shows' packages. The show's README says what it is, how the evening goes, how to pick, the settings, how to make one by hand, and the rules. The root README has a line that links to it.
+
+**Checks:** the phase's Verify block and the whole suite (`sdlc_stage.py verify --full`): all passed. `ruff check shows` and actionlint: clean.
+
+**Deviations**
+
+- The README's headings are its own, not the plan's list. The test checks that it names every setting and command instead.
+- It also says that a person must check names and claims, and that the feeds' terms need checking before the show earns money.

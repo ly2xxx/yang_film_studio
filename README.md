@@ -20,6 +20,7 @@ repository holds only content plus one short caller workflow,
   - `sketches/*.jpg`: the notebook sketch crops; `sources/*.jpg`: the original
     notebook photos.
   - `book/`: script, pictures, `book.pdf` and `book.json`, once a run has finished.
+- `shows/tech-daily/`: Safe Mode, a daily cartoon stand-up show about technology. Its [README](shows/tech-daily/README.md) says how it runs.
 
 Film `001-walter-dad` is here, with its canvas, six scenes and sketches.
 
