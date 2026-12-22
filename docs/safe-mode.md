@@ -24,12 +24,12 @@ Read on 2026-12-22 from the live feeds and the code.
 - `shows/sports-daily/tools/llm.py`: `chat_json(prompt, timeout=300) -> dict`, `available() -> bool`, `LlmError`; environment `OLLAMA_API_KEY`, `OLLAMA_HOST`; default model `deepseek-v4.1-flash:cloud`.
 - Kokoro (`kokoro-onnx`): `Kokoro(model, voices).create(text, voice="bm_daniel", speed=0.98, lang="en-gb")` returns `(samples, 24000)`. The model files, their release address and `SHA256` are in `shows/sports-daily/tools/voice.py`.
 - With `en-gb` it reads AI, API, GPU, USB, CEO, LLM, VPN, EU, UK, US, IT, iOS, ChatGPT, GPT-5, 5G and 4K rightly in capitals. It gets EV, EVs, LED, AWS, IPO, AR and SEC wrong: they must be spelled as letters.
-- The pipeline's checks install only `shows/sports-daily/requirements.txt`, so until piece 5 this show's pins must be the same versions as there.
+- The pipeline's checks install only `shows/sports-daily/requirements.txt` and Ruff 0.17.8, so until piece 5 this show's pins must be the same versions as there.
 - `.gitignore` leaves out `*.png`, `*.mp4` and `*.wav`.
 
 ## Done
 
-Nothing yet.
+- **Piece 1** (merged): `shows/tech-daily/` has `requirements.in`, `requirements.txt` and the package `safemode`. `feeds.py`: `read(fetch=get, now=None)`, `UNSAFE`, `ARS_URL`, `TC_URL`, `HN_URL`. `topics.py`: `suggest(items)`, `markdown(day, topics)`, `read_topics(body)`, `parse_pick(comment)`, `done_keys(text)`, `newest_kind(text)`, `about_ai(story)`, `order_for_marker(topics, newest)`, `slug(text)`. `llm.py`: `available()`, `chat_json(prompt, timeout=300)`. `__main__.py`: `main(argv)` with `find` (reads `<out-dir>/done.txt`, writes `<out-dir>/topics.md`) and `pick`, which writes `{"episode", "topic": {"items", "title", "why", "angle", "hook", "joke", "sources": [{"key", "source", "section", "title", "date", "url", "points", "comments"}]}, "note"}` (`note` only when given). A story's item keys are its `sources`' `key`s; `items` are only that evening's numbers. Tests: `test_safe_mode_feeds.py`, `test_safe_mode_topics.py`, `test_safe_mode_cli.py`.
 
 ## Piece 1: Topics from the tech feeds
 
@@ -46,7 +46,7 @@ Nothing yet.
 
 `python -m safemode write` turns a picked story into a checked script.
 
-- `facts.py`: `collect(topic, items) -> dict` gives `{"fetched", "rule", "story", "sources": [{"title", "url"}], "sections": [{"title", "lines"}]}`, one section per item, read again from the feeds by key. Under 90 words it stops and says which items are gone.
+- `facts.py`: `collect(topic, items) -> dict` takes the `topic` in `pick`'s file and gives `{"fetched", "rule", "story", "sources": [{"title", "url"}], "sections": [{"title", "lines"}]}`, one section per item, read again from the feeds by key. Under 90 words it stops and says which items are gone.
 - `timing.py`: `tokens`, `beat_seconds`, `speech_seconds`, `line_seconds`, `timeline`, `apply_timing`, `clock`, at 2.6 words a second.
 - `numbers.py`: `numbers(text) -> set`. Figures with `,`, decimals, `k/m/bn/trillion`, currency; words up to trillions; every ordinal from first to ninety-ninth; "half a million"; "4K" and "50m" count both as written and scaled. `invented(text, known)`; 0-3 are free.
 - `write.py`: `check(script, facts) -> (problems, names)`. Script: `title`, `logline`, `end_card` (1-3 lines), 6-9 `segments` of `name`, `hook` (sentence case, at most 40 letters), `card`, `lines` (1-4 of `text`, `mood`, optional `direction`, `beat`). Moods: happy, excited, shock, deadpan. 120-185 seconds. Every text a viewer sees, the logline and buttons included, is checked for numbers. A field of the wrong type is a problem to report, never a crash.
@@ -81,8 +81,9 @@ Nothing yet.
 Every evening an episode arrives as a pull request, with no one doing anything.
 
 - `.github/workflows/safe-mode.yml`, "Safe Mode": cron `17 18 * * *` (12 hours from Bounce Back's 06:17 UTC), Run workflow (`issue`, `pick`, `note`), and `/pick N` comments by the owner, members or collaborators on issues labelled `safe-mode-topics`. Two jobs like `bounce-back.yml`: `topics` opens the issue, closes older ones and emails the list; `episode` makes story 1, else 2, else 3, then the book and the video, opens a pull request from `safe-mode/<episode>-<run>` and comments on the issue. The marker goes in both the pull request and that comment, and both are read next time. Actions pinned to the commits `bounce-back.yml` uses. Untrusted text reaches the shell only through `env`. Its own concurrency group and cache key.
+- The review's follow-ups for piece 1, listed in `sdlc/epics/002-safe-mode.md`, are fixed, each with a test.
 - `mail.py`: with `MAIL_*` missing or wrong it warns and carries on. The script inside `<details>` is converted too.
 - `.github/workflows/safe-mode-tests.yml`: this show's tests on pull requests to `main` that change `shows/tech-daily/**`, read-only.
-- `sdlc.yml` and `sdlc-phase.yml`: `install-command` installs both shows' requirements.
+- `sdlc.yml` and `sdlc-phase.yml`: `install-command` installs both shows' requirements, and Ruff as now.
 - `shows/tech-daily/README.md`: what the show is, the daily run, picking, settings, making one by hand, the rules. One line in the root `README.md`.
 - Tests: `test_safe_mode_daily.py`: the cron, the label, the pins, permissions, and that no file of this show names `sports-daily` or `bounce-back`.
