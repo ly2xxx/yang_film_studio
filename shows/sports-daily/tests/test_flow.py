@@ -112,7 +112,8 @@ def test_slug_cuts_at_a_word():
     ("two hundred thousand", {200000}), ("3亿", {300000000}), ("三亿五千万", {350000000}), ("2.3 goals", {2.3}), ("hundreds of fans", set()),
     ("50k and £2bn", {50000, 2000000000}), ("1,204 runs", {1204}), ("a hundred and eighty", {180}), ("two hundred, three times", {200, 3}),
     ("two thousand and twenty-six", {2026}), ("nineteen point four overs", {19.4}), ("two point five million", {2500000}),
-    ("场均两点五个", {2.5}), ("八点四十开球", {8, 40}), ("one hundred fans and three dogs", {100, 3})])
+    ("场均两点五个", {2.5}), ("八点四十开球", {8, 40}), ("凌晨三点一个人看球", {3, 1}), ("六点一起床", {6, 1}), ("晚上八点五个人", {8, 5}),
+    ("差一点三个人", {3}), ("half a million fans", {500000}), ("a quarter of a million", {250000}), ("seven and a half million", {7500000}), ("one hundred fans and three dogs", {100, 3})])
 def test_numbers(text, expected):
     assert write.numbers(text) == expected
 
@@ -622,3 +623,18 @@ def test_a_hand_written_say_is_read_by_voice():
     line = {"text": "caption", "say": "spoken"}
     assert voice._speech_text(line) == "spoken" and line["text"] == "caption"
     assert voice._speech_text({"text": "caption"}) == "caption"
+
+
+@pytest.mark.parametrize("line, known, invented", [("凌晨三点一个人看球。", "", False), ("场均十点一个篮板。", "10.1", False), ("场均十点一个篮板。", "", True)])
+def test_a_chinese_clock_time_is_not_an_invented_decimal(line, known, invented):
+    script = json.loads((ZH / "script.json").read_text())
+    script["segments"][0]["lines"][0]["text"] = line
+    facts = {"sections": [{"title": "", "lines": [known]}], "games": []}
+    assert any(p.startswith("segment 1 line 1: ") for p in write.check(script, facts)[0]) == invented
+
+
+@pytest.mark.parametrize("kind", [["title"], {"a": 1}, None, 3])
+def test_a_card_type_that_is_not_text_is_a_problem(kind):
+    facts, script = facts_and_script()
+    script["segments"][0]["graphic"]["type"] = kind
+    assert any(p.startswith("segment 1 graphic type must be one of") for p in write.check(script, facts)[0])

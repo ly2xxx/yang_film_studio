@@ -37,6 +37,7 @@ Read from the code, or run, on 2026-12-22 at commit 0bfaec6.
 
 - **Piece 1** (merged): `write.clean` returns `title`, `logline`, the `end_card` lines and score-card team names as text, through the private helpers `_text(value)` and `_text_score_card(value)` in `write.py`. `episode.tool` stops after 600 seconds. In `bounce-back.yml`, "Close the older topics issues" is a step of its own, writing the sets has 50 minutes, the job 120, and each pick its own concurrency group. The test file has `workflow()`, which returns the text of `bounce-back.yml`, and `_score_card(script)`.
 - **Piece 2** (merged): `write.numbers(text)` returns whole amounts as `int` and decimals as `float` ("two point five" and 两点五 are 2.5). `write.known_numbers(facts)` gives the numbers `check` accepts. `book.BEAT_WORDS` lists the sounds; `clean` lowers `beat` and drops `say`, and `check` reports a beat that is written but has none of the words. `write._example(script, keys)` prepares a set for a prompt. `voice._speech_text(line)` is what the voice reads.
+- **Fix after piece 2** (merged): `write.invented(text, known)` gives the numbers of a text that the facts do not have, and `check` uses it. 三点一 passes when either reading, a time or 3.1, is known. "half a million" and "seven and a half million" are read as amounts.
 
 ## Piece 1: The run always finishes or says why
 
