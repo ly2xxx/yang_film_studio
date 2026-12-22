@@ -17,8 +17,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
-import random
 import sys
 from pathlib import Path
 
@@ -99,26 +97,6 @@ def wrap(draw, text: str, fnt, width: float) -> list[str]:
     return lines
 
 
-def studio() -> Image.Image:
-    img = Image.new("RGB", (W, H))
-    d = ImageDraw.Draw(img)
-    for y in range(H):
-        k = y / H
-        d.line([(0, y), (W, y)], fill=tuple(int(NAVY[i] * (1 - k) + NAVY_2[i] * k) for i in range(3)))
-    rnd, x = random.Random(7), 0
-    while x < W:
-        w, h = rnd.randint(50, 110), rnd.randint(80, 220)
-        d.rectangle([x, 470 - h, x + w - 6, 470], fill=(38, 52, 100))
-        for wy in range(470 - h + 14, 460, 26):
-            for wx in range(x + 10, x + w - 16, 22):
-                if rnd.random() < 0.45:
-                    d.rectangle([wx, wy, wx + 8, wy + 10], fill=(96, 110, 160))
-        x += w
-    d.rectangle([0, 470, W, H], fill=(22, 30, 62))
-    d.ellipse([170, 600, 640, 680], fill=(40, 54, 104))
-    return img
-
-
 def host(img: Image.Image, cx: float, cy: float, r: float, mood: str, talking: bool) -> None:
     """The host: a plain cartoon person in a suit. Nothing about him belongs to one sport."""
     d = ImageDraw.Draw(img)
@@ -196,9 +174,11 @@ def screen(img: Image.Image, g: dict) -> None:
         f = font(150, True)
         while d.textlength(g["big"], font=f) > x1 - x0 - 60:
             f = font(f.size - 8, True)
-        centred(g["big"], y0 + 70, f, GOLD)
-        for i, line in enumerate(wrap(d, g["label"], font(30), x1 - x0 - 60)[:3]):
-            centred(line, y0 + 250 + i * 40, font(30))
+        label = wrap(d, g["label"], font(30), x1 - x0 - 60)[:3]
+        lift = 40 * max(0, len(label) - 2)
+        centred(g["big"], y0 + 70 - lift, f, GOLD)
+        for i, line in enumerate(label):
+            centred(line, y0 + 250 - lift + i * 40, font(30))
     elif kind == "list":
         centred(g["title"], y0 + 24, font(32, True), GOLD)
         size = 30
@@ -206,14 +186,6 @@ def screen(img: Image.Image, g: dict) -> None:
             size -= 2
         for i, item in enumerate(g["items"][:5]):
             d.text((x0 + 30, y0 + 86 + i * 62), "•  " + item, font=font(size), fill=CREAM)
-
-
-def desk(d: ImageDraw.ImageDraw) -> None:
-    d.rounded_rectangle([140, 470, 640, 650], radius=18, fill=(122, 70, 40), outline=INK, width=6)
-    d.rectangle([140, 470, 640, 500], fill=(150, 92, 54), outline=INK, width=6)
-    d.rounded_rectangle([225, 520, 555, 590], radius=12, fill=ORANGE, outline=INK, width=5)
-    f = font(36, True)
-    d.text((390 - d.textlength("BOUNCE BACK", font=f) / 2, 533), "BOUNCE BACK", font=f, fill=CREAM)
 
 
 def hook_band(img: Image.Image, text: str) -> None:
@@ -225,36 +197,6 @@ def hook_band(img: Image.Image, text: str) -> None:
     w = d.textlength(text, font=f)
     d.rounded_rectangle([W / 2 - w / 2 - 30, 18, W / 2 + w / 2 + 30, 34 + f.size + 22], radius=16, fill=(255, 214, 64), outline=INK, width=5)
     d.text((W / 2 - w / 2, 30), text, font=f, fill=INK)
-
-
-def segment_picture(segment: dict) -> Image.Image:
-    img = studio()
-    screen(img, segment.get("graphic", {}))
-    if segment.get("hook"):
-        hook_band(img, segment["hook"])
-    mood = segment["lines"][0].get("mood", "happy")
-    d = ImageDraw.Draw(img)
-    cx, cy, r = 390, 286, 110
-    host(img, cx, cy, r, mood, talking=True)
-    d.line([(cx + 140, cy + 120), (cx + 176, cy + 168)], fill=INK, width=34)
-    d.line([(cx + 140, cy + 120), (cx + 176, cy + 168)], fill=SUIT, width=26)
-    d.rounded_rectangle([cx + 150, cy + 132, cx + 224, cy + 184], radius=6, fill=CREAM, outline=INK, width=4)
-    d.ellipse([cx + 160, cy + 158, cx + 192, cy + 190], fill=SKIN, outline=INK, width=4)
-    desk(d)
-    return img
-
-
-def host_sheet() -> Image.Image:
-    """The host in his four expressions, for the host page."""
-    img = Image.new("RGB", (1600, 560), CREAM)
-    d = ImageDraw.Draw(img)
-    for i, mood in enumerate(MOODS):
-        cx = 200 + i * 400
-        host(img, cx, 190, 116, mood, talking=False)
-        d.rectangle([cx - 200, 470, cx + 200, 560], fill=CREAM)
-        f = font(40, True)
-        d.text((cx - d.textlength(mood, font=f) / 2, 490), mood, font=f, fill=INK)
-    return img
 
 
 # ---------------------------------------------------------------- script.md
@@ -348,8 +290,8 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
     y = pdf.para(script.get("logline", ""), m, y - 6 * mm, width, 12)
     y = pdf.image(pictures[0], m, y - 8 * mm, width)
     y = pdf.para(script.get("facts_note", ""), m, y - 8 * mm, width, 9.5, "Sans-Italic")
-    y = pdf.para("How to read this book: one host, one monologue. Each segment opens with its hook (the yellow band and the first line), so it can also be cut on its own into a vertical clip. "
-                 "Each segment page shows the shot (the host at the desk, the studio screen behind him), then every line in order. "
+    y = pdf.para("How to read this book: one comic, one stand-up set. Each segment opens with its hook (the yellow band and the first line), so it can also be cut on its own into a vertical clip. "
+                 "Each segment page shows a frame from the animation (Max on stage, the segment's card beside him, the captions), then every line in order. "
                  "Bold is spoken. The mood says which face to use. Italic lines in brackets are stage directions and sound cues. "
                  "Timecodes are estimates at about 2.6 words a second; let the voice set the real timing.", m, y - 4 * mm, width, 9.5)
     pdf.footer(foot)
@@ -361,11 +303,11 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
     c.drawString(m, y, f"The host: {name}")
     y = pdf.image(sheet, m, y - 8 * mm, width)
     notes = [
-        ("Look", "A plain cartoon talk-show host: big round head, dark quiff, a teal suit, white shirt, red tie, cue cards. Nothing on him belongs to one sport (no jersey, no ball, no team colours), so he can carry any story. Keep the look simple; the jokes are the show. No league or team logos anywhere."),
-        ("Set", "Navy studio with a city skyline behind; a wooden desk with an orange BOUNCE BACK plate; a screen on the right for scores and numbers (gold frame). Props: an office chair on wheels, a bowl of popcorn."),
-        ("Voice", "A late-night stand-up comic and the world's biggest armchair fan. He has never finished a jog, and he has opinions about everyone who has. Setup, pause, punchline, next. A laugh about every ten seconds."),
+        ("Look", "A plain cartoon comic: big round head, dark quiff, a teal suit, white shirt, red tie, a hand mic. Nothing on him belongs to one sport (no jersey, no ball, no team colours), so he can carry any story. Keep the look simple; the jokes are the show. No league or team logos, no real person's likeness."),
+        ("Set", "A comedy-club stage: brick wall, red curtains, one spotlight, a mic stand and a stool with a glass of water; the audience in silhouette along the bottom of the frame. Each story's card (score, number or list) slides in on the right."),
+        ("Voice", "A stand-up comic and the world's biggest armchair fan: he has never finished a jog and has opinions about everyone who has. An original voice, not an impression of any real comedian."),
+        ("Toolkit", "Observational setup, then the punchline; act-outs (he plays the game, the mirror, the sandwich counter); crowd work with the front row; the rule of three; deadpan tags; callbacks (the couch, the socks, the car park). A laugh about every ten seconds."),
         ("Every sport", "Each story gets one plain line first, so a viewer who doesn't follow that sport still gets it, then the joke. The jokes are about the numbers, the situation and himself, never mean about a player."),
-        ("Running gags", "His couch (best friend, worst coach); his doctor and his mum; never having played anything; doing nothing as his only sport; 'Stay on the couch' as the sign-off."),
         ("Faces", "happy: warm smile · excited: brows up, wide grin · shock: brows up, mouth wide open · deadpan: flat brows, straight mouth, dry delivery."),
     ]
     for label, text in notes:
@@ -454,12 +396,13 @@ def main(argv: list[str] | None = None) -> int:
     pics = folder / "pictures"
     pics.mkdir(exist_ok=True)
     pictures = []
-    for i, segment in enumerate(script["segments"], 1):
+    import animate  # the book's pictures are frames from the animation
+    for i, still in enumerate(animate.Show(script).stills(), 1):
         path = pics / f"{i:02}.png"
-        segment_picture(segment).save(path)
+        still.save(path)
         pictures.append(path)
     sheet = pics / "host.png"
-    host_sheet().save(sheet)
+    animate.host_sheet().save(sheet)
     out = build_pdf(folder, script, facts, pictures, sheet)
     rows = timeline(script)
     print(f"{out}: {len(script['segments'])} segments, {len(rows)} lines, about {clock(rows[-1]['start'] + rows[-1]['seconds'])}")

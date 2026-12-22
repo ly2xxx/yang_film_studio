@@ -1,20 +1,21 @@
 {
   "show": "Bounce Back",
   "host": "Max",
+  "style": "stand-up",
   "episode": "2026-12-22",
   "title": "Nobody Won, and Other Christmas Miracles",
-  "logline": "Max, a talk-show host who has never finished a jog in his life, turns a whole weekend of sport into a stand-up monologue: an NFL game nobody won, a birthday better than yours, a goal faster than a sandwich order, a 40-39 duel and a team that only had to do nothing.",
+  "logline": "Max, a stand-up comic who has never finished a jog in his life, takes the stage with a whole weekend of sport: an NFL game nobody won, a birthday better than yours, a goal faster than a sandwich order, a 40-39 duel and a team that only had to do nothing.",
   "facts_note": "Facts: ESPN scoreboards for 19–21 December 2026 (NFL, NBA, NHL, Premier League, LaLiga, college football), final games only; see the fact sheet. Monday night's Patriots–Chiefs, Lakers–Pacers and Nuggets–Clippers were not final when this was written and are left out.",
   "segments": [
     {
-      "name": "Cold open",
+      "name": "Walk-on",
       "hook": "I WATCHED 84 GAMES THIS WEEKEND",
       "graphic": {"type": "title", "title": "BOUNCE BACK", "subtitle": "84 games · 6 leagues · 1 couch"},
       "games": [],
       "lines": [
-        {"direction": "Max slides in on an office chair, holding a giant bowl of popcorn.", "text": "Good evening! I'm Max, and this weekend I watched eighty-four games of sport. Football, the other football, basketball, hockey…", "mood": "excited"},
-        {"text": "My doctor calls it a problem. I call it research. My couch calls it a hostage situation.", "mood": "deadpan", "beat": "audience laughs"},
-        {"text": "I have never finished a jog in my life. But I have opinions about everybody who has. Let's go!", "mood": "happy", "beat": "band sting"}
+        {"direction": "Max walks on into the spotlight and takes the mic off the stand.", "text": "Thank you! Thank you, sit down, sit down. Not you, sir. You've been sitting all weekend, I can tell. I can tell because so have I.", "mood": "happy", "beat": "audience laughs"},
+        {"text": "This weekend I watched eighty-four games. Eighty-four! Football, the other football, basketball, hockey. My doctor says it's a problem. My couch says it's a marriage.", "mood": "excited", "beat": "audience laughs"},
+        {"text": "I have never finished a jog. Every January I start one, and by the second lamppost I'm on the phone ordering a taxi. But eighty-four games? I have notes.", "mood": "deadpan", "beat": "audience laughs"}
       ]
     },
     {
@@ -23,10 +24,10 @@
       "graphic": {"type": "score", "away": {"name": "Ravens", "score": 13}, "home": {"name": "Steelers", "score": 13}, "note": "NFL · final after overtime"},
       "games": ["401873128"],
       "lines": [
-        {"text": "Pittsburgh against Baltimore. Big rivalry. Four quarters, then overtime. And the final score was… thirteen, thirteen.", "mood": "shock", "beat": "sad trombone"},
-        {"text": "Nobody won! It's a tie! A whole afternoon of football and they all went home with a participation trophy.", "mood": "excited", "beat": "audience laughs"},
-        {"text": "The match report called it, and I quote, 'ugly and mystifying'. That's also what my mum calls my haircut.", "mood": "deadpan", "beat": "audience laughs"},
-        {"direction": "Points at camera.", "text": "So is a tie better than a loss, or worse? Tie or die. Tell me in the comments.", "mood": "happy"}
+        {"text": "Pittsburgh against Baltimore. Big rivalry. These two cities do not send each other Christmas cards. Four quarters, then overtime, and the final score… thirteen, thirteen.", "mood": "shock", "beat": "sad trombone"},
+        {"direction": "Act-out: Max becomes the game itself, arms folded, disappointed.", "text": "A tie! That's the game going, 'You know what? You're both disappointing. Go to your rooms.'", "mood": "excited", "beat": "audience laughs"},
+        {"text": "The match report called it, and I quote, 'ugly and mystifying'. Which is exactly what my mum wrote in my baby book.", "mood": "deadpan", "beat": "big laugh"},
+        {"direction": "Crowd work: points at the front row.", "text": "Sir, front row. Is a tie better than a loss? … He said 'it depends.' Sir, you ARE a tie. Everybody else, comments: tie or die?", "mood": "happy", "beat": "audience laughs"}
       ]
     },
     {
@@ -35,9 +36,9 @@
       "graphic": {"type": "stat", "big": "28", "label": "Kylian Mbappé's birthday: 2 goals and an assist"},
       "games": ["401882763"],
       "lines": [
-        {"text": "Kylian Mbappé turned twenty-eight this weekend. How did he celebrate? Two goals and an assist, as Real Madrid beat Deportivo three-nil.", "mood": "excited"},
-        {"text": "On my twenty-eighth birthday I got socks. And the socks were from me.", "mood": "deadpan", "beat": "audience laughs"},
-        {"text": "This man gives HIMSELF presents in front of a whole stadium. I can't even blow out the candles without pulling a muscle.", "mood": "shock", "beat": "rimshot"}
+        {"text": "Kylian Mbappé turned twenty-eight this weekend. How do you celebrate that? Two goals and an assist. Real Madrid beat Deportivo three-nil.", "mood": "excited"},
+        {"direction": "Act-out: unwrapping a present, fake surprise.", "text": "For my twenty-eighth I bought myself socks. Wrapped them. Opened them. 'Oh! Socks! For me? From me? You shouldn't have!'", "mood": "shock", "beat": "audience laughs"},
+        {"text": "He gives himself presents in front of a whole stadium. I blew out my candles and pulled a muscle. In my face. I didn't know there was a muscle there.", "mood": "deadpan", "beat": "big laugh"}
       ]
     },
     {
@@ -46,9 +47,10 @@
       "graphic": {"type": "stat", "big": "0:34", "label": "Raphinha's opening goal · Barcelona 3, Real Sociedad 0"},
       "games": ["401882762"],
       "lines": [
-        {"text": "Quick game. Barcelona against Real Sociedad. How long did Barcelona need to score? Guess. Go!", "mood": "excited", "beat": "ticking clock"},
-        {"text": "Thirty-four seconds! Raphinha scored after thirty-four seconds! I take longer than that to choose a sandwich.", "mood": "shock", "beat": "air horn"},
-        {"text": "And then he scored again, two goals in five minutes. Some people were still looking for their seats. Some people were still in the car park. Some people were me, on the couch, still opening the crisps.", "mood": "deadpan", "beat": "audience laughs"}
+        {"direction": "Crowd work: cups a hand to his ear.", "text": "Barcelona against Real Sociedad. Quiz! How long did Barcelona need to score? Shout it out!", "mood": "excited", "beat": "audience shouts numbers"},
+        {"text": "Thirty-four seconds! Raphinha scored in thirty-four seconds!", "mood": "shock", "beat": "air horn"},
+        {"direction": "Act-out: standing at a sandwich counter, panicking.", "text": "I've stood at a sandwich counter longer than that. 'Do you want it toasted?' I DON'T KNOW! GIVE ME A MINUTE!", "mood": "excited", "beat": "audience laughs"},
+        {"text": "Then he scored again. Two goals in five minutes. Half the fans were still in the car park, arguing about where they parked.", "mood": "deadpan", "beat": "audience laughs"}
       ]
     },
     {
@@ -57,9 +59,9 @@
       "graphic": {"type": "score", "away": {"name": "Suns", "score": 119}, "home": {"name": "Timberwolves", "score": 113}, "note": "NBA · Booker 40 · Ball 39"},
       "games": ["401910164"],
       "lines": [
-        {"text": "Basketball! LaMelo Ball scored thirty-nine points last night. Thirty-nine! And he lost.", "mood": "shock"},
-        {"text": "Because Devin Booker, on the other team, scored forty. One more! That's not a basketball game, that's two guys fighting over the last slice of pizza.", "mood": "excited", "beat": "audience laughs"},
-        {"text": "Suns win, one-nineteen to one-thirteen. Seventy-nine points from two people. I scored seventy-nine points once. On a parking ticket.", "mood": "deadpan", "beat": "rimshot"}
+        {"text": "Basketball. LaMelo Ball scored thirty-nine points last night. Thirty-nine! And he lost.", "mood": "shock"},
+        {"text": "Because Devin Booker scored forty. ONE more! That's not basketball, that's two brothers at Christmas dinner fighting over the last roast potato.", "mood": "excited", "beat": "audience laughs"},
+        {"text": "Suns win, one-nineteen to one-thirteen. Seventy-nine points between two people. The last time I scored seventy-nine points, it was on a parking ticket. And I lost that one too.", "mood": "deadpan", "beat": "rimshot"}
       ]
     },
     {
@@ -68,9 +70,9 @@
       "graphic": {"type": "score", "away": {"name": "Bucks", "score": 103}, "home": {"name": "Spurs", "score": 118}, "note": "NBA · Spurs 25-6 · Bucks 5-26"},
       "games": ["401910166"],
       "lines": [
-        {"text": "San Antonio rested their superstar, Victor Wembanyama, and beat Milwaukee anyway, one-eighteen to one-oh-three.", "mood": "happy"},
-        {"direction": "Screen zooms on the two records.", "text": "Now look at the records. The Spurs are twenty-five and six. The Bucks are five and twenty-six. Same numbers, different order.", "mood": "deadpan"},
-        {"text": "That is the saddest anagram in sports. It's like looking in a mirror and the mirror says 'no'.", "mood": "excited", "beat": "big laugh"}
+        {"text": "San Antonio rested their superstar, Victor Wembanyama. Gave him the night off. Still beat Milwaukee, one-eighteen to one-oh-three.", "mood": "happy"},
+        {"direction": "Slows right down.", "text": "Now look at the records. Spurs: twenty-five and six. Bucks: five and twenty-six. Same numbers. Different order.", "mood": "deadpan"},
+        {"direction": "Act-out: looking into a mirror, the mirror shakes its head.", "text": "That is the saddest anagram in sports. It's like looking in the mirror, and the mirror goes, 'Mm. No.'", "mood": "excited", "beat": "big laugh"}
       ]
     },
     {
@@ -79,9 +81,9 @@
       "graphic": {"type": "stat", "big": "22.6", "label": "seconds left when Nathan MacKinnon tied it · Avalanche 5, Kraken 4 (OT)"},
       "games": ["401892977"],
       "lines": [
-        {"text": "Hockey. Nathan MacKinnon missed sixteen games with an injury. First game back, Colorado are losing to Seattle with time running out…", "mood": "happy"},
+        {"text": "Hockey. Nathan MacKinnon misses sixteen games, injured. First game back, Colorado are losing to Seattle, the clock is running out…", "mood": "happy"},
         {"text": "…and he ties it with twenty-two point six seconds left! Then Nazem Kadri wins it in overtime!", "mood": "excited", "beat": "crowd roars"},
-        {"text": "Sixteen games out, and he comes back like that. When I come back from sixteen days off, I need a nap and a password reset.", "mood": "deadpan", "beat": "audience laughs"}
+        {"text": "Sixteen games out, and he comes back like THAT. I come back from a long weekend, I need a nap, a password reset, and a little cry in the car park.", "mood": "deadpan", "beat": "audience laughs"}
       ]
     },
     {
@@ -90,9 +92,9 @@
       "graphic": {"type": "score", "away": {"name": "Falcons", "score": 22}, "home": {"name": "Commanders", "score": 21}, "note": "NFL · late touchdown + 2-point conversion"},
       "games": ["401873127"],
       "lines": [
-        {"text": "Washington against Atlanta. Atlanta had lost eight of their last nine. All Washington had to do was run out the clock. Basically: do nothing.", "mood": "happy"},
-        {"text": "And they couldn't do nothing! Andy Dalton led a late touchdown, went for two, got it. Falcons win, twenty-two to twenty-one!", "mood": "shock", "beat": "crowd gasps"},
-        {"direction": "Leans back in the chair, proud.", "text": "Doing nothing is the one sport I'm good at. Washington, call me. I'm available. I'm always available.", "mood": "deadpan", "beat": "audience laughs"}
+        {"text": "Washington against Atlanta. Atlanta had lost eight of their last nine. All Washington had to do was run out the clock. Do nothing!", "mood": "happy"},
+        {"text": "And they could not do nothing! Andy Dalton leads a late touchdown, they go for two, they get it. Falcons win, twenty-two, twenty-one!", "mood": "shock", "beat": "crowd gasps"},
+        {"direction": "Puffs his chest out, proud.", "text": "Doing nothing is MY sport! I'm the world champion of doing nothing! Washington, call me. I'm free. I'm always free. Ask my couch.", "mood": "excited", "beat": "big laugh"}
       ]
     },
     {
@@ -101,20 +103,20 @@
       "graphic": {"type": "list", "title": "SPEED ROUND", "items": ["Canadiens win in Minnesota (first in 15 years)", "Texas State 65, Western Michigan 17", "Man United bottom at Christmas", "Brentford: keeper sent off, lose 4-1"]},
       "games": ["401892967", "401874408", "401879204", "401879203"],
       "lines": [
-        {"direction": "A ticking clock starts. Max talks very fast.", "text": "Speed round! Montreal won in Minnesota for the first time in fifteen years. Fifteen years! Some of their fans have kids who've never seen it happen. Some of those kids have kids.", "mood": "excited", "beat": "audience laughs"},
-        {"text": "College football: Texas State beat Western Michigan sixty-five to seventeen. That's not a score, that's a phone number.", "mood": "shock", "beat": "rimshot"},
-        {"text": "Manchester United lost three-two at Arsenal and will spend Christmas at the bottom of the Premier League. Ho, ho… oh no.", "mood": "deadpan", "beat": "audience groans"},
-        {"text": "And Brentford's goalkeeper got sent off early, and they lost four-one to Newcastle. Losing your goalkeeper early is like the pilot leaving at take-off. Good luck, everybody!", "mood": "excited", "beat": "buzzer, then laughs"}
+        {"direction": "Talks very fast.", "text": "Speed round! Montreal won in Minnesota for the first time in fifteen years. Fifteen years! Some of their fans have kids who've never seen it happen.", "mood": "excited", "beat": "audience laughs"},
+        {"text": "Texas State beat Western Michigan sixty-five to seventeen. That's not a score, that's a phone number. Call it. Ask for Western Michigan. They're not home.", "mood": "shock", "beat": "rimshot"},
+        {"direction": "Crowd work: scans the room, finds someone.", "text": "Any Manchester United fans in? Oh, there's one. Sir, they lost three-two at Arsenal and they're bottom at Christmas. Ho, ho… oh no. Have a mince pie, sir.", "mood": "deadpan", "beat": "audience groans, then laughs"},
+        {"text": "And Brentford's goalkeeper got sent off early, and they lost four-one to Newcastle. That's the pilot walking off at take-off. 'You'll be fine, there's a manual!'", "mood": "excited", "beat": "big laugh"}
       ]
     },
     {
-      "name": "Sign-off",
+      "name": "Closer",
       "hook": "STAY ON THE COUCH",
       "graphic": {"type": "title", "title": "STAY ON THE COUCH", "subtitle": "Tomorrow: Patriots–Chiefs, Lakers–Pacers"},
       "games": [],
       "lines": [
         {"text": "Patriots and Chiefs were still playing when I wrote this, so that's tomorrow. If I can get up. I won't get up.", "mood": "deadpan", "beat": "audience laughs"},
-        {"direction": "Rolls backwards out of frame on the office chair.", "text": "I'm Max. This was Bounce Back. Stay on the couch, I'll see you tomorrow!", "mood": "excited", "beat": "cheers and band"}
+        {"direction": "Puts the mic back on the stand and waves; walks off.", "text": "You've been amazing! I'm Max, this was Bounce Back. Go home, sit down, stay on the couch. And somebody buy me socks!", "mood": "excited", "beat": "cheers and applause"}
       ]
     }
   ]
