@@ -173,7 +173,7 @@
         },
         {
           "id": "3-p3",
-          "narration": "In the atrium he spills across the polished floor, board skidding away, while office workers stand around and stare.",
+          "narration": "In the atrium, a near-miss sends a startled worker sprawling; papers scatter as he weaves past the stunned onlookers.",
           "dialogue": [],
           "shot": "Wide low angle across a polished atrium; a figure sprawls on the floor while nearby workers stand in a loose circle.",
           "characters": [
@@ -230,7 +230,7 @@
             {
               "speaker": "Co-worker 1",
               "line": "Hi dummy",
-              "gloss": "An offhand greeting; not a name."
+              "gloss": "Hi, dummy."
             }
           ],
           "shot": "Low side angle down a corridor; a bent-forward walk moves away from the lift, one arm trailing low, while a passing stride crosses from the right.",
@@ -251,7 +251,7 @@
             {
               "speaker": "Co-worker 2",
               "line": "Hi dummy",
-              "gloss": "An offhand greeting; not a name."
+              "gloss": "Hi, dummy."
             }
           ],
           "shot": "Medium shot along the corridor; a passing stride enters from the left and slows as a head turns briefly, then the forward walk continues.",
@@ -274,7 +274,7 @@
       "panels": [
         {
           "id": "outro-p1",
-          "narration": "The office empties around him. He sits at his desk, still and quiet.",
+          "narration": "Back at his desk, Dad sits alone among the quiet rows of screens. Everyone has a dream.",
           "dialogue": [],
           "shot": "Wide static shot of a desk in a dim office after hours; the final frame holds as the words Everyone has a dream settle over the lower third.",
           "characters": [

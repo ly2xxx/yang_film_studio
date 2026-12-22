@@ -2,13 +2,18 @@
 
 Verdict: ready
 
-The book reads clearly in 14 panels. Dad's news falls flat at dinner. On the bus he drifts into a golden longboard daydream through the ginkgo avenue, into the tower, past security and up the escalator. Then the lift opens on the grey office and a flat "Hi dummy". I looked at every page again: no text overlaps, is cut off or runs past the margin. This is a sketch draft: the pictures are the notebook sketches.
+All the author questions are answered, and the book follows them. It is now called **Everyone Has a Dream**. Dad is the left-hand figure at dinner; his wife stays on her phone and his daughter walks away. The commute is a crowded bus. The greeting is "Hi dummy", not a name. The outro is the title line over Dad alone at his desk. The yellow chevron stays as a placeholder emblem until there is a sponsor. The script now has 17 panels. This is a sketch draft: the pictures are the notebook sketches.
 
 ## Changes made
-- None to the text.
-- Illustrations: all 14 kept. Kits kept for dad-v2 and bag-chevron (2 of 2 on the Cast page).
+- 4-p2 and 4-p3 glosses: "An offhand greeting; not a name." → "Hi, dummy." (a gloss translates the line).
+- 3-p3 narration: Dad no longer falls in the atrium, since the next panel has him riding up the escalator. It now matches the sketch and its illustration: "In the atrium, a near-miss sends a startled worker sprawling; papers scatter as he weaves past the stunned onlookers."
+- outro-p1 narration: the story's line is back: "Back at his desk, Dad sits alone among the quiet rows of screens. Everyone has a dream."
+- Illustrations for 17 of 17 panels:
+  - Scene 1 is split into four: the wife on her phone, the daughter leaving, and Dad talking on to the wife and the empty chair.
+  - 2A-p2 is new: the bus sways, with the city sliding past.
+  - Scene 4: each co-worker passes in a panel of their own.
+- Scene files (before this commit): the scene 4 glosses read "Hi, dummy." again, and scene 3 says the sprawled figure is a startled worker. A later script run keeps both.
+- `cards/props/bag-chevron.md` has `name: The bag`, so the Cast page labels it "The bag".
 
 ## Findings for the author
-- The title is still the board's working name, "001 walter-dad". The `title` question is optional; answer it, or change the heading of the title node in `story.canvas`.
-- The Cast page labels the bag "bag-chevron": `cards/props/bag-chevron.md` has no `name`.
-- 13 optional questions stay open in `questions.md` (guessed words, the sponsor emblem qc-1). None of them blocks video work.
+None.
