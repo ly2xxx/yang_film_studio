@@ -79,8 +79,8 @@ jobs:
     outputs:
       number: ${{ steps.issue.outputs.number }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
       - run: pip install markdown -c shows/sports-daily/requirements.txt
@@ -160,8 +160,8 @@ jobs:
       ISSUE: ${{ needs.topics.outputs.number || github.event.issue.number || inputs.issue }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
       - name: Read the pick
@@ -214,7 +214,7 @@ jobs:
             echo "EPISODE=$(jq -r .episode out/made.json)"
             echo "BRANCH=bounce-back/$(jq -r .episode out/made.json)-${{ github.run_number }}.${{ github.run_attempt }}"
           } >> "$GITHUB_ENV"
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/bounce-back/kokoro
           key: kokoro-model-files-v1.0
@@ -225,7 +225,7 @@ jobs:
         run: python "$TOOLS/episode.py" film --made out/made.json
       - name: Build the books
         run: jq -r '.books[].folder' out/made.json | while read -r folder; do python "$TOOLS/book.py" "$folder"; done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: bounce-back-${{ env.EPISODE }}
           path: |

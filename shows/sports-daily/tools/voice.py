@@ -18,6 +18,7 @@ Needs kokoro-onnx, soundfile and numpy; for Chinese also "misaki[zh]".
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -33,27 +34,50 @@ import book  # noqa: E402  (the caption pieces the timing is counted in)
 
 RELEASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 FILES = ("kokoro-v1.0.onnx", "voices-v1.0.bin")
+SHA256 = {"kokoro-v1.0.onnx": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
+          "voices-v1.0.bin": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"}
 VOICES = {"en": "am_puck", "zh": "zm_yunxi"}
 SPEED = {"excited": 1.04, "shock": 0.98, "happy": 0.98, "deadpan": 0.88}
 PAUSE = {".": 0.28, "!": 0.24, "?": 0.32, "…": 0.55,  # the beat after each sentence
          "。": 0.28, "！": 0.24, "？": 0.32, "：": 0.22}
 
 
+def _sha256(path: Path) -> str:
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
+
+
 def models() -> Path:
+    """The folder with the model files, each checked against its hash: a wrong one is downloaded again, a wrong download stops the run."""
     folder = Path(os.environ.get("BOUNCE_BACK_MODELS", Path.home() / ".cache/bounce-back/kokoro"))
     folder.mkdir(parents=True, exist_ok=True)
     for name in FILES:
-        if not (folder / name).exists():
-            print(f"downloading {name} …", file=sys.stderr)
-            urllib.request.urlretrieve(RELEASE + name, folder / f"{name}.part")
-            (folder / f"{name}.part").rename(folder / name)
+        target, part = folder / name, folder / f"{name}.part"
+        if target.exists() and _sha256(target) == SHA256[name]:
+            continue
+        target.unlink(missing_ok=True)
+        print(f"downloading {name} …", file=sys.stderr)
+        urllib.request.urlretrieve(RELEASE + name, part)
+        if _sha256(part) != SHA256[name]:
+            part.unlink()
+            raise SystemExit(f"{name} is not the file it should be (wrong SHA-256): it was deleted")
+        part.rename(target)
     return folder
 
 
+SPELLED = ("UFC", "VAR", "ATP", "ERS", "FIA", "KO", "ODI", "IPL", "FA")   # the voice reads these as words
+AS_WRITTEN = ("OK", "NBA", "NFL", "PSG", "FIFA", "UEFA")   # and these rightly
+
+
+def spelled(text: str) -> str:
+    """Write the abbreviations the voice gets wrong as letters: VAR as "V eigh R". Not \\b: a Chinese character counts as a letter there."""
+    return re.sub(rf"(?<![A-Za-z])(?:{'|'.join(SPELLED)})(?![A-Za-z])", lambda m: " ".join("eigh" if c == "A" else c for c in m[0]), text)
+
+
 def speakable(text: str) -> str:
-    """What the voice should read: shouted words in lower case (so they aren't spelled out)."""
-    text = text.replace("…", "...").replace("–", " to ")
-    return re.sub(r"\b[A-Z][A-Z']+\b", lambda m: m.group(0) if m.group(0) in ("I", "OK") else m.group(0).lower(), text)
+    """What the voice should read: shouted words in lower case (so they aren't spelled out), some abbreviations as letters."""
+    text = spelled(text.replace("…", "...").replace("–", " to "))
+    return re.sub(r"\b[A-Z]+(?:'[A-Z]+)*\b", lambda m: m[0] if len(m[0]) == 1 or m[0] in AS_WRITTEN else m[0].lower(), text)
 
 
 def sentences(text: str) -> list[str]:
@@ -128,7 +152,7 @@ def mandarin(tts):
             if book.CJK.match(run):
                 out += " ".join("".join(ZHG2P.py2ipa(s) for s in word) for word in pinyin(run)).replace(chr(815), "")
             elif run[0].isalpha():
-                out += tts.tokenizer.phonemize(run.strip(), "en-us") + " "
+                out += tts.tokenizer.phonemize(spelled(run.strip()), "en-us") + " "
             else:
                 out += run
         lost = {c for c in out if c not in known}

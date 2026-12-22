@@ -4,6 +4,7 @@
 """
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -1008,3 +1009,154 @@ def test_a_name_is_one_caption_word_with_and_without_its_accents(vera):
     assert vera.tokens(line)[:3] == ["Šeško", " 和", " Gyökeres"]
     assert len(vera.tokens(line)) == len(vera.tokens(vera.plain(line, has)))   # the voice counts the first, the captions the second
     assert vera.plain("ﬁve", {ord(c): 1 for c in "five"}) == "five"
+
+
+# --- the voice, its model files and the linters ---
+
+@pytest.mark.parametrize("text, said", [
+    ("UFC", "U F C"), ("VAR", "V eigh R"), ("ATP", "eigh T P"), ("ERS", "E R S"), ("FIA", "F I eigh"), ("KO", "K O"), ("ODI", "O D I"), ("IPL", "I P L"),
+    ("FA", "F eigh"), ("UFC VAR ATP ERS FIA KO ODI IPL FA", "U F C V eigh R eigh T P E R S F I eigh K O O D I I P L F eigh"),
+    ("The FA Cup had no VAR, twice!", "The F eigh Cup had no V eigh R, twice!")])
+def test_speakable_spells_each_approved_abbreviation_as_letters(text, said):
+    import voice
+    assert voice.speakable(text) == said
+
+
+def test_speakable_spells_a_whole_capital_a_as_eigh():
+    import voice
+    assert voice.speakable("FA, FIA, ATP") == "F eigh, F I eigh, eigh T P"
+    assert voice.speakable("A vending machine. A VAR check.") == "A vending machine. A V eigh R check."   # the article is not a letter to spell
+
+
+@pytest.mark.parametrize("text", ["ufc", "Ufc", "", "NBA NFL PSG FIFA UEFA", "The KOALA had a FAN", "OK, I know"])
+def test_speakable_leaves_lowercase_mixed_case_empty_and_approved_untouched(text):
+    import voice
+    shouted = {"The KOALA had a FAN": "The koala had a fan"}   # shouted words are still read in lower case, not spelled
+    assert voice.speakable(text) == shouted.get(text, text)
+
+
+def test_speakable_finds_tokens_beside_chinese_characters():
+    import voice
+    assert voice.speakable("看VAR回放") == "看V eigh R回放"
+
+
+def test_mandarin_phonemizes_spelled_latin_runs():
+    from types import SimpleNamespace
+    import voice
+    seen = []
+    tokenizer = SimpleNamespace(vocab={}, phonemize=lambda text, lang: seen.append(text) or "")
+    read = voice.mandarin(SimpleNamespace(tokenizer=tokenizer))
+    read("看VAR回放")
+    read("NBA")
+    assert seen == ["V eigh R", "NBA"]
+
+
+@pytest.fixture
+def model_folder(tmp_path, monkeypatch):
+    """A models folder with small files' hashes in place of the real ones, and a download that gives what `serve` holds."""
+    import hashlib
+    import voice
+    good = {name: f"good {name}".encode() for name in voice.FILES}
+    serve, fetched = dict(good), []
+
+    def download(url, file):
+        name = Path(file).name.removesuffix(".part")
+        assert url == voice.RELEASE + name and Path(file).name.endswith(".part")
+        fetched.append(name)
+        Path(file).write_bytes(serve[name])
+    monkeypatch.setenv("BOUNCE_BACK_MODELS", str(tmp_path))
+    monkeypatch.setattr(voice, "SHA256", {name: hashlib.sha256(data).hexdigest() for name, data in good.items()})
+    monkeypatch.setattr(voice.urllib.request, "urlretrieve", download)
+    return tmp_path, good, serve, fetched
+
+
+def files_in(folder):
+    return {path.name: path.read_bytes() for path in folder.iterdir()}
+
+
+def test_models_keeps_good_files_without_downloading(model_folder):
+    import voice
+    folder, good, _, fetched = model_folder
+    for name, data in good.items():
+        (folder / name).write_bytes(data)
+    assert voice.models() == folder and not fetched and files_in(folder) == good
+
+
+def test_models_downloads_missing_file_to_part_then_renames(model_folder):
+    import voice
+    folder, good, _, fetched = model_folder
+    assert voice.models() == folder and fetched == list(voice.FILES) and files_in(folder) == good
+
+
+def test_models_replaces_a_bad_existing_file(model_folder):
+    import voice
+    folder, good, _, fetched = model_folder
+    bad = voice.FILES[0]
+    for name, data in (good | {bad: b"bad"}).items():
+        (folder / name).write_bytes(data)
+    assert voice.models() == folder and fetched == [bad] and files_in(folder) == good
+
+
+@pytest.mark.parametrize("already", [None, b"old and bad"])
+def test_models_deletes_a_bad_download_and_names_it(model_folder, already):
+    import voice
+    folder, _, serve, _ = model_folder
+    bad = voice.FILES[0]
+    serve[bad] = b"bad"
+    if already:
+        (folder / bad).write_bytes(already)
+    with pytest.raises(SystemExit, match=bad):
+        voice.models()
+    assert files_in(folder) == {}   # nothing wrong is left for the next run, or for the cache
+
+
+def test_every_model_file_has_a_hash():
+    import voice
+    assert set(voice.SHA256) == set(voice.FILES) and all(len(value) == 64 for value in voice.SHA256.values())
+
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def test_ruff_config_has_the_approved_select_and_ignore():
+    import tomllib
+    assert tomllib.loads((ROOT / "ruff.toml").read_text()) == {"lint": {"select": ["E4", "E7", "E9", "F"], "ignore": ["E731"]}}
+
+
+def test_topics_markdown_has_no_placeholderless_f_string():
+    import ast
+    tree = ast.parse(Path(topics.__file__).read_text(encoding="utf-8"))
+    specs = {id(node.format_spec) for node in ast.walk(tree) if isinstance(node, ast.FormattedValue)}   # the "02d" in {n:02d} is one too
+    assert not [node.lineno for node in ast.walk(tree) if isinstance(node, ast.JoinedStr) and id(node) not in specs
+                and not any(isinstance(part, ast.FormattedValue) for part in node.values)]
+
+
+@pytest.mark.parametrize("name, count", [("bounce-back.yml", 6), ("lint.yml", 2)])
+def test_every_action_in_bounce_back_and_lint_is_an_approved_pinned_commit(name, count):
+    approved = {"actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0", "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0",
+                "actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0", "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2"}
+    used = [line.split("uses:")[1].strip() for line in (ROOT / ".github/workflows" / name).read_text(encoding="utf-8").splitlines() if "uses:" in line]
+    assert len(used) == count and set(used) <= approved
+    assert all(re.fullmatch(r"actions/[a-z-]+@[0-9a-f]{40} # v[0-9.]+", ref) for ref in used)
+
+
+def test_lint_workflow_has_pull_request_push_main_and_read_only_contents():
+    text = (ROOT / ".github/workflows/lint.yml").read_text(encoding="utf-8")
+    assert "on:\n  pull_request:\n  push:\n    branches: [main]\n" in text and "permissions:\n  contents: read\n" in text
+    assert "write" not in text and "secrets." not in text
+
+
+def test_lint_workflow_runs_ruff_and_sha_verified_actionlint():
+    text = (ROOT / ".github/workflows/lint.yml").read_text(encoding="utf-8")
+    steps = ["pip install ruff==0.17.8", "ruff check shows",
+             "https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz",
+             "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  actionlint.tar.gz\" | sha256sum -c -", "./actionlint -shellcheck= -pyflakes="]
+    places = [text.find(step) for step in steps]
+    assert -1 not in places and places == sorted(places)   # the hash is checked before it runs
+
+
+@pytest.mark.parametrize("text, said", [("The NBA's best", "The NBA's best"), ("VAR's call", "V eigh R's call"), ("I'M DONE, DON'T ASK", "i'm done, don't ask"),
+                                        ("THE FANS' CHOICE", "the fans' choice"), ("Serie A", "Serie A")])
+def test_speakable_reads_an_abbreviations_possessive(text, said):
+    import voice
+    assert voice.speakable(text) == said
