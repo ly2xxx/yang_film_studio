@@ -142,5 +142,5 @@ def read(fetch=get, now: dt.datetime | None = None) -> list[dict]:
             print(f"warning: could not read {source}: {error}", file=sys.stderr)
             continue
         out += [item for item in found if dt.datetime.fromisoformat(item["date"]) >= cutoff and item["section"].lower() not in SECTION_DROP
-                and not UNSAFE.search(" ".join([item["title"], *item["text"]]))]
+                and not UNSAFE.search("\n".join([item["title"], *item["text"]]))]
     return out
