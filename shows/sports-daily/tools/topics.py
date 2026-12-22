@@ -87,6 +87,34 @@ def _team_names(article: dict) -> list[str]:
     return [(c.get("team") or {}).get("description", "") for c in article.get("categories", []) if c.get("type") == "team"]
 
 
+_EVENT_KEY = re.compile(r"[^/\s]+/[^:\s]+:(\d+)")
+
+
+def _event_id(story: dict) -> str | None:
+    """The match a story is about, from its key (soccer/eng.1:401879204), or None for team, player and other news."""
+    found = _EVENT_KEY.fullmatch(str(story.get("key", "")))
+    return found[1] if found else None
+
+
+def _merge_events(stories: list[dict]) -> list[dict]:
+    """One story per match, though several leagues' feeds may carry it: the one with a score, else the first, with all the news."""
+    kept: dict[tuple, dict] = {}
+    for story in stories:
+        event = _event_id(story)
+        key = (story["path"].split("/")[0], event) if event else (story["key"],)
+        first = kept.get(key)
+        if first is None:
+            kept[key] = story
+            continue
+        news, mentions = {n["headline"]: n for n in [*story["news"], *first["news"]]}, dict(first.get("mentions", {}))
+        order = dict.fromkeys(n["headline"] for n in [*first["news"], *story["news"]])
+        for team, count in story.get("mentions", {}).items():
+            mentions[team] = mentions.get(team, 0) + count
+        best = story if story.get("score") and not first.get("score") else first
+        kept[key] = best | {"news": [news[headline] for headline in order], "mentions": mentions}
+    return list(kept.values())
+
+
 def gather(today: dt.date, fetch=get_json, hours: int = 48) -> list[dict]:
     """Every story worth a look: matches with their news, then teams with news but no match."""
     since = dt.datetime.combine(today, dt.time(), dt.timezone.utc) - dt.timedelta(hours=hours - 24)
@@ -142,6 +170,7 @@ def gather(today: dt.date, fetch=get_json, hours: int = 48) -> list[dict]:
             stories[key]["news"].append(item)
             for team in teams:
                 stories[key].setdefault("mentions", {})[team] = stories[key].get("mentions", {}).get(team, 0) + 1
+    stories = {s["key"]: s for s in _merge_events(list(stories.values()))}
     # News about a team that played in the last few days belongs to its latest game.
     for key in [k for k, s in stories.items() if ":team:" in k]:
         s = stories[key]
@@ -241,7 +270,11 @@ def language(text: str, default: str = "all") -> str:
 
 def done_stories(text: str, episodes: Path = EPISODES) -> set[str]:
     """Stories already made: the keys marked in earlier pull requests, and the games of one-story episodes here."""
-    done = set(re.findall(rf"<!-- {DONE} (\S+) -->", text))
+    done = set()
+    for key in re.findall(rf"<!-- {DONE} (\S+)(?: \d{{4}}-\d{{2}}-\d{{2}})? -->", text):
+        done.add(key)
+        if event := _event_id({"key": key}):   # the same match may come from another league's feed next time
+            done.add(f"event:{event}")
     for path in episodes.glob("*/facts.json"):
         games = json.loads(path.read_text(encoding="utf-8")).get("games", [])
         if len(games) == 1:
@@ -250,7 +283,7 @@ def done_stories(text: str, episodes: Path = EPISODES) -> set[str]:
 
 
 def is_done(story: dict, done: set[str]) -> bool:
-    return story["key"] in done or f"event:{story['event']}" in done
+    return story["key"] in done or f"event:{_event_id(story)}" in done
 
 
 def markdown(day: dt.date, topics: list[dict], lang: str = "all") -> str:

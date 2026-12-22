@@ -692,3 +692,50 @@ def test_gather_blanks_only_a_sensitive_recap_and_recap_title(title, recap, expe
         return answer
     game = next(s for s in topics.gather(dt.date(2026, 12, 22), fetch=fetch) if s["event"] == "401879204")
     assert (game["title"], game["summary"]) == expected
+
+
+def feed_story(key, *headlines, score="", **mentions):
+    return {"key": key, "path": key.split(":")[0], "score": score, "news": [{"headline": h} for h in headlines],
+            "mentions": {team.strip("t"): n for team, n in mentions.items()}}
+
+
+def test_merge_events_merges_two_feeds_for_event_77():
+    one, = topics._merge_events([feed_story("soccer/eng.1:77", "A", t359=2), feed_story("soccer/esp.1:77", "B", "A", t359=3, t360=1)])
+    assert one["key"] == "soccer/eng.1:77" and one["mentions"] == {"359": 5, "360": 1}
+    assert [n["headline"] for n in one["news"]] == ["A", "B"]
+
+
+def test_merge_events_keeps_the_scored_story_and_its_key():
+    other = feed_story("soccer/eng.1:team:360", "C")
+    one, last = topics._merge_events([feed_story("soccer/eng.1:77", "A"), feed_story("soccer/esp.1:77", "B", score="1-0"), other])
+    assert (one["key"], one["score"]) == ("soccer/esp.1:77", "1-0") and [n["headline"] for n in one["news"]] == ["A", "B"]
+    assert last == other
+
+
+def test_merge_events_does_not_merge_different_sports():
+    assert len(topics._merge_events([feed_story("soccer/eng.1:77", "A"), feed_story("basketball/nba:77", "B")])) == 2
+
+
+def test_gather_gives_one_story_for_a_match_in_two_feeds():
+    def fetch(url):   # the Champions League feed has news about the match, without its score
+        if "uefa.champions/news" in url:
+            return {"articles": [article("Europe watches Arsenal", "2026-12-21T13:00Z", [("359", "Arsenal")], "401879204")]}
+        return fake_fetch(url)
+    stories = [s for s in topics.gather(dt.date(2026, 12, 22), fetch=fetch) if s["event"] == "401879204"]
+    assert [s["key"] for s in stories] == ["soccer/eng.1:401879204"]
+    assert {n["headline"] for n in stories[0]["news"]} == {"United bottom at Christmas", "Can United avoid the drop?", "Europe watches Arsenal"}
+
+
+def test_done_stories_adds_the_event_key_for_a_match_marker(tmp_path):
+    for marker in ("soccer/eng.1:77 2026-01-15", "soccer/eng.1:77"):
+        assert topics.done_stories(f"<!-- bounce-back-story {marker} -->", tmp_path) == {"soccer/eng.1:77", "event:77"}
+
+
+def test_done_stories_does_not_add_an_event_key_for_team_news(tmp_path):
+    assert topics.done_stories("<!-- bounce-back-story soccer/eng.1:team:360 2026-01-15 -->", tmp_path) == {"soccer/eng.1:team:360"}
+
+
+def test_is_done_accepts_the_event_key_of_a_merged_story():
+    story = {"key": "soccer/eng.1:77"}
+    assert topics.is_done(story, {"soccer/eng.1:77"}) and topics.is_done(story, {"event:77"}) and not topics.is_done(story, {"event:78"})
+    assert not topics.is_done({"key": "soccer/eng.1:team:77"}, {"event:77"})
