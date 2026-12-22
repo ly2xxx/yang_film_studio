@@ -1,0 +1,212 @@
+{
+  "title": "Your Own Legs, Premium",
+  "logline": "An app wants a subscription before it shows people a summary of their own exercise, so a man who does not even use it built another way. Norbert has read the terms.",
+  "segments": [
+    {
+      "name": "The price",
+      "hook": "Pay eighty dollars. See your own legs.",
+      "card": {
+        "type": "stat",
+        "title": "Strava: Year in Sport",
+        "big": "$80",
+        "label": "a year in the US, for the summary of your own exercise",
+        "button": "Oh no"
+      },
+      "lines": [
+        {
+          "direction": "Norbert walks on and checks that the microphone stand is level.",
+          "text": "Good evening, users. Please remain seated. Strava is an app that records your exercise. At the end of the year, it makes a lovely animation about you.",
+          "mood": "happy"
+        },
+        {
+          "text": "This year, just like last year, that needs a subscription. Eighty dollars a year in America. To find out… that you were tired.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The invoice",
+      "hook": "You did the running. They did the maths.",
+      "card": {
+        "type": "list",
+        "title": "What you supplied",
+        "items": [
+          "The legs",
+          "The lungs",
+          "The rain"
+        ],
+        "button": "Add to basket"
+      },
+      "lines": [
+        {
+          "text": "Let us review the invoice. You supplied the legs. You supplied the lungs. You went outside. Voluntarily!",
+          "mood": "excited",
+          "beat": "audience laughs"
+        },
+        {
+          "direction": "Act-out: a very sad waiter with a tray.",
+          "text": "That is a restaurant where you bring the food, you cook the food, you wash up… and a waiter says: would sir care to see a photograph of his dinner?",
+          "mood": "happy",
+          "beat": "big laugh"
+        },
+        {
+          "text": "The photograph is premium.",
+          "mood": "deadpan",
+          "beat": "rimshot"
+        }
+      ]
+    },
+    {
+      "name": "Norbert's year",
+      "hook": "My own year in sport, complete",
+      "card": {
+        "type": "stat",
+        "title": "Norbert: Year in Sport",
+        "big": "1",
+        "label": "run, during a fire drill, in the wrong direction",
+        "button": "Share"
+      },
+      "lines": [
+        {
+          "text": "My own year in sport would be a photograph of a chair. And I do not trust the chair.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "direction": "Act-out: running against a crowd, apologising to each person.",
+          "text": "I did run once. Fire drill. Everybody ran out. I ran in! I had left a document unsaved.",
+          "mood": "shock",
+          "beat": "big laugh"
+        },
+        {
+          "text": "House rule. We do not leave a document behind.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "The man in Mumbai",
+      "hook": "Then a man in Mumbai made his own",
+      "card": {
+        "type": "title",
+        "title": "Yearbib",
+        "subtitle": "Om Lahore's tool turns your Strava data into cards you can share",
+        "button": "Allow"
+      },
+      "lines": [
+        {
+          "text": "Enter Om Lahore, from Mumbai. He built a tool called Yearbib. You take your own data out of Strava, and it makes the cards for you.",
+          "mood": "happy"
+        },
+        {
+          "direction": "Act-out: sitting on a suitcase, bouncing politely.",
+          "text": "Your data arrives as a ZIP file. A ZIP file is a suitcase, and somebody has sat on it.",
+          "mood": "excited",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Not even a user",
+      "hook": "He does not even use the app",
+      "card": {
+        "type": "versus",
+        "title": "The man who built it",
+        "left": {
+          "name": "Uses Strava",
+          "value": "No"
+        },
+        "right": {
+          "name": "Built Yearbib",
+          "value": "Yes"
+        },
+        "button": "Respect"
+      },
+      "lines": [
+        {
+          "text": "And here is the detail that made me put down my tea. He is not even a Strava user.",
+          "mood": "shock",
+          "beat": "crowd gasps"
+        },
+        {
+          "direction": "Act-out: one leg over a window sill, spanner raised, very polite.",
+          "text": "He just heard about the subscription! That is a man who walks past your house, hears your tap dripping… and climbs in through the window with a spanner.",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "I have never felt so close to another human being. And we have not met. Which is the ideal distance.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "The terms",
+      "hook": "Sir, did you read the terms?",
+      "card": {
+        "type": "list",
+        "title": "Terms and conditions",
+        "items": [
+          "Sir has not read them",
+          "Norbert has read them",
+          "Norbert is alone tonight"
+        ],
+        "button": "Accept all"
+      },
+      "lines": [
+        {
+          "direction": "Leans down to a man in the front row.",
+          "text": "You, sir, in the front. Did you read the terms and conditions? He is laughing. He has no idea what he has agreed to.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "I read all of them. Aloud. At parties. That is how I found out… that there are other parties.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "House rule: if you made it, keep a copy. Your runs. Your photographs. Your angry emails, in drafts, where they belong.",
+          "mood": "excited",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "The question",
+      "hook": "Would you pay to see your own year?",
+      "card": {
+        "type": "title",
+        "title": "Would you pay?",
+        "subtitle": "Comment: yes or no",
+        "button": "Ask me later"
+      },
+      "lines": [
+        {
+          "text": "So. Eighty dollars, to be told what your knees already know.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "direction": "Reads it off his staff badge, very proud.",
+          "text": "My own summary has arrived. One run. Wrong direction. Document saved.",
+          "mood": "happy",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Would you pay to see your own year? Yes or no, in the comments. Thank you, users! Please leave… in the correct direction.",
+          "mood": "excited",
+          "beat": "applause"
+        }
+      ]
+    }
+  ],
+  "end_card": [
+    "Would you pay to see your own year?",
+    "Comment: yes or no",
+    "Safe Mode, with Norbert"
+  ]
+}
