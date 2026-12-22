@@ -36,3 +36,14 @@ Status: built. Files: `ruff.toml`, `shows/sports-daily/tools/topics.py`, `shows/
 - `ruff check shows` with ruff 0.17.8: one finding before (F541, `topics.py:302`), "All checks passed!" after.
 
 Deviations: none.
+
+## Phase 4: Pin workflows and add the lint workflow
+
+Status: built. Files: `.github/workflows/bounce-back.yml`, `.github/workflows/lint.yml`, `shows/sports-daily/tests/test_flow.py`.
+
+The six actions in the daily workflow are pinned to commits, with their tags in comments. The new Lint workflow runs ruff and a hash-checked actionlint on pull requests and on pushes to main, and can only read.
+
+- The phase's Verify command: 4 passed. `verify --full`: 266 passed, and all four phases passed.
+- Run here with the same versions: `ruff check shows` "All checks passed!"; `actionlint -shellcheck= -pyflakes=` on every workflow, no findings.
+
+Deviations: the job also has `timeout-minutes: 10` and the file a comment that says what it is for.
