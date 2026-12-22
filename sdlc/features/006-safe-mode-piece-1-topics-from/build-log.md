@@ -29,3 +29,16 @@ Deviations:
 - "--" inside the data is written as an escape. A title with "-->" would otherwise end the hidden comment and break the pick.
 - When the model answers but no story holds up, the fallback is used, as when it does not answer. The design wants a list every evening.
 - At most six items a story, as the design says; the plan only asked the model for it.
+
+## Phase 3: CLI `find` and `pick`
+
+Status: done. Files: `shows/tech-daily/safemode/__main__.py`, `tests/test_safe_mode_cli.py`.
+
+`python -m safemode find` writes `out/topics.md` from the three feeds without the stories in `out/done.txt`, and `pick` writes the chosen story and its episode name.
+
+Commands:
+- `python -m pytest shows/tech-daily/tests/test_safe_mode_cli.py -v`: 10 passed
+- `ruff check shows`: all checks passed
+- By hand on the live feeds of 2026-12-22, without a model key: 6 stories from 52 items, and `pick` of the first. The model's own choice can't be tried here.
+
+Deviations: none.
