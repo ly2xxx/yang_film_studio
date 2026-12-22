@@ -448,3 +448,60 @@ def test_each_set_is_filmed_in_its_language_and_a_failed_video_never_stops_the_s
     _, pr, comment = episode.report(episode.film(made))
     assert "**English video:**" in pr and "**No Chinese video:**" in pr and "script book:** bounce-back-2026-12-22-united-zh.pdf" in comment
     assert not list(Path(made["books"][1]["folder"]).glob("*.mp4"))
+
+
+# --- the run always finishes or says why ---
+
+def _score_card(value):
+    """The first score card in a script."""
+    if isinstance(value, dict) and all(isinstance(value.get(side), dict) and "name" in value[side] for side in ("away", "home")):
+        return value
+    items = value.values() if isinstance(value, dict) else value if isinstance(value, list) else []
+    return next((card for card in map(_score_card, items) if card), None)
+
+
+def test_a_none_logline_passes_and_makes_a_book(tmp_path):
+    import book
+    facts, script = facts_and_script()
+    script["logline"] = None
+    cleaned = write.clean(script)
+    assert write.check(cleaned, facts)[0] == []
+    text = book.markdown(write.finish(cleaned, facts, tmp_path), facts)
+    assert isinstance(text, str) and text
+
+
+def test_a_number_title_becomes_text():
+    _, script = facts_and_script()
+    script["title"] = 20
+    assert write.clean(script)["title"] == "20"
+
+
+def test_a_missing_title_is_a_problem_not_an_exception():
+    facts, script = facts_and_script()
+    script["title"] = None
+    assert "title is missing" in write.check(write.clean(script), facts)[0]
+
+
+def test_an_empty_logline_is_allowed():
+    facts, script = facts_and_script()
+    script["logline"] = ""
+    assert write.check(write.clean(script), facts)[0] == []
+
+
+def test_end_card_items_and_score_card_names_become_text():
+    _, script = facts_and_script()
+    card = _score_card(script)
+    assert card is not None
+    card["away"]["name"] = card["home"]["name"] = 20
+    script["end_card"] = [20]
+    cleaned = write.clean(script)
+    assert cleaned["end_card"] == ["20"]
+    card = _score_card(cleaned)
+    assert card["away"]["name"] == "20" and card["home"]["name"] == "20"
+
+
+def test_the_episode_tool_times_out_after_ten_minutes(monkeypatch):
+    calls = []
+    monkeypatch.setattr(episode.subprocess, "run", lambda *args, **kwargs: calls.append(kwargs))
+    episode.tool("write.py", "--help")
+    assert calls and calls[0]["timeout"] == 600

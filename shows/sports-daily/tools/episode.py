@@ -63,7 +63,7 @@ def make(topic: dict, facts: Path, root: Path) -> dict:
 
 
 def tool(name: str, *args: str) -> None:
-    subprocess.run([sys.executable, str(Path(__file__).resolve().parent / name), *args], check=True, timeout=1200)
+    subprocess.run([sys.executable, str(Path(__file__).resolve().parent / name), *args], check=True, timeout=600)
 
 
 def film(made: dict) -> dict:
