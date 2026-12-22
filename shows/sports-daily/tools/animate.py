@@ -307,8 +307,9 @@ class Show:
         d = ImageDraw.Draw(img)
         if age < 0.3:
             return
-        for text, size, y, fill in (("BOUNCE BACK", 96, 210, YELLOW), ("Stay on the couch.", 40, 340, CREAM),
-                                    ("Comment below: tie or die?", 34, 420, CREAM), ("New show every day", 26, 500, (170, 180, 210))):
+        lines = self.script.get("end_card") or ["Stay on the couch.", "Comment below!", "New show every day"]
+        rows = [("BOUNCE BACK", 96, 210, YELLOW)] + [(text, (40, 34, 26)[min(i, 2)], 340 + i * 80, CREAM if i < 2 else (170, 180, 210)) for i, text in enumerate(lines[:3])]
+        for text, size, y, fill in rows:
             f = font(size)
             d.text((W / 2 - d.textlength(text, font=f) / 2, y), text, font=f, fill=fill)
 

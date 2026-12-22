@@ -410,6 +410,18 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
                 y = pdf.para(g["recap_title"], m + 4 * mm, y, width - 4 * mm, 9, "Sans-Bold", colour=(0.25, 0.25, 0.25))
             if g.get("recap"):
                 y = pdf.para(g["recap"], m + 4 * mm, y, width - 4 * mm, 9, "Sans-Italic", colour=(0.25, 0.25, 0.25))
+        for section in facts.get("sections", []):
+            if y < 50 * mm:
+                pdf.footer(foot)
+                pdf.page()
+                y = pdf.h - 20 * mm
+            y = pdf.para(section["title"], m, y - 5 * mm, width, 10.5, "Sans-Bold")
+            for line in section["lines"]:
+                if y < 22 * mm:
+                    pdf.footer(foot)
+                    pdf.page()
+                    y = pdf.h - 20 * mm
+                y = pdf.para(line, m + 4 * mm, y, width - 4 * mm, 8.5, colour=(0.2, 0.2, 0.2))
         if facts.get("not_final"):
             names = ", ".join(f"{g['away']['short']} at {g['home']['short']} ({g.get('league', '')})" for g in facts["not_final"])
             y = pdf.para(f"Not final when written, left out: {names}.", m, y - 4 * mm, width, 9.5, "Sans-Italic")
