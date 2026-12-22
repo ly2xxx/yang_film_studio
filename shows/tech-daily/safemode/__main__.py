@@ -6,6 +6,7 @@
     python -m safemode book shows/tech-daily/episodes/2026-12-22-pilot            # the script book: script.md and the PDF
     python -m safemode film shows/tech-daily/episodes/2026-12-22-pilot            # the book, the voice and the video
     python -m safemode report --made out/made.json --out-dir out                  # what write --made made, for a person to read
+    python -m safemode mail --subject "..." --body-file out/report.md --attach book.pdf   # an email, when the MAIL_* secrets are set
 
 find leaves out the stories marked in <out-dir>/done.txt, when there is one.
 """
@@ -17,8 +18,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import book, episode, feeds, topics
-from . import write as writer
+from . import feeds, mail, topics   # what needs Pillow, NumPy and the others is imported by the command that uses it
 
 
 def _find(out_dir: Path) -> int:
@@ -75,11 +75,21 @@ def main(argv: list[str] | None = None) -> int:
     report = commands.add_parser("report")
     report.add_argument("--made", type=Path, required=True)
     report.add_argument("--out-dir", type=Path, required=True)
+    post = commands.add_parser("mail")
+    post.add_argument("--subject", required=True)
+    post.add_argument("--body-file", type=Path, required=True)
+    post.add_argument("--attach", type=Path, action="append", default=[])
     args = parser.parse_args(argv)
     try:
+        if args.command == "mail":
+            mail.send(args.subject, args.body_file, args.attach)
+            return 0
         if args.command == "book":
+            from . import book
             print(book.make(args.folder))
             return 0
+        if args.command in ("film", "report"):
+            from . import episode
         if args.command == "film":
             episode.film(args.folder)
             return 0
@@ -87,10 +97,12 @@ def main(argv: list[str] | None = None) -> int:
             episode.report(args.made, args.out_dir)
             return 0
         if args.command == "write":
+            from . import write as writer
             return writer.run(args.pick, args.root, args.made)
         return _find(args.out_dir) if args.command == "find" else _pick(args.body_file, args.pick, args.comment, args.out)
-    except ValueError as error:
-        print(f"error: {error}", file=sys.stderr)
+    except (OSError, ValueError) as error:   # a file that is missing, damaged or can't be written
+        filename = getattr(error, "filename", None)
+        print(f"error: {filename}: {error.strerror}" if filename else f"error: {error}", file=sys.stderr)
         return 2
 
 

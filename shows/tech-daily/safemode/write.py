@@ -255,8 +255,9 @@ def _ask(facts: dict) -> tuple[dict | None, list[str], list[str], int]:
     example = json.loads(PILOT.read_text(encoding="utf-8"))
     script, problems = {}, []
     for tries in range(1, TRIES + 1):
+        prompt = build_prompt(facts, example, problems, script)
         try:
-            answer = llm.chat_json(build_prompt(facts, example, problems, script))
+            answer = llm.chat_json(prompt)
         except Exception as error:   # the service, not the set: ask the same again
             print(f"try {tries}: the model did not answer ({type(error).__name__}: {error})", file=sys.stderr)
             if isinstance(error, llm.LlmError) and not llm.available():   # no key: asking again won't help
@@ -315,6 +316,8 @@ def run(pick: Path, root: Path, made: Path | None = None) -> int:
     report = {"problems": [], "names": names, "seconds": round(length(script), 1), "tries": tries}
     for name, content in (("facts", facts), ("script", script), ("check", report)):
         (folder / f"{name}.json").write_text(json.dumps(content, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if not marker:
+        print("::warning title=Safe Mode::this story has no usable item keys, so it is not marked as made and could be suggested again")
     if made is not None:
         made.parent.mkdir(parents=True, exist_ok=True)
         where = {"folder": folder.as_posix(), "episode": folder.name, "marker": marker}

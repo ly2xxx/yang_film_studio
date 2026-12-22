@@ -94,8 +94,9 @@ def suggest(items: list[dict]) -> list[dict]:
     if items and llm.available():
         news = [{"n": n, "source": item["source"], "section": item["section"], "title": item["title"], "text": " ".join(item["text"]), "url": item["url"]}
                 for n, item in enumerate(items, 1)]
+        prompt = PROMPT.format(stories=MAX_STORIES, items=MAX_ITEMS, news=json.dumps(news, ensure_ascii=False, indent=0))
         try:
-            stories = _chosen(llm.chat_json(PROMPT.format(stories=MAX_STORIES, items=MAX_ITEMS, news=json.dumps(news, ensure_ascii=False, indent=0))), items)
+            stories = _chosen(llm.chat_json(prompt), items)
             if stories:
                 return stories
             print("warning: the model chose no story with enough facts; listing the newest", file=sys.stderr)
@@ -143,6 +144,8 @@ def markdown(day: dt.date, topics: list[dict]) -> str:
     """The issue's text. Its last line holds the stories as data, without any article's text."""
     out = ["Tonight's stories for a **Safe Mode** stand-up episode, best first.", "",
            "**For another story, reply to this issue with `/pick <number>`**, and a note to steer the jokes if you like: `/pick 2 focus on the price`.", ""]
+    if topics and not any(story[key] for story in topics for key in PITCH):
+        out += ["*This list was made without the model: the newest stories with enough facts, and no jokes. Check that the secret `OLLAMA_API_KEY` works.*", ""]
     for n, story in enumerate(topics, 1):
         out += [f"### {n}. {story['title']}", ""]
         out += [f"- **{label}:** {story[key]}" for label, key in (("Why it's hot", "why"), ("Comedy angle", "angle"), ("Hook", "hook"), ("Sample joke", "joke")) if story[key]]
