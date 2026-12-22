@@ -1,0 +1,88 @@
+# Safe Mode: a daily tech stand-up show
+
+Safe Mode is a daily 2-3 minute cartoon stand-up set about one hot tech story, in English, for casual viewers anywhere. Its host is Norbert, an original character. Every evening it makes a script book (PDF) and a video, and opens a pull request for a person to review.
+It works like Bounce Back (`shows/sports-daily`) but shares nothing with it. It is built in 5 pieces, one SDLC feature each, in order. Each piece builds on the code the earlier ones merged: extend those files, never redesign them.
+
+## Rules for every piece
+
+- **Separate**: all code is the package `shows/tech-daily/safemode/`, run as `PYTHONPATH=shows/tech-daily python -m safemode <command>`. Never import, read or change anything in `shows/sports-daily` or `bounce-back.yml`, or touch `vdlc-book.yml`. A sports tool may be the starting point for a copy: leave out Chinese, scores, games and team code. Inside the package use relative imports (`from . import feeds`): top-level names such as `book` and `write` belong to the other show's tests.
+- **Norbert**: an anxious, literal, over-formal basement IT man who corrects everyone and has a house rule for everything. He reads the terms and conditions, calls the audience "users", and fears chairs, small talk and updates. He is never cruel, and the joke is mostly on him. He is not Moss, Sheldon or any other character or comedian: never use their names, looks or catchphrases.
+- **Facts**: every number, name and claim comes from the feeds. Hacker News titles are what a reader posted, not proven facts. Never open an article's page: the sites' robots.txt refuses AI crawlers. Use only the feeds.
+- **Safe for advertising**: no party politics, crime, deaths, war, or stories about minors; nothing about a person's body, family or private life; no swearing.
+- **Look and feel**: `docs/safe-mode/stage.jpg` and `faces.jpg` are the target. An office basement borrowed for comedy night: painted block wall `#7E968C`, two beige racks `#D6C9AC` with amber lights, three network cables hung as bunting (orange `#F07F2E`, blue `#5496D6`, pink `#DE608C`). Ink `#211A26`, cream `#FAF4E4`, window blue `#2F5DA8`, amber `#F6BA38`. DejaVu Sans, sentence case. No green-on-black, no logos.
+- **Tests**: pytest in `shows/tech-daily/tests/test_safe_mode_<area>.py` (unique file names, no `__init__.py`), each adding `shows/tech-daily` to `sys.path`. No network, no secrets, no model files: pass a fake `fetch`, or replace `llm.chat_json`. `ruff check shows` stays clean.
+- **Never in scope**: other languages, posting to video sites, real people's voices or faces, committing `.mp4` or `.wav` files.
+
+## Facts the plan must not guess
+
+Read on 2026-12-22 from the live feeds and the code.
+
+- Ars Technica, `https://feeds.arstechnica.com/arstechnica/index`: RSS 2.0, 20 `item`s with `title`, `link`, `pubDate` (RFC 822), several `category` (the first is the section: AI, Tech, Space, Science, Policy, Biz & IT, Culture, Health, Cars), `description` (one line), and `{http://purl.org/rss/1.0/modules/content/}encoded`: HTML whose `<p>`s are the opening, 63-276 words, ending with the paragraphs "Read full article" and "Comments", which are not text.
+- TechCrunch, `https://techcrunch.com/feed/`: the same tags without `encoded`; `description` is one sentence. `guid` is `https://techcrunch.com/?p=<id>`.
+- Hacker News, `https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30`: JSON `{"hits": [{"objectID", "title", "url", "points", "num_comments", "created_at": "2026-12-21T23:34:20Z"}]}`; `url` is missing on text posts.
+- The three rarely share title words, so code can't match them by title: the model groups them and code checks the grouping.
+- `shows/sports-daily/tools/llm.py`: `chat_json(prompt, timeout=300) -> dict`, `available() -> bool`, `LlmError`; environment `OLLAMA_API_KEY`, `OLLAMA_HOST`; default model `deepseek-v4.1-flash:cloud`.
+- Kokoro (`kokoro-onnx`): `Kokoro(model, voices).create(text, voice="bm_daniel", speed=0.98, lang="en-gb")` returns `(samples, 24000)`. The model files, their release address and `SHA256` are in `shows/sports-daily/tools/voice.py`.
+- With `en-gb` it reads AI, API, GPU, USB, CEO, LLM, VPN, EU, UK, US, IT, iOS, ChatGPT, GPT-5, 5G and 4K rightly in capitals. It gets EV, EVs, LED, AWS, IPO, AR and SEC wrong: they must be spelled as letters.
+- The pipeline's checks install only `shows/sports-daily/requirements.txt`, so until piece 5 this show's pins must be the same versions as there.
+- `.gitignore` leaves out `*.png`, `*.mp4` and `*.wav`.
+
+## Done
+
+Nothing yet.
+
+## Piece 1: Topics from the tech feeds
+
+`python -m safemode find --out-dir out` lists tonight's best tech stories, and `pick` chooses one.
+
+- `requirements.in` and `requirements.txt` in `shows/tech-daily`: pillow, reportlab, numpy, scipy, soundfile, kokoro-onnx, markdown, pinned to the sports show's versions. `safemode/llm.py`: as the sports one, with `SAFE_MODE_MODEL`. `safemode/__main__.py`: one subcommand per tool.
+- `feeds.py`: `read(fetch=get, now=None) -> list[dict]` returns items `{"key", "source", "section", "title", "date", "url", "text": [str], "points", "comments"}` of the last 48 hours. Keys: `ars:<last part of the link>`, `tc:<id>`, `hn:<objectID>`. `text` is the paragraphs (Ars), the sentence (TechCrunch) or `"<points> points and <comments> comments on Hacker News"`. One feed failing prints a warning and the others go on. Leave out the sections Culture, Health and Cars, and any item whose title or text matches `UNSAFE` (party politics, crime, deaths, war, minors; whole words). "Kill switch", "dead link", "killer app" and "Dead by Daylight" stay.
+- `topics.py`: `suggest(items) -> list[dict]` numbers the items and asks the model for the 8 best stories, each with `items` (1-6 numbers about the same story), `title`, `why`, `angle`, `hook`, `joke`. Code drops unknown and repeated numbers, keeps an item in one story only, and drops a story with fewer than 90 words of title and text. A missing title becomes the first item's. Without the model, each Ars item of 90 words is a story, newest first.
+- A story is done when any of its item keys is in an earlier marker `<!-- safe-mode-story <date> <ai|other> <key> <key>… -->`: done items are left out before grouping. If the newest marker says `ai`, the first story that isn't about AI moves to the top.
+- `markdown(day, topics)` is the issue body, ending with the data as JSON in `<!-- safe-mode-topics <date> … -->`: titles, addresses and keys, never the articles' text. `pick --body-file F --pick N | --comment "/pick 2 a note" --out topic.json` reads it back. `episode` is `<date>-<slug>`.
+- Tests: `test_safe_mode_feeds.py`, `test_safe_mode_topics.py`.
+
+## Piece 2: Norbert's sets
+
+`python -m safemode write` turns a picked story into a checked script.
+
+- `facts.py`: `collect(topic, items) -> dict` gives `{"fetched", "rule", "story", "sources": [{"title", "url"}], "sections": [{"title", "lines"}]}`, one section per item, read again from the feeds by key. Under 90 words it stops and says which items are gone.
+- `timing.py`: `tokens`, `beat_seconds`, `speech_seconds`, `line_seconds`, `timeline`, `apply_timing`, `clock`, at 2.6 words a second.
+- `numbers.py`: `numbers(text) -> set`. Figures with `,`, decimals, `k/m/bn/trillion`, currency; words up to trillions; every ordinal from first to ninety-ninth; "half a million"; "4K" and "50m" count both as written and scaled. `invented(text, known)`; 0-3 are free.
+- `write.py`: `check(script, facts) -> (problems, names)`. Script: `title`, `logline`, `end_card` (1-3 lines), 6-9 `segments` of `name`, `hook` (sentence case, at most 40 letters), `card`, `lines` (1-4 of `text`, `mood`, optional `direction`, `beat`). Moods: happy, excited, shock, deadpan. 120-185 seconds. Every text a viewer sees, the logline and buttons included, is checked for numbers. A field of the wrong type is a problem to report, never a crash.
+- Cards, in letters: `title` (`title` 28, `subtitle` 80), `stat` (`title` 28, `big` 7, `label` 60), `list` (`title` 28, 2-4 `items` of 30), `versus` (`title` 28, `left` and `right`: `name` 14, `value` 7). Any may have a `button` (14), a joke answer such as "Oh no".
+- `BORROWED`: a script with "bazinga", "have you tried turning it off and on", "that's my spot", Moss, Sheldon or either series' name is a problem.
+- The prompt has the rules above, Norbert, and the craft: a plain first line for someone who knows no tech, a laugh every ten seconds, act-outs, one bit of crowd work, a callback, at most two technical words, each explained by a joke, and a yes/no question to end. He never gives his rules numbers: the check would refuse them. Hacker News is "someone online", never proof. Up to 3 tries, with the problems sent back.
+- `episodes/2026-12-22-pilot/`: `facts.json` and a hand-written `script.json` that passes `check`; it is the prompt's example.
+- Tests: `test_safe_mode_numbers.py`, `test_safe_mode_write.py`.
+
+## Piece 3: The stage and the script book
+
+`python -m safemode book <episode>` makes the PDF with pictures of the show.
+
+- `look.py`: the colours, `font(size, bold)`, `fit(draw, text, width, start, least=14)`, `norbert(img, cx, cy, mood, talking, free, mic, walk, blink)` and `host_sheet()`. Norbert: long face, neat ginger side parting with one hair up, big square glasses, pale blue shirt buttoned to the top, plum knitted vest with zigzags, orange lanyard and staff badge, brown trousers. Excited raises one finger; deadpan half closes his eyes.
+- `stage.py`: `background()`; `card(img, card)`: a window with a blue title bar, a close box and the button, on a beige monitor on a trolley, right of Norbert; `hook_band(img, text)`: an amber warning strip with a triangle; `Show(script).frame(t) -> Image` at 1280x720: he walks on, talks, blinks, moves with the mood, and walks off; captions light up word by word; the audience is in silhouette; the rack lights all blink on a laugh and turn red on a groan. `stills()` gives one frame a segment. The paper sign says "Comedy night (booked as maintenance window)".
+- All text stays inside its window: a test draws the longest text each card allows, in wide letters, and finds no ink on or past the frame.
+- `book.py`: `script.md` and `safe-mode-<episode>.pdf`: a title page with the logline, the host page, one or more pages per segment (picture, hook, card, every line with mood, direction, sound and timecode; a long segment goes on to a new page), and a fact sheet with each source's name, address and lines.
+- Tests: `test_safe_mode_stage.py`, `test_safe_mode_book.py`.
+
+## Piece 4: Voice and video
+
+`python -m safemode film` gives Norbert a voice and makes the MP4.
+
+- `sfx.py`: laughs, applause, groans, gasp, rimshot, sad trombone, plus `error_chime` and `dial_up`. `room_tone(samples)` takes a number of samples, never seconds.
+- `voice.py`: `bm_daniel`, `en-gb`, or `SAFE_MODE_VOICE`; models in `~/.cache/safe-mode/kokoro`, checked by SHA-256. `speakable(text)` spells the words in `SPELLED` (EV, EVs, LED, AWS, IPO, AR, SEC), reads a dash between figures as "to" and any other dash as a pause, and leaves capitals alone. Writes `voice/*.wav` and `timing.json`.
+- `video.py`: mixes the sound to the exact length and pipes frames to ffmpeg: `safe-mode-<episode>.mp4`, H.264 and AAC, 24 frames a second. The mouth follows the voice.
+- `episode.py`: `write` (makes `episodes/<episode>`, `-2` if taken), `film` (a failed video is reported, and the book still goes out) and `report` (`title.txt`, `pr.md` with the marker, `report.md`).
+- Tests: `test_safe_mode_voice.py`, `test_safe_mode_episode.py`, with a fake voice; one renders a two-second video if ffmpeg is there.
+
+## Piece 5: The daily run
+
+Every evening an episode arrives as a pull request, with no one doing anything.
+
+- `.github/workflows/safe-mode.yml`, "Safe Mode": cron `17 18 * * *` (12 hours from Bounce Back's 06:17 UTC), Run workflow (`issue`, `pick`, `note`), and `/pick N` comments by the owner, members or collaborators on issues labelled `safe-mode-topics`. Two jobs like `bounce-back.yml`: `topics` opens the issue, closes older ones and emails the list; `episode` makes story 1, else 2, else 3, then the book and the video, opens a pull request from `safe-mode/<episode>-<run>` and comments on the issue. The marker goes in both the pull request and that comment, and both are read next time. Actions pinned to the commits `bounce-back.yml` uses. Untrusted text reaches the shell only through `env`. Its own concurrency group and cache key.
+- `mail.py`: with `MAIL_*` missing or wrong it warns and carries on. The script inside `<details>` is converted too.
+- `.github/workflows/safe-mode-tests.yml`: this show's tests on pull requests to `main` that change `shows/tech-daily/**`, read-only.
+- `sdlc.yml` and `sdlc-phase.yml`: `install-command` installs both shows' requirements.
+- `shows/tech-daily/README.md`: what the show is, the daily run, picking, settings, making one by hand, the rules. One line in the root `README.md`.
+- Tests: `test_safe_mode_daily.py`: the cron, the label, the pins, permissions, and that no file of this show names `sports-daily` or `bounce-back`.
