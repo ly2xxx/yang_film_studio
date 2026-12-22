@@ -159,10 +159,13 @@ def draw_max(img, cx, cy, mood, talking, free, mic, walk=0.0, blink=False):
 class Show:
     def __init__(self, script: dict):
         self.script = script
+        book.set_language(script.get("lang"))
+        font.cache_clear()
         self.rows = book.timeline(script)
         for r in self.rows:
             r["start"] += LEAD
-            words = r["line"]["text"].split()
+            r["cjk"] = bool(book.CJK.search(r["line"]["text"]))
+            words = book.tokens(r["line"]["text"])
             r["speech"] = book.speech_seconds(r["line"])
             spans = r["line"].get("parts") or [{"words": len(words), "start": 0.0, "end": r["speech"]}]
             r["word_at"], i = [], 0
@@ -191,13 +194,13 @@ class Show:
             self.segments.append({"start": rows[0]["start"], "card": card.crop((680, 100, 1250, 500)), "hook": hook.crop((0, 0, W, 120))})
         scratch = ImageDraw.Draw(Image.new("RGB", (8, 8)))
         for r in self.rows:
-            r["pages"] = self.paginate(scratch, r["line"]["text"].split())
+            r["pages"] = self.paginate(scratch, book.tokens(r["line"]["text"]), r["cjk"])
 
     @staticmethod
-    def paginate(d, words, width=1000):
+    def paginate(d, words, cjk=False, width=1000):
         lines, cur, start = [], [], 0
         for i, w in enumerate(words):
-            if cur and d.textlength(" ".join(words[start:i + 1]), font=font(30)) > width:
+            if cur and d.textlength(book.join(words[start:i + 1], cjk), font=font(30)) > width:
                 lines.append((start, i))
                 start = i
             cur.append(w)
@@ -265,14 +268,15 @@ class Show:
                 x, delay = rnd.randint(140, 1140), rnd.uniform(0, 0.5)
                 age = since - delay
                 if 0 < age < 1.0:
-                    d.text((x, 600 - age * 90), "HA" if i % 2 else "HA!", font=font(28), fill=YELLOW, stroke_width=3, stroke_fill=INK)
+                    d.text((x, 600 - age * 90), book.T("ha")[i % 2 == 0], font=font(28), fill=YELLOW, stroke_width=3, stroke_fill=INK)
         # the hook band for the first seconds of a segment, else the show's corner plate
         if seg and t - seg["start"] < 3.0 and t <= self.end:
             img.paste(seg["hook"], (0, 0), seg["hook"])
         elif t > LEAD:
-            d.rounded_rectangle([112, 44, 316, 84], radius=10, fill=book.ORANGE, outline=INK, width=3)
-            d.text((124, 51), "BOUNCE BACK", font=font(22), fill=CREAM)
-            d.text((114, 90), "AI-generated · facts: ESPN", font=font(13, bold=False), fill=(230, 220, 210))
+            brand = book.T("brand")
+            d.rounded_rectangle([112, 44, max(316, 136 + d.textlength(brand, font=font(22))), 84], radius=10, fill=book.ORANGE, outline=INK, width=3)
+            d.text((124, 51), brand, font=font(22), fill=CREAM)
+            d.text((114, 90), book.T("plate"), font=font(13, bold=False), fill=(230, 220, 210))
         self.captions(img, t, row)
         if t > self.end + WALK_OFF:
             self.end_card(img, t - self.end - WALK_OFF)
@@ -287,17 +291,19 @@ class Show:
         img.paste(Image.blend(region, Image.new("RGB", region.size, (0, 0, 0)), 0.62), box[:2])
         if t < row["start"] + row["speech"] + 0.1:
             spoken = sum(1 for at in row["word_at"] if at <= t)
-            words = row["line"]["text"].split()
+            words, cjk = book.tokens(row["line"]["text"]), row["cjk"]
             page = next((p for p in row["pages"] if p[-1][1] >= spoken), row["pages"][-1])
             for n, (a, b) in enumerate(page):
                 line = words[a:b]
-                x = W / 2 - d.textlength(" ".join(line), font=font(30)) / 2
+                x = W / 2 - d.textlength(book.join(line, cjk), font=font(30)) / 2
                 for i, w in enumerate(line, a):
-                    d.text((x, 618 + n * 38), w, font=font(30), fill=(YELLOW if i < spoken else CREAM))
-                    x += d.textlength(w + " ", font=font(30))
+                    piece = (w.lstrip() if i == a else w) if cjk else w
+                    d.text((x, 618 + n * 38), piece, font=font(30), fill=(YELLOW if i < spoken else CREAM))
+                    x += d.textlength(piece if cjk else w + " ", font=font(30))
         elif row["line"].get("beat"):
             beat = row["line"]["beat"]
-            label = f"( {beat} )" if any(w in beat for w in LAUGHS) else f"♪ {beat}"
+            shown = book.T("beat")(beat)
+            label = f"( {shown} )" if any(w in beat for w in LAUGHS) else f"♪ {shown}"
             f = font(28, bold=False, italic=True) if label.startswith("(") else font(28)
             d.text((W / 2 - d.textlength(label, font=f) / 2, 638), label, font=f, fill=(210, 210, 220))
 
@@ -307,8 +313,8 @@ class Show:
         d = ImageDraw.Draw(img)
         if age < 0.3:
             return
-        lines = self.script.get("end_card") or ["Stay on the couch.", "Comment below!", "New show every day"]
-        rows = [("BOUNCE BACK", 96, 210, YELLOW)] + [(text, (40, 34, 26)[min(i, 2)], 340 + i * 80, CREAM if i < 2 else (170, 180, 210)) for i, text in enumerate(lines[:3])]
+        lines = self.script.get("end_card") or book.T("end_card")
+        rows = [(book.T("brand"), 96, 210, YELLOW)] + [(text, (40, 34, 26)[min(i, 2)], 340 + i * 80, CREAM if i < 2 else (170, 180, 210)) for i, text in enumerate(lines[:3])]
         for text, size, y, fill in rows:
             f = font(size)
             d.text((W / 2 - d.textlength(text, font=f) / 2, y), text, font=f, fill=fill)
@@ -375,7 +381,8 @@ def host_sheet() -> Image.Image:
     for i, mood in enumerate(POSES):
         draw_max(img, 220 + i * 390, 160, mood, False, POSES[mood], MIC_TALK if mood != "deadpan" else MIC_REST)
         f = font(40)
-        d.text((220 + i * 390 - d.textlength(mood, font=f) / 2, 560), mood, font=f, fill=INK)
+        label = book.T("mood_names")[mood]
+        d.text((220 + i * 390 - d.textlength(label, font=f) / 2, 560), label, font=f, fill=INK)
     return img
 
 

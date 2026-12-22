@@ -39,9 +39,28 @@ Yes No Hey Oh Well So And But Now Then Look Listen Folks Ladies Gentlemen Thank 
 Right Nobody Somebody Everybody""".split())
 
 
+CN_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+CN_UNITS = {"十": 10, "百": 100, "千": 1000}
+
+
+def chinese_number(run: str) -> int:
+    """十三 is 13, 三十四 is 34, 二十 is 20, 一九三六 (a year read digit by digit) is 1936."""
+    if not any(ch in CN_UNITS for ch in run):
+        return int("".join(str(CN_DIGITS[ch]) for ch in run))
+    total, digit = 0, None
+    for ch in run:
+        if ch in CN_UNITS:
+            total += (1 if digit is None else digit) * CN_UNITS[ch]
+            digit = None
+        else:
+            digit = CN_DIGITS[ch]
+    return total + (digit or 0)
+
+
 def numbers(text: str) -> set[int]:
-    """Every number written in digits or English words ("nineteen thirty-six" is 1936)."""
+    """Every number written in digits, English words ("nineteen thirty-six" is 1936) or Chinese numerals."""
     out = {int(m.replace(",", "")) for m in re.findall(r"\d[\d,]*", text)}
+    out |= {chinese_number(run) for run in re.findall(r"[零〇一二两三四五六七八九十百千]+", text)}
     value = None
     for word in re.findall(r"[a-z]+", text.lower().replace("-", " ")):
         v = UNITS.get(word, TENS.get(word))
@@ -107,8 +126,8 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
             continue
         if not seg.get("name") or not seg.get("hook"):
             problems.append(f"{where} needs a name and a hook")
-        elif len(seg["hook"]) > 34:
-            problems.append(f"{where} hook is {len(seg['hook'])} characters; at most 34")
+        elif len(seg["hook"]) + len(book.CJK.findall(seg["hook"])) > 34:   # a Chinese character is as wide as two letters
+            problems.append(f"{where} hook is too long: at most 34 letters or 17 Chinese characters")
         g = seg.get("graphic") or {}
         kind = g.get("type")
         need = {"title": ("title",), "score": ("away", "home"), "stat": ("big", "label"), "list": ("title", "items")}.get(kind)
@@ -147,7 +166,7 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
     names = set()
     for _, text in script_text(script):
         text = re.sub(r"(^|[.!?…:;]\s+|[\"'‘“(]\s*)[A-Z][\w'’]*", r"\1", text)   # the word that opens a sentence or a quote
-        for word in re.findall(r"\b[A-Z][a-zA-Z'’]+", text):
+        for word in re.findall(r"\b[A-Z][a-zA-Z'’]+", text):   # (Chinese has no capitals: its names are read by a person)
             base = word.rstrip("'’s") if word.endswith(("'s", "’s")) else word
             if base not in COMMON and base.lower() not in lower and not base.isupper():
                 names.add(base)

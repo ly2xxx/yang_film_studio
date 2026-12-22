@@ -157,3 +157,27 @@ def test_write_gives_up_after_three_tries(tmp_path, monkeypatch):
     assert write.write(tmp_path, {}) == 1
     assert not (tmp_path / "script.json").exists()
     assert json.loads((tmp_path / "check.json").read_text())["problems"]
+
+
+ZH = TOOLS.parent / "episodes" / "2026-12-22-man-united-zh"
+
+
+@pytest.mark.parametrize("text, expected", [("十三次", {13}), ("三十四分之四", {34, 4}), ("第二十一名", {21}), ("一九三六", {1936}), ("两场", {2})])
+def test_chinese_numbers(text, expected):
+    assert write.numbers(text) == expected
+
+
+def test_the_chinese_set_passes_the_same_facts():
+    facts, script = json.loads((ZH / "facts.json").read_text()), json.loads((ZH / "script.json").read_text())
+    assert write.check(script, facts)[0] == []
+    script["segments"][0]["lines"][0]["text"] = "拿过九十九次英超冠军。"
+    assert any("99 not in the facts" in p for p in write.check(script, facts)[0])
+
+
+def test_chinese_lines_break_between_characters_and_keep_punctuation():
+    import book
+    pieces = book.tokens("门柱！就是“谢谢惠顾”。B费 2球")
+    assert pieces[:3] == ["门", "柱！", "就"] and "“谢" in pieces and pieces[-2:] == [" 2", "球"]
+    lines = book.wrap_with(len, "上一次曼联圣诞节在顶级联赛垫底……是1936年。", 8)
+    assert all(not line.startswith(("…", "。", "，")) for line in lines) and "".join(lines) == "上一次曼联圣诞节在顶级联赛垫底……是1936年。"
+    assert book.wrap_with(len, "two words here", 9) == ["two words", "here"]
