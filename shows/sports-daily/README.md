@@ -90,6 +90,18 @@ wire-service recap headline and line. `book.py` writes `script.md`, `pictures/` 
 `bounce-back-<date>.pdf`. It needs Pillow and reportlab. In `script.json`, each segment lists the ids
 of the games it uses (`games`), and the fact sheet shows exactly those.
 
+## Other languages
+
+A script with `"lang": "zh"` makes a Chinese book (and animation): the WenQuanYi Zen Hei font
+(`fonts-wqy-zenhei`), lines broken between characters, timing at about 4.2 characters a second,
+and the book's own words in Chinese. `episodes/2026-12-22-man-united-zh` is the first: the Man United
+set adapted for a Chinese audience, not translated word for word. The facts stay the same and are
+checked by `write.py check` (it reads Chinese numerals too), while each joke moves to something a
+Chinese audience knows: staying up for the match, takeaway, being asked "found a partner yet?" at
+New Year, prepaid cards, an apple on Christmas Eve, a pun on the manager's nickname. The script's `adaptation` list
+prints as a page that sets each English line beside its Chinese version and says why it changed.
+The fact sheet stays in ESPN's English, so every claim can be checked against the original.
+
 ## Rules
 
 - One story per episode, two to three minutes.

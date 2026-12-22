@@ -10,13 +10,18 @@ book. It has:
   stage direction, sound cue and timecode;
 - a fact sheet: the final score and recap line of every game the script uses, from facts.json.
 
-The timecodes assume about 2.6 spoken words a second, plus a pause for each laugh or
-sound cue.
+The timecodes assume about 2.6 spoken words a second (Chinese: about 4.2 characters a
+second), plus a pause for each laugh or sound cue.
+
+A script with "lang": "zh" gets a Chinese book: a Chinese font (WenQuanYi Zen Hei, the
+fonts-wqy-zenhei package), lines wrapped between characters, and the book's own words in
+Chinese. Its optional "adaptation" list (en, zh, why) becomes a page of adaptation notes.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -32,6 +37,12 @@ WORDS_PER_SECOND = 2.6
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 FONT_ITALIC = "/usr/share/fonts/truetype/liberation/LiberationSans-Italic.ttf"
+LATIN_FONTS = (FONT, FONT_BOLD, FONT_ITALIC)
+CJK_FONT = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
+CHARS_PER_SECOND = 4.2
+CJK = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
+OPENING = "“‘（《「『([<"
+CLOSING = "，。！？、；：”’）》」』…—,.!?;:)]>%"
 
 NAVY, NAVY_2, INK = (18, 26, 54), (30, 42, 84), (24, 22, 30)
 ORANGE, ORANGE_DARK = (236, 122, 44), (190, 88, 26)
@@ -46,8 +57,133 @@ MOODS = {
 }
 
 
+ZH_BEATS = {"audience laughs": "观众笑", "big laugh": "全场爆笑", "crowd gasps": "全场倒吸一口凉气", "rimshot": "咚哒嚓",
+            "cheers and applause": "欢呼和掌声", "applause": "掌声", "cheers": "欢呼", "groans": "一片哀嚎",
+            "sad trombone": "悲伤长号", "air horn": "汽笛喇叭"}
+
+TEXT = {
+    "en": {
+        "language": "English", "brand": "BOUNCE BACK", "plate": "AI-generated · facts: ESPN", "final": "FINAL",
+        "ha": ("HA", "HA!"), "end_card": ["Stay on the couch.", "Comment below!", "New show every day"],
+        "moods": MOODS, "mood_names": {m: m for m in MOODS},
+        "beat": lambda beat: beat,
+        "episode_line": "Episode {episode} · host: {host} · about {time}",
+        "title_line": "Episode {episode} · host: {host} · about {time} · {segments} segments · English",
+        "hook": "HOOK (on screen, first frame)", "screen": "SCREEN", "sfx": "SFX",
+        "score": "FINAL: {away} {away_score}, {home} {home_score}", "note": " ({note})", "stat": "big number {big}: {label}",
+        "list_sep": ("{title}: ", "; "),
+        "footer": "{show} · {episode} · script book for video production",
+        "how_to_read": ("How to read this book: one comic, one stand-up set. Each segment opens with its hook (the yellow band and the first line), so it can also be cut on its own into a vertical clip. "
+                        "Each segment page shows a frame from the animation (Max on stage, the segment's card beside him, the captions), then every line in order. "
+                        "Bold is spoken. The mood says which face to use. Italic lines in brackets are stage directions and sound cues. "),
+        "timing_voiced": "Timecodes follow the voice track (Kokoro voice {voice}), so they match the animation.",
+        "timing_estimate": "Timecodes are estimates at about 2.6 words a second; let the voice set the real timing.",
+        "host_title": "The host: {host}",
+        "notes": [
+            ("Look", "A plain cartoon comic: big round head, dark quiff, a teal suit, white shirt, red tie, a hand mic. Nothing on him belongs to one sport (no jersey, no ball, no team colours), so he can carry any story. Keep the look simple; the jokes are the show. No league or team logos, no real person's likeness."),
+            ("Set", "A comedy-club stage: brick wall, red curtains, one spotlight, a mic stand and a stool with a glass of water; the audience in silhouette along the bottom of the frame. Each story's card (score, number or list) slides in on the right."),
+            ("Voice", "A stand-up comic and the world's biggest armchair fan: he has never finished a jog and has opinions about everyone who has. An original voice, not an impression of any real comedian."),
+            ("Toolkit", "Observational setup, then the punchline; act-outs (he plays the game, the mirror, the sandwich counter); crowd work with the front row; the rule of three; deadpan tags; callbacks (the couch, the socks, the car park). A laugh about every ten seconds."),
+            ("Every sport", "Each story gets one plain line first, so a viewer who doesn't follow that sport still gets it, then the joke. The jokes are about the numbers, the situation and himself, never mean about a player."),
+            ("Faces", "happy: warm smile · excited: brows up, wide grin · shock: brows up, mouth wide open · deadpan: flat brows, straight mouth, dry delivery."),
+        ],
+        "note_indent": 34,
+        "adaptation_title": "Adaptation notes", "adaptation_intro": "", "adaptation_cols": ("English", "Adapted", "Why"),
+        "fact_sheet": "Fact sheet", "source": "Source: {source} (fetched {fetched}). {rule}",
+        "fact_game": "[{league}] {away} {away_score} at {home} {home_score}", "facts_intro": "",
+        "not_final": "Not final when written, left out: {names}.",
+    },
+    "zh": {
+        "language": "中文（普通话）", "brand": "触底反弹", "plate": "AI 生成 · 数据：ESPN", "final": "全场结束",
+        "ha": ("哈", "哈哈！"), "end_card": ["继续躺平看球", "评论区见！", "每天一期"],
+        "moods": {"happy": "温暖的笑", "excited": "眉毛上扬，咧嘴大笑", "shock": "眉毛上扬，嘴张得老大", "deadpan": "眉毛放平，嘴角不动，冷冷地说"},
+        "mood_names": {"happy": "开心", "excited": "兴奋", "shock": "震惊", "deadpan": "冷面"},
+        "beat": lambda beat: ZH_BEATS.get(beat, beat),
+        "episode_line": "本期：{episode} · 主持：{host} · 约 {time}",
+        "title_line": "本期：{episode} · 主持：{host} · 约 {time} · {segments} 段 · 中文（普通话）",
+        "hook": "钩子（屏幕上，第一帧）", "screen": "屏幕", "sfx": "音效",
+        "score": "全场比分：{away} {away_score}，{home} {home_score}", "note": "（{note}）", "stat": "大数字 {big}：{label}",
+        "list_sep": ("{title}：", "；"),
+        "footer": "{show} · {episode} · 视频制作脚本本",
+        "how_to_read": ("怎么读这本脚本：一个喜剧演员，一场脱口秀。每一段都以钩子开场（黄色横幅和第一句话），所以每段也可以单独剪成竖屏短视频。"
+                        "每一段的页面先放一帧动画画面（麦克斯在台上，旁边是这一段的卡片，下面是字幕），然后按顺序列出每一句台词。"
+                        "粗体是要说的话。情绪说明用哪种表情。括号里的斜体是舞台指示和音效。"),
+        "timing_voiced": "时间码跟配音走（Kokoro 声音 {voice}），和动画对得上。",
+        "timing_estimate": "时间码是估算的，按每秒约 4.2 个字算；实际节奏以配音为准。",
+        "host_title": "主持人：{host}",
+        "notes": [
+            ("造型", "一个朴素的卡通喜剧演员：大圆脑袋，深色飞机头，青绿色西装，白衬衫，红领带，手持话筒。身上没有任何一项运动的标志（没有球衣、没有球、没有球队颜色），所以什么体育故事都能讲。造型越简单越好，笑点才是节目本身。不用联赛或球队的标志，不用任何真人的长相。"),
+            ("舞台", "喜剧俱乐部的舞台：砖墙，红色幕布，一束追光，一个话筒架，一张放着一杯水的高脚凳；观众是画面底部的一排剪影。每个故事的卡片（比分、数字或列表）从右边滑进来。"),
+            ("人设", "一个脱口秀演员，也是全世界最资深的沙发球迷：他一次步都没跑完过，却对每一个跑完的人都有意见。原创的声音，不模仿任何真实的喜剧演员。"),
+            ("技巧", "先观察、铺垫，再抖包袱；现场表演（演比赛、演售货机、演门柱）；和前排观众互动；三段式；冷面补刀；前后呼应（沙发、健身房、躺平）。大约每十秒一个笑点。"),
+            ("中文版", "这不是逐字翻译，是本地化改编：事实一个不改，笑点换成中国观众熟悉的东西（熬夜看球、外卖、催婚、办卡、平安夜送苹果、谐音梗）。数字、名字、比分都和英文版、和事实核对表一致。"),
+            ("表情", "开心：温暖的笑 · 兴奋：眉毛上扬，咧嘴大笑 · 震惊：眉毛上扬，嘴张得老大 · 冷面：眉毛放平，嘴角不动，冷冷地说。"),
+        ],
+        "note_indent": 22,
+        "adaptation_title": "改编说明（中文版的笑点是怎么来的）",
+        "adaptation_intro": "英文版的每个笑点在中文里都重新找了落点：同一个事实，换成中国观众一听就懂的生活经验。左边是英文原句，中间是中文版，右边是为什么这么改。",
+        "adaptation_cols": ("英文版", "中文版", "为什么"),
+        "fact_sheet": "事实核对表", "source": "来源：{source}（获取时间 {fetched}）。{rule}",
+        "fact_game": "[{league}] {away} {away_score}，客场对 {home} {home_score}",
+        "facts_intro": "以下是 ESPN 的英文原文，没有翻译，方便逐条核对：中文台词里的每一个数字、名字和比分都能在这里找到。",
+        "not_final": "写稿时还没结束、没有用到的比赛：{names}。",
+    },
+}
+LANG = "en"
+
+
+def T(key: str):
+    return TEXT[LANG][key]
+
+
+def set_language(lang: str | None) -> None:
+    """Switch the book and the animation to a script's language: its words and its fonts."""
+    global LANG, FONT, FONT_BOLD, FONT_ITALIC
+    LANG = lang if lang in TEXT else "en"
+    FONT, FONT_BOLD, FONT_ITALIC = (CJK_FONT,) * 3 if LANG == "zh" else LATIN_FONTS
+
+
 def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(FONT_BOLD if bold else FONT, size)
+
+
+def tokens(text: str) -> list[str]:
+    """The pieces a line may break between: words in English; in Chinese, each character (with its
+    punctuation) and each run of Latin letters or digits, keeping a space that came before it."""
+    if not CJK.search(text):
+        return text.split()
+    out, pending = [], ""
+    for m in re.finditer(r"[A-Za-z0-9][A-Za-z0-9'’.\-]*|\S", text):
+        tok = m.group()
+        if tok in OPENING:
+            pending += tok
+        elif out and tok[0] in CLOSING and not pending:
+            out[-1] += tok
+        else:
+            space = " " if m.start() and text[m.start() - 1] == " " and out else ""
+            out.append(space + pending + tok)
+            pending = ""
+    if pending:
+        out.append(pending)
+    return out
+
+
+def join(pieces: list[str], cjk: bool) -> str:
+    return "".join(pieces).strip() if cjk else " ".join(pieces)
+
+
+def wrap_with(measure, text: str, width: float) -> list[str]:
+    cjk = bool(CJK.search(text))
+    lines, current = [], []
+    for tok in tokens(text):
+        if not current or measure(join(current + [tok], cjk)) <= width:
+            current.append(tok)
+        else:
+            lines.append(join(current, cjk))
+            current = [tok.lstrip()]
+    if current:
+        lines.append(join(current, cjk))
+    return lines
 
 
 # ---------------------------------------------------------------- timing
@@ -68,7 +204,12 @@ def beat_seconds(beat: str) -> float:
 
 def speech_seconds(line: dict) -> float:
     """The voiced length when the episode has been voiced (timing.json), else an estimate."""
-    return line.get("speech") or len(line["text"].split()) / WORDS_PER_SECOND
+    if line.get("speech"):
+        return line["speech"]
+    text = line["text"]
+    if CJK.search(text):
+        return len(CJK.findall(text)) / CHARS_PER_SECOND + len(re.findall(r"[A-Za-z0-9]+", text)) / WORDS_PER_SECOND
+    return len(text.split()) / WORDS_PER_SECOND
 
 
 def line_seconds(line: dict) -> float:
@@ -107,28 +248,20 @@ def clock(seconds: float) -> str:
 def describe(g: dict) -> str:
     kind = g.get("type")
     if kind == "score":
-        return f"FINAL: {g['away']['name']} {g['away']['score']}, {g['home']['name']} {g['home']['score']}" + (f" ({g['note']})" if g.get("note") else "")
+        return T("score").format(away=g["away"]["name"], away_score=g["away"]["score"], home=g["home"]["name"], home_score=g["home"]["score"]) + \
+            (T("note").format(note=g["note"]) if g.get("note") else "")
     if kind == "stat":
-        return f"big number {g['big']}: {g['label']}"
+        return T("stat").format(big=g["big"], label=g["label"])
     if kind == "list":
-        return f"{g['title']}: " + "; ".join(g["items"])
+        head, sep = T("list_sep")
+        return head.format(title=g["title"]) + sep.join(g["items"])
     return " / ".join(x for x in (g.get("title"), g.get("subtitle")) if x)
 
 
 # ---------------------------------------------------------------- pictures
 
 def wrap(draw, text: str, fnt, width: float) -> list[str]:
-    lines, current = [], ""
-    for word in text.split():
-        trial = f"{current} {word}".strip()
-        if draw.textlength(trial, font=fnt) <= width:
-            current = trial
-        else:
-            lines.append(current)
-            current = word
-    if current:
-        lines.append(current)
-    return lines
+    return wrap_with(lambda s: draw.textlength(s, font=fnt), text, width)
 
 
 def host(img: Image.Image, cx: float, cy: float, r: float, mood: str, talking: bool) -> None:
@@ -188,7 +321,7 @@ def screen(img: Image.Image, g: dict) -> None:
         for i, line in enumerate(wrap(d, g.get("subtitle", ""), font(28), x1 - x0 - 60)):
             centred(line, y0 + 200 + i * 38, font(28))
     elif kind == "score":
-        centred("FINAL", y0 + 26, font(26, True), GOLD)
+        centred(T("final"), y0 + 26, font(26, True), GOLD)
         away, home = g["away"], g["home"]
         for i, (team, win) in enumerate(((away, away["score"] > home["score"]), (home, home["score"] > away["score"]))):
             y = y0 + 90 + i * 100
@@ -239,7 +372,7 @@ def markdown(script: dict, facts: dict | None) -> str:
     rows = timeline(script)
     total = rows[-1]["start"] + rows[-1]["seconds"]
     out = [f"# {script['show']}: {script['title']}", "",
-           f"Episode {script['episode']} · host: {script.get('host', 'Max')} · about {clock(total)} · English", "",
+           T("episode_line").format(episode=script["episode"], host=script.get("host", "Max"), time=clock(total)) + f" · {T('language')}", "",
            script.get("logline", ""), ""]
     if script.get("facts_note"):
         out += [f"*{script['facts_note']}*", ""]
@@ -247,16 +380,16 @@ def markdown(script: dict, facts: dict | None) -> str:
         seg = [r for r in rows if r["segment"] == segment["name"]]
         out += [f"## {segment['name']} ({clock(seg[0]['start'])})", ""]
         if segment.get("hook"):
-            out += [f"**HOOK (on screen, first frame):** {segment['hook']}", ""]
+            out += [f"**{T('hook')}:** {segment['hook']}", ""]
         if segment.get("graphic"):
-            out += [f"*[SCREEN: {describe(segment['graphic'])}]*", ""]
+            out += [f"*[{T('screen')}: {describe(segment['graphic'])}]*", ""]
         for r in seg:
             line = r["line"]
             if line.get("direction"):
                 out += [f"*({line['direction']})*", ""]
-            out += [f"**{script.get('host', 'Max').upper()}** ({line.get('mood', 'happy')}): {line['text']}", ""]
+            out += [f"**{script.get('host', 'Max').upper()}** ({T('mood_names').get(line.get('mood', 'happy'), line.get('mood', 'happy'))}): {line['text']}", ""]
             if line.get("beat"):
-                out += [f"*[SFX: {line['beat']}]*", ""]
+                out += [f"*[{T('sfx')}: {T('beat')(line['beat'])}]*", ""]
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -264,9 +397,8 @@ def markdown(script: dict, facts: dict | None) -> str:
 
 class Pdf:
     def __init__(self, path: Path):
-        pdfmetrics.registerFont(TTFont("Sans", FONT))
-        pdfmetrics.registerFont(TTFont("Sans-Bold", FONT_BOLD))
-        pdfmetrics.registerFont(TTFont("Sans-Italic", FONT_ITALIC))
+        for name, file in (("Sans", FONT), ("Sans-Bold", FONT_BOLD), ("Sans-Italic", FONT_ITALIC)):
+            pdfmetrics.registerFont(TTFont(name, file, subfontIndex=0) if file.endswith(".ttc") else TTFont(name, file))
         self.c = canvas.Canvas(str(path), pagesize=A4)
         self.w, self.h = A4
         self.margin = 18 * mm
@@ -276,16 +408,7 @@ class Pdf:
         leading = leading or size * 1.38
         self.c.setFont(face, size)
         self.c.setFillColorRGB(*colour)
-        words, line = text.split(), ""
-        for word in words:
-            trial = f"{line} {word}".strip()
-            if pdfmetrics.stringWidth(trial, face, size) <= width:
-                line = trial
-            else:
-                self.c.drawString(x, y, line)
-                y -= leading
-                line = word
-        if line:
+        for line in wrap_with(lambda s: pdfmetrics.stringWidth(s, face, size), text, width):
             self.c.drawString(x, y, line)
             y -= leading
         return y
@@ -312,7 +435,7 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
     c, m, width = pdf.c, pdf.margin, A4[0] - 2 * pdf.margin
     rows = timeline(script)
     total = rows[-1]["start"] + rows[-1]["seconds"]
-    foot = f"{script['show']} · {script['episode']} · script book for video production"
+    foot = T("footer").format(show=script["show"], episode=script["episode"])
 
     # title page
     y = pdf.h - 40 * mm
@@ -320,38 +443,59 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
     c.drawString(m, y, script["show"])
     y = pdf.para(script["title"], m, y - 14 * mm, width, 18, "Sans-Bold")
     name = script.get("host", "Max")
-    y = pdf.para(f"Episode {script['episode']} · host: {name} · about {clock(total)} · {len(script['segments'])} segments · English", m, y - 4 * mm, width, 11)
+    y = pdf.para(T("title_line").format(episode=script["episode"], host=name, time=clock(total), segments=len(script["segments"])), m, y - 4 * mm, width, 11)
     y = pdf.para(script.get("logline", ""), m, y - 6 * mm, width, 12)
     y = pdf.image(pictures[0], m, y - 8 * mm, width)
     y = pdf.para(script.get("facts_note", ""), m, y - 8 * mm, width, 9.5, "Sans-Italic")
-    y = pdf.para("How to read this book: one comic, one stand-up set. Each segment opens with its hook (the yellow band and the first line), so it can also be cut on its own into a vertical clip. "
-                 "Each segment page shows a frame from the animation (Max on stage, the segment's card beside him, the captions), then every line in order. "
-                 "Bold is spoken. The mood says which face to use. Italic lines in brackets are stage directions and sound cues. "
-                 + (f"Timecodes follow the voice track (Kokoro voice {script['voice']}), so they match the animation." if script.get("voice")
-                    else "Timecodes are estimates at about 2.6 words a second; let the voice set the real timing."), m, y - 4 * mm, width, 9.5)
+    y = pdf.para(T("how_to_read") + (T("timing_voiced").format(voice=script["voice"]) if script.get("voice") else T("timing_estimate")), m, y - 4 * mm, width, 9.5)
     pdf.footer(foot)
     pdf.page()
 
     # host page
     y = pdf.h - 30 * mm
     c.setFont("Sans-Bold", 22)
-    c.drawString(m, y, f"The host: {name}")
+    c.drawString(m, y, T("host_title").format(host=name))
     y = pdf.image(sheet, m, y - 8 * mm, width)
-    notes = [
-        ("Look", "A plain cartoon comic: big round head, dark quiff, a teal suit, white shirt, red tie, a hand mic. Nothing on him belongs to one sport (no jersey, no ball, no team colours), so he can carry any story. Keep the look simple; the jokes are the show. No league or team logos, no real person's likeness."),
-        ("Set", "A comedy-club stage: brick wall, red curtains, one spotlight, a mic stand and a stool with a glass of water; the audience in silhouette along the bottom of the frame. Each story's card (score, number or list) slides in on the right."),
-        ("Voice", "A stand-up comic and the world's biggest armchair fan: he has never finished a jog and has opinions about everyone who has. An original voice, not an impression of any real comedian."),
-        ("Toolkit", "Observational setup, then the punchline; act-outs (he plays the game, the mirror, the sandwich counter); crowd work with the front row; the rule of three; deadpan tags; callbacks (the couch, the socks, the car park). A laugh about every ten seconds."),
-        ("Every sport", "Each story gets one plain line first, so a viewer who doesn't follow that sport still gets it, then the joke. The jokes are about the numbers, the situation and himself, never mean about a player."),
-        ("Faces", "happy: warm smile · excited: brows up, wide grin · shock: brows up, mouth wide open · deadpan: flat brows, straight mouth, dry delivery."),
-    ]
+    notes = T("notes")
+    indent = T("note_indent") * mm
     for label, text in notes:
         c.setFont("Sans-Bold", 11)
         c.setFillColorRGB(0, 0, 0)
         c.drawString(m, y - 9 * mm, label)
-        y = pdf.para(text, m + 34 * mm, y - 9 * mm, width - 34 * mm, 10.5)
+        y = pdf.para(text, m + indent, y - 9 * mm, width - indent, 10.5)
     pdf.footer(foot)
     pdf.page()
+
+    # adaptation notes (a version adapted from another language)
+    if script.get("adaptation"):
+        y = pdf.h - 25 * mm
+        c.setFont("Sans-Bold", 18)
+        c.setFillColorRGB(0, 0, 0)
+        c.drawString(m, y, T("adaptation_title"))
+        y = pdf.para(T("adaptation_intro"), m, y - 8 * mm, width, 9.5, colour=(0.3, 0.3, 0.3)) - 2 * mm
+        cols = (0, 0.36, 0.68)
+        widths = (0.34, 0.30, 0.32)
+        c.setFont("Sans-Bold", 10)
+        for (frac, head) in zip(cols, T("adaptation_cols")):
+            c.drawString(m + frac * width, y, head)
+        y -= 6 * mm
+        for item in script["adaptation"]:
+            heights = []
+            cells = (item.get("en", ""), item.get("zh", ""), item.get("why", ""))
+            faces = ("Sans-Italic", "Sans-Bold", "Sans")
+            need = max(len(wrap_with(lambda s, f=f: pdfmetrics.stringWidth(s, f, 9), text, w * width)) for text, f, w in zip(cells, faces, widths)) * 9 * 1.38
+            if y - need < 22 * mm:
+                pdf.footer(foot)
+                pdf.page()
+                y = pdf.h - 20 * mm
+            for frac, w, text, f in zip(cols, widths, cells, faces):
+                heights.append(pdf.para(text, m + frac * width, y, w * width, 9, f, colour=(0.15, 0.15, 0.15) if f != "Sans-Italic" else (0.35, 0.35, 0.35)))
+            rule = min(heights) + 2 * mm   # just under the row's last line
+            c.setStrokeColorRGB(0.85, 0.85, 0.85)
+            c.line(m, rule, m + width, rule)
+            y = rule - 5 * mm
+        pdf.footer(foot)
+        pdf.page()
 
     # segment pages
     for i, (segment, picture) in enumerate(zip(script["segments"], pictures), 1):
@@ -365,10 +509,10 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
         c.drawRightString(pdf.w - m, y, span)
         y = pdf.image(picture, m, y - 6 * mm, width)
         if segment.get("hook"):
-            y = pdf.para(f"HOOK (on screen, first frame): {segment['hook']}", m, y - 7 * mm, width, 11, "Sans-Bold", colour=(0.6, 0.3, 0.0))
+            y = pdf.para(f"{T('hook')}: {segment['hook']}", m, y - 7 * mm, width, 11, "Sans-Bold", colour=(0.6, 0.3, 0.0))
             y += 4 * mm
         if segment.get("graphic"):
-            y = pdf.para(f"[SCREEN: {describe(segment['graphic'])}]", m, y - 7 * mm, width, 9.5, "Sans-Italic", colour=(0.25, 0.25, 0.45))
+            y = pdf.para(f"[{T('screen')}: {describe(segment['graphic'])}]", m, y - 7 * mm, width, 9.5, "Sans-Italic", colour=(0.25, 0.25, 0.45))
         y -= 3 * mm
         for r in seg:
             line = r["line"]
@@ -379,10 +523,10 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
             c.drawString(m, y - 2 * mm, clock(r["start"]))
             c.setFont("Sans-Bold", 10.5)
             c.setFillColorRGB(0, 0, 0)
-            c.drawString(m + 16 * mm, y - 2 * mm, f"{name.upper()} ({line.get('mood', 'happy')}):")
+            c.drawString(m + 16 * mm, y - 2 * mm, f"{name.upper()} ({T('mood_names').get(line.get('mood', 'happy'), line.get('mood', 'happy'))}):")
             y = pdf.para(line["text"], m + 16 * mm, y - 2 * mm - 5.2 * mm, width - 16 * mm, 11, "Sans-Bold")
             if line.get("beat"):
-                y = pdf.para(f"[SFX: {line['beat']}]", m + 16 * mm, y, width - 16 * mm, 9.5, "Sans-Italic", colour=(0.3, 0.3, 0.3))
+                y = pdf.para(f"[{T('sfx')}: {T('beat')(line['beat'])}]", m + 16 * mm, y, width - 16 * mm, 9.5, "Sans-Italic", colour=(0.3, 0.3, 0.3))
             y -= 2 * mm
         pdf.footer(foot)
         pdf.page()
@@ -391,8 +535,10 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
     if facts:
         y = pdf.h - 25 * mm
         c.setFont("Sans-Bold", 18)
-        c.drawString(m, y, "Fact sheet")
-        y = pdf.para(f"Source: {facts['source']} (fetched {facts.get('fetched', '')}). {facts.get('rule', '')}", m, y - 8 * mm, width, 8.5, colour=(0.3, 0.3, 0.3))
+        c.drawString(m, y, T("fact_sheet"))
+        y = pdf.para(T("source").format(source=facts["source"], fetched=facts.get("fetched", ""), rule=facts.get("rule", "")), m, y - 8 * mm, width, 8.5, colour=(0.3, 0.3, 0.3))
+        if T("facts_intro"):
+            y = pdf.para(T("facts_intro"), m, y - 1 * mm, width, 9, colour=(0.3, 0.3, 0.3))
         used = {i for segment in script["segments"] for i in segment.get("games", [])}
         for g in [g for g in facts["games"] if g["id"] in used] or facts["games"]:
             if y < 40 * mm:
@@ -400,7 +546,8 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
                 pdf.page()
                 y = pdf.h - 20 * mm
             a, h = g["away"], g["home"]
-            line = f"[{g.get('league', '')}] {a['name']} {a['score']} at {h['name']} {h['score']}" + (f" ({g['status']})" if g.get("status", "Final") not in ("Final", "FT") else "")
+            line = T("fact_game").format(league=g.get("league", ""), away=a["name"], away_score=a["score"], home=h["name"], home_score=h["score"]) + \
+                (f" ({g['status']})" if g.get("status", "Final") not in ("Final", "FT") else "")
             y = pdf.para(line, m, y - 4 * mm, width, 10.5, "Sans-Bold")
             top = lambda t: t["leaders"].get("rating") or t["leaders"].get("points")
             leaders = "; ".join(f"{t['short']}: {top(t)['player']} {top(t)['value']}" for t in (a, h) if top(t))
@@ -424,7 +571,7 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
                 y = pdf.para(line, m + 4 * mm, y, width - 4 * mm, 8.5, colour=(0.2, 0.2, 0.2))
         if facts.get("not_final"):
             names = ", ".join(f"{g['away']['short']} at {g['home']['short']} ({g.get('league', '')})" for g in facts["not_final"])
-            y = pdf.para(f"Not final when written, left out: {names}.", m, y - 4 * mm, width, 9.5, "Sans-Italic")
+            y = pdf.para(T("not_final").format(names=names), m, y - 4 * mm, width, 9.5, "Sans-Italic")
         pdf.footer(foot)
         pdf.page()
     c.save()
@@ -437,6 +584,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     folder = Path(args.episode)
     script = json.loads((folder / "script.json").read_text(encoding="utf-8"))
+    set_language(script.get("lang"))
     facts_path = folder / "facts.json"
     facts = json.loads(facts_path.read_text(encoding="utf-8")) if facts_path.exists() else None
     apply_timing(folder, script)

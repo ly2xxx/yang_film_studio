@@ -1,0 +1,312 @@
+{
+  "show": "触底反弹 Bounce Back",
+  "host": "麦克斯",
+  "style": "stand-up",
+  "lang": "zh",
+  "adapted_from": "2026-12-22-man-united",
+  "episode": "2026-12-22-man-united-zh",
+  "title": "圣诞快乐，倒数第一",
+  "logline": "一个故事，一场脱口秀：曼联圣诞节排在英超最后一名，上一次这样还是1936年。一次步都没跑完过的麦克斯，有话要说。",
+  "facts_note": "事实来源：ESPN 的赛事报道、积分榜和赛果（阿森纳 3:2 曼联，英超，2026年12月20日）。书末附英文原文的事实核对表。",
+  "end_card": [
+    "曼联会降级吗？",
+    "评论区：会 / 不会",
+    "每天一期，明天见"
+  ],
+  "segments": [
+    {
+      "name": "垫底",
+      "hook": "曼联：圣诞节垫底",
+      "graphic": {
+        "type": "stat",
+        "big": "倒数第一",
+        "label": "20支球队 · 英超圣诞节积分榜"
+      },
+      "games": [],
+      "lines": [
+        {
+          "direction": "麦克斯走进聚光灯。",
+          "text": "谢谢！坐坐坐。今晚只聊一件事：曼联。13次英超冠军，全世界最有名的球队之一。",
+          "mood": "happy"
+        },
+        {
+          "text": "结果今年圣诞节，他们排……最后一名。二十个队，第二十。没有第二十一名，我专门查过。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "1936",
+      "hook": "上一次这样：1936年",
+      "graphic": {
+        "type": "stat",
+        "big": "1936",
+        "label": "曼联上一次在圣诞节排顶级联赛最后一名"
+      },
+      "games": [],
+      "lines": [
+        {
+          "text": "上一次曼联圣诞节在顶级联赛垫底……是1936年。",
+          "mood": "shock",
+          "beat": "crowd gasps"
+        },
+        {
+          "text": "1936年！那时候听球还靠收音机。当年听着广播垫底，现在看着高清垫底。科技进步了，名次没动。",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "两场胜利",
+      "hook": "16场，只赢2场",
+      "graphic": {
+        "type": "stat",
+        "big": "2",
+        "label": "16场联赛2胜5平9负 · 积11分"
+      },
+      "games": [],
+      "lines": [
+        {
+          "text": "这赛季联赛16场，赢了几场？两场。两场！",
+          "mood": "shock"
+        },
+        {
+          "direction": "表演：往自动售货机里塞硬币，拍一拍，什么也没掉出来。",
+          "text": "我跟楼下售货机较劲，赢得都比这多。售货机收你的钱，不出货；曼联收你的觉，不出分。熬夜看球的，都懂。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "最近五场，拿了三分。这不叫状态低迷，这叫求救信号。",
+          "mood": "excited",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "七分钟",
+      "hook": "开场7分钟就落后",
+      "graphic": {
+        "type": "score",
+        "away": {
+          "name": "曼联",
+          "score": 2
+        },
+        "home": {
+          "name": "阿森纳",
+          "score": 3
+        },
+        "note": "佐利斯 7' · 因卡皮耶 · 哈弗茨 · B费 2球"
+      },
+      "games": [
+        "401879204"
+      ],
+      "lines": [
+        {
+          "text": "周日客场打阿森纳，开场七分钟就丢球。七分钟！我外卖都还没选好店。",
+          "mood": "excited",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "B费梅开二度，追到二比三，达洛特还打中了门柱。",
+          "mood": "happy"
+        },
+        {
+          "direction": "表演：球砸中门柱，“当”的一声弹出去。",
+          "text": "门柱！就是足球界的饮料瓶盖：“谢谢惠顾”。",
+          "mood": "deadpan",
+          "beat": "rimshot"
+        }
+      ]
+    },
+    {
+      "name": "看台上",
+      "hook": "猜猜谁在看台上",
+      "graphic": {
+        "type": "title",
+        "title": "看台上",
+        "subtitle": "拉特克利夫爵士 · 温格"
+      },
+      "games": [
+        "401879204"
+      ],
+      "lines": [
+        {
+          "text": "看台上坐着谁？曼联老板之一，拉特克利夫爵士。还有温格，阿森纳老帅。",
+          "mood": "happy"
+        },
+        {
+          "text": "温格跟曼联争冠争了那么多年，现在坐下来，安安静静看……这个。这不是球票，是迟到的年终奖。",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "教授这次不是来看球的，是来吃瓜的。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "概率",
+      "hook": "34支里只活下来4支",
+      "graphic": {
+        "type": "stat",
+        "big": "4/34",
+        "label": "圣诞节垫底的英超球队，只有4支最后保级成功"
+      },
+      "games": [],
+      "lines": [
+        {
+          "direction": "语速放慢。",
+          "text": "说个吓人的。圣诞节垫底的英超球队，有三十四支。最后保级的……只有四支。",
+          "mood": "deadpan",
+          "beat": "crowd gasps"
+        },
+        {
+          "text": "三十四分之四！比我过年回家没人问“找对象了没”的概率还低。",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "离安全区差两分。看得见，够不着。就像我和健身房：卡办了，人就是到不了。",
+          "mood": "happy",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "主教练",
+      "hook": "上任8场，输了5场",
+      "graphic": {
+        "type": "stat",
+        "big": "5",
+        "label": "波切蒂诺执教8场，输了5场"
+      },
+      "games": [],
+      "lines": [
+        {
+          "text": "主教练波切蒂诺，上任八场，输了五场。",
+          "mood": "shock"
+        },
+        {
+          "text": "他待的时间比我冰箱里的剩菜还短。剩菜看着都比他有底气。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "球迷叫他“波帅”。照这个成绩，快改叫“波折”了。",
+          "mood": "excited",
+          "beat": "rimshot"
+        }
+      ]
+    },
+    {
+      "name": "收尾",
+      "hook": "曼联会降级吗？",
+      "graphic": {
+        "type": "title",
+        "title": "曼联会降级吗？",
+        "subtitle": "评论区：会 还是 不会"
+      },
+      "games": [],
+      "lines": [
+        {
+          "direction": "和观众互动：发现前排有人穿着曼联球衣。",
+          "text": "哎，这位大哥穿着曼联球衣来的，勇气可嘉。送你个苹果：平安夜，保平安。顺便，保个级。",
+          "mood": "happy",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "我们节目叫《触底反弹》。曼联：触底，已完成。反弹……加载中。",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "13座冠军说能保级，历史说三十四支里三十支降级。曼联会降级吗？评论区告诉我：会，还是不会？",
+          "mood": "excited"
+        },
+        {
+          "direction": "挥手下台。",
+          "text": "我是麦克斯，这里是《触底反弹》。继续躺平看球，圣诞快乐！曼联球迷，真心祝你们快乐。",
+          "mood": "excited",
+          "beat": "cheers and applause"
+        }
+      ]
+    }
+  ],
+  "adaptation": [
+    {
+      "en": "Thank you! Sit down, sit down. Tonight, one story.",
+      "zh": "谢谢！坐坐坐，别客气。今晚只聊一件事。",
+      "why": "开场照搬：中文现场的“坐坐坐，别客气”本身就带热情。"
+    },
+    {
+      "en": "There is no twenty-first. I checked.",
+      "zh": "没有第二十一名，我专门查过。",
+      "why": "这个笑点不靠文化，直接保留。"
+    },
+    {
+      "en": "Back then, kids got an orange for Christmas. This year, United fans got a lump of coal… and a league table.",
+      "zh": "当年听着广播看曼联垫底，现在开着高清看曼联垫底。科技进步了，名次一动没动。",
+      "why": "圣诞橘子、坏孩子收煤块，中国观众没有这个记忆。换成“时代变了，名次没变”的对比，笑点还是 1936 这个数字。"
+    },
+    {
+      "en": "The vending machine also takes your money and gives you nothing back. So… same as a season ticket.",
+      "zh": "售货机收你的钱，不出货；曼联收你的觉，不出分。熬夜看球的，都懂。",
+      "why": "国内很少有人买季票，但人人熬过夜看英超。用对仗句把“钱”换成“觉”，再用“熬夜看球的，都懂”收一下。"
+    },
+    {
+      "en": "That's not a run of form. That's a cry for help.",
+      "zh": "这不叫状态低迷，这叫求救信号。",
+      "why": "直译就好笑，保留。"
+    },
+    {
+      "en": "I take longer than that to find the remote.",
+      "zh": "我外卖都还没选好店。",
+      "why": "找遥控器换成选外卖：中国观众最熟悉的“七分钟都不够用”的事。"
+    },
+    {
+      "en": "The post! That's football's way of saying, 'Lovely effort. Now go home.'",
+      "zh": "门柱！就是足球界的饮料瓶盖：“谢谢惠顾”。",
+      "why": "瓶盖上的“谢谢惠顾”是全国通用的“差一点但什么都没有”，比英式客套更有画面感。"
+    },
+    {
+      "en": "That's not a match ticket. That's a Christmas present.",
+      "zh": "是迟到的年终奖。再加：教授这次不是来看球的，是来吃瓜的。",
+      "why": "圣诞礼物换成年终奖；“教授”是中国球迷对温格的昵称，“吃瓜”是看热闹的网络说法。"
+    },
+    {
+      "en": "Worse odds than my Christmas jumper getting a compliment.",
+      "zh": "比我过年回家没人问“找对象了没”的概率还低。",
+      "why": "圣诞毛衣在中国没有共鸣；过年被催婚几乎人人经历过，概率低得一听就懂。"
+    },
+    {
+      "en": "They can see safety. They just can't get there. Like me and the gym.",
+      "zh": "看得见，够不着。就像我和健身房：卡办了，人就是到不了。",
+      "why": "健身房笑点保留，加上“办卡”这个中国特色的痛点。"
+    },
+    {
+      "en": "The leftovers look more confident.",
+      "zh": "剩菜看着都比他有底气。再加：“波帅”快改叫“波折”了。",
+      "why": "剩菜保留；加一个谐音梗：中国球迷叫波切蒂诺“波帅”，“波折”同音不同命。"
+    },
+    {
+      "en": "Here, have a mince pie. Have two. You've got till May.",
+      "zh": "送你个苹果：平安夜，保平安。顺便，保个级。",
+      "why": "肉馅派换成平安夜送苹果（“苹”谐音“平安”），再从“保平安”顺到“保级”。"
+    },
+    {
+      "en": "(new in Chinese)",
+      "zh": "我们节目叫《触底反弹》。曼联：触底，已完成。反弹……加载中。",
+      "why": "中文节目名“触底反弹”刚好是这一期的主题，用加载进度条收一个品牌梗。"
+    },
+    {
+      "en": "Stay on the couch, and merry Christmas.",
+      "zh": "继续躺平看球，圣诞快乐！",
+      "why": "“沙发上待着”换成“躺平”，中文网络里最贴切的说法。"
+    }
+  ]
+}
