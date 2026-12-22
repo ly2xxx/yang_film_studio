@@ -5,7 +5,7 @@ Design: [`docs/safe-mode.md`](../../docs/safe-mode.md) · Base branch: `main` ·
 | Piece | Feature | Issue | Pull request | Status |
 | :-- | :-- | :-- | :-- | :-- |
 | 1: Topics from the tech feeds | `006-safe-mode-piece-1-topics-from` | [68](https://github.com/ly2xxx/yang_film_studio/issues/68) | [74](https://github.com/ly2xxx/yang_film_studio/pull/74) | merged |
-| 2: Norbert's sets | | | | planned |
+| 2: Norbert's sets | `007-safe-mode-piece-2-norbert-s` | [79](https://github.com/ly2xxx/yang_film_studio/issues/79) | | planned |
 | 3: The stage and the script book | | | | planned |
 | 4: Voice and video | | | | planned |
 | 5: The daily run | | | | planned |
@@ -15,7 +15,7 @@ pipeline's pull request is open), `merged`.
 
 ## Next
 
-Start piece 2.
+The first plan for piece 2 was not built: it invented a pilot story and made beats numbers, because the design did not say otherwise. Once the user merges the clarified design, start piece 2 again as a revision of `007-safe-mode-piece-2-norbert-s`.
 
 ## Deviations and follow-ups
 
