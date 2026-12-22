@@ -52,3 +52,13 @@ Before each line of the script, `build_pdf` works out how far down it goes, with
 Deviations:
 - The heading and the height are the functions `segment_heading` and `line_height`, not closures. Text is measured with `pdfmetrics.stringWidth`, as `Pdf.para` does, with its 1.38 leading.
 - The test also checks that every page of a segment has the heading and the footer, and that no word is lost at a break.
+
+## Fix after the review
+
+Files: `shows/sports-daily/tools/book.py`, `shows/sports-daily/tests/test_flow.py`.
+
+The review asked whether caption timing still matches once a Chinese script is simplified. It did not: `book.tokens` split "Šeško" into four words and "Sesko" into one, so the highlighted caption drifted from the voice. An accented name is now one word in both. `plain` also keeps every letter of a joined character ("ﬁ" is "fi", not "f").
+
+- `python -m pytest shows/sports-daily/tests/test_flow.py -v`: 234 passed. The new test fails on the code before the fix.
+
+The review's other concerns, checked: the Chinese font has ½, ² and ™, so they are not changed; the book's own Chinese words are all in the font; a hook is at most 34 letters, so it cannot push a page over; the card changes outside the plan stop text being cut off, and are logged under phase 3.
