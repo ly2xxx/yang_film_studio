@@ -1,0 +1,359 @@
+{
+  "show": "触底反弹 Bounce Back",
+  "host": "麦克斯",
+  "style": "stand-up",
+  "episode": "2026-12-22-devito-stuns-chiefs-at-buzzer-zh",
+  "title": "汤米两条链",
+  "logline": "一个故事，一场脱口秀：替补四分卫德维托最后8秒传亨利达阵，爱国者23比20绝杀酋长。一次晨跑都没跑完的麦克斯，有话要说。",
+  "facts_note": "事实来源：ESPN（New England Patriots 23, Kansas City Chiefs 20）。书末附英文原文的事实核对表。",
+  "end_card": [
+    "爱国者会进季后赛吗？",
+    "评论区：会 / 不会",
+    "每天一期，明天见"
+  ],
+  "segments": [
+    {
+      "name": "绝杀",
+      "hook": "8秒，替补四分卫绝杀",
+      "graphic": {
+        "type": "score",
+        "away": {
+          "name": "爱国者",
+          "score": 23
+        },
+        "home": {
+          "name": "酋长",
+          "score": 20
+        },
+        "note": "德维托传亨利 · 剩8秒"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "direction": "麦克斯走进聚光灯。",
+          "text": "谢谢！今晚一个故事：爱国者23比20赢酋长，最后8秒，替补四分卫德维托传亨利绝杀。",
+          "mood": "excited",
+          "beat": "cheers"
+        },
+        {
+          "text": "我连一次晨跑都没跑完；德维托用8秒，把一场逆转传完了。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "先拿三分",
+      "hook": "差一个达阵，先射门",
+      "graphic": {
+        "type": "stat",
+        "big": "20-16",
+        "label": "56码射门后 · 酋长20，爱国者16"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "text": "落后一个达阵，剩两分多钟，弗拉贝尔先踢56码射门：20比16。",
+          "mood": "shock"
+        },
+        {
+          "text": "这像双十一凑满减：差大件，先拿赠品。稳，可你还差一个达阵。",
+          "mood": "happy",
+          "beat": "big laugh"
+        },
+        {
+          "text": "我客厅也爱稳妥，至今没对过一次。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "门禁",
+      "hook": "第四档，酋长被拦下",
+      "graphic": {
+        "type": "title",
+        "title": "门禁级防守",
+        "subtitle": "第三档堵沃克 · 第四档拍掉马霍姆斯"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "text": "酋长想耗时间。马霍姆斯跑到首攻线前，裁判说出界，回放没翻案。",
+          "mood": "shock"
+        },
+        {
+          "direction": "表演：盯着手表掐秒。",
+          "text": "像下班打卡：秒针到了，系统说，不算。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "第三档堵沃克，第四档拍掉马霍姆斯。这不是防守，是小区门禁：没卡别进。",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "回放",
+      "hook": "擒杀掉球？回放：没传完",
+      "graphic": {
+        "type": "stat",
+        "big": "1:34",
+        "label": "爱国者拿回球权时剩余时间"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "text": "爱国者1分34秒拿回球。德维托被擒杀，球掉了，酋长抢到——",
+          "mood": "shock",
+          "beat": "groans"
+        },
+        {
+          "text": "回放说：传球没完成。我心脏刚准备关机，系统又强制重启。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "接着德维托第四档找到道格拉斯，续命。",
+          "mood": "excited"
+        }
+      ]
+    },
+    {
+      "name": "亨利",
+      "hook": "9码达阵，剩8秒",
+      "graphic": {
+        "type": "title",
+        "title": "9码绝杀",
+        "subtitle": "德维托传亨利 · 剩8秒"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "text": "四档之后，德维托9码传亨利，达阵。23比20，剩8秒。",
+          "mood": "excited",
+          "beat": "cheers"
+        },
+        {
+          "text": "德维托说：这球只传一个人。我的自信是：今晚只熬到十二点。现在天亮了。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "68码",
+      "hook": "68码射门，逆风，短了",
+      "graphic": {
+        "type": "stat",
+        "big": "68",
+        "label": "塔克追平射门 · 逆风 · 没到"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "text": "开球后爱国者个人犯规，塔克获得68码追平机会，还是逆风。",
+          "mood": "shock"
+        },
+        {
+          "direction": "表演：走一步，抬头看很远，立刻坐下。",
+          "text": "68码！我下楼拿外卖都要扫共享单车，他要在逆风里踢这么远？",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "球短了。酋长近4场输3场。",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "马霍姆斯",
+      "hook": "马霍姆斯：13传27，109码",
+      "graphic": {
+        "type": "stat",
+        "big": "109",
+        "label": "马霍姆斯传球码数 · 完赛比赛里最少"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "text": "马霍姆斯27次出手只成13次，109码，完赛比赛里最少。",
+          "mood": "shock"
+        },
+        {
+          "text": "酋长所有外接手加起来，5次接球、32码。我们工作群一天都不止32个字。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "马霍姆斯说这很痛，但得反弹。行，酋长先触底。",
+          "mood": "happy",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "收尾",
+      "hook": "爱国者会进季后赛吗？",
+      "graphic": {
+        "type": "title",
+        "title": "爱国者会进季后赛吗？",
+        "subtitle": "评论区：会 / 不会"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "direction": "和观众互动：发现前排穿爱国者球衣。",
+          "text": "这位哥穿德维托球衣，别是今天下午刚印的，老板手还没干。",
+          "mood": "happy",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "爱国者8胜6负，季后赛有戏。汤米两条链，从替补席冲上热搜。",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "酋长先触底，爱国者反弹。爱国者会进季后赛吗？评论区：会，还是不会？",
+          "mood": "excited",
+          "beat": "cheers"
+        }
+      ]
+    }
+  ],
+  "lang": "zh",
+  "names": [
+    {
+      "en": "New England Patriots",
+      "zh": "爱国者"
+    },
+    {
+      "en": "Kansas City Chiefs",
+      "zh": "酋长"
+    },
+    {
+      "en": "Tommy DeVito",
+      "zh": "德维托"
+    },
+    {
+      "en": "Hunter Henry",
+      "zh": "亨利"
+    },
+    {
+      "en": "Mike Vrabel",
+      "zh": "弗拉贝尔"
+    },
+    {
+      "en": "Patrick Mahomes",
+      "zh": "马霍姆斯"
+    },
+    {
+      "en": "Kenneth Walker",
+      "zh": "沃克"
+    },
+    {
+      "en": "DeMario Douglas",
+      "zh": "道格拉斯"
+    },
+    {
+      "en": "Justin Tucker",
+      "zh": "塔克"
+    },
+    {
+      "en": "Tommy Two Chains",
+      "zh": "汤米两条链"
+    }
+  ],
+  "adapted_from": "2026-12-22-devito-stuns-chiefs-at-buzzer",
+  "adaptation": [
+    {
+      "en": "TOMMY TWO CHAINS STUNS CHIEFS. Patriots 23, Chiefs 20. DeVito to Henry, eight seconds left.",
+      "zh": "今晚一个故事：爱国者23比20赢酋长，最后8秒，替补四分卫德维托传亨利绝杀。",
+      "why": "开头先给比分和绝杀，外行也懂；绰号放到收尾再爆。"
+    },
+    {
+      "en": "I've never finished a jog, but Tommy DeVito just finished a comeback against the Chiefs with eight seconds left.",
+      "zh": "我连一次晨跑都没跑完；德维托用8秒，把一场逆转传完了。",
+      "why": "jog 改成更具体的晨跑，并用“传完”贴合传球绝杀。"
+    },
+    {
+      "en": "That's the safe call. My living room loves the safe call. My living room has never been right about anything.",
+      "zh": "这像双十一凑满减：差大件，先拿赠品。稳，可你还差一个达阵。我客厅也爱稳妥，至今没对过一次。",
+      "why": "英文客厅梗保留，前面换成中国观众熟悉的凑满减。"
+    },
+    {
+      "en": "Mahomes scrambles, ruled out just shy of the first down; replay finds no conclusive evidence.",
+      "zh": "马霍姆斯跑到首攻线前，裁判说出界，回放没翻案。像下班打卡：秒针到了，系统说，不算。",
+      "why": "把“差一点”落到打卡，打工人秒懂。"
+    },
+    {
+      "en": "Then they stonewall Kenneth Walker on third and bat down Mahomes on fourth. That's not defense. That's a bouncer.",
+      "zh": "第三档堵沃克，第四档拍掉马霍姆斯。这不是防守，是小区门禁：没卡别进。",
+      "why": "bouncer 换成小区门禁，中国观众更有画面感。"
+    },
+    {
+      "en": "Sacked by Sneed, ball pops out, Kansas City recovers—but replay says incomplete. My heart also went incomplete on that play.",
+      "zh": "德维托被擒杀，球掉了，酋长抢到——回放说：传球没完成。我心脏刚准备关机，系统又强制重启。",
+      "why": "heart incomplete 改成关机重启，网络化且好笑。"
+    },
+    {
+      "en": "DeVito said, 'There was only one person I was going to with that ball.' Confidence. My most confident sentence was, 'I can finish this jog.' I could not.",
+      "zh": "德维托说：这球只传一个人。我的自信是：今晚只熬到十二点。现在天亮了。",
+      "why": "不重复跑步梗，换成熬夜看球，避免同一场里撞梗。"
+    },
+    {
+      "en": "A personal foul on Christian Gonzalez gives Justin Tucker a tying try. Sixty-eight yards. Into the wind.",
+      "zh": "开球后爱国者个人犯规，塔克获得68码追平机会，还是逆风。",
+      "why": "保留犯规、68码和逆风事实，名字用通行译名。"
+    },
+    {
+      "en": "Sixty-eight yards! I don't walk sixty-eight yards if there's a snack at the end.",
+      "zh": "68码！我下楼拿外卖都要扫共享单车，他要在逆风里踢这么远？",
+      "why": "零食换成拿外卖扫共享单车，距离感更中国。"
+    },
+    {
+      "en": "Mahomes: 13 of 27, 109 yards, fewest in a game he finished.",
+      "zh": "马霍姆斯27次出手只成13次，109码，完赛比赛里最少。",
+      "why": "调整语序，让出手、成功和码数更清楚。"
+    },
+    {
+      "en": "Chiefs receivers combined for five catches and 32 yards—less than my group chat when I suggest a jog.",
+      "zh": "酋长所有外接手加起来，5次接球、32码。我们工作群一天都不止32个字。",
+      "why": "群聊改成工作群，避开跑步梗，也戳打工人。"
+    },
+    {
+      "en": "Patriots are 8-6. Tommy Two Chains: most famous backup since my backup alarm, backup charger, and backup plan.",
+      "zh": "爱国者8胜6负，季后赛有戏。汤米两条链，从替补席冲上热搜。",
+      "why": "backup 排比中文不好笑，改成替补席冲热搜，保留绰号。"
+    },
+    {
+      "en": "Crowd work: Did you own that before Monday, or print it at halftime?",
+      "zh": "这位哥穿德维托球衣，别是今天下午刚印的，老板手还没干。",
+      "why": "现场互动改成中国观众熟悉的现场印号。"
+    },
+    {
+      "en": "Mahomes says bounce back. Will the Patriots make the playoffs? Comment YES or NO.",
+      "zh": "酋长先触底，爱国者反弹。爱国者会进季后赛吗？评论区：会，还是不会？",
+      "why": "呼应节目名《触底反弹》，end card 用二选一收评论。"
+    }
+  ]
+}

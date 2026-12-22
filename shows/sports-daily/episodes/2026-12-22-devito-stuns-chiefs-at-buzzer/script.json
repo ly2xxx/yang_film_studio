@@ -1,0 +1,228 @@
+{
+  "show": "Bounce Back",
+  "host": "Max",
+  "style": "stand-up",
+  "episode": "2026-12-22-devito-stuns-chiefs-at-buzzer",
+  "title": "Tommy Two Chains",
+  "logline": "Tommy DeVito leads a last-second Patriots comeback over the Chiefs, and Max—an armchair fan who has never finished a jog—marvels at 'Tommy Two Chains.'",
+  "facts_note": "Facts: ESPN (New England Patriots 23, Kansas City Chiefs 20); see the fact sheet.",
+  "end_card": [
+    "Will the Patriots make the playoffs?",
+    "Comment: YES or NO",
+    "New show every day"
+  ],
+  "segments": [
+    {
+      "name": "Opener",
+      "hook": "TOMMY TWO CHAINS STUNS CHIEFS",
+      "graphic": {
+        "type": "score",
+        "away": {
+          "name": "Patriots",
+          "score": 23
+        },
+        "home": {
+          "name": "Chiefs",
+          "score": 20
+        },
+        "note": "DeVito-to-Henry TD · 8 seconds left"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "direction": "Max walks on into the spotlight.",
+          "text": "TOMMY TWO CHAINS STUNS CHIEFS. Patriots 23, Chiefs 20. DeVito to Henry, eight seconds left.",
+          "mood": "excited",
+          "beat": "cheers"
+        },
+        {
+          "text": "I've never finished a jog, but Tommy DeVito just finished a comeback against the Chiefs with eight seconds left.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Field goal",
+      "hook": "DOWN A TD, KICK A FIELD GOAL",
+      "graphic": {
+        "type": "stat",
+        "big": "20-16",
+        "label": "score after Borregales's 56-yard field goal"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "text": "Just over two minutes left, down a touchdown, Vrabel kicks a 56-yard field goal instead of chasing the end zone. Good. 20-16.",
+          "mood": "shock"
+        },
+        {
+          "text": "That's the safe call. My living room loves the safe call. My living room has never been right about anything.",
+          "mood": "happy",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The stop",
+      "hook": "CHIEFS STOPPED ON FOURTH DOWN",
+      "graphic": {
+        "type": "title",
+        "title": "THE STOP",
+        "subtitle": "Walker stuffed · Mahomes batted down"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "text": "Chiefs try to run out the clock. Mahomes scrambles, ruled out just shy of the first down; replay finds no conclusive evidence.",
+          "mood": "shock"
+        },
+        {
+          "direction": "Act-out: Max squints at an invisible replay monitor the size of a watch.",
+          "text": "Then they stonewall Kenneth Walker on third and bat down Mahomes on fourth. That's not defense. That's a bouncer.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Fumble",
+      "hook": "SACK. FUMBLE? INCOMPLETE.",
+      "graphic": {
+        "type": "stat",
+        "big": "1:34",
+        "label": "time left when New England took over"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "text": "Patriots take over with 1:34 left. DeVito is sacked by L'Jarius Sneed, ball pops out, Kansas City recovers—",
+          "mood": "shock",
+          "beat": "groans"
+        },
+        {
+          "text": "—but replay says incomplete. My heart also went incomplete on that play.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Then DeVito hits DeMario Douglas on fourth down to keep the drive alive.",
+          "mood": "excited"
+        }
+      ]
+    },
+    {
+      "name": "Winner",
+      "hook": "HENRY FROM 9. 8 SECONDS LEFT.",
+      "graphic": {
+        "type": "title",
+        "title": "THE WINNER",
+        "subtitle": "DeVito to Henry · 9 yards · 8 seconds"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "text": "Four plays later, DeVito finds Hunter Henry from nine yards. Touchdown. Eight seconds left. 23-20.",
+          "mood": "excited",
+          "beat": "cheers"
+        },
+        {
+          "text": "DeVito said, 'There was only one person I was going to with that ball.' Confidence. My most confident sentence was, 'I can finish this jog.' I could not.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Tucker",
+      "hook": "TUCKER TRIED A 68-YARDER",
+      "graphic": {
+        "type": "stat",
+        "big": "68",
+        "label": "Justin Tucker's tying field-goal attempt · fell short"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "text": "A personal foul on Christian Gonzalez gives Justin Tucker a tying try. Sixty-eight yards. Into the wind.",
+          "mood": "shock"
+        },
+        {
+          "direction": "Act-out: Max takes one step, checks an invisible 68-yard marker, and immediately sits down.",
+          "text": "Sixty-eight yards! I don't walk sixty-eight yards if there's a snack at the end.",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "It fell well short. Chiefs lose their third of four.",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "Mahomes",
+      "hook": "MAHOMES: 13 OF 27, 109 YARDS",
+      "graphic": {
+        "type": "stat",
+        "big": "109",
+        "label": "Mahomes passing yards · fewest in a game he finished"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "text": "Mahomes: 13 of 27, 109 yards, fewest in a game he finished.",
+          "mood": "shock"
+        },
+        {
+          "text": "Chiefs receivers combined for five catches and 32 yards—less than my group chat when I suggest a jog.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Closer",
+      "hook": "WILL THE PATS MAKE THE PLAYOFFS?",
+      "graphic": {
+        "type": "title",
+        "title": "WILL THE PATS MAKE THE PLAYOFFS?",
+        "subtitle": "Comment: YES or NO"
+      },
+      "games": [
+        "401873139"
+      ],
+      "lines": [
+        {
+          "direction": "Crowd work: spots a Patriots fan in the front row.",
+          "text": "Sir, DeVito jersey. Did you own that before Monday, or print it at halftime?",
+          "mood": "happy",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Patriots are 8-6. Tommy Two Chains: most famous backup since my backup alarm, backup charger, and backup plan.",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Mahomes says bounce back. I've never finished a jog, but DeVito finished a comeback with eight seconds left. Will the Patriots make the playoffs? Comment YES or NO.",
+          "mood": "excited",
+          "beat": "cheers"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "from": "2026-12-22",
+  "to": "2026-12-22",
+  "fetched": "2026-12-22T07:59Z",
+  "source": "https://site.api.espn.com/apis/…/football/nfl/(summary, news, standings, team schedule)",
+  "rule": "Every number, quote and claim in the script comes from this file.",
+  "story": {
+    "title": "DeVito Stuns Chiefs at Buzzer",
+    "why": "A last-second Patriots comeback over the Chiefs is a wild Monday-night result fans will share.",
+    "angle": "Max marvels at Tommy DeVito—'Tommy Two Chains'—stealing the spotlight with a TD pass to beat the Chiefs with eight seconds left.",
+    "hook": "TOMMY TWO CHAINS STUNS CHIEFS",
+    "joke": "I've never finished a jog, but Tommy DeVito just finished a comeback against the Chiefs with eight seconds left."
+  },
+  "games": [
+    {
+      "id": "401873139",
+      "league": "NFL",
+      "date": "2026-12-22",
+      "home": {
+        "name": "Kansas City Chiefs",
+        "short": "Kansas City Chiefs",
+        "score": "20",
+        "record": "",
+        "leaders": {}
+      },
+      "away": {
+        "name": "New England Patriots",
+        "short": "New England Patriots",
+        "score": "23",
+        "record": "",
+        "leaders": {}
+      },
+      "status": "Final",
+      "recap_title": "Patriots beat the Chiefs 23-20 on DeVito-to-Henry TD pass with 8 seconds left in wild comeback",
+      "recap": "KANSAS CITY, Mo. -- — The Patriots were trailing the Chiefs by a touchdown with just over 2 minutes remaining Monday night when Mike Vrabel made the curious decision to kick a field goal, rather than go for it on fourth-and-long and try to reach the end zone.\n\n\r\n              Vrabel had that much faith in his defense to get the ball back.\n\n\r\n              And that much faith in his offense to score again.\n\n\r\n              It all went exactly how he envisioned, too. The Patriots proceeded to stop the Chiefs on fourth down, and backup quarterback Tommy DeVito led a wild drive in the closing seconds, hitting Hunter Henry in the end zone with eight seconds remaining to give the Patriots a heart-stopping 23-20 victory — and their once-flagging postseason hopes a big boost.\n\n\r\n              “They went for it, tried to win it, our defense gave our offense a chance,” Vrabel said. “You know, again, I tell you all the time, I'm lucky and proud to be able to coach them. We put ourselves in a spot here to continue to play meaningful football games.”\n\n\r\n              It wasn't as simple as a stop-and-score to win the game, though.\n\n\r\n              After Andy Borregales kicked his 56-yarder to get New England within 20-16, the Chiefs looked as if they might just run out the clock when Patrick Mahomes scrambled to the first-down marker. But the officials ruled that he stepped out of bounds just shy of it, and the replay provided no conclusive evidence otherwise, leaving the Patriots defense with a chance to make a stop.\n\n\r\n              They stonewalled Kenneth Walker on third down. Then they batted down Mahomes' pass on fourth.\n\n\r\n              The Patriots (8-6) took over with 1:34 to go and had quickly crossed midfield when DeVito was sacked by L'Jarius Sneed, the ball came out and Kansas City recovered. But the fumble call was turned into an incomplete pass on replay, giving New England another chance, and DeVito came up with a big fourth-down toss to DeMario Douglas moments later to keep its drive alive.\n\n\r\n              Four plays later, Drake Maye's fill-in found Henry from nine yards out for the go-ahead score.\n\n\r\n              “There was only one person I was going to with that ball,” DeVito said.\n\n\r\n              Another wild sequence after the kickoff, including a personal foul on the Patriots' Christian Gonzalez, gave Chiefs kicker Justin Tucker a shot a tying field goal. But with a stiff wind into his face, Tucker's 68-yard try fell well short as time expired, dooming the struggling Chiefs to their third loss in their last four games.\n\n\r\n              “We've got to do a better job, starting with me,” Chiefs coach Andy Reid said. “Mistakes are killing us in these close games like this. We have to figure that out, take care of it. It's not that simple to do. We all have a piece of it.”\n\n\r\n              DeVito finished with 255 yards passing and two TDs for the Patriots, whose chances of earning a wild-card playoff spot would have taken a big hit with a loss. Rhamondre Stevenson added 81 yards rushing, while Borregales was 3 for 3 on field goals.\n\n\r\n              Kenneth Walker had 113 yards and two touchdowns rushing for Kansas City, but it wasn’t enough to offset a miserable performance by Mahomes. The two-time MVP was just 13 of 27 for 109 yards passing, his fewest-ever in a game that he finished.\n\n\r\n              “It sucks losing at home, especially a game you think you had until the end,” Mahomes said. “But it's the NFL. You have to bounce back. It's going to be about how we respond, and how we come back ready to go next week.”\n\n\r\n              Most of Mahomes' meager success went to tight end Travis Kelce, whose 62 yards receiving made him the first player in NFL history with at least 800 in 13 straight seasons. Otherwise, all of Kansas City's wide receivers combined had five catches for 32 yards.\n\n\r\n              “Somewhere along the line, you have to be able to throw the football,” Reid said. “It's the National Football League.”\n\n\r\n              The Chiefs led 14-13 at the break, but that was just about the only positive they could take from the first half — especially on offense side, where Mahomes was just 5 of 13 for 47 yards, and his wide receivers managed two catches for nine.\n\n\r\n              DeVito, who had been questionable with a rib injury, out-played his more famous quarterback counterpart as Maye — still recovering from a fractured fibula — watched from the sideline. DeVito’s biggest play in the first half was a 49-yard touchdown toss to Eli Raridon on fourth down, when Kansas City simply didn’t cover his tight end coming off the line of scrimmage.\n\n\r\n              The Chiefs answered the early TD with Walker, who scored from a couple yards out to give Kansas City its first touchdown in the first half in the last four games. Then, he ran untouched 10 yards through the teeth of the New England defense to make it 14-10.\n\n\r\n              The Patriots tacked on a field goal before halftime after a touchdown was wiped away by an offensive pass interference penalty, and the Chiefs were able to establish a cushion with two field goals of their own heading into the fourth quarter.\n\n\r\n              They were unable to put the game away, though, giving New England the time it needed for a most improbable comeback.\n\n\r\n              “They pressured us and you know, we were able to survive,” Vrabel said. “Our guys came through in a critical situation. I thought the coaching staff did a good job and the players did a great job, and that's who the credit goes to. Go out there and continue to fight. \n\n\r\n              \"It wasn't pretty all the time, but being great in critical situations was certainly something that was key to this game.”\n\n\r\n              Injuries\r\n              New England: FB Reggie Gilliam left with a right wrist injury late in the third quarter.\n\n\r\n              Kansas City: C Creed Humphrey left briefly with a knee injury. DE Felix Anudike-Uzomah dislocated his elbow.\n\n\r\n              Up next\r\n              The Patriots visit the Jets on Sunday.\n\n\r\n              The Chiefs play the NFC West-leading 49ers on Sunday.\n\n\r\n              ------\n\n\r\n              \r\n                See AP’s full NFL coverage here"
+    }
+  ],
+  "not_final": [],
+  "sections": [
+    {
+      "title": "Match statistics",
+      "lines": [
+        "New England Patriots: ",
+        "Kansas City Chiefs: "
+      ]
+    },
+    {
+      "title": "Match report: Patriots beat the Chiefs 23-20 on DeVito-to-Henry TD pass with 8 seconds left in wild comeback",
+      "lines": [
+        "KANSAS CITY, Mo. -- — The Patriots were trailing the Chiefs by a touchdown with just over 2 minutes remaining Monday night when Mike Vrabel made the curious decision to kick a field goal, rather than go for it on fourth-and-long and try to reach the end zone.\n\n\r\n              Vrabel had that much faith in his defense to get the ball back.\n\n\r\n              And that much faith in his offense to score again.\n\n\r\n              It all went exactly how he envisioned, too. The Patriots proceeded to stop the Chiefs on fourth down, and backup quarterback Tommy DeVito led a wild drive in the closing seconds, hitting Hunter Henry in the end zone with eight seconds remaining to give the Patriots a heart-stopping 23-20 victory — and their once-flagging postseason hopes a big boost.\n\n\r\n              “They went for it, tried to win it, our defense gave our offense a chance,” Vrabel said. “You know, again, I tell you all the time, I'm lucky and proud to be able to coach them. We put ourselves in a spot here to continue to play meaningful football games.”\n\n\r\n              It wasn't as simple as a stop-and-score to win the game, though.\n\n\r\n              After Andy Borregales kicked his 56-yarder to get New England within 20-16, the Chiefs looked as if they might just run out the clock when Patrick Mahomes scrambled to the first-down marker. But the officials ruled that he stepped out of bounds just shy of it, and the replay provided no conclusive evidence otherwise, leaving the Patriots defense with a chance to make a stop.\n\n\r\n              They stonewalled Kenneth Walker on third down. Then they batted down Mahomes' pass on fourth.\n\n\r\n              The Patriots (8-6) took over with 1:34 to go and had quickly crossed midfield when DeVito was sacked by L'Jarius Sneed, the ball came out and Kansas City recovered. But the fumble call was turned into an incomplete pass on replay, giving New England another chance, and DeVito came up with a big fourth-down toss to DeMario Douglas moments later to keep its drive alive.\n\n\r\n              Four plays later, Drake Maye's fill-in found Henry from nine yards out for the go-ahead score.\n\n\r\n              “There was only one person I was going to with that ball,” DeVito said.\n\n\r\n              Another wild sequence after the kickoff, including a personal foul on the Patriots' Christian Gonzalez, gave Chiefs kicker Justin Tucker a shot a tying field goal. But with a stiff wind into his face, Tucker's 68-yard try fell well short as time expired, dooming the struggling Chiefs to their third loss in their last four games.\n\n\r\n              “We've got to do a better job, starting with me,” Chiefs coach Andy Reid said. “Mistakes are killing us in these close games like this. We have to figure that out, take care of it. It's not that simple to do. We all have a piece of it.”\n\n\r\n              DeVito finished with 255 yards passing and two TDs for the Patriots, whose chances of earning a wild-card playoff spot would have taken a big hit with a loss. Rhamondre Stevenson added 81 yards rushing, while Borregales was 3 for 3 on field goals.\n\n\r\n              Kenneth Walker had 113 yards and two touchdowns rushing for Kansas City, but it wasn’t enough to offset a miserable performance by Mahomes. The two-time MVP was just 13 of 27 for 109 yards passing, his fewest-ever in a game that he finished.\n\n\r\n              “It sucks losing at home, especially a game you think you had until the end,” Mahomes said. “But it's the NFL. You have to bounce back. It's going to be about how we respond, and how we come back ready to go next week.”\n\n\r\n              Most of Mahomes' meager success went to tight end Travis Kelce, whose 62 yards receiving made him the first player in NFL history with at least 800 in 13 straight seasons. Otherwise, all of Kansas City's wide receivers combined had five catches for 32 yards.\n\n\r\n              “Somewhere along the line, you have to be able to throw the football,” Reid said. “It's the National Football League.”\n\n\r\n              The Chiefs led 14-13 at the break, but that was just about the only positive they could take from the first half — especially on offense side, where Mahomes was just 5 of 13 for 47 yards, and his wide receivers managed two catches for nine.\n\n\r\n              DeVito, who had been questionable with a rib injury, out-played his more famous quarterback counterpart as Maye — still recovering from a fractured fibula — watched from the sideline. DeVito’s biggest play in the first half was a 49-yard touchdown toss to Eli Raridon on fourth down, when Kansas City simply didn’t cover his tight end coming off the line of scrimmage.\n\n\r\n              The Chiefs answered the early TD with Walker, who scored from a couple yards out to give Kansas City its first touchdown in the first half in the last four games. Then, he ran untouched 10 yards through the teeth of the New England defense to make it 14-10.\n\n\r\n              The Patriots tacked on a field goal before halftime after a touchdown was wiped away by an offensive pass interference penalty, and the Chiefs were able to establish a cushion with two field goals of their own heading into the fourth quarter.\n\n\r\n              They were unable to put the game away, though, giving New England the time it needed for a most improbable comeback.\n\n\r\n              “They pressured us and you know, we were able to survive,” Vrabel said. “Our guys came through in a critical situation. I thought the coaching staff did a good job and the players did a great job, and that's who the credit goes to. Go out there and continue to fight. \n\n\r\n              \"It wasn't pretty all the time, but being great in critical situations was certainly something that was key to this game.”\n\n\r\n              Injuries\r\n              New England: FB Reggie Gilliam left with a right wrist injury late in the third quarter.\n\n\r\n              Kansas City: C Creed Humphrey left briefly with a knee injury. DE Felix Anudike-Uzomah dislocated his elbow.\n\n\r\n              Up next\r\n              The Patriots visit the Jets on Sunday.\n\n\r\n              The Chiefs play the NFC West-leading 49ers on Sunday.\n\n\r\n              ------\n\n\r\n              \r\n                See AP’s full NFL coverage here"
+      ]
+    },
+    {
+      "title": "News",
+      "lines": [
+        "2026-12-22 DeVito, Pats storm back to stun Chiefs and stay in AFC playoff race: DeVito, Pats storm back to stun Chiefs and stay in AFC playoff race",
+        "2026-12-22 Patriots beat the Chiefs 23-20 on DeVito-to-Henry TD pass with 8 seconds left in wild comeback: — The Patriots were trailing the Chiefs by a touchdown with just over 2 minutes remaining Monday night when Mike Vrabel made the curious decision to kick a field goal, rather than go for it on fourth-and-long and try to reach the end zone.",
+        "2026-12-22 Patriots control playoff hopes after Tommy DeVito wins 'street fight' on MNF: New England Patriots quarterback Tommy DeVito engineered a 23-20 comeback victory over the Kansas City Chiefs on Monday night at Arrowhead Stadium, a win that now puts his 8-6 club in control of its playoff hopes in the AFC with three games remaining.",
+        "2026-12-22 'Tommy Two Chains!' Manningcast reacts to Tommy DeVito's game-winning TD: 'Tommy Two Chains!' Manningcast reacts to Tommy DeVito's game-winning TD",
+        "2026-12-21 Tracking Ann Michael Maye's 'Bakemas' recipes -- and Drake Maye's grades: Here's every recipe Ann Michael Maye posted during her annual 'Bakemas' tradition.",
+        "2026-12-21 Patriots place 1st-round pick OT Caleb Lomu (knee) on injured reserve: The Patriots have placed first-round draft pick Caleb Lomu on injured reserve with a right knee injury, ending the offensive tackle's regular season.",
+        "2026-12-21 Patriots-Chiefs betting preview: Tips, analysis and our top prop plays: Odds, analysis and recommended plays to help you bet Monday night's Patriots-Chiefs game.",
+        "2026-12-21 Why the Patriots have struggled to recapture their 2025 success this season: The Patriots' keys to success in 2025 -- an easy schedule, good health and strong identity -- haven't been there in 2026, leaving them at 7-6.",
+        "2026-12-22 Patriots shock Chiefs with late TD, improve playoff chances: The Chiefs have lost 3 of their past 4 as Tommy DeVito rallied New England.",
+        "2026-12-22 Football brought these Chiefs fans happiness during hardships: Football brought these Chiefs fans happiness during hardships"
+      ]
+    },
+    {
+      "title": "Standings",
+      "lines": [
+        "American Football Conference: Buffalo Bills: record 12-2, streak W2, scored 424, conceded 309",
+        "American Football Conference: Denver Broncos: record 11-3, streak W3, scored 337, conceded 299",
+        "American Football Conference: Jacksonville Jaguars: record 10-4, streak W2, scored 376, conceded 233",
+        "American Football Conference: Cincinnati Bengals: record 9-5, streak L1, scored 377, conceded 316",
+        "American Football Conference: Kansas City Chiefs: record 9-5, streak L2, scored 338, conceded 239",
+        "American Football Conference: Pittsburgh Steelers: record 8-5-1, streak -, scored 276, conceded 256",
+        "American Football Conference: New England Patriots: record 8-6, streak W1, scored 314, conceded 306",
+        "American Football Conference: Cleveland Browns: record 8-6, streak L1, scored 268, conceded 280",
+        "American Football Conference: Houston Texans: record 5-9, streak L3, scored 324, conceded 296",
+        "American Football Conference: Las Vegas Raiders: record 5-9, streak L2, scored 339, conceded 412",
+        "American Football Conference: New York Jets: record 5-9, streak W1, scored 301, conceded 328",
+        "American Football Conference: Baltimore Ravens: record 4-9-1, streak -, scored 310, conceded 366",
+        "American Football Conference: Indianapolis Colts: record 4-10, streak L1, scored 282, conceded 351",
+        "American Football Conference: Tennessee Titans: record 3-11, streak W1, scored 288, conceded 392",
+        "American Football Conference: Los Angeles Chargers: record 2-12, streak L1, scored 252, conceded 370",
+        "American Football Conference: Miami Dolphins: record 1-13, streak L8, scored 209, conceded 371",
+        "National Football Conference: San Francisco 49ers: record 13-1, streak W7, scored 427, conceded 279",
+        "National Football Conference: Chicago Bears: record 11-3, streak L1, scored 385, conceded 298",
+        "National Football Conference: Detroit Lions: record 11-3, streak W3, scored 401, conceded 319",
+        "National Football Conference: Minnesota Vikings: record 10-4, streak L1, scored 278, conceded 228",
+        "National Football Conference: Seattle Seahawks: record 9-5, streak W3, scored 339, conceded 232",
+        "National Football Conference: New York Giants: record 8-5-1, streak W1, scored 314, conceded 328",
+        "National Football Conference: Carolina Panthers: record 8-6, streak W2, scored 406, conceded 374",
+        "National Football Conference: Los Angeles Rams: record 8-6, streak W1, scored 326, conceded 267",
+        "National Football Conference: Green Bay Packers: record 8-6, streak W1, scored 337, conceded 314",
+        "National Football Conference: Washington Commanders: record 6-7-1, streak L1, scored 308, conceded 328",
+        "National Football Conference: Tampa Bay Buccaneers: record 5-9, streak L1, scored 316, conceded 323",
+        "National Football Conference: Dallas Cowboys: record 5-9, streak L3, scored 408, conceded 417",
+        "National Football Conference: Atlanta Falcons: record 4-10, streak W1, scored 262, conceded 354",
+        "National Football Conference: Arizona Cardinals: record 4-10, streak L1, scored 261, conceded 423",
+        "National Football Conference: New Orleans Saints: record 4-10, streak W1, scored 311, conceded 381",
+        "National Football Conference: Philadelphia Eagles: record 4-10, streak L3, scored 261, conceded 366"
+      ]
+    },
+    {
+      "title": "New England Patriots: results this season",
+      "lines": [
+        "2026-09-10: Seattle Seahawks 13, New England Patriots 10",
+        "2026-09-20: New England Patriots 20, Pittsburgh Steelers 3",
+        "2026-09-27: Jacksonville Jaguars 35, New England Patriots 6",
+        "2026-10-04: Buffalo Bills 26, New England Patriots 29",
+        "2026-10-11: New England Patriots 45, Las Vegas Raiders 17",
+        "2026-10-18: New England Patriots 26, New York Jets 19",
+        "2026-10-23: Chicago Bears 30, New England Patriots 24",
+        "2026-11-01: Miami Dolphins 19, New England Patriots 24",
+        "2026-11-08: New England Patriots 27, Green Bay Packers 45",
+        "2026-11-15: Detroit Lions 35, New England Patriots 10",
+        "2026-11-29: Los Angeles Chargers 10, New England Patriots 35",
+        "2026-12-06: New England Patriots 26, Buffalo Bills 24",
+        "2026-12-11: New England Patriots 9, Minnesota Vikings 10",
+        "2026-12-22: Kansas City Chiefs 20, New England Patriots 23"
+      ]
+    }
+  ]
+}
