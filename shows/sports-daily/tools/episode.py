@@ -46,7 +46,7 @@ def free_name(root: Path, name: str) -> str:
 def make(topic: dict, facts: Path, root: Path) -> dict:
     name = free_name(root, topic["episode"])
     language = topic.get("language", "all")
-    made = {"episode": name, "language": language, "story": topic["key"], "number": topic.get("number"), "books": [], "failed": []}
+    made = {"episode": name, "language": language, "story": topic["key"], "date": topic.get("date"), "number": topic.get("number"), "books": [], "failed": []}
     english = None
     for lang in ("en", "zh") if language == "all" else (language,):
         folder = root / (name + SUFFIX[lang])
@@ -122,8 +122,9 @@ def report(made: dict) -> tuple[str, str, str]:
                (f"- Chinese names, to read before posting: {'、'.join(names)}" if b["lang"] == "zh"
                 else f"- Names not found in the facts, to read before posting: {', '.join(names) or 'none'}"), ""]
     pr += ["Code checked the numbers. Please check the names, the claims and whether it is funny.", "",
-           "Merge to keep the scripts, facts and books in the repository. Close it to drop the episode: the story is not suggested again.", "",
-           f"<!-- {topics.DONE} {made['story']} -->", ""]
+           "Merge to keep the scripts, facts and books in the repository. Close it to drop the episode. Either way a match is not suggested again, "
+           f"and news about a team or a player not for {topics.NEWS_DAYS} days.", "",
+           f"<!-- {' '.join(filter(None, (topics.DONE, made['story'], made.get('date'))))} -->", ""]
 
     out = [f"### Episode ready: {title}", "", *files]
     if os.environ.get("PR"):

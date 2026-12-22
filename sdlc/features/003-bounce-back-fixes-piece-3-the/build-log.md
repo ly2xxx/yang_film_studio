@@ -27,3 +27,19 @@ Deviations:
 - `mentions` counts per team ({"359": 2}), so merging adds the counts team by team. News items are objects, joined by headline.
 - `gather` keeps its stories by key, so the merge takes and gives back a list around that. The plan's test that `gather` calls the merge was replaced by one that runs `gather` on two feeds and finds one story.
 - The marker's optional date is already accepted here, because this phase's own tests use dated markers.
+
+## Phase 3: Seven-day news memory and dated markers
+
+Status: built. Files: `shows/sports-daily/tools/topics.py`, `shows/sports-daily/tools/episode.py`, `shows/sports-daily/README.md`, `shows/sports-daily/tests/test_flow.py`.
+
+The marker in an episode's pull request now carries the day, and news about a club or a player is left out for seven days instead of for ever. A match stays done.
+
+- `python -m pytest shows/sports-daily/tests/test_flow.py -v`: 203 passed.
+- `verify --full`: the whole suite and all three phases passed.
+- `gather` on the real feeds for 2026-12-22: 26 stories, 14 of them matches, none twice, a Premier League match first.
+
+Deviations:
+- The plan's helper `_find_done` was not needed: `main` passes its day straight to `done_stories`. The test runs `find` itself with a marker 14 and 2 days old, which proves more than a recorder on the helper.
+- The two marker tests and the `make` date test are one test with and without a date, which also reads the marker back.
+- The pull request's own text said "the story is not suggested again"; it now says a match is not, and news not for 7 days.
+- A marker with an impossible date counts as undated.
