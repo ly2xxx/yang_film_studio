@@ -126,6 +126,29 @@ def numbers(text: str) -> set[int | float]:
     return out | _english_numbers(text)
 
 
+def _fact_strings(value: object) -> list[str]:
+    """Every value in a fact as text, without the names of its fields."""
+    if isinstance(value, (dict, list)):
+        return [text for item in (value.values() if isinstance(value, dict) else value) for text in _fact_strings(item)]
+    return [str(value)] if isinstance(value, (str, int, float)) and not isinstance(value, bool) else []
+
+
+def known_numbers(facts: dict) -> set[int | float]:
+    """The numbers a set may use: those in the facts a reader sees, not in game ids, fetch times or the story's own pitch."""
+    seen = [[section.get("title"), section.get("lines")] for section in facts.get("sections") or [] if isinstance(section, dict)]
+    for game in facts.get("games") or []:
+        if isinstance(game, dict):
+            seen.append([game.get(key) for key in ("league", "date", "status", "recap_title", "recap")])
+            seen += [[side.get(key) for key in ("name", "short", "score", "record", "leaders")]
+                     for side in (game.get("away"), game.get("home")) if isinstance(side, dict)]
+    known: set[int | float] = set()
+    for text in _fact_strings(seen):
+        known |= numbers(text)
+        for figure in re.findall(r"(\d[\d,]*(?:\.\d+)?)(?:m|mn)\b", text, re.I):   # 50m may be metres
+            known |= numbers(figure)
+    return known
+
+
 def script_text(script: dict) -> list[tuple[str, str]]:
     """(where, text) for everything the audience hears or sees."""
     out = [("title", script.get("title", ""))] + [("end card", x) for x in script.get("end_card", [])]
@@ -288,7 +311,7 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
     if len(gags) > 1:
         problems.append(f"the jogging gag is used {len(gags)} times ({', '.join(gags)}); keep one at most and write new jokes for the rest")
     source = json.dumps(facts_only(facts), ensure_ascii=False)
-    known = numbers(source)
+    known = known_numbers(facts)
     for where, text in script_text(script):
         extra = sorted(n for n in numbers(text) - known if n not in FREE)
         if extra:

@@ -544,3 +544,36 @@ def test_the_workflow_concurrency_gives_each_pick_its_own_group():
 def test_whole_amounts_are_ints(text):
     assert [type(n) for n in write.numbers(text)] == [int]
     assert [type(n) for n in write.numbers("2.3 goals")] == [float]
+
+
+def test_known_numbers_reads_the_facts_the_reader_sees():
+    def side(n):
+        return {"name": f"Club {n}", "short": f"C{n + 1}", "score": n + 2, "record": f"{n + 3}-0", "leaders": {"goals": [f"Ann {n + 4}"]}}
+    facts = {"sections": [{"title": "Top 11", "lines": ["12 wins"]}],
+             "games": [{"league": "Division 13", "date": "14 May", "status": "After 15", "recap_title": "16 up", "recap": "17 down",
+                        "away": side(20), "home": side(30)}]}
+    assert write.known_numbers(facts) == {0, *range(11, 18), *range(20, 25), *range(30, 35)}
+    assert write.known_numbers({}) == set()
+
+
+def test_known_numbers_ignores_metadata_and_game_ids():
+    facts = {"fetched": "08:47Z", "from": "147", "to": "247", "source": "347", "rule": "447", "story": "547", "games": [{"id": "647"}]}
+    assert write.known_numbers(facts) == set()
+
+
+@pytest.mark.parametrize("line, expected", [("50m", {50000000, 50}), ("50mn", {50000000, 50}), ("50k", {50000}), ("50bn", {50000000000})])
+def test_known_numbers_adds_the_bare_metre_figure(line, expected):
+    assert write.known_numbers({"sections": [{"title": "", "lines": [line]}]}) == expected
+
+
+def test_a_number_in_the_fetched_time_is_still_invented():
+    _, script = facts_and_script()
+    script["segments"][0]["lines"][0]["text"] = "47"
+    problems, _ = write.check(script, {"fetched": "08:47Z", "games": [{"id": "647"}]})
+    assert any("line 1: 47 not in the facts" in p for p in problems)
+
+
+def test_the_man_united_set_catches_two_million_fans():
+    facts, script = facts_and_script()
+    script["segments"][0]["lines"][0]["text"] += " Two million fans cried."
+    assert any("2000000" in p for p in write.check(script, facts)[0])
