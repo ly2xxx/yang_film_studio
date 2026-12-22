@@ -32,6 +32,14 @@ you        review the pull request: merge it to keep the episode, close it to dr
            For another story, reply "/pick 2" on the issue
 ```
 
+### Which sports
+
+The show is for the whole world. `SPORTS` in `topics.py` lists what it follows: the five big European
+football leagues, the Champions League, world football, Formula 1, cricket, tennis, golf and UFC, then the
+American leagues (NBA, NFL, NHL, college football). At most 2 of the 8 stories are American, always
+after the others, so the daily episode is American only when there is nothing else. ESPN has no news
+for table tennis, badminton, swimming or athletics, so those need another source.
+
 ### Language
 
 | Where | How |
