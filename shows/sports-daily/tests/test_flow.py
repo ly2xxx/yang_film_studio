@@ -980,3 +980,23 @@ def test_both_prompts_state_the_new_width_limits():
     for text in (write.prompt(facts, topic, "en"), write.prompt(facts, topic, "zh", english)):
         rules = [line for line in text.splitlines() if '"type": "list"' in line or '"type": "stat"' in line]
         assert all(any(limit in line for line in rules) for limit in ("30", "46", "75"))
+
+
+@pytest.mark.parametrize("words", [44, 120])
+def test_pdf_segment_breaks_before_footer_and_draws_above_nine_mm(vera, pdf_pages, words):
+    mm, script = vera.mm, facts_and_script()[1]
+    first = script["segments"][0]
+    line = {**first["lines"][0], "text": " ".join(["word"] * words), "direction": "mimes it", "beat": "big laugh"}
+    script["segments"] = [{**first, "name": "Same", "lines": [line] * 4}, {**first, "name": "Next"}]
+    pages = [page for page in pdf_pages(script) if page[0][1] in ("1. Same", "2. Next")]
+    assert [page[0][1] for page in pages][-2:] == ["1. Same", "2. Next"] and len(pages) > 2   # its heading is on each of its pages
+    for page in pages:
+        *body, (foot, text) = page
+        assert foot == 10 * mm and "script book" in text and min(y for y, _ in body) >= 16 * mm
+    assert sum(text.count("word") for page in pages for _, text in page) == 4 * words   # nothing is lost at a break
+
+
+def test_a_segment_that_fits_stays_on_one_page(vera, pdf_pages):
+    script = facts_and_script()[1]
+    headings = [page[0][1] for page in pdf_pages(script)]
+    assert [h for h in headings if h[0].isdigit()] == [f"{i}. {s['name']}" for i, s in enumerate(script["segments"], 1)]

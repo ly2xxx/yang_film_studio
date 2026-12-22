@@ -462,6 +462,29 @@ class Pdf:
         self.c.showPage()
 
 
+def segment_heading(pdf: Pdf, name: str, span: str) -> float:
+    """A segment's name and times across the top of a page; return the y of the heading."""
+    y = pdf.h - 22 * mm
+    pdf.c.setFont("Sans-Bold", 16)
+    pdf.c.setFillColorRGB(0, 0, 0)
+    pdf.c.drawString(pdf.margin, y, name)
+    pdf.c.setFont("Sans", 10)
+    pdf.c.drawRightString(pdf.w - pdf.margin, y, span)
+    return y
+
+
+def line_height(line: dict, width: float) -> float:
+    """How far down the page one line of the script goes, with its direction and its sound."""
+    def text(words: str, size: float, face: str) -> float:
+        return size * 1.38 * len(wrap_with(lambda s: pdfmetrics.stringWidth(s, face, size), words, width))
+    height = 2 * mm + 5.2 * mm + text(line["text"], 11, "Sans-Bold")
+    if line.get("direction"):
+        height += 2 * mm + text(f"({line['direction']})", 9.5, "Sans-Italic")
+    if line.get("beat"):
+        height += text(f"[{T('sfx')}: {T('beat')(line['beat'])}]", 9.5, "Sans-Italic")
+    return height
+
+
 def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Path], sheet: Path) -> Path:
     out = folder / f"bounce-back-{script['episode']}.pdf"
     pdf = Pdf(out)
@@ -535,13 +558,8 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
     # segment pages
     for i, (segment, picture) in enumerate(zip(script["segments"], pictures), 1):
         seg = [r for r in rows if r["index"] == i - 1]
-        y = pdf.h - 22 * mm
-        c.setFont("Sans-Bold", 16)
-        c.setFillColorRGB(0, 0, 0)
-        c.drawString(m, y, f"{i}. {segment['name']}")
-        c.setFont("Sans", 10)
         span = f"{clock(seg[0]['start'])}–{clock(seg[-1]['start'] + seg[-1]['seconds'])}"
-        c.drawRightString(pdf.w - m, y, span)
+        y = segment_heading(pdf, f"{i}. {segment['name']}", span)
         y = pdf.image(picture, m, y - 6 * mm, width)
         if segment.get("hook"):
             y = pdf.para(f"{T('hook')}: {segment['hook']}", m, y - 7 * mm, width, 11, "Sans-Bold", colour=(0.6, 0.3, 0.0))
@@ -551,6 +569,10 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
         y -= 3 * mm
         for r in seg:
             line = r["line"]
+            if y - line_height(line, width - 16 * mm) < 16 * mm:
+                pdf.footer(foot)
+                pdf.page()
+                y = segment_heading(pdf, f"{i}. {segment['name']}", span) - 8 * mm
             if line.get("direction"):
                 y = pdf.para(f"({line['direction']})", m + 16 * mm, y - 2 * mm, width - 16 * mm, 9.5, "Sans-Italic", colour=(0.3, 0.3, 0.3))
             c.setFont("Sans", 8.5)
