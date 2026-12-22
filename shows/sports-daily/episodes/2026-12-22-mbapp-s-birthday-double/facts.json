@@ -1,0 +1,136 @@
+{
+  "from": "2026-12-20",
+  "to": "2026-12-20",
+  "fetched": "2026-12-22T13:55Z",
+  "source": "https://site.api.espn.com/apis/…/soccer/esp.1/(summary, news, standings, team schedule)",
+  "rule": "Every number, quote and claim in the script comes from this file.",
+  "story": {
+    "title": "Mbappé's Birthday Double",
+    "why": "Real Madrid's Kylian Mbappé scored twice and assisted on his 28th birthday as his side beat Deportivo 3-0 to keep pace with Barcelona.",
+    "angle": "A birthday where the candles are defenders and the gift is three points, so the party is basically an office cake with better finishing.",
+    "hook": "BIRTHDAY BOY SCORES TWICE",
+    "joke": "Mbappé turned 28 and got two goals plus an assist. Most birthdays I get a cake and a group chat I forgot to mute."
+  },
+  "games": [
+    {
+      "id": "401882763",
+      "league": "LaLiga",
+      "date": "2026-12-20",
+      "home": {
+        "name": "Deportivo",
+        "short": "Deportivo",
+        "score": "0",
+        "record": "",
+        "leaders": {}
+      },
+      "away": {
+        "name": "Real Madrid",
+        "short": "Real Madrid",
+        "score": "3",
+        "record": "",
+        "leaders": {}
+      },
+      "status": "FT",
+      "recap_title": "Mbappé scores twice as Real Madrid top Deportivo to keep pace with Barcelona",
+      "recap": "Kylian Mbappé struck twice on his birthday as Real Madrid moved back within eight points of LaLiga leaders Barcelona with a 3-0 win over Deportivo La Coruna."
+    }
+  ],
+  "not_final": [],
+  "sections": [
+    {
+      "title": "Deportivo 0, Real Madrid 3: key moments",
+      "lines": [
+        "13' Eduardo Camavinga (Real Madrid) is shown the yellow card for a bad foul.",
+        "20' Goal! Deportivo de A Coruña 0, Real Madrid 1. Kylian Mbappé (Real Madrid) converts the penalty with a right footed shot to the top right corner.",
+        "65' Goal! Deportivo de A Coruña 0, Real Madrid 2. Kylian Mbappé (Real Madrid) right footed shot from the centre of the box to the bottom left corner. Assisted by Arda Güler.",
+        "78' Goal! Deportivo de A Coruña 0, Real Madrid 3. Jude Bellingham (Real Madrid) right footed shot from the centre of the box to the bottom left corner. Assisted by Kylian Mbappé.",
+        "84' Miguel Loureiro (Deportivo de A Coruña) is shown the yellow card for a bad foul.",
+        "87' Kylian Mbappé (Real Madrid) is shown the yellow card.",
+        "87' Marc Casadó (Deportivo de A Coruña) is shown the yellow card.",
+        "89' Adrià Altimira (Deportivo de A Coruña) is shown the yellow card for a bad foul."
+      ]
+    },
+    {
+      "title": "Match statistics",
+      "lines": [
+        "Deportivo: possession % 44.4, shots 14, on target 7, corners 4, yellow cards 3",
+        "Real Madrid: possession % 55.6, shots 14, on target 6, corners 6, yellow cards 2"
+      ]
+    },
+    {
+      "title": "Match report: Mbappé scores twice as Real Madrid top Deportivo to keep pace with Barcelona",
+      "lines": [
+        "Kylian Mbappé struck twice on his birthday as Real Madrid moved back within eight points of LaLiga leaders Barcelona with a 3-0 win over Deportivo La Coruna.",
+        "An Mbappé penalty was the only difference between the two sides in the first half at the Riazor, but the Frenchman added a second as Jose Mourinho's side stepped up the pressure after the break.",
+        "Jude Bellingham made victory certain by firing in a superb third goal 12 minutes from time.",
+        "It was a strong response to Barcelona's 3-0 win over Real Sociedad on Saturday and gives Los Blancos some hope of mounting a title challenge when the league resumes in the new year after a short break.",
+        "The visitors went close to taking an early lead when the impressive Yan Diomande powered down the left and cut back for Mbappé, but the striker's effort was straight at Leo Román.",
+        "Mbappé -- on his 28th birthday -- did put the ball in the net soon after, but an offside flag was raised.",
+        "Deportivo did not sit back and went close as Diego Villares headed wide and Bil Nsongo drew a save from Thibaut Courtois.",
+        "Real went ahead 20 minutes after David Mella handled a Diomande cross and Mbappé fired into the roof of the net from the spot.",
+        "Deportivo almost found a quick equaliser as Giacomo Quagliata tested Courtois, but Los Blancos went close again when Aurélien Tchouaméni glanced a header wide.",
+        "Bellingham had a good opportunity after being picked out from a corner by Arda Güler, but stumbled and Roman claimed his scuffed effort.",
+        "La Coruna tried to take the game to Madrid after the break, but Courtois was again equal to another good strike from Quagliata.",
+        "But the hosts' hopes of getting back into the game were ended after a poor error playing out from the back.",
+        "Mario Soriano tried to play across the edge of the area but it was cut out by Guler, who immediately slipped Mbappé in on goal. The Frenchman was quick to react to the unexpected opportunity and made no mistake as he rifled past Roman with a sliding finish.",
+        "There was no way back for the home side and Mbappé sensed a chance to claim a hat-trick when he shot at Roman from distance.",
+        "The third came after Deportivo again gave possession away cheaply. The ball was quickly worked to Mbappé on the edge of the box and he laid off for Bellingham, who confidently brushed off two challenges before slamming a shot into the bottom corner.",
+        "That ended the game as a contest yet some tension remained and players from both sides were booked in a scrappy ending."
+      ]
+    },
+    {
+      "title": "News",
+      "lines": [
+        "2026-12-22 Could Endrick leave Real Madrid in January?: Nedum Onuoha discusses the 'tricky' situation facing Endrick at Real Madrid as José Mourinho continues to limit his playing time."
+      ]
+    },
+    {
+      "title": "Standings",
+      "lines": [
+        "1. Barcelona: played 18, won 17, drawn 0, lost 1, goals 71-18, 51 points",
+        "2. Real Madrid: played 18, won 14, drawn 1, lost 3, goals 47-14, 43 points",
+        "3. Atlético Madrid: played 18, won 12, drawn 2, lost 4, goals 39-22, 38 points",
+        "4. Real Betis: played 17, won 9, drawn 4, lost 4, goals 29-25, 31 points",
+        "5. Sevilla: played 17, won 8, drawn 5, lost 4, goals 32-23, 29 points",
+        "6. Athletic Club: played 17, won 7, drawn 6, lost 4, goals 28-18, 27 points",
+        "7. Villarreal: played 17, won 8, drawn 3, lost 6, goals 29-21, 27 points",
+        "8. Real Sociedad: played 18, won 8, drawn 1, lost 9, goals 28-37, 25 points",
+        "9. Alavés: played 17, won 6, drawn 6, lost 5, goals 27-24, 24 points",
+        "10. Espanyol: played 17, won 5, drawn 6, lost 6, goals 19-17, 21 points",
+        "11. Rayo Vallecano: played 17, won 6, drawn 3, lost 8, goals 21-32, 21 points",
+        "12. Racing Santander: played 17, won 6, drawn 3, lost 8, goals 25-40, 21 points",
+        "13. Deportivo: played 17, won 4, drawn 7, lost 6, goals 20-27, 19 points",
+        "14. Osasuna: played 17, won 5, drawn 4, lost 8, goals 17-32, 19 points",
+        "15. Valencia: played 17, won 4, drawn 5, lost 8, goals 15-25, 17 points",
+        "16. Getafe: played 17, won 4, drawn 4, lost 9, goals 9-26, 16 points",
+        "17. Celta Vigo: played 17, won 2, drawn 8, lost 7, goals 14-21, 14 points",
+        "18. Levante: played 17, won 2, drawn 7, lost 8, goals 22-31, 13 points",
+        "19. Elche: played 17, won 2, drawn 6, lost 9, goals 17-28, 12 points",
+        "20. Málaga: played 17, won 0, drawn 5, lost 12, goals 15-43, 5 points"
+      ]
+    },
+    {
+      "title": "Real Madrid: results this season",
+      "lines": [
+        "2026-12-20: Deportivo 0, Real Madrid 3",
+        "2026-12-13: Real Madrid 5, Osasuna 0",
+        "2026-12-06: Athletic Club 1, Real Madrid 1",
+        "2026-12-02: Real Sociedad 0, Real Madrid 4",
+        "2026-11-28: Real Madrid 1, Alavés 2",
+        "2026-11-21: Real Madrid 2, Celta Vigo 1",
+        "2026-11-07: Valencia 0, Real Madrid 3",
+        "2026-11-01: Racing Santander 0, Real Madrid 3",
+        "2026-10-25: Barcelona 1, Real Madrid 2",
+        "2026-10-18: Real Madrid 4, Sevilla 1",
+        "2026-10-10: Real Madrid 1, Villarreal 0",
+        "2026-09-20: Atlético Madrid 2, Real Madrid 1",
+        "2026-09-15: Elche 2, Real Madrid 3",
+        "2026-09-12: Real Madrid 4, Rayo Vallecano 1",
+        "2026-09-04: Real Betis 1, Real Madrid 0",
+        "2026-08-30: Real Madrid 4, Málaga 0",
+        "2026-08-26: Real Madrid 4, Real Sociedad 1",
+        "2026-08-22: Espanyol 1, Real Madrid 2"
+      ]
+    }
+  ]
+}
