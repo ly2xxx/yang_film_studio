@@ -32,12 +32,16 @@ Read from the code, or run, on 2026-12-22 at commit 0bfaec6.
 - Tests that draw can use the fonts inside the installed reportlab package: `Path(reportlab.__file__).parent / "fonts"`, `Vera.ttf`, `VeraBd.ttf`, `VeraIt.ttf`. Set `book.LATIN_FONTS`, `book.FONT`, `book.FONT_BOLD` and `book.FONT_ITALIC` to them with monkeypatch.
 - The sound words `sfx.cue` knows: rimshot, air horn, trombone, groan, gasp, shout, cheer, applause, roar, laugh.
 - GitHub keeps one waiting run per concurrency group and drops an older waiting one. A step that passes its `timeout-minutes` fails, so `if: failure()` steps run; a job that passes its own is cancelled, so they don't.
+- `animate.Show(script)` sets the language, takes `book.timeline(script)` as `self.rows` and adds `LEAD` to each `start`. `self.segments` is a list of `{"start": float, "card": Image, "hook": Image}`, one per script segment, in order.
+- `book.build_pdf(folder, script, facts, pictures, sheet)` returns the PDF's path; `pictures` has one image path per segment and `sheet` is one more. It draws text with `pdf.c.drawString` and `drawRightString`, measured from the bottom of the page in points. `book.main` writes `script.md` first, then the pictures, then the PDF.
+- `write.width(text)` counts a Chinese character as two letters. `check` names a problem by its place, for example `segment 1 card: ...`; a list card has `title` and `items`, a stat card `big` and `label`.
 
 ## Done
 
 - **Piece 1** (merged): `write.clean` returns `title`, `logline`, the `end_card` lines and score-card team names as text, through the private helpers `_text(value)` and `_text_score_card(value)` in `write.py`. `episode.tool` stops after 600 seconds. In `bounce-back.yml`, "Close the older topics issues" is a step of its own, writing the sets has 50 minutes, the job 120, and each pick its own concurrency group. The test file has `workflow()`, which returns the text of `bounce-back.yml`, and `_score_card(script)`.
 - **Piece 2** (merged): `write.numbers(text)` returns whole amounts as `int` and decimals as `float` ("two point five" and 两点五 are 2.5). `write.known_numbers(facts)` gives the numbers `check` accepts. `book.BEAT_WORDS` lists the sounds; `clean` lowers `beat` and drops `say`, and `check` reports a beat that is written but has none of the words. `write._example(script, keys)` prepares a set for a prompt. `voice._speech_text(line)` is what the voice reads.
 - **Fix after piece 2** (merged): `write.invented(text, known)` gives the numbers of a text that the facts do not have, and `check` uses it. 三点一 passes when either reading, a time or 3.1, is known. "half a million" and "seven and a half million" are read as amounts.
+- **Piece 3** (merged): `topics.sensitive(text)` ignores ordinary sports phrases; `gather`, `story.report` and `story.match` use it. `topics._merge_events` leaves one story per match, and `topics._event_id(story)` reads the match from a key. `done_stories(text, episodes, *, today=None)` keeps a match for ever and other news for `NEWS_DAYS` (7). `made["date"]` is in the pull request's marker.
 
 ## Piece 1: The run always finishes or says why
 

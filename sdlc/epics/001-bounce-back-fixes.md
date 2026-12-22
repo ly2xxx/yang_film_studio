@@ -6,7 +6,7 @@ Design: [`docs/bounce-back-fixes.md`](../../docs/bounce-back-fixes.md) · Base b
 | :-- | :-- | :-- | :-- | :-- |
 | 1: The run always finishes or says why | `001-bounce-back-fixes-piece-1-the` | [29](https://github.com/ly2xxx/yang_film_studio/issues/29) | [32](https://github.com/ly2xxx/yang_film_studio/pull/32) | merged |
 | 2: Checks that catch what the model invents | `002-bounce-back-fixes-piece-2-checks` | [34](https://github.com/ly2xxx/yang_film_studio/issues/34) | [39](https://github.com/ly2xxx/yang_film_studio/pull/39) | merged |
-| 3: The right stories | | | | planned |
+| 3: The right stories | `003-bounce-back-fixes-piece-3-the` | [41](https://github.com/ly2xxx/yang_film_studio/issues/41) | [46](https://github.com/ly2xxx/yang_film_studio/pull/46) | merged |
 | 4: Cards and pages that hold their text | | | | planned |
 | 5: Voice, pinned downloads and linters | | | | planned |
 
@@ -15,9 +15,10 @@ pipeline's pull request is open), `merged`.
 
 ## Next
 
-Piece 3: start its run.
+Piece 4: start its run.
 
 ## Deviations and follow-ups
 - **Piece 1:** the plan named `gh issue create --json`, which `gh` does not have; the step kept its `gh api` command. To see on GitHub: the first run that closes an older topics issue, and a pick made while another runs.
 - **Piece 2:** the old word reader was extended instead of replaced, because the plan's recipe read "nineteen thirty-six" as 55; spoken decimals are read as one number; a line without a `beat` is allowed. To see in a real run: how often the stricter number check sends a set back.
 - **After piece 2:** a second QA run found that clock times such as 凌晨三点一个人 were read as decimals, "half a million" as a million, and that a card type sent as a list stopped the check. Fixed in a pull request of its own, outside the pieces.
+- **Piece 3:** the plan guessed some shapes wrong (`mentions` counts per team, a gathered story has `title` and `summary`, not `recap_title` and `recap`), so the code was followed; the phrase list also takes "center court" and "3-point shooting". The review raised three possible faults in the merge and the done list; each was checked against the code and is not one.
