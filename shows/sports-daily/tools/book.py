@@ -1,14 +1,14 @@
 """Build a Bounce Back episode's script book: script.json -> script.md, pictures and a PDF.
 
-    python shows/nba-daily/tools/book.py shows/nba-daily/episodes/<date>
+    python shows/sports-daily/tools/book.py shows/sports-daily/episodes/<date>
 
 The PDF is the hand-over to whoever makes the video, in the style of the VDLC picture
 book. It has:
 - a title page;
-- a host page (Bounce's look, expressions and voice);
+- a host page (the host's look, expressions and voice);
 - one page per segment: the picture, the screen graphic, and every line with its mood,
   stage direction, sound cue and timecode;
-- a fact sheet with each game's final score and recap line from facts.json.
+- a fact sheet: the final score and recap line of every game the script uses, from facts.json.
 
 The timecodes assume about 2.6 spoken words a second, plus a pause for each laugh or
 sound cue.
@@ -38,6 +38,7 @@ FONT_ITALIC = "/usr/share/fonts/truetype/liberation/LiberationSans-Italic.ttf"
 NAVY, NAVY_2, INK = (18, 26, 54), (30, 42, 84), (24, 22, 30)
 ORANGE, ORANGE_DARK = (236, 122, 44), (190, 88, 26)
 CREAM, GOLD, TEAL, RED = (250, 244, 228), (246, 196, 72), (44, 168, 160), (214, 70, 70)
+SKIN, HAIR, SUIT = (246, 204, 164), (70, 44, 32), (36, 96, 120)
 
 MOODS = {
     "happy": "warm smile",
@@ -118,19 +119,20 @@ def studio() -> Image.Image:
     return img
 
 
-def ball(img: Image.Image, cx: int, cy: int, r: int) -> None:
-    """The basketball body, its seams clipped to the circle."""
-    layer = Image.new("RGBA", (2 * r, 2 * r), (0, 0, 0, 0))
-    ld = ImageDraw.Draw(layer)
-    ld.ellipse([0, 0, 2 * r - 1, 2 * r - 1], fill=ORANGE)
-    s = max(3, r // 26)
-    ld.arc([-r - 20, 4, r // 2 + 10, 2 * r - 4], start=-62, end=62, fill=INK, width=s)
-    ld.arc([3 * r // 2 - 10, 4, 3 * r + 20, 2 * r - 4], start=118, end=242, fill=INK, width=s)
-    ld.arc([12, -r, 2 * r - 12, r // 3], start=20, end=160, fill=INK, width=s)
-    mask = Image.new("L", (2 * r, 2 * r), 0)
-    ImageDraw.Draw(mask).ellipse([0, 0, 2 * r - 1, 2 * r - 1], fill=255)
-    img.paste(layer, (cx - r, cy - r), mask)
-    ImageDraw.Draw(img).ellipse([cx - r, cy - r, cx + r, cy + r], outline=INK, width=max(4, r // 18))
+def host(img: Image.Image, cx: float, cy: float, r: float, mood: str, talking: bool) -> None:
+    """The host: a plain cartoon person in a suit. Nothing about him belongs to one sport."""
+    d = ImageDraw.Draw(img)
+    k, w = r / 128, max(3, int(5 * r / 128))
+    d.rounded_rectangle([cx - 190 * k, cy + 100 * k, cx + 190 * k, cy + 330 * k], radius=int(80 * k), fill=SUIT, outline=INK, width=w)
+    d.polygon([(cx - 58 * k, cy + 100 * k), (cx + 58 * k, cy + 100 * k), (cx, cy + 206 * k)], fill=CREAM, outline=INK)
+    d.polygon([(cx - 15 * k, cy + 112 * k), (cx + 15 * k, cy + 112 * k), (cx + 22 * k, cy + 186 * k), (cx, cy + 210 * k), (cx - 22 * k, cy + 186 * k)], fill=RED, outline=INK)
+    d.rectangle([cx - 32 * k, cy + 84 * k, cx + 32 * k, cy + 110 * k], fill=SKIN, outline=INK, width=w)
+    for ex in (-1, 1):
+        d.ellipse([cx + ex * r - 22 * k, cy - 22 * k, cx + ex * r + 22 * k, cy + 26 * k], fill=SKIN, outline=INK, width=w)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=SKIN, outline=INK, width=w)
+    d.chord([cx - r - 2 * k, cy - r - 12 * k, cx + r + 2 * k, cy - r + 74 * k], start=180, end=360, fill=HAIR, outline=INK, width=w)
+    d.ellipse([cx - 70 * k, cy - r - 44 * k, cx + 30 * k, cy - r + 22 * k], fill=HAIR, outline=INK, width=w)
+    face(d, cx, cy + 12 * k, r, mood, talking)
 
 
 def face(d: ImageDraw.ImageDraw, cx: int, cy: int, r: int, mood: str, talking: bool) -> None:
@@ -153,12 +155,6 @@ def face(d: ImageDraw.ImageDraw, cx: int, cy: int, r: int, mood: str, talking: b
         d.chord(box(-36, 8, 36, 56), start=0, end=180, fill=(90, 26, 30), outline=INK, width=max(3, int(5 * k)))
     else:
         d.arc(box(-40, 6, 40, 58), start=20, end=160, fill=INK, width=max(4, int(7 * k)))
-
-
-def bow_tie(d: ImageDraw.ImageDraw, cx: int, by: int, k: float = 1.0) -> None:
-    d.polygon([(cx - 52 * k, by - 22 * k), (cx - 6 * k, by), (cx - 52 * k, by + 22 * k)], fill=RED, outline=INK)
-    d.polygon([(cx + 52 * k, by - 22 * k), (cx + 6 * k, by), (cx + 52 * k, by + 22 * k)], fill=RED, outline=INK)
-    d.ellipse([cx - 12 * k, by - 12 * k, cx + 12 * k, by + 12 * k], fill=RED, outline=INK, width=3)
 
 
 def screen(img: Image.Image, g: dict) -> None:
@@ -205,8 +201,11 @@ def screen(img: Image.Image, g: dict) -> None:
             centred(line, y0 + 250 + i * 40, font(30))
     elif kind == "list":
         centred(g["title"], y0 + 24, font(32, True), GOLD)
+        size = 30
+        while size > 16 and max(d.textlength("•  " + item, font=font(size)) for item in g["items"][:5]) > x1 - x0 - 60:
+            size -= 2
         for i, item in enumerate(g["items"][:5]):
-            d.text((x0 + 40, y0 + 86 + i * 62), "•  " + item, font=font(30), fill=CREAM)
+            d.text((x0 + 30, y0 + 86 + i * 62), "•  " + item, font=font(size), fill=CREAM)
 
 
 def desk(d: ImageDraw.ImageDraw) -> None:
@@ -233,31 +232,28 @@ def segment_picture(segment: dict) -> Image.Image:
     screen(img, segment.get("graphic", {}))
     if segment.get("hook"):
         hook_band(img, segment["hook"])
-    first = segment["lines"][0]
-    mood = first.get("mood", "happy")
+    mood = segment["lines"][0].get("mood", "happy")
     d = ImageDraw.Draw(img)
-    cx, cy, r = 390, 318, 128
-    d.line([(cx + 96, cy + 70), (cx + 150, cy + 128)], fill=INK, width=16)
-    d.line([(cx + 96, cy + 70), (cx + 150, cy + 128)], fill=ORANGE_DARK, width=9)
-    d.rounded_rectangle([cx + 128, cy + 96, cx + 196, cy + 150], radius=6, fill=CREAM, outline=INK, width=4)
-    ball(img, cx, cy, r)
-    face(d, cx, cy, r, mood, talking=True)
-    bow_tie(d, cx, cy + r - 6)
+    cx, cy, r = 390, 286, 110
+    host(img, cx, cy, r, mood, talking=True)
+    d.line([(cx + 140, cy + 120), (cx + 176, cy + 168)], fill=INK, width=34)
+    d.line([(cx + 140, cy + 120), (cx + 176, cy + 168)], fill=SUIT, width=26)
+    d.rounded_rectangle([cx + 150, cy + 132, cx + 224, cy + 184], radius=6, fill=CREAM, outline=INK, width=4)
+    d.ellipse([cx + 160, cy + 158, cx + 192, cy + 190], fill=SKIN, outline=INK, width=4)
     desk(d)
     return img
 
 
 def host_sheet() -> Image.Image:
-    """Bounce in his four expressions, for the host page."""
-    img = Image.new("RGB", (1600, 520), CREAM)
+    """The host in his four expressions, for the host page."""
+    img = Image.new("RGB", (1600, 560), CREAM)
     d = ImageDraw.Draw(img)
     for i, mood in enumerate(MOODS):
-        cx, cy, r = 200 + i * 400, 220, 140
-        ball(img, cx, cy, r)
-        face(d, cx, cy, r, mood, talking=False)
-        bow_tie(d, cx, cy + r - 6, 1.05)
+        cx = 200 + i * 400
+        host(img, cx, 190, 116, mood, talking=False)
+        d.rectangle([cx - 200, 470, cx + 200, 560], fill=CREAM)
         f = font(40, True)
-        d.text((cx - d.textlength(mood, font=f) / 2, 440), mood, font=f, fill=INK)
+        d.text((cx - d.textlength(mood, font=f) / 2, 490), mood, font=f, fill=INK)
     return img
 
 
@@ -267,7 +263,7 @@ def markdown(script: dict, facts: dict | None) -> str:
     rows = timeline(script)
     total = rows[-1]["start"] + rows[-1]["seconds"]
     out = [f"# {script['show']}: {script['title']}", "",
-           f"Episode {script['episode']} · host: Bounce · about {clock(total)} · English", "",
+           f"Episode {script['episode']} · host: {script.get('host', 'Max')} · about {clock(total)} · English", "",
            script.get("logline", ""), ""]
     if script.get("facts_note"):
         out += [f"*{script['facts_note']}*", ""]
@@ -282,7 +278,7 @@ def markdown(script: dict, facts: dict | None) -> str:
             line = r["line"]
             if line.get("direction"):
                 out += [f"*({line['direction']})*", ""]
-            out += [f"**BOUNCE** ({line.get('mood', 'happy')}): {line['text']}", ""]
+            out += [f"**{script.get('host', 'Max').upper()}** ({line.get('mood', 'happy')}): {line['text']}", ""]
             if line.get("beat"):
                 out += [f"*[SFX: {line['beat']}]*", ""]
     return "\n".join(out).rstrip() + "\n"
@@ -347,12 +343,13 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
     c.setFont("Sans-Bold", 30)
     c.drawString(m, y, script["show"])
     y = pdf.para(script["title"], m, y - 14 * mm, width, 18, "Sans-Bold")
-    y = pdf.para(f"Episode {script['episode']} · host: Bounce · about {clock(total)} · {len(script['segments'])} segments · English", m, y - 4 * mm, width, 11)
+    name = script.get("host", "Max")
+    y = pdf.para(f"Episode {script['episode']} · host: {name} · about {clock(total)} · {len(script['segments'])} segments · English", m, y - 4 * mm, width, 11)
     y = pdf.para(script.get("logline", ""), m, y - 6 * mm, width, 12)
     y = pdf.image(pictures[0], m, y - 8 * mm, width)
     y = pdf.para(script.get("facts_note", ""), m, y - 8 * mm, width, 9.5, "Sans-Italic")
     y = pdf.para("How to read this book: one host, one monologue. Each segment opens with its hook (the yellow band and the first line), so it can also be cut on its own into a vertical clip. "
-                 "Each segment page shows the shot (Bounce at the desk, the studio screen behind him), then every line in order. "
+                 "Each segment page shows the shot (the host at the desk, the studio screen behind him), then every line in order. "
                  "Bold is spoken. The mood says which face to use. Italic lines in brackets are stage directions and sound cues. "
                  "Timecodes are estimates at about 2.6 words a second; let the voice set the real timing.", m, y - 4 * mm, width, 9.5)
     pdf.footer(foot)
@@ -361,14 +358,14 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
     # host page
     y = pdf.h - 30 * mm
     c.setFont("Sans-Bold", 22)
-    c.drawString(m, y, "The host: Bounce")
+    c.drawString(m, y, f"The host: {name}")
     y = pdf.image(sheet, m, y - 8 * mm, width)
     notes = [
-        ("Look", "A basketball with a cartoon face: orange (#EC7A2C), dark ink seams and outline, cream eyes, a red bow tie. No arms except one small arm holding cue cards at the desk. No league or team logos anywhere."),
-        ("Set", "Navy studio with a city skyline behind; a wooden desk with an orange BOUNCE BACK plate; a screen on the right for scores and numbers (gold frame)."),
-        ("Voice", "A late-night stand-up comic who happens to be a basketball. Confident, a bit vain, a bit sorry for himself. Setup, pause, punchline; then straight on to the next joke. A laugh about every ten seconds."),
-        ("Comedy rules", "Joke about the numbers, the night and himself, never mean about a player. Absurd comparisons (a Roomba with a jump shot), callbacks to earlier jokes, and he groans at his own worst pun."),
-        ("Running gags", "Being a ball (dribbled, slapped on the floor, losing air, 'pray for my valve'); his agent; his producer reading the comments for him; 'Stay inflated' as the sign-off."),
+        ("Look", "A plain cartoon talk-show host: big round head, dark quiff, a teal suit, white shirt, red tie, cue cards. Nothing on him belongs to one sport (no jersey, no ball, no team colours), so he can carry any story. Keep the look simple; the jokes are the show. No league or team logos anywhere."),
+        ("Set", "Navy studio with a city skyline behind; a wooden desk with an orange BOUNCE BACK plate; a screen on the right for scores and numbers (gold frame). Props: an office chair on wheels, a bowl of popcorn."),
+        ("Voice", "A late-night stand-up comic and the world's biggest armchair fan. He has never finished a jog, and he has opinions about everyone who has. Setup, pause, punchline, next. A laugh about every ten seconds."),
+        ("Every sport", "Each story gets one plain line first, so a viewer who doesn't follow that sport still gets it, then the joke. The jokes are about the numbers, the situation and himself, never mean about a player."),
+        ("Running gags", "His couch (best friend, worst coach); his doctor and his mum; never having played anything; doing nothing as his only sport; 'Stay on the couch' as the sign-off."),
         ("Faces", "happy: warm smile · excited: brows up, wide grin · shock: brows up, mouth wide open · deadpan: flat brows, straight mouth, dry delivery."),
     ]
     for label, text in notes:
@@ -405,7 +402,7 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
             c.drawString(m, y - 2 * mm, clock(r["start"]))
             c.setFont("Sans-Bold", 10.5)
             c.setFillColorRGB(0, 0, 0)
-            c.drawString(m + 16 * mm, y - 2 * mm, f"BOUNCE ({line.get('mood', 'happy')}):")
+            c.drawString(m + 16 * mm, y - 2 * mm, f"{name.upper()} ({line.get('mood', 'happy')}):")
             y = pdf.para(line["text"], m + 16 * mm, y - 2 * mm - 5.2 * mm, width - 16 * mm, 11, "Sans-Bold")
             if line.get("beat"):
                 y = pdf.para(f"[SFX: {line['beat']}]", m + 16 * mm, y, width - 16 * mm, 9.5, "Sans-Italic", colour=(0.3, 0.3, 0.3))
@@ -419,17 +416,25 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
         c.setFont("Sans-Bold", 18)
         c.drawString(m, y, "Fact sheet")
         y = pdf.para(f"Source: {facts['source']} (fetched {facts.get('fetched', '')}). {facts.get('rule', '')}", m, y - 8 * mm, width, 8.5, colour=(0.3, 0.3, 0.3))
-        for g in facts["games"]:
+        used = {i for segment in script["segments"] for i in segment.get("games", [])}
+        for g in [g for g in facts["games"] if g["id"] in used] or facts["games"]:
+            if y < 40 * mm:
+                pdf.footer(foot)
+                pdf.page()
+                y = pdf.h - 20 * mm
             a, h = g["away"], g["home"]
-            line = f"{a['name']} {a['score']} at {h['name']} {h['score']}"
+            line = f"[{g.get('league', '')}] {a['name']} {a['score']} at {h['name']} {h['score']}" + (f" ({g['status']})" if g.get("status", "Final") not in ("Final", "FT") else "")
             y = pdf.para(line, m, y - 4 * mm, width, 10.5, "Sans-Bold")
-            leaders = "; ".join(f"{t['short']}: {t['leaders']['rating']['player']} {t['leaders']['rating']['value']}" for t in (a, h) if t["leaders"].get("rating"))
+            top = lambda t: t["leaders"].get("rating") or t["leaders"].get("points")
+            leaders = "; ".join(f"{t['short']}: {top(t)['player']} {top(t)['value']}" for t in (a, h) if top(t))
             if leaders:
                 y = pdf.para(leaders, m + 4 * mm, y, width - 4 * mm, 9)
+            if g.get("recap_title"):
+                y = pdf.para(g["recap_title"], m + 4 * mm, y, width - 4 * mm, 9, "Sans-Bold", colour=(0.25, 0.25, 0.25))
             if g.get("recap"):
                 y = pdf.para(g["recap"], m + 4 * mm, y, width - 4 * mm, 9, "Sans-Italic", colour=(0.25, 0.25, 0.25))
         if facts.get("not_final"):
-            names = ", ".join(f"{g['away']['short']} at {g['home']['short']}" for g in facts["not_final"])
+            names = ", ".join(f"{g['away']['short']} at {g['home']['short']} ({g.get('league', '')})" for g in facts["not_final"])
             y = pdf.para(f"Not final when written, left out: {names}.", m, y - 4 * mm, width, 9.5, "Sans-Italic")
         pdf.footer(foot)
         pdf.page()

@@ -1,0 +1,32 @@
+# Bounce Back (daily sports, English)
+
+A daily one-host cartoon talk show: Max, a stand-up comic and the world's biggest armchair fan,
+turns the latest sports news, from any sport, into a funny monologue. The content is the product:
+the news is the raw material, and the jokes and the hooks are what people watch for. The host is
+deliberately plain and belongs to no sport, so he can carry any story. Each segment opens with a hook
+line (on screen and spoken), so it can also be cut into a vertical clip.
+
+Each episode is a script book (PDF) for whoever makes the video: the shot with its hook, the screen
+graphic, and every line with its mood, stage direction, sound cue and timecode, plus a fact sheet of
+the games the script uses.
+
+## Make an episode
+
+```bash
+python shows/sports-daily/tools/feed.py --from 2026-12-19 --to 2026-12-21 --out shows/sports-daily/episodes/2026-12-22/facts.json
+# write episodes/<date>/script.json from facts.json (every number and quote must come from it)
+python shows/sports-daily/tools/book.py shows/sports-daily/episodes/2026-12-22
+```
+
+`feed.py` reads ESPN's public scoreboards (NFL, NBA, NHL, Premier League, LaLiga, college football;
+the list is `LEAGUES` in the script) and keeps only final games, with box-score leaders and the
+wire-service recap headline and line. `book.py` writes `script.md`, `pictures/` and
+`bounce-back-<date>.pdf`. It needs Pillow and reportlab. In `script.json`, each segment lists the ids
+of the games it uses (`games`), and the fact sheet shows exactly those.
+
+## Rules
+
+- Facts and quotes come only from `facts.json`; games not final when the feed ran are left out and named on the fact sheet.
+- No league or team logos, no player likenesses: the host, the desk and the screen carry the show.
+- One host only. Each story starts with one plain line, so a viewer who doesn't follow that sport still gets it.
+- A laugh about every ten seconds; jokes about the numbers, the situation and the host himself, never mean about players.
