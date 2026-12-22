@@ -1000,3 +1000,11 @@ def test_a_segment_that_fits_stays_on_one_page(vera, pdf_pages):
     script = facts_and_script()[1]
     headings = [page[0][1] for page in pdf_pages(script)]
     assert [h for h in headings if h[0].isdigit()] == [f"{i}. {s['name']}" for i, s in enumerate(script["segments"], 1)]
+
+
+def test_a_name_is_one_caption_word_with_and_without_its_accents(vera):
+    line = "Šeško 和 Gyökeres 都没进球，2-1。"
+    has = {ord(c): 1 for c in line if c not in "Šš"} | {ord("S"): 1, ord("s"): 1}
+    assert vera.tokens(line)[:3] == ["Šeško", " 和", " Gyökeres"]
+    assert len(vera.tokens(line)) == len(vera.tokens(vera.plain(line, has)))   # the voice counts the first, the captions the second
+    assert vera.plain("ﬁve", {ord(c): 1 for c in "five"}) == "five"
