@@ -1153,3 +1153,10 @@ def test_lint_workflow_runs_ruff_and_sha_verified_actionlint():
              "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  actionlint.tar.gz\" | sha256sum -c -", "./actionlint -shellcheck= -pyflakes="]
     places = [text.find(step) for step in steps]
     assert -1 not in places and places == sorted(places)   # the hash is checked before it runs
+
+
+@pytest.mark.parametrize("text, said", [("The NBA's best", "The NBA's best"), ("VAR's call", "V eigh R's call"), ("I'M DONE, DON'T ASK", "i'm done, don't ask"),
+                                        ("THE FANS' CHOICE", "the fans' choice"), ("Serie A", "Serie A")])
+def test_speakable_reads_an_abbreviations_possessive(text, said):
+    import voice
+    assert voice.speakable(text) == said
