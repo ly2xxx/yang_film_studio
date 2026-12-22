@@ -394,7 +394,8 @@ def main(argv: list[str] | None = None) -> int:
     folder = Path(args.episode)
     script = json.loads((folder / "script.json").read_text(encoding="utf-8"))
     voiced = book.apply_timing(folder, script)
-    show = Show(script)
+    book.set_language(script.get("lang"))
+    show = Show(book.drawable(script))
     if voiced and args.still is None:
         show.mix(folder)
     if args.still is not None:

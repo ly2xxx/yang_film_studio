@@ -854,3 +854,65 @@ def test_duplicate_segment_names_keep_markdown_and_pdf_pages_apart(vera, pdf_pag
     assert text.count("Alpha unique line.") == text.count("Beta unique line.") == 1
     pages = [" ".join(text for _, text in page) for page in pdf_pages(script)]
     assert [("Alpha" in page, "Beta" in page) for page in pages if "unique" in page] == [(True, False), (False, True)]
+
+
+def test_plain_cleans_bullet_and_accents_recursively():
+    import book
+    has = {ord(c): 1 for c in "· SeskoGyökers"}
+    assert book.plain("Šeško •", has) == "Sesko ·" and book.plain("Gyökeres", has) == "Gyökeres"
+    assert book.plain("é", {ord("e"): 1}) == "e" and book.plain("é", {ord("é"): 1}) == "é" and book.plain("•", {ord("•"): 1}) == "•"
+    assert book.plain("曼 ł", has) == "曼 ł"   # no plain form in the font: left as it is
+    assert book.plain({"Š": ["Šeško •", 3, "", None], "b": {"c": "Gyökeres"}}, has) == {"Š": ["Sesko ·", 3, "", None], "b": {"c": "Gyökeres"}}
+    assert book.plain([], has) == [] and book.plain({}, has) == {}
+
+
+def chinese_episode(folder, monkeypatch, book):
+    """A Chinese episode with a name its font cannot draw, and a font that lacks what WenQuanYi Zen Hei lacks."""
+    from types import SimpleNamespace
+    letters = {code: 1 for code in range(0x20, 0x10000) if chr(code) not in "•ćčšžşğřőțŠĆ"}
+    monkeypatch.setattr(book, "TTFont", lambda name, *a, real=book.TTFont, **k: SimpleNamespace(face=SimpleNamespace(charToGlyph=letters)) if name == "letters" else real(name, *a))
+    script, facts = (json.loads((ZH / f"{name}.json").read_text()) for name in ("script", "facts"))
+    script["segments"][0]["lines"][0]["text"] = "Šeško • 又没进球"
+    script["segments"][0]["graphic"] = {"type": "list", "title": "Šeško", "items": ["Šeško •"]}
+    facts["sections"].insert(0, {"title": "GOALS", "lines": ["Šeško 10'"]})
+    folder.mkdir()
+    for name, value in (("script", script), ("facts", facts)):
+        (folder / f"{name}.json").write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+    return folder
+
+
+def test_chinese_pdf_is_drawn_plain_and_markdown_keeps_original_letters(vera, pdf_pages, monkeypatch, tmp_path):
+    import animate
+    from PIL import Image
+    folder, shown = chinese_episode(tmp_path / "zh", monkeypatch, vera), []
+    blank = Image.new("RGB", (64, 36))
+    monkeypatch.setattr(animate, "Show", lambda script: shown.append(script) or type("Show", (), {"stills": lambda self: [blank] * len(script["segments"])})())
+    monkeypatch.setattr(animate, "host_sheet", lambda: blank)
+    before, drawn = (folder / "script.json").read_bytes(), []
+    monkeypatch.setattr(vera.Pdf, "para", lambda self, text, *a, real=vera.Pdf.para, **k: drawn.append(text) or real(self, text, *a, **k))
+    assert vera.main([str(folder)]) == 0
+    text = "\n".join(drawn) + json.dumps(shown, ensure_ascii=False)
+    assert "Sesko · 又没进球" in drawn and "Sesko 10'" in drawn and "Š" not in text and "•" not in text
+    assert "Šeško • 又没进球" in (folder / "script.md").read_text(encoding="utf-8") and (folder / "script.json").read_bytes() == before
+
+
+def test_chinese_animation_cleans_drawn_script_without_rewriting_files(vera, monkeypatch, tmp_path):
+    import animate
+    folder, shown = chinese_episode(tmp_path / "zh", monkeypatch, vera), []
+    (folder / "script.md").write_text("Šeško •", encoding="utf-8")
+    before = [(folder / name).read_bytes() for name in ("script.json", "script.md")]
+    monkeypatch.setattr(animate, "Show", lambda script: shown.append(script) or type("Show", (), {"duration": 1.0, "render": lambda self, out: None})())
+    assert animate.main([str(folder)]) == 0
+    text = json.dumps(shown, ensure_ascii=False)
+    assert "Sesko · 又没进球" in text and "Š" not in text and "•" not in text
+    assert [(folder / name).read_bytes() for name in ("script.json", "script.md")] == before
+
+
+@pytest.mark.parametrize("lang, bullet", [("en", "•"), ("zh", "·")])
+def test_a_list_cards_bullet_is_one_the_font_has(vera, monkeypatch, lang, bullet):
+    from PIL import Image, ImageDraw
+    drawn = []
+    monkeypatch.setattr(ImageDraw.ImageDraw, "text", lambda self, xy, text, **k: drawn.append(text))
+    vera.set_language(lang)
+    vera.screen(Image.new("RGB", (1280, 720)), {"type": "list", "title": "T", "items": ["one"]})
+    assert drawn == ["T", f"{bullet}  one"]
