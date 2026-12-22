@@ -111,10 +111,26 @@ Norbert gets a voice, and the episode becomes an MP4 and a report for a person t
 
 Every evening an episode arrives as a pull request, with no one doing anything.
 
-- `.github/workflows/safe-mode.yml`, "Safe Mode": cron `17 18 * * *` (12 hours from Bounce Back's 06:17 UTC), Run workflow (`issue`, `pick`, `note`), and `/pick N` comments by the owner, members or collaborators on issues labelled `safe-mode-topics`. Two jobs like `bounce-back.yml`: `topics` opens the issue, closes older ones and emails the list; `episode` makes story 1, else 2, else 3, then the book and the video, opens a pull request from `safe-mode/<episode>-<run>` and comments on the issue. The marker goes in both the pull request and that comment, and both are read next time. Actions pinned to the commits `bounce-back.yml` uses. Untrusted text reaches the shell only through `env`. Its own concurrency group and cache key.
-- The review's follow-ups for piece 1, listed in `sdlc/epics/002-safe-mode.md`, are fixed, each with a test.
-- `mail.py`: with `MAIL_*` missing or wrong it warns and carries on. The script inside `<details>` is converted too.
-- `.github/workflows/safe-mode-tests.yml`: this show's tests on pull requests to `main` that change `shows/tech-daily/**`, read-only.
-- `sdlc.yml` and `sdlc-phase.yml`: `install-command` installs both shows' requirements, and Ruff as now.
-- `shows/tech-daily/README.md`: what the show is, the daily run, picking, settings, making one by hand, the rules. One line in the root `README.md`.
-- Tests: `test_safe_mode_daily.py`: the cron, the label, the pins, permissions, and that no file of this show names `sports-daily` or `bounce-back`.
+**The workflow**, `.github/workflows/safe-mode.yml`, "Safe Mode". It starts from `bounce-back.yml`, with one language and one folder:
+
+- Runs on cron `17 18 * * *` (12 hours from Bounce Back's 06:17 UTC), on Run workflow (`issue`, `pick`, `note`), and on `/pick N` comments by the owner, members or collaborators on issues, not pull requests, labelled `safe-mode-topics`. The concurrency groups are `safe-mode-topics`, and `safe-mode-<run id>` for a pick.
+- Job `topics` (15 minutes): `out/done.txt` from the bodies of pull requests whose branch starts with `safe-mode/` in this repository and from `github-actions[bot]` comments holding `<!-- safe-mode-story `; `find --out-dir out`; opens "Safe Mode topics <date>", labelled and assigned to the owner; closes the older ones; emails the list. Its outputs are `number` and `stories`, the count of `### ` headings in `topics.md`.
+- Job `episode` (120 minutes) runs after `topics` unless `stories` is 0, or alone for a pick. In order: read the pick, install (ffmpeg, `fonts-dejavu-core`, the show's requirements), `write --root shows/tech-daily/episodes --made out/made.json` (50 minutes at most), restore the voice model's cache, `film`, upload the MP4 and the PDF (30 days), open the pull request from `safe-mode/<episode>-<run number>.<attempt>`, comment `report.md` on the issue, email the episode. The evening's own run tries story 1, then 2, then 3; a pick stays with its story.
+- When it fails, it comments on the issue with the run's link and the last 20 lines of `out/errors.txt`, each indented by four spaces so that they stay plain text. `pick` and `write` send their errors there and to the log.
+- Only the secrets `OLLAMA_API_KEY` and `MAIL_*`, each only in the steps that use it. Variables: `OLLAMA_HOST`, `SAFE_MODE_MODEL`, `SAFE_MODE_VOICE`. Each job has only the permissions it needs. Actions are pinned to the commits `bounce-back.yml` uses. No `${{ }}` that a person or the model can fill stands inside a `run:`; it goes through `env`. The cache is `~/.cache/safe-mode/kokoro`, key `safe-mode-kokoro-v1.0`.
+
+**The rest**
+
+- `mail.py`, and `python -m safemode mail --subject <text> --body-file <file> [--attach <file> ...]`, not in `--help`: starts from `shows/sports-daily/tools/mail.py`. With `MAIL_*` missing or wrong it says so and ends with 0. Attachments past 17 MB in all are left out and named. The script inside `<details>` is formatted too.
+- The follow-ups, each with a test beside the code's own tests:
+  - `feeds.py`: "kills" counts as unsafe only with a figure, a number word or a word for people (people, person, man, woman, men, women, worker, driver, passenger, user, and plurals) in the next three words, so "Update kills battery life" stays. "killed" stays as it is.
+  - `feeds.py`: one odd Ars Technica or TechCrunch item is left out, and the others stay.
+  - `__main__.py`: a file or folder that is missing or can't be written gives "error: ..." and 2, for every command.
+  - `topics.markdown` says that the list was made without the model when no story has a `why`, an `angle`, a `hook` or a `joke`.
+  - `topics.suggest` and `write._ask` build the prompt outside the `try` for the model, so a mistake in it is an error of its own.
+  - `write.run` prints `::warning title=Safe Mode::` when the marker is empty: that story could be suggested again.
+- `.github/workflows/safe-mode-tests.yml`: this show's tests, on pull requests to `main` that change `shows/tech-daily/**` (not `episodes/**`, except the pilot) or `safe-mode*.yml`, read-only, with ffmpeg and the DejaVu fonts.
+- `sdlc.yml` and `sdlc-phase.yml`: `install-command` is `uv pip install -r shows/sports-daily/requirements.txt && uv pip install -r shows/tech-daily/requirements.txt ruff==0.17.8`. Two commands, so the shows' versions may differ one day.
+- `shows/tech-daily/README.md`: what the show is, the evening run (GitHub can start it hours late), picking, settings, making one by hand, the rules. One line in the root `README.md`.
+- Tests: `test_safe_mode_mail.py`, and `test_safe_mode_daily.py` for the two workflows, read as text (PyYAML is not installed): the cron, the label, who may pick, the pins, the permissions, where the secrets are, no outside text inside a `run:`, and that no file under `shows/tech-daily` (but `episodes`) and no `safe-mode*.yml` names `sports-daily` or `bounce-back`. The test itself puts those two names together from parts.
+- Four phases: the follow-ups; the mail; the two workflows; the pipeline's install and the READMEs.
