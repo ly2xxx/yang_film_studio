@@ -180,7 +180,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation fonts-wqy-zenhei > /dev/null
-          pip install -q pillow reportlab numpy scipy soundfile kokoro-onnx markdown
+          pip install -q pillow reportlab numpy scipy soundfile kokoro-onnx "misaki[zh]" markdown
       - name: Collect the facts and write the sets
         env:
           DAILY: ${{ needs.topics.result == 'success' }}
@@ -203,21 +203,17 @@ jobs:
           [ "$made" = yes ]
           {
             echo "EPISODE=$(jq -r .episode out/made.json)"
-            echo "ENGLISH=$(jq -r '.books[] | select(.lang == "en") | .folder' out/made.json)"
             echo "BRANCH=bounce-back/$(jq -r .episode out/made.json)-${{ github.run_number }}.${{ github.run_attempt }}"
           } >> "$GITHUB_ENV"
       - uses: actions/cache@v4
-        if: env.ENGLISH != ''
         with:
           path: ~/.cache/bounce-back/kokoro
           key: kokoro-model-files-v1.0
-      - name: Voice and animate the English set
-        if: env.ENGLISH != ''
+      - name: Voice and animate each set   # a video that fails is reported; the books still go out
         env:
-          VOICE: ${{ vars.BOUNCE_BACK_VOICE || 'am_puck' }}
-        run: |
-          python "$TOOLS/voice.py" "$ENGLISH" --voice "$VOICE"
-          python "$TOOLS/animate.py" "$ENGLISH"
+          BOUNCE_BACK_VOICE: ${{ vars.BOUNCE_BACK_VOICE }}
+          BOUNCE_BACK_VOICE_ZH: ${{ vars.BOUNCE_BACK_VOICE_ZH }}
+        run: python "$TOOLS/episode.py" film --made out/made.json
       - name: Build the books
         run: jq -r '.books[].folder' out/made.json | while read -r folder; do python "$TOOLS/book.py" "$folder"; done
       - uses: actions/upload-artifact@v4
@@ -226,6 +222,7 @@ jobs:
           path: |
             shows/sports-daily/episodes/${{ env.EPISODE }}/*.mp4
             shows/sports-daily/episodes/${{ env.EPISODE }}/*.pdf
+            shows/sports-daily/episodes/${{ env.EPISODE }}-zh/*.mp4
             shows/sports-daily/episodes/${{ env.EPISODE }}-zh/*.pdf
           retention-days: 30
       - name: Open the pull request
@@ -260,7 +257,9 @@ jobs:
           TITLE: ${{ steps.pr.outputs.title }}
         run: |
           files=()
-          while read -r file; do files+=(--attach "$file"); done < <(find "shows/sports-daily/episodes/$EPISODE" "shows/sports-daily/episodes/$EPISODE-zh" \( -name '*.pdf' -o -name '*.mp4' \) 2>/dev/null | sort -r)
+          for kind in pdf mp4; do   # the books first: a video that makes the email too large is left out
+            while read -r file; do files+=(--attach "$file"); done < <(find "shows/sports-daily/episodes/$EPISODE" "shows/sports-daily/episodes/$EPISODE-zh" -name "*.$kind" 2>/dev/null | sort -r)
+          done
           python "$TOOLS/mail.py" --subject "Bounce Back episode: $TITLE" --body-file out/report.md "${files[@]}"
       - name: Report a failure
         if: failure()

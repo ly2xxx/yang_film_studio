@@ -6,7 +6,7 @@ Environment: MAIL_USERNAME, MAIL_PASSWORD (for Gmail, an app password), MAIL_TO,
 MAIL_SERVER (default smtp.gmail.com) and MAIL_PORT (default 465, SSL). Without them it prints
 "mail: skipped" and succeeds: the GitHub issue (assigned to you) is the notification then. Wrong
 settings or a mail server that refuses also only print a warning: an email never stops the show.
-Attachments that would take the email past 20 MB are left out and named in the email instead.
+Attachments that would take the email past 17 MB are left out and named in the email instead.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import sys
 from email.message import EmailMessage
 from pathlib import Path
 
-LIMIT = 20 * 1024 * 1024
+LIMIT = 17 * 1024 * 1024   # Gmail takes 25 MB, and attachments grow by a third on the way
 
 
 def html(markdown_text: str) -> str:

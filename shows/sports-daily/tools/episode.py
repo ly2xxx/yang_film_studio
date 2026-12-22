@@ -1,15 +1,20 @@
-"""Make one picked story in the languages chosen for it, and report what was made.
+"""Make one picked story in the languages chosen for it, film it, and report what was made.
 
     python episode.py write  --topic out/topic.json --facts out/facts.json --made out/made.json
+    python episode.py film   --made out/made.json
     python episode.py report --made out/made.json --out-dir out/
 
 write: the English set goes to episodes/<episode>, the Chinese one to episodes/<episode>-zh. With both,
 the Chinese set adapts the English one. A language whose set fails its checks is left out and reported;
 the other still goes ahead. It fails only when no language passed.
 
-made.json lists the books (language and folder) and the failures. report turns it into title.txt,
+film: voices and animates each set in its own language (voice.py, animate.py). A video that fails is
+reported and never stops the show: the script books still go out for review.
+
+made.json lists the books (language, folder, whether it has a video) and the failures. report turns it into title.txt,
 pr.md (the pull request) and report.md (the issue comment and the email).
-Environment for report, all optional: REPO, BRANCH, ISSUE, RUN_URL.
+Environment, all optional: for film BOUNCE_BACK_VOICE (English) and BOUNCE_BACK_VOICE_ZH (Chinese);
+for report REPO, BRANCH, ISSUE, RUN_URL.
 """
 from __future__ import annotations
 
@@ -17,6 +22,7 @@ import argparse
 import json
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -25,6 +31,7 @@ import topics  # noqa: E402
 import write as writer  # noqa: E402
 
 SUFFIX = {"en": "", "zh": "-zh"}
+VOICE = {"en": "BOUNCE_BACK_VOICE", "zh": "BOUNCE_BACK_VOICE_ZH"}
 
 
 def free_name(root: Path, name: str) -> str:
@@ -55,6 +62,27 @@ def make(topic: dict, facts: Path, root: Path) -> dict:
     return made
 
 
+def tool(name: str, *args: str) -> None:
+    subprocess.run([sys.executable, str(Path(__file__).resolve().parent / name), *args], check=True, timeout=1200)
+
+
+def film(made: dict) -> dict:
+    for book in made["books"]:
+        folder, label = Path(book["folder"]), topics.LANGUAGES[book["lang"]]
+        voice = os.environ.get(VOICE[book["lang"]], "").strip()
+        print(f"== {label} video", flush=True)
+        try:
+            tool("voice.py", book["folder"], *(["--voice", voice] if voice else []))
+            tool("animate.py", book["folder"])
+            book["video"] = True
+        except (subprocess.SubprocessError, OSError) as error:
+            book["video"] = False
+            for half in folder.glob("*.mp4"):
+                half.unlink()
+            print(f"::warning title=Bounce Back video::no {label} video ({type(error).__name__}: {' '.join(str(error).split())[-200:]})", flush=True)
+    return made
+
+
 def load(folder: str, name: str) -> dict:
     return json.loads((Path(folder) / name).read_text(encoding="utf-8"))
 
@@ -73,8 +101,11 @@ def report(made: dict) -> tuple[str, str, str]:
     issue, run = os.environ.get("ISSUE", ""), os.environ.get("RUN_URL", "")
     title = " / ".join(" ".join(b["script"]["title"].split())[:80] for b in books)
     files = [f"- **{b['label']} script book:** {pdf_link(b)}" for b in books]
-    if any(b["lang"] == "en" for b in books):
-        files.append(f"- **English video:** in the run's artifacts, {run}")
+    films = [b["label"] for b in books if b.get("video")]
+    if films:
+        files.append(f"- **{' and '.join(films)} video{'s' * (len(films) > 1)}:** in the run's artifacts, {run}")
+    files += [f"- **No {b['label']} video:** making it failed, see the run, {run}. The script is complete."
+              for b in books if b.get("video") is False]
     if made.get("number"):
         files.append(f"- **Made from:** story {made['number']} on the topics list")
     missing = []
@@ -118,6 +149,8 @@ def main(argv: list[str] | None = None) -> int:
     w.add_argument("--facts", type=Path, required=True, help="its facts (story.py)")
     w.add_argument("--root", type=Path, default=Path("shows/sports-daily/episodes"))
     w.add_argument("--made", type=Path, required=True)
+    f = sub.add_parser("film")
+    f.add_argument("--made", type=Path, required=True)
     r = sub.add_parser("report")
     r.add_argument("--made", type=Path, required=True)
     r.add_argument("--out-dir", type=Path, required=True)
@@ -127,6 +160,10 @@ def main(argv: list[str] | None = None) -> int:
         args.made.write_text(json.dumps(made, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"made: {', '.join(b['folder'] for b in made['books']) or 'nothing'}")
         return 0 if made["books"] else 1
+    if args.command == "film":
+        made = film(json.loads(args.made.read_text(encoding="utf-8")))
+        args.made.write_text(json.dumps(made, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        return 0
     title, pr, text = report(json.loads(args.made.read_text(encoding="utf-8")))
     for name, content in (("title.txt", title), ("pr.md", pr), ("report.md", text)):
         (args.out_dir / name).write_text(content + "\n", encoding="utf-8")

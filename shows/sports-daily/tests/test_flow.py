@@ -394,3 +394,57 @@ def test_cricket_is_never_the_daily_story_unless_it_is_all_there_is():
     assert keys(s("c1", "Cricket"), s("c2", "Cricket"), s("f1", "Formula 1"), s("epl", "Premier League")) == ["f1", "c1", "c2", "epl"]
     assert keys(s("c1", "Cricket"), s("nba", "NBA")) == ["c1", "nba"]
     assert keys(s("nba", "NBA")) == ["nba"] and keys() == []
+
+
+def test_a_chinese_line_breathes_before_the_punchline_and_captions_keep_up():
+    pytest.importorskip("soundfile")
+    import book
+    import voice
+    line = "门柱！就是足球界的饮料瓶盖：“谢谢惠顾。”曼联……第20，VAR看过了。"
+    said = voice.sentences(line)
+    assert said == ["门柱！", "就是足球界的饮料瓶盖：", "“谢谢惠顾。”", "曼联……", "第20，VAR看过了。"]
+    assert sum(len(book.tokens(s)) for s in said) == len(book.tokens(line))
+    assert voice.sentences("Two-nil. Then… nothing!") == ["Two-nil.", "Then…", "nothing!"]
+
+
+def test_mandarin_is_read_as_spoken():
+    pytest.importorskip("soundfile")
+    pytest.importorskip("jieba")
+    pytest.importorskip("pypinyin")
+    import voice
+    read = lambda text: " ".join(s for word in voice.pinyin(text) for s in word)
+    assert read("一次") == "yi2 ci4" and read("一起") == "yi4 qi3" and read("第一名") == "di4 yi1 ming2"
+    assert read("一九三六年") == "yi1 jiu3 san1 liu4 nian2" and read("不错") == "bu2 cuo4"
+    assert read("老板") == "lao2 ban3" and read("争冠") == "zheng1 guan4" and read("够不着") == "gou4 bu5 zhao2"
+
+
+def test_scores_are_read_as_scores_in_mandarin():
+    pytest.importorskip("soundfile")
+    pytest.importorskip("cn2an")
+    import voice
+    said = {"223/3就是只出局3个人": "二百二十三比三就是只出局三个人", "4/34": "三十四分之四", "2-3输了": "二比三输了", "1–0": "一比零",
+            "赢了2场，输了12场": "赢了两场，输了十二场", "第2场2比0": "第二场二比零", "7分钟": "七分钟", "1936年": "一九三六年"}
+    assert {text: voice.numbers(text) for text in said} == said
+
+
+def test_each_set_is_filmed_in_its_language_and_a_failed_video_never_stops_the_show(story, monkeypatch):
+    ran = []
+
+    def tool(name, folder, *args):
+        ran.append((name, Path(folder).name, *args))
+        if name == "animate.py":
+            (Path(folder) / "half.mp4").write_bytes(b"x")
+            if folder.endswith("-zh") and broken:
+                raise episode.subprocess.CalledProcessError(1, name)
+    monkeypatch.setattr(episode, "tool", tool)
+    monkeypatch.setenv("BOUNCE_BACK_VOICE", "")
+    monkeypatch.setenv("BOUNCE_BACK_VOICE_ZH", "zm_yunjian")
+    broken, made = False, made_by(story)
+    comment = episode.report(episode.film(made))[2]
+    assert ran == [("voice.py", "2026-12-22-united"), ("animate.py", "2026-12-22-united"),
+                   ("voice.py", "2026-12-22-united-zh", "--voice", "zm_yunjian"), ("animate.py", "2026-12-22-united-zh")]
+    assert "**English and Chinese videos:**" in comment and "No Chinese video" not in comment
+    broken = True
+    _, pr, comment = episode.report(episode.film(made))
+    assert "**English video:**" in pr and "**No Chinese video:**" in pr and "script book:** bounce-back-2026-12-22-united-zh.pdf" in comment
+    assert not list(Path(made["books"][1]["folder"]).glob("*.mp4"))
