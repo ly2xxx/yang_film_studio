@@ -10,15 +10,35 @@ import random
 
 from PIL import Image, ImageDraw
 
-from . import look
+from . import look, timing
 from .look import AMBER, BLUE, CREAM, INK, PAPER, RACK, font
 
-W, H = 1280, 720
+W, H, FPS = 1280, 720, 24
+LEAD, WALK_OFF, END_CARD = 1.4, 1.6, 3.0   # walking on, walking off, and the last screen, in seconds
+HOOK_SECONDS = 3.0
+SPOT = (430, 262)                          # where the centre of his head is
 SIGN = "Comedy night (booked as maintenance window)"
 GREEN, RED, OFF = (120, 220, 150), (232, 70, 62), (90, 86, 96)
 DARK = (24, 22, 34)
+LAUGHS = ("laugh", "applause", "cheer")
 WINDOW = (734, 186, 1068, 446)             # the card's window on the monitor, frame included
 BAND = (170, 14, 1110, 82)
+MONITOR = (680, 130, 1120, 612)            # the monitor and its trolley
+CAPTIONS = (130, 610, 1150, 700)
+CAPTION_SIZE = 30
+
+
+def ease(x: float) -> float:
+    x = max(0.0, min(1.0, x))
+    return x * x * (3 - 2 * x)
+
+
+def _between(a, b, k: float):
+    return tuple(p + (q - p) * k for p, q in zip(a, b))
+
+
+def _shows(beat: str, words: tuple[str, ...]) -> bool:
+    return any(word in beat.casefold() for word in words)
 
 
 # ---------------------------------------------------------------- the room
@@ -198,3 +218,147 @@ def _plate(img: Image.Image) -> None:
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([170, 14, 334, 56], 8, fill=AMBER, outline=INK, width=3)
     d.text((252, 35), "Safe Mode", font=font(22), fill=INK, anchor="mm")
+
+
+# ---------------------------------------------------------------- the show
+
+def _rack_state(beat: str, t: float) -> str:
+    """What the rack lights do on a sound: together on and off for a laugh, twice a second, and red for a groan."""
+    if _shows(beat, ("groan", "trombone", "error")):
+        return "red"
+    return ("on" if int(t * 4) % 2 == 0 else "off") if _shows(beat, LAUGHS) else ""
+
+
+def _word_times(row: dict) -> list[tuple[float, float]]:
+    """When each word begins and ends: longer words take longer, inside each recorded part of the line."""
+    words, out = row["words"], []
+    for part in row["line"].get("parts") or [{"words": len(words), "start": 0.0, "end": row["speech"]}]:
+        chunk = words[len(out):len(out) + part["words"]]
+        total, before, first = sum(len(word) + 2 for word in chunk), 0, row["start"] + part["start"]
+        for word in chunk:
+            after = before + len(word) + 2
+            out.append(tuple(first + (part["end"] - part["start"]) * at / total for at in (before, after)))
+            before = after
+    end = row["start"] + row["speech"]
+    return out + [(end, end)] * (len(words) - len(out))
+
+
+def _pages(words: list[str]) -> list[list[tuple[int, int]]]:
+    """The caption's pages of at most two lines, each line as (first word, last word + 1)."""
+    d, lines, start = ImageDraw.Draw(Image.new("L", (1, 1))), [], 0
+    room = CAPTIONS[2] - CAPTIONS[0] - 40
+    for i in range(1, len(words) + 1):
+        if i == len(words) or d.textlength(" ".join(words[start:i + 1]), font=font(CAPTION_SIZE)) > room:
+            lines.append((start, i))
+            start = i
+    return [lines[i:i + 2] for i in range(0, len(lines), 2)]
+
+
+def _caption_state(row: dict, t: float) -> tuple[list[list[tuple[str, bool]]], str | None]:
+    """The caption at t: its lines as (word, already said), or no lines and the line's sound once he has stopped talking."""
+    if t > row["start"] + row["speech"] + 0.1:
+        return [], row["beat"] or None
+    begun = sum(start <= t for start, _ in row["times"])
+    page = next((page for page in row["pages"] if page[-1][1] >= begun), [])
+    return [[(row["words"][i], row["times"][i][1] <= t) for i in range(first, last)] for first, last in page], None
+
+
+class Show:
+    """The whole set. frame(t) is the picture at t seconds; `mouth`, one bool a frame, opens his mouth with the recorded voice."""
+
+    def __init__(self, script: dict):
+        self.script = script = look.drawable(script)
+        self.rows = timing.timeline(script)
+        for row in self.rows:
+            row |= {"start": row["start"] + LEAD, "speech": timing.speech_seconds(row["line"]), "beat": row["line"].get("beat") or "",
+                    "words": timing.tokens(row["line"]["text"])}
+            row |= {"times": _word_times(row), "pages": _pages(row["words"])}
+        self.end = self.rows[-1]["start"] + self.rows[-1]["seconds"] if self.rows else LEAD
+        self.duration = self.end + WALK_OFF + END_CARD
+        self.mouth: list[bool] | None = None
+        self.segments = []
+        for index, segment in enumerate(script["segments"]):
+            layer = Image.new("RGBA", (W, H), (*INK, 0))
+            card(layer, segment["card"])
+            start = next((row["start"] for row in self.rows if row["index"] == index), self.end)
+            self.segments.append({"start": start, "hook": segment["hook"], "card": layer.crop(MONITOR)})
+
+    def frame(self, t: float) -> Image.Image:
+        begun = [row for row in self.rows if row["start"] <= t]
+        row, before = begun[-1] if begun else None, begun[-2] if len(begun) > 1 else None
+        speaking = bool(row) and t < row["start"] + row["speech"]
+        leaving = t > self.end
+        beat = "applause" if leaving else row["beat"] if row and not speaking else ""
+        laughing = 0.0 if not _shows(beat, LAUGHS) else 1.5 if leaving or timing.beat_seconds(beat) > 2 else 1.0
+        img = background(_rack_state(beat, t), t, laughing)
+
+        segment = next((s for s in reversed(self.segments) if s["start"] <= t + 0.01), None)
+        if segment and t <= self.end + 0.5:
+            away = 1 - ease((t - segment["start"]) / 0.4)
+            img.paste(segment["card"], (MONITOR[0] + int(620 * away), MONITOR[1]), segment["card"])
+        self._host(img, t, row, before, speaking)
+        if segment and t - segment["start"] < HOOK_SECONDS and not leaving:
+            hook_band(img, segment["hook"])
+        elif t > LEAD:
+            _plate(img)
+        if row and not leaving:
+            self._caption(img, row, t)
+        if t > self.end + WALK_OFF:
+            self._end_card(img, t - self.end - WALK_OFF)
+        return img
+
+    def _host(self, img: Image.Image, t: float, row: dict | None, before: dict | None, speaking: bool) -> None:
+        x, y = SPOT
+        walk = 0.0
+        if t < LEAD - 0.2:
+            x, walk = -180 + (x + 180) * ease(t / (LEAD - 0.2)), 0.01 + t * 9
+        elif t > self.end:
+            x, walk = x - (x + 180) * ease((t - self.end) / WALK_OFF), (t - self.end) * 9
+        else:
+            x += 5 * math.sin(t * 1.1)
+        mood = row["line"]["mood"] if row else "happy"
+        target, source = look.POSES[mood], look.POSES[before["line"]["mood"] if before else "happy"]
+        k = ease((t - row["start"]) / 0.3) if row else 1.0
+        free = tuple(_between(source[i], target[i], k) for i in (0, 1))
+        if speaking:
+            y += 3 * math.sin(t * 9)
+            if mood == "excited":
+                free = (free[0], (free[1][0] + 10 * math.sin(t * 6), free[1][1] - 6 * abs(math.sin(t * 6))))
+        n = int(t * FPS)
+        talking = speaking and (int(t * 8) % 2 == 0 if self.mouth is None else n < len(self.mouth) and bool(self.mouth[n]))
+        look.norbert(img, cx=x, cy=y, mood=mood, talking=talking, free=free, mic=look.MIC_TALK if speaking or not row else look.MIC_REST,
+                     walk=walk, blink=t % 3.7 < 0.13)
+
+    @staticmethod
+    def _caption(img: Image.Image, row: dict, t: float) -> None:
+        d = ImageDraw.Draw(img)
+        d.rectangle(CAPTIONS, fill=DARK)
+        middle, face = (CAPTIONS[1] + CAPTIONS[3]) / 2, font(CAPTION_SIZE)
+        lines, beat = _caption_state(row, t)
+        if beat:
+            d.text((W / 2, middle), f"({beat})", font=font(26, False), fill=(200, 198, 210), anchor="mm")
+        for n, line in enumerate(lines):
+            x = W / 2 - d.textlength(" ".join(word for word, _ in line), font=face) / 2
+            for word, said in line:
+                d.text((x, middle + 38 * (n - (len(lines) - 1) / 2)), word, font=face, fill=AMBER if said else CREAM, anchor="lm")
+                x += d.textlength(word + " ", font=face)
+
+    def _end_card(self, img: Image.Image, age: float) -> None:
+        """The last screen: the show's name and the script's question, on window blue."""
+        img.paste(Image.blend(img, Image.new("RGB", (W, H), BLUE), min(1.0, age / 0.4)))
+        if age < 0.25:
+            return
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([440, 150, 840, 240], 8, fill=AMBER, outline=INK, width=4)
+        d.text((W / 2, 195), "Safe Mode", font=font(56), fill=INK, anchor="mm")
+        y = 330
+        for i, text in enumerate(self.script["end_card"]):
+            face, lines, step = look.fit_lines(d, text, W - 200, 110, 42 if i == 0 else 32, bold=i == 0)
+            for line in lines:
+                d.text((W / 2, y), line, font=face, fill=CREAM, anchor="mm")
+                y += step
+            y += 24
+
+    def stills(self) -> list[Image.Image]:
+        """One frame a segment, for the script book: the hook up, the card in, and Norbert talking."""
+        return [self.frame(segment["start"] + 1.25) for segment in self.segments]
