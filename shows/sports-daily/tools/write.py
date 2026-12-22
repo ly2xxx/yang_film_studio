@@ -41,7 +41,10 @@ SCALES = {"hundred": 100, "thousand": 10**3, "k": 10**3, "million": 10**6, "m": 
           "万": 10**4, "亿": 10**8}
 FIGURE = re.compile(r"(\d[\d,]*(?:\.\d+)?)(?:([万亿])|[ -]?(hundred|thousand|million|billion)\b|(k|mn|m|bn)\b)?", re.I)   # 2.5 million, £50m, 3亿
 DIGIT = "zero|one|two|three|four|five|six|seven|eight|nine"
-POINT = re.compile(rf"\b((?:(?:{'|'.join(TENS)})[ -])?(?:{'|'.join(UNITS)})|{'|'.join(TENS)}) point ((?:{DIGIT})(?: (?:{DIGIT}))*)\b", re.I)
+COUNT = rf"(?:(?:{'|'.join(TENS)})[ -])?(?:{'|'.join(UNITS)})|{'|'.join(TENS)}"
+POINT = re.compile(rf"\b({COUNT}) point ((?:{DIGIT})(?: (?:{DIGIT}))*)\b", re.I)
+HALF = re.compile(rf"\b({COUNT}) and a half(?= (?:thousand|million|billion)\b)", re.I)   # seven and a half million
+PART = re.compile(r"\b(half|quarter of) an? (?=(?:hundred|thousand|million|billion)\b)", re.I)   # half a million
 FREE = {0, 1, 2, 3}   # small counts ("one story", "two mince pies") are allowed without a source
 COMMON = set("""I I'm I've I'd I'll OK Max Bounce Back Sunday Monday Tuesday Wednesday Thursday Friday Saturday January February
 March April May June July August September October November December Christmas Eve Day New Year Santa Mr Mrs Ms
@@ -53,7 +56,9 @@ CN_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 
 CN_UNITS = {"十": 10, "百": 100, "千": 1000}
 CN_NUMERAL = "[零〇一二两三四五六七八九十百千]+"
 CN_POINT = re.compile(f"({CN_NUMERAL})点([零〇一二三四五六七八九]+)(?![零〇一二两三四五六七八九十百千分刻])")   # 两点五 is 2.5; 八点四十 is a time
-CN_SAYINGS = re.compile(r"百分之|双十[一二]|乱七八糟|七上八下|万一|千万(?=别|不|要)")   # these are not counts (百分之五十 is 50)
+CN_CLOCK = re.compile(f"((?:凌晨|清晨|早上|早晨|上午|中午|下午|傍晚|晚上|夜里|半夜|深夜){CN_NUMERAL})点")
+CN_TENTH = re.compile(f"({CN_NUMERAL}点一)(?![零〇一二两三四五六七八九十百千分刻])")   # 三点一个人 is "at three, one person", or 3.1
+CN_SAYINGS = re.compile(r"差一点|百分之|双十[一二]|乱七八糟|七上八下|万一|千万(?=别|不|要)")   # these are not counts (百分之五十 is 50)
 
 
 def chinese_number(run: str) -> int:
@@ -77,9 +82,9 @@ def chinese_number(run: str) -> int:
 
 
 def _spoken_decimal(match: re.Match) -> str:
-    """"two point five" as "2.5"."""
+    """"two point five" and "two and a half" (million) as "2.5"."""
     whole = sum(UNITS.get(word, TENS.get(word, 0)) for word in re.split("[ -]", match[1].lower()))
-    return f"{whole}." + "".join(str(UNITS[word]) for word in match[2].lower().split())
+    return f"{whole}." + ("".join(str(UNITS[word]) for word in match[2].lower().split()) if match.re is POINT else "5")
 
 
 def _english_numbers(text: str) -> set[int]:
@@ -113,8 +118,9 @@ def _english_numbers(text: str) -> set[int]:
 
 def numbers(text: str) -> set[int | float]:
     """Every amount in figures ("£50m", "2.3", "3亿"), English words ("nineteen thirty-six" is 1936) or Chinese numerals."""
-    text = CN_POINT.sub(lambda m: f"{chinese_number(m[1])}.{''.join(str(CN_DIGITS[ch]) for ch in m[2])}", CN_SAYINGS.sub(" ", text))
-    text = POINT.sub(_spoken_decimal, text)
+    text = CN_TENTH.sub(lambda m: m[1].replace("点", " 点 "), CN_CLOCK.sub(r"\1 点 ", CN_SAYINGS.sub(" ", text)))
+    text = CN_POINT.sub(lambda m: f"{chinese_number(m[1])}.{''.join(str(CN_DIGITS[ch]) for ch in m[2])}", text)
+    text = PART.sub(lambda m: "0.5 " if m[1].lower() == "half" else "0.25 ", HALF.sub(_spoken_decimal, POINT.sub(_spoken_decimal, text)))
     out: set[int | float] = set()
     for figure, *units in FIGURE.findall(text):
         value = round(float(figure.replace(",", "")) * SCALES.get("".join(units).lower(), 1), 6)
@@ -147,6 +153,12 @@ def known_numbers(facts: dict) -> set[int | float]:
         for figure in re.findall(r"(\d[\d,]*(?:\.\d+)?)(?:m|mn)\b", text, re.I):   # 50m may be metres
             known |= numbers(figure)
     return known
+
+
+def invented(text: str, known: set[int | float]) -> list[int | float]:
+    """The numbers in a text that the facts do not have. 三点一 may be a time or 3.1, so it passes if either is known."""
+    readings = [numbers(text), numbers(CN_TENTH.sub(r"\1零", text))]
+    return min((sorted(reading - known - FREE) for reading in readings), key=len)
 
 
 def script_text(script: dict) -> list[tuple[str, str]]:
@@ -281,7 +293,7 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
             problems.append(f"{where} hook is too long: at most 34 letters or 17 Chinese characters")
         g = seg.get("graphic") or {}
         kind = g.get("type")
-        need = {"title": ("title",), "score": ("away", "home"), "stat": ("big", "label"), "list": ("title", "items")}.get(kind)
+        need = {"title": ("title",), "score": ("away", "home"), "stat": ("big", "label"), "list": ("title", "items")}.get(kind if isinstance(kind, str) else None)
         if need is None:
             problems.append(f"{where} graphic type must be one of {', '.join(CARDS)}")
         elif any(not g.get(k) for k in need):
@@ -316,7 +328,7 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
     source = json.dumps(facts_only(facts), ensure_ascii=False)
     known = known_numbers(facts)
     for where, text in script_text(script):
-        extra = sorted(n for n in numbers(text) - known if n not in FREE)
+        extra = invented(text, known)
         if extra:
             problems.append(f"{where}: {', '.join(map(str, extra))} not in the facts ({text[:90]!r})")
     for i, seg in enumerate(segments, 1):

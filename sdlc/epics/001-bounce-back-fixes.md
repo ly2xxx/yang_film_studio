@@ -20,3 +20,4 @@ Piece 3: start its run.
 ## Deviations and follow-ups
 - **Piece 1:** the plan named `gh issue create --json`, which `gh` does not have; the step kept its `gh api` command. To see on GitHub: the first run that closes an older topics issue, and a pick made while another runs.
 - **Piece 2:** the old word reader was extended instead of replaced, because the plan's recipe read "nineteen thirty-six" as 55; spoken decimals are read as one number; a line without a `beat` is allowed. To see in a real run: how often the stricter number check sends a set back.
+- **After piece 2:** a second QA run found that clock times such as 凌晨三点一个人 were read as decimals, "half a million" as a million, and that a card type sent as a list stopped the check. Fixed in a pull request of its own, outside the pieces.
