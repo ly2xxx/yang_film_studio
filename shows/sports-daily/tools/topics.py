@@ -46,6 +46,7 @@ SPORTS = {
 US_LEAGUES = {"NBA", "NFL", "NHL", "College football"}
 US_WORDS = re.compile(r"\b(USMNT|USWNT|MLS|NWSL|USL|NCAA|U\.S\. (?:Soccer|Open Cup))\b")   # American football news inside the world feeds
 US_MAX = 2
+NEVER_FIRST = {"Cricket"}   # huge in some countries, unknown in China: worth a pick, wrong for the daily episode in both languages
 SHOW = 8
 LANGUAGES = {"all": "All", "en": "English", "zh": "Chinese"}
 LANGUAGE_WORDS = {"all": "all", "both": "all", "bilingual": "all", "双语": "all",
@@ -155,9 +156,11 @@ def gather(today: dt.date, fetch=get_json, hours: int = 48) -> list[dict]:
 
 
 def world_first(stories: list[dict], most: int, american: int) -> list[dict]:
-    """The stories in their order, American ones after the rest and only so many of them."""
+    """The stories in their order, but the first is one China and Britain both follow, and American ones are few and last."""
     us = [s for s in stories if is_american(s)][:american]
-    return [s for s in stories if not is_american(s)][:most - len(us)] + us
+    world = [s for s in stories if not is_american(s)][:most - len(us)]
+    first = next((i for i, s in enumerate(world) if s["league"] not in NEVER_FIRST), 0)
+    return [world[first]] + world[:first] + world[first + 1:] + us if world else us
 
 
 PROMPT = """You pick stories for "Bounce Back", a daily 2-3 minute cartoon stand-up comedy show about sport.
@@ -174,6 +177,8 @@ Balance matters. Choose stories people know in Beijing, London and Lagos: big fo
 Neymar, Formula 1, tennis stars, a cricket shock. Cover at least three different sports when the
 candidates allow, and at most three stories from one league. At most two may come from American
 leagues (NBA, NFL, NHL, college sport, MLS), only when someone outside America would care, and never first.
+The first story becomes today's episode in English and Chinese: make it one that casual fans in both China
+and Britain already care about (a big football club or star, Formula 1, tennis), not cricket.
 
 Use ONLY the facts in the candidates; never add a number, name or claim that is not there.
 Jokes may be about the situation, the numbers and the host himself, never mean about a player.

@@ -386,3 +386,11 @@ def test_the_jogging_gag_is_used_once_at_most():
     for i in (0, 1):
         script["segments"][i]["lines"][0]["text"] += " I never finished a jog."
     assert any("jogging gag" in p for p in write.check(script, facts)[0])
+
+
+def test_cricket_is_never_the_daily_story_unless_it_is_all_there_is():
+    s = lambda key, league: {"key": key, "league": league, "title": "t"}
+    keys = lambda *stories: [x["key"] for x in topics.world_first(list(stories), 8, topics.US_MAX)]
+    assert keys(s("c1", "Cricket"), s("c2", "Cricket"), s("f1", "Formula 1"), s("epl", "Premier League")) == ["f1", "c1", "c2", "epl"]
+    assert keys(s("c1", "Cricket"), s("nba", "NBA")) == ["c1", "nba"]
+    assert keys(s("nba", "NBA")) == ["nba"] and keys() == []

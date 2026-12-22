@@ -37,7 +37,8 @@ you        review the pull request: merge it to keep the episode, close it to dr
 The show is for the whole world. `SPORTS` in `topics.py` lists what it follows: the five big European
 football leagues, the Champions League, world football, Formula 1, cricket, tennis, golf and UFC, then the
 American leagues (NBA, NFL, NHL, college football). At most 2 of the 8 stories are American, always
-after the others, so the daily episode is American only when there is nothing else. ESPN has no news
+after the others, so the daily episode is American only when there is nothing else. Cricket is never the
+first story either, because China does not follow it; `/pick` it when you want it. ESPN has no news
 for table tennis, badminton, swimming or athletics, so those need another source.
 
 ### Language
