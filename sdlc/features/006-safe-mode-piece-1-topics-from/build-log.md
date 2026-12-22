@@ -14,3 +14,5 @@ Commands:
 Deviations:
 - `UNSAFE_TERMS` differs from the plan's list, which its open questions allow. Left out because they are everyday technology words: "trial" (free trial), "court" (company lawsuits), "president" (of a company), "poll" and "minor" (a minor update). Added because the rules name the subject and the list missed it: "killed", "shooting", "indicted", "abuse", "assault", "trafficking", "Trump", "White House", "senator", "kids" and their forms.
 - An item with no title, link or readable date is left out instead of failing its whole feed.
+
+The first Phase check failed because the pipeline did not install Ruff. Pull request 69 added it on `main`, and `main` was merged into the feature branch.
