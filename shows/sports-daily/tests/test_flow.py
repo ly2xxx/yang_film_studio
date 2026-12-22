@@ -916,3 +916,67 @@ def test_a_list_cards_bullet_is_one_the_font_has(vera, monkeypatch, lang, bullet
     vera.set_language(lang)
     vera.screen(Image.new("RGB", (1280, 720)), {"type": "list", "title": "T", "items": ["one"]})
     assert drawn == ["T", f"{bullet}  one"]
+
+
+CARD = (700, 120, 1230, 480)   # the screen card in book.screen
+
+
+@pytest.fixture
+def card_texts(vera, monkeypatch):
+    """Draws a card and gives the (text, box) of everything written on it."""
+    from PIL import Image, ImageDraw
+
+    def draw(graphic, lang="en"):
+        drawn = []
+        def text(self, xy, text, font=None, real=ImageDraw.ImageDraw.text, **more):
+            drawn.append((text, self.textbbox(xy, text, font=font)))
+            return real(self, xy, text, font=font, **more)
+        vera.set_language(lang)
+        with monkeypatch.context() as patch:
+            patch.setattr(ImageDraw.ImageDraw, "text", text)
+            vera.screen(Image.new("RGB", (1280, 720)), graphic)
+        return drawn
+    return draw
+
+
+def test_list_title_font_shrinks_to_fit_card(vera):
+    from PIL import Image, ImageDraw
+    draw = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+    assert vera._fit_font(draw, "Short", 480).size == 32
+    fitted = vera._fit_font(draw, "W" * 30, 480)
+    assert fitted.size < 32 and draw.textlength("W" * 30, font=fitted) <= 480
+
+
+@pytest.mark.parametrize("lang", ["en", "zh"])
+@pytest.mark.parametrize("graphic", [
+    {"type": "list", "title": "MANCHESTER UNITED: A BIG MESS!", "items": ["MANCHESTER UNITED LOST AGAIN AT HOME AND CRIED"] * 5},
+    {"type": "list", "title": "Five", "items": ["Wing", "Jog", "Pie", "Bus", "Fog"]},
+    {"type": "list", "title": "One", "items": ["Wing"]},
+    {"type": "title", "title": "MANCHESTER UNITED ARE BOTTOM AT CHRISTMAS...", "subtitle": "after 17 games"},
+    {"type": "stat", "big": "20th", "label": "MANCHESTER UNITED ARE TWENTIETH IN THE LEAGUE TABLE AT CHRISTMAS THIS YEAR!"}])
+def test_the_longest_card_text_stays_on_the_card(card_texts, graphic, lang):
+    drawn = card_texts(graphic, lang)
+    for text, (left, top, right, bottom) in drawn:
+        assert CARD[0] < left and right < CARD[2] and CARD[1] < top and bottom < CARD[3] - 4, text
+    if graphic["type"] == "stat":
+        assert " ".join(text for text, _ in drawn[1:]) == graphic["label"]   # no line of it is dropped
+
+
+@pytest.mark.parametrize("graphic, problem", [
+    ({"type": "list", "title": "A" * 30, "items": ["B" * 46]}, ""), ({"type": "list", "title": "A" * 31, "items": ["B"]}, "title"),
+    ({"type": "list", "title": "A", "items": ["B", "B" * 47]}, "item"), ({"type": "stat", "big": "1", "label": "C" * 75}, ""),
+    ({"type": "stat", "big": "1", "label": "C" * 76}, "label"), ({"type": "title", "title": "A" * 45}, "44"),
+    ({"type": "list", "title": "曼" * 15, "items": ["曼" * 23]}, ""), ({"type": "list", "title": "曼" * 16, "items": ["曼"]}, "title")])
+def test_check_uses_list_and_stat_width_limits_and_keeps_existing_limits(graphic, problem):
+    facts, script = facts_and_script()
+    script["segments"][1]["graphic"] = graphic
+    found = [p for p in write.check(script, facts)[0] if p.startswith("segment 2 card: ") and "at most" in p]
+    assert (len(found) == 1 and problem in found[0]) if problem else not found
+
+
+def test_both_prompts_state_the_new_width_limits():
+    facts, english = facts_and_script()
+    topic = {"title": "Test", "reason": "Test"}
+    for text in (write.prompt(facts, topic, "en"), write.prompt(facts, topic, "zh", english)):
+        rules = [line for line in text.splitlines() if '"type": "list"' in line or '"type": "stat"' in line]
+        assert all(any(limit in line for line in rules) for limit in ("30", "46", "75"))

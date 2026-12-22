@@ -325,6 +325,14 @@ def face(d: ImageDraw.ImageDraw, cx: int, cy: int, r: int, mood: str, talking: b
         d.arc(box(-40, 6, 40, 58), start=20, end=160, fill=INK, width=max(4, int(7 * k)))
 
 
+def _fit_font(draw: ImageDraw.ImageDraw, text: str, width: float, start: int = 32, bold: bool = True, step: int = 2) -> ImageFont.FreeTypeFont:
+    """The largest font from `start` down that keeps the text inside the width."""
+    size = start
+    while size > step and draw.textlength(text, font=font(size, bold)) > width:
+        size -= step
+    return font(size, bold)
+
+
 def screen(img: Image.Image, g: dict) -> None:
     d = ImageDraw.Draw(img)
     x0, y0, x1, y1 = 700, 120, 1230, 480
@@ -337,10 +345,7 @@ def screen(img: Image.Image, g: dict) -> None:
 
     kind = g.get("type", "title")
     if kind == "title":
-        f = font(58, True)
-        while d.textlength(g.get("title", ""), font=f) > x1 - x0 - 50:
-            f = font(f.size - 4, True)
-        centred(g.get("title", ""), y0 + 110, f, GOLD)
+        centred(g.get("title", ""), y0 + 110, _fit_font(d, g.get("title", ""), x1 - x0 - 50, start=58, step=4), GOLD)
         for i, line in enumerate(wrap(d, g.get("subtitle", ""), font(28), x1 - x0 - 60)):
             centred(line, y0 + 200 + i * 38, font(28))
     elif kind == "score":
@@ -364,18 +369,23 @@ def screen(img: Image.Image, g: dict) -> None:
         f = font(150, True)
         while d.textlength(g["big"], font=f) > x1 - x0 - 60:
             f = font(f.size - 8, True)
-        label = wrap(d, g["label"], font(30), x1 - x0 - 60)[:3]
+        small = 30
+        while small > 14 and len(wrap(d, g["label"], font(small), x1 - x0 - 60)) > 3:   # three lines fit under the number
+            small -= 2
+        label = wrap(d, g["label"], font(small), x1 - x0 - 60)[:3]
         lift = 40 * max(0, len(label) - 2)
         centred(g["big"], y0 + 70 - lift, f, GOLD)
         for i, line in enumerate(label):
-            centred(line, y0 + 250 - lift + i * 40, font(30))
+            centred(line, y0 + 250 - lift + i * 40, font(small))
     elif kind == "list":
-        centred(g["title"], y0 + 24, font(32, True), GOLD)
+        centred(g["title"], y0 + 24, _fit_font(d, g["title"], x1 - x0 - 50, start=32), GOLD)
+        items = g["items"][:5]
         bullet, size = ("·  " if LANG == "zh" else "•  "), 30   # the Chinese font has no •
-        while size > 16 and max(d.textlength(bullet + item, font=font(size)) for item in g["items"][:5]) > x1 - x0 - 60:
+        while size > 14 and max(d.textlength(bullet + item, font=font(size)) for item in items) > x1 - x0 - 60:
             size -= 2
-        for i, item in enumerate(g["items"][:5]):
-            d.text((x0 + 30, y0 + 86 + i * 62), bullet + item, font=font(size), fill=CREAM)
+        step = min(62, (y1 - y0 - 86 - 18 - size * 1.2) / max(1, len(items) - 1))   # five large rows close up to stay on the card
+        for i, item in enumerate(items):
+            d.text((x0 + 30, y0 + 86 + i * step), bullet + item, font=font(size), fill=CREAM)
 
 
 def hook_band(img: Image.Image, text: str) -> None:

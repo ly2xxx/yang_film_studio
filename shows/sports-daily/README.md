@@ -124,7 +124,9 @@ the book keep `"text"`.
 Max on a comedy-club stage, poses and faces following each line's mood, the hook and card per
 segment, word-by-word captions and the audience laughing on each beat. Its timing is the book's,
 so a voice recorded to the book lines up. `--still <seconds>` writes one frame. The book's
-pictures are frames from the same animation.
+pictures are frames from the same animation. Text on a card shrinks until it fits, and `write.py check`
+limits a list's title to 30 letters, each list item to 46 and a stat's label to 75 (a Chinese character
+counts as two).
 
 `feed.py` reads ESPN's public scoreboards (NFL, NBA, NHL, Premier League, LaLiga, college football;
 the list is `LEAGUES` in the script) and keeps only final games, with box-score leaders and the
