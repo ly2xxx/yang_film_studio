@@ -793,3 +793,218 @@ def test_find_checks_done_stories_with_its_day(tmp_path, monkeypatch, marked, su
 def test_readme_says_news_is_left_out_for_seven_days():
     text = (TOOLS.parent / "README.md").read_text(encoding="utf-8").lower()
     assert all(word in text for word in (":team:", ":athlete:", ":news:", "seven days", "undated", "match"))
+
+
+# --- cards and pages that hold their text ---
+
+@pytest.fixture
+def vera(monkeypatch):
+    """The drawing tools with the fonts inside reportlab, which every machine that runs these tests has."""
+    import animate
+    import book
+    import reportlab
+    fonts = Path(reportlab.__file__).parent / "fonts"
+    latin = tuple(str(fonts / name) for name in ("Vera.ttf", "VeraBd.ttf", "VeraIt.ttf"))
+    for name, value in (("LATIN_FONTS", latin), ("CJK_FONT", latin[0]), ("FONT", latin[0]), ("FONT_BOLD", latin[1]), ("FONT_ITALIC", latin[2]), ("LANG", "en")):
+        monkeypatch.setattr(book, name, value)
+    animate.font.cache_clear()
+    yield book
+    animate.font.cache_clear()
+
+
+@pytest.fixture
+def pdf_pages(vera, monkeypatch, tmp_path):
+    """Builds a book and gives its pages, each a list of (height from the bottom, text)."""
+    from PIL import Image
+    pages = [[]]
+    for name in ("drawString", "drawRightString"):
+        def draw(self, x, y, text, *args, real=getattr(vera.canvas.Canvas, name), **more):
+            pages[-1].append((y, text))
+            return real(self, x, y, text, *args, **more)
+        monkeypatch.setattr(vera.canvas.Canvas, name, draw)
+    monkeypatch.setattr(vera.canvas.Canvas, "showPage", lambda self, real=vera.canvas.Canvas.showPage: (pages.append([]), real(self))[1])
+    picture = tmp_path / "p.png"
+    Image.new("RGB", (1280, 720), "white").save(picture)
+
+    def build(script, facts=None):
+        vera.build_pdf(tmp_path, script, facts, [picture] * len(script["segments"]), picture)
+        return [page for page in pages if page]
+    return build
+
+
+def two_segments_with_one_name():
+    script = facts_and_script()[1]
+    first = script["segments"][0]
+    script["segments"] = [{**first, "name": "Same", "lines": [{**first["lines"][0], "text": text}]} for text in ("Alpha unique line.", "Beta unique line.")]
+    return script
+
+
+def test_duplicate_segment_names_get_distinct_timeline_and_card_starts(vera):
+    import animate
+    script = two_segments_with_one_name()
+    rows = vera.timeline(script)
+    assert [r["index"] for r in rows] == [0, 1] and rows[0]["start"] < rows[1]["start"]
+    show = animate.Show(script)
+    assert [s["start"] for s in show.segments] == [r["start"] for r in show.rows] and len(set(s["start"] for s in show.segments)) == 2
+
+
+def test_duplicate_segment_names_keep_markdown_and_pdf_pages_apart(vera, pdf_pages):
+    script = two_segments_with_one_name()
+    text = vera.markdown(script, None)
+    assert text.count("Alpha unique line.") == text.count("Beta unique line.") == 1
+    pages = [" ".join(text for _, text in page) for page in pdf_pages(script)]
+    assert [("Alpha" in page, "Beta" in page) for page in pages if "unique" in page] == [(True, False), (False, True)]
+
+
+def test_plain_cleans_bullet_and_accents_recursively():
+    import book
+    has = {ord(c): 1 for c in "· SeskoGyökers"}
+    assert book.plain("Šeško •", has) == "Sesko ·" and book.plain("Gyökeres", has) == "Gyökeres"
+    assert book.plain("é", {ord("e"): 1}) == "e" and book.plain("é", {ord("é"): 1}) == "é" and book.plain("•", {ord("•"): 1}) == "•"
+    assert book.plain("曼 ł", has) == "曼 ł"   # no plain form in the font: left as it is
+    assert book.plain({"Š": ["Šeško •", 3, "", None], "b": {"c": "Gyökeres"}}, has) == {"Š": ["Sesko ·", 3, "", None], "b": {"c": "Gyökeres"}}
+    assert book.plain([], has) == [] and book.plain({}, has) == {}
+
+
+def chinese_episode(folder, monkeypatch, book):
+    """A Chinese episode with a name its font cannot draw, and a font that lacks what WenQuanYi Zen Hei lacks."""
+    from types import SimpleNamespace
+    letters = {code: 1 for code in range(0x20, 0x10000) if chr(code) not in "•ćčšžşğřőțŠĆ"}
+    monkeypatch.setattr(book, "TTFont", lambda name, *a, real=book.TTFont, **k: SimpleNamespace(face=SimpleNamespace(charToGlyph=letters)) if name == "letters" else real(name, *a))
+    script, facts = (json.loads((ZH / f"{name}.json").read_text()) for name in ("script", "facts"))
+    script["segments"][0]["lines"][0]["text"] = "Šeško • 又没进球"
+    script["segments"][0]["graphic"] = {"type": "list", "title": "Šeško", "items": ["Šeško •"]}
+    facts["sections"].insert(0, {"title": "GOALS", "lines": ["Šeško 10'"]})
+    folder.mkdir()
+    for name, value in (("script", script), ("facts", facts)):
+        (folder / f"{name}.json").write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+    return folder
+
+
+def test_chinese_pdf_is_drawn_plain_and_markdown_keeps_original_letters(vera, pdf_pages, monkeypatch, tmp_path):
+    import animate
+    from PIL import Image
+    folder, shown = chinese_episode(tmp_path / "zh", monkeypatch, vera), []
+    blank = Image.new("RGB", (64, 36))
+    monkeypatch.setattr(animate, "Show", lambda script: shown.append(script) or type("Show", (), {"stills": lambda self: [blank] * len(script["segments"])})())
+    monkeypatch.setattr(animate, "host_sheet", lambda: blank)
+    before, drawn = (folder / "script.json").read_bytes(), []
+    monkeypatch.setattr(vera.Pdf, "para", lambda self, text, *a, real=vera.Pdf.para, **k: drawn.append(text) or real(self, text, *a, **k))
+    assert vera.main([str(folder)]) == 0
+    text = "\n".join(drawn) + json.dumps(shown, ensure_ascii=False)
+    assert "Sesko · 又没进球" in drawn and "Sesko 10'" in drawn and "Š" not in text and "•" not in text
+    assert "Šeško • 又没进球" in (folder / "script.md").read_text(encoding="utf-8") and (folder / "script.json").read_bytes() == before
+
+
+def test_chinese_animation_cleans_drawn_script_without_rewriting_files(vera, monkeypatch, tmp_path):
+    import animate
+    folder, shown = chinese_episode(tmp_path / "zh", monkeypatch, vera), []
+    (folder / "script.md").write_text("Šeško •", encoding="utf-8")
+    before = [(folder / name).read_bytes() for name in ("script.json", "script.md")]
+    monkeypatch.setattr(animate, "Show", lambda script: shown.append(script) or type("Show", (), {"duration": 1.0, "render": lambda self, out: None})())
+    assert animate.main([str(folder)]) == 0
+    text = json.dumps(shown, ensure_ascii=False)
+    assert "Sesko · 又没进球" in text and "Š" not in text and "•" not in text
+    assert [(folder / name).read_bytes() for name in ("script.json", "script.md")] == before
+
+
+@pytest.mark.parametrize("lang, bullet", [("en", "•"), ("zh", "·")])
+def test_a_list_cards_bullet_is_one_the_font_has(vera, monkeypatch, lang, bullet):
+    from PIL import Image, ImageDraw
+    drawn = []
+    monkeypatch.setattr(ImageDraw.ImageDraw, "text", lambda self, xy, text, **k: drawn.append(text))
+    vera.set_language(lang)
+    vera.screen(Image.new("RGB", (1280, 720)), {"type": "list", "title": "T", "items": ["one"]})
+    assert drawn == ["T", f"{bullet}  one"]
+
+
+CARD = (700, 120, 1230, 480)   # the screen card in book.screen
+
+
+@pytest.fixture
+def card_texts(vera, monkeypatch):
+    """Draws a card and gives the (text, box) of everything written on it."""
+    from PIL import Image, ImageDraw
+
+    def draw(graphic, lang="en"):
+        drawn = []
+        def text(self, xy, text, font=None, real=ImageDraw.ImageDraw.text, **more):
+            drawn.append((text, self.textbbox(xy, text, font=font)))
+            return real(self, xy, text, font=font, **more)
+        vera.set_language(lang)
+        with monkeypatch.context() as patch:
+            patch.setattr(ImageDraw.ImageDraw, "text", text)
+            vera.screen(Image.new("RGB", (1280, 720)), graphic)
+        return drawn
+    return draw
+
+
+def test_list_title_font_shrinks_to_fit_card(vera):
+    from PIL import Image, ImageDraw
+    draw = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+    assert vera._fit_font(draw, "Short", 480).size == 32
+    fitted = vera._fit_font(draw, "W" * 30, 480)
+    assert fitted.size < 32 and draw.textlength("W" * 30, font=fitted) <= 480
+
+
+@pytest.mark.parametrize("lang", ["en", "zh"])
+@pytest.mark.parametrize("graphic", [
+    {"type": "list", "title": "MANCHESTER UNITED: A BIG MESS!", "items": ["MANCHESTER UNITED LOST AGAIN AT HOME AND CRIED"] * 5},
+    {"type": "list", "title": "Five", "items": ["Wing", "Jog", "Pie", "Bus", "Fog"]},
+    {"type": "list", "title": "One", "items": ["Wing"]},
+    {"type": "title", "title": "MANCHESTER UNITED ARE BOTTOM AT CHRISTMAS...", "subtitle": "after 17 games"},
+    {"type": "stat", "big": "20th", "label": "MANCHESTER UNITED ARE TWENTIETH IN THE LEAGUE TABLE AT CHRISTMAS THIS YEAR!"}])
+def test_the_longest_card_text_stays_on_the_card(card_texts, graphic, lang):
+    drawn = card_texts(graphic, lang)
+    for text, (left, top, right, bottom) in drawn:
+        assert CARD[0] < left and right < CARD[2] and CARD[1] < top and bottom < CARD[3] - 4, text
+    if graphic["type"] == "stat":
+        assert " ".join(text for text, _ in drawn[1:]) == graphic["label"]   # no line of it is dropped
+
+
+@pytest.mark.parametrize("graphic, problem", [
+    ({"type": "list", "title": "A" * 30, "items": ["B" * 46]}, ""), ({"type": "list", "title": "A" * 31, "items": ["B"]}, "title"),
+    ({"type": "list", "title": "A", "items": ["B", "B" * 47]}, "item"), ({"type": "stat", "big": "1", "label": "C" * 75}, ""),
+    ({"type": "stat", "big": "1", "label": "C" * 76}, "label"), ({"type": "title", "title": "A" * 45}, "44"),
+    ({"type": "list", "title": "曼" * 15, "items": ["曼" * 23]}, ""), ({"type": "list", "title": "曼" * 16, "items": ["曼"]}, "title")])
+def test_check_uses_list_and_stat_width_limits_and_keeps_existing_limits(graphic, problem):
+    facts, script = facts_and_script()
+    script["segments"][1]["graphic"] = graphic
+    found = [p for p in write.check(script, facts)[0] if p.startswith("segment 2 card: ") and "at most" in p]
+    assert (len(found) == 1 and problem in found[0]) if problem else not found
+
+
+def test_both_prompts_state_the_new_width_limits():
+    facts, english = facts_and_script()
+    topic = {"title": "Test", "reason": "Test"}
+    for text in (write.prompt(facts, topic, "en"), write.prompt(facts, topic, "zh", english)):
+        rules = [line for line in text.splitlines() if '"type": "list"' in line or '"type": "stat"' in line]
+        assert all(any(limit in line for line in rules) for limit in ("30", "46", "75"))
+
+
+@pytest.mark.parametrize("words", [44, 120])
+def test_pdf_segment_breaks_before_footer_and_draws_above_nine_mm(vera, pdf_pages, words):
+    mm, script = vera.mm, facts_and_script()[1]
+    first = script["segments"][0]
+    line = {**first["lines"][0], "text": " ".join(["word"] * words), "direction": "mimes it", "beat": "big laugh"}
+    script["segments"] = [{**first, "name": "Same", "lines": [line] * 4}, {**first, "name": "Next"}]
+    pages = [page for page in pdf_pages(script) if page[0][1] in ("1. Same", "2. Next")]
+    assert [page[0][1] for page in pages][-2:] == ["1. Same", "2. Next"] and len(pages) > 2   # its heading is on each of its pages
+    for page in pages:
+        *body, (foot, text) = page
+        assert foot == 10 * mm and "script book" in text and min(y for y, _ in body) >= 16 * mm
+    assert sum(text.count("word") for page in pages for _, text in page) == 4 * words   # nothing is lost at a break
+
+
+def test_a_segment_that_fits_stays_on_one_page(vera, pdf_pages):
+    script = facts_and_script()[1]
+    headings = [page[0][1] for page in pdf_pages(script)]
+    assert [h for h in headings if h[0].isdigit()] == [f"{i}. {s['name']}" for i, s in enumerate(script["segments"], 1)]
+
+
+def test_a_name_is_one_caption_word_with_and_without_its_accents(vera):
+    line = "Šeško 和 Gyökeres 都没进球，2-1。"
+    has = {ord(c): 1 for c in line if c not in "Šš"} | {ord("S"): 1, ord("s"): 1}
+    assert vera.tokens(line)[:3] == ["Šeško", " 和", " Gyökeres"]
+    assert len(vera.tokens(line)) == len(vera.tokens(vera.plain(line, has)))   # the voice counts the first, the captions the second
+    assert vera.plain("ﬁve", {ord(c): 1 for c in "five"}) == "five"

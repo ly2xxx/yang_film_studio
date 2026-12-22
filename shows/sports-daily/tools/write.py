@@ -28,6 +28,7 @@ EXAMPLE = HERE.parent / "episodes" / "2026-12-22-man-united" / "script.json"
 EXAMPLE_ZH = HERE.parent / "episodes" / "2026-12-22-man-united-zh" / "script.json"
 MOODS = ("happy", "excited", "shock", "deadpan")
 CARDS = ("title", "score", "stat", "list")
+CARD_LIMITS = {"title": 30, "item": 46, "label": 75}   # a list's title and items and a stat's label, in letters as `width` counts them
 SECONDS = (120.0, 185.0)   # the set's estimated length (speech and laughs), before the walk-on and end card
 TRIES = 3
 WAIT = 20   # seconds before asking again when the model service fails
@@ -304,6 +305,12 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
             problems.append(f"{where} list card: items must be a list of at most 5")
         elif kind == "stat" and (len(g["big"]) > 8 or width(g["big"]) > 10):
             problems.append(f"{where} stat card: big must be at most 8 characters (5 in Chinese)")
+        elif kind == "stat" and width(g["label"]) > CARD_LIMITS["label"]:
+            problems.append(f"{where} card: the label must be at most {CARD_LIMITS['label']} letters (37 Chinese characters)")
+        elif kind == "list" and width(g["title"]) > CARD_LIMITS["title"]:
+            problems.append(f"{where} card: a list's title must be at most {CARD_LIMITS['title']} letters (15 Chinese characters)")
+        elif kind == "list" and any(width(item) > CARD_LIMITS["item"] for item in g["items"]):
+            problems.append(f"{where} card: each list item must be at most {CARD_LIMITS['item']} letters (23 Chinese characters)")
         elif width(g.get("title", "")) > 44 or width(g.get("note", "")) > 70:
             problems.append(f"{where} card: the title must be at most 44 letters (22 Chinese characters), the note 70 (35)")
         lines = seg.get("lines")
@@ -381,8 +388,8 @@ RULES
 - Each segment has one card ("graphic"), one of:
   {{"type": "title", "title": "...", "subtitle": "..."}}
   {{"type": "score", "away": {{"name": "...", "score": 2}}, "home": {{"name": "...", "score": 3}}, "note": "..."}}
-  {{"type": "stat", "big": "20th", "label": "..."}}   (big: at most 8 characters)
-  {{"type": "list", "title": "...", "items": ["...", "..."]}}   (at most 5 items)
+  {{"type": "stat", "big": "20th", "label": "..."}}   (big: at most 8 characters, label: at most 75)
+  {{"type": "list", "title": "...", "items": ["...", "..."]}}   (title: at most 30 characters; at most 5 items of at most 46 characters each)
 - Each line: "text" (what Max says), "mood" (one of happy, excited, shock, deadpan), optional
   "direction" (an act-out) and optional "beat" (the audience: "audience laughs", "big laugh",
   "groans", "applause", "cheers", or a sound: "rimshot", "sad trombone", "air horn").
@@ -422,8 +429,8 @@ PROMPT_ZH = """你是中文脱口秀节目《触底反弹》（Bounce Back）的
 - 每段有一张卡片 "graphic"，四选一：
   {{"type": "title", "title": "……", "subtitle": "……"}}
   {{"type": "score", "away": {{"name": "……", "score": 2}}, "home": {{"name": "……", "score": 3}}, "note": "……"}}
-  {{"type": "stat", "big": "倒数第一", "label": "……"}}   （big 最多 5 个汉字或 8 个字符）
-  {{"type": "list", "title": "……", "items": ["……", "……"]}}   （最多 5 条）
+  {{"type": "stat", "big": "倒数第一", "label": "……"}}   （big 最多 5 个汉字或 8 个字符；label 最多 75 个字母的宽度，即 37 个汉字）
+  {{"type": "list", "title": "……", "items": ["……", "……"]}}   （title 最多 30 个字母的宽度，即 15 个汉字；最多 5 条，每条最多 46 个字母的宽度，即 23 个汉字）
 - 每句台词："text"（麦克斯说的话，中文），"mood"（只能是英文 happy、excited、shock、deadpan 之一），可选 "direction"（中文，表演说明），
   可选 "beat"（只能用英文："audience laughs"、"big laugh"、"crowd gasps"、"groans"、"applause"、"cheers"、"rimshot"、"sad trombone"、"air horn"）。
 - "games"：这一段讲到的比赛 id，只能从这里选（{games}），没有就写 []。

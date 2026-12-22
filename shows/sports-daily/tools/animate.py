@@ -184,8 +184,8 @@ class Show:
         self.audio, self.mouth = None, None
         self.seats = audience_seats()
         self.segments = []
-        for segment in script["segments"]:
-            rows = [r for r in self.rows if r["segment"] == segment["name"]]
+        for index, segment in enumerate(script["segments"]):
+            rows = [r for r in self.rows if r["index"] == index]
             card = Image.new("RGBA", (W, H), (0, 0, 0, 0))
             book.screen(card, segment.get("graphic", {}))
             hook = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -394,7 +394,8 @@ def main(argv: list[str] | None = None) -> int:
     folder = Path(args.episode)
     script = json.loads((folder / "script.json").read_text(encoding="utf-8"))
     voiced = book.apply_timing(folder, script)
-    show = Show(script)
+    book.set_language(script.get("lang"))
+    show = Show(book.drawable(script))
     if voiced and args.still is None:
         show.mix(folder)
     if args.still is not None:

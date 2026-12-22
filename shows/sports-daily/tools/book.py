@@ -23,6 +23,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -41,6 +42,7 @@ LATIN_FONTS = (FONT, FONT_BOLD, FONT_ITALIC)
 CJK_FONT = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
 CHARS_PER_SECOND = 4.2
 CJK = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
+LATIN = "A-Za-zÀ-ÖØ-öø-ɏ"   # with the accented letters of European names
 OPENING = "“‘（《「『([<"
 CLOSING = "，。！？、；：”’）》」』…—,.!?;:)]>%"
 
@@ -143,6 +145,26 @@ def set_language(lang: str | None) -> None:
     FONT, FONT_BOLD, FONT_ITALIC = (CJK_FONT,) * 3 if LANG == "zh" else LATIN_FONTS
 
 
+def plain(value, has):
+    """A text, or a list or dict of them, in letters a font can draw: "Šeško •" as "Sesko ·".
+    `has` holds the code points the font has. A letter with no plain form in it stays as it is."""
+    if isinstance(value, dict):
+        return {key: plain(item, has) for key, item in value.items()}
+    if isinstance(value, list):
+        return [plain(item, has) for item in value]
+    if not isinstance(value, str):
+        return value
+    def letter(ch: str) -> str:
+        bare = "·" if ch == "•" else "".join(c for c in unicodedata.normalize("NFKD", ch) if not unicodedata.combining(c))
+        return ch if ord(ch) in has or not bare or any(ord(c) not in has for c in bare) else bare
+    return "".join(map(letter, value))
+
+
+def drawable(value):
+    """A script or its facts as the pictures and the PDF can show them. The Chinese font lacks some European letters."""
+    return plain(value, TTFont("letters", CJK_FONT, subfontIndex=0).face.charToGlyph) if LANG == "zh" else value
+
+
 def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(FONT_BOLD if bold else FONT, size)
 
@@ -153,7 +175,7 @@ def tokens(text: str) -> list[str]:
     if not CJK.search(text):
         return text.split()
     out, pending = [], ""
-    for m in re.finditer(r"[A-Za-z0-9][A-Za-z0-9'’.\-]*|\S", text):
+    for m in re.finditer(rf"[{LATIN}0-9][{LATIN}0-9'’.\-]*|\S", text):
         tok = m.group()
         if tok in OPENING:
             pending += tok
@@ -237,9 +259,9 @@ def apply_timing(folder: Path, script: dict) -> dict | None:
 
 def timeline(script: dict) -> list[dict]:
     out, t = [], 0.0
-    for segment in script["segments"]:
+    for index, segment in enumerate(script["segments"]):   # rows are found by index: two segments may share a name
         for line in segment["lines"]:
-            out.append({"segment": segment["name"], "line": line, "start": round(t, 1), "seconds": line_seconds(line)})
+            out.append({"index": index, "segment": segment["name"], "line": line, "start": round(t, 1), "seconds": line_seconds(line)})
             t += out[-1]["seconds"]
         t += 0.4
     return out
@@ -306,6 +328,14 @@ def face(d: ImageDraw.ImageDraw, cx: int, cy: int, r: int, mood: str, talking: b
         d.arc(box(-40, 6, 40, 58), start=20, end=160, fill=INK, width=max(4, int(7 * k)))
 
 
+def _fit_font(draw: ImageDraw.ImageDraw, text: str, width: float, start: int = 32, bold: bool = True, step: int = 2) -> ImageFont.FreeTypeFont:
+    """The largest font from `start` down that keeps the text inside the width."""
+    size = start
+    while size > step and draw.textlength(text, font=font(size, bold)) > width:
+        size -= step
+    return font(size, bold)
+
+
 def screen(img: Image.Image, g: dict) -> None:
     d = ImageDraw.Draw(img)
     x0, y0, x1, y1 = 700, 120, 1230, 480
@@ -318,10 +348,7 @@ def screen(img: Image.Image, g: dict) -> None:
 
     kind = g.get("type", "title")
     if kind == "title":
-        f = font(58, True)
-        while d.textlength(g.get("title", ""), font=f) > x1 - x0 - 50:
-            f = font(f.size - 4, True)
-        centred(g.get("title", ""), y0 + 110, f, GOLD)
+        centred(g.get("title", ""), y0 + 110, _fit_font(d, g.get("title", ""), x1 - x0 - 50, start=58, step=4), GOLD)
         for i, line in enumerate(wrap(d, g.get("subtitle", ""), font(28), x1 - x0 - 60)):
             centred(line, y0 + 200 + i * 38, font(28))
     elif kind == "score":
@@ -345,18 +372,23 @@ def screen(img: Image.Image, g: dict) -> None:
         f = font(150, True)
         while d.textlength(g["big"], font=f) > x1 - x0 - 60:
             f = font(f.size - 8, True)
-        label = wrap(d, g["label"], font(30), x1 - x0 - 60)[:3]
+        small = 30
+        while small > 14 and len(wrap(d, g["label"], font(small), x1 - x0 - 60)) > 3:   # three lines fit under the number
+            small -= 2
+        label = wrap(d, g["label"], font(small), x1 - x0 - 60)[:3]
         lift = 40 * max(0, len(label) - 2)
         centred(g["big"], y0 + 70 - lift, f, GOLD)
         for i, line in enumerate(label):
-            centred(line, y0 + 250 - lift + i * 40, font(30))
+            centred(line, y0 + 250 - lift + i * 40, font(small))
     elif kind == "list":
-        centred(g["title"], y0 + 24, font(32, True), GOLD)
-        size = 30
-        while size > 16 and max(d.textlength("•  " + item, font=font(size)) for item in g["items"][:5]) > x1 - x0 - 60:
+        centred(g["title"], y0 + 24, _fit_font(d, g["title"], x1 - x0 - 50, start=32), GOLD)
+        items = g["items"][:5]
+        bullet, size = ("·  " if LANG == "zh" else "•  "), 30   # the Chinese font has no •
+        while size > 14 and max(d.textlength(bullet + item, font=font(size)) for item in items) > x1 - x0 - 60:
             size -= 2
-        for i, item in enumerate(g["items"][:5]):
-            d.text((x0 + 30, y0 + 86 + i * 62), "•  " + item, font=font(size), fill=CREAM)
+        step = min(62, (y1 - y0 - 86 - 18 - size * 1.2) / max(1, len(items) - 1))   # five large rows close up to stay on the card
+        for i, item in enumerate(items):
+            d.text((x0 + 30, y0 + 86 + i * step), bullet + item, font=font(size), fill=CREAM)
 
 
 def hook_band(img: Image.Image, text: str) -> None:
@@ -380,8 +412,8 @@ def markdown(script: dict, facts: dict | None) -> str:
            script.get("logline", ""), ""]
     if script.get("facts_note"):
         out += [f"*{script['facts_note']}*", ""]
-    for segment in script["segments"]:
-        seg = [r for r in rows if r["segment"] == segment["name"]]
+    for index, segment in enumerate(script["segments"]):
+        seg = [r for r in rows if r["index"] == index]
         out += [f"## {segment['name']} ({clock(seg[0]['start'])})", ""]
         if segment.get("hook"):
             out += [f"**{T('hook')}:** {segment['hook']}", ""]
@@ -431,6 +463,29 @@ class Pdf:
 
     def page(self) -> None:
         self.c.showPage()
+
+
+def segment_heading(pdf: Pdf, name: str, span: str) -> float:
+    """A segment's name and times across the top of a page; return the y of the heading."""
+    y = pdf.h - 22 * mm
+    pdf.c.setFont("Sans-Bold", 16)
+    pdf.c.setFillColorRGB(0, 0, 0)
+    pdf.c.drawString(pdf.margin, y, name)
+    pdf.c.setFont("Sans", 10)
+    pdf.c.drawRightString(pdf.w - pdf.margin, y, span)
+    return y
+
+
+def line_height(line: dict, width: float) -> float:
+    """How far down the page one line of the script goes, with its direction and its sound."""
+    def text(words: str, size: float, face: str) -> float:
+        return size * 1.38 * len(wrap_with(lambda s: pdfmetrics.stringWidth(s, face, size), words, width))
+    height = 2 * mm + 5.2 * mm + text(line["text"], 11, "Sans-Bold")
+    if line.get("direction"):
+        height += 2 * mm + text(f"({line['direction']})", 9.5, "Sans-Italic")
+    if line.get("beat"):
+        height += text(f"[{T('sfx')}: {T('beat')(line['beat'])}]", 9.5, "Sans-Italic")
+    return height
 
 
 def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Path], sheet: Path) -> Path:
@@ -505,14 +560,9 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
 
     # segment pages
     for i, (segment, picture) in enumerate(zip(script["segments"], pictures), 1):
-        seg = [r for r in rows if r["segment"] == segment["name"]]
-        y = pdf.h - 22 * mm
-        c.setFont("Sans-Bold", 16)
-        c.setFillColorRGB(0, 0, 0)
-        c.drawString(m, y, f"{i}. {segment['name']}")
-        c.setFont("Sans", 10)
+        seg = [r for r in rows if r["index"] == i - 1]
         span = f"{clock(seg[0]['start'])}–{clock(seg[-1]['start'] + seg[-1]['seconds'])}"
-        c.drawRightString(pdf.w - m, y, span)
+        y = segment_heading(pdf, f"{i}. {segment['name']}", span)
         y = pdf.image(picture, m, y - 6 * mm, width)
         if segment.get("hook"):
             y = pdf.para(f"{T('hook')}: {segment['hook']}", m, y - 7 * mm, width, 11, "Sans-Bold", colour=(0.6, 0.3, 0.0))
@@ -522,6 +572,10 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
         y -= 3 * mm
         for r in seg:
             line = r["line"]
+            if y - line_height(line, width - 16 * mm) < 16 * mm:
+                pdf.footer(foot)
+                pdf.page()
+                y = segment_heading(pdf, f"{i}. {segment['name']}", span) - 8 * mm
             if line.get("direction"):
                 y = pdf.para(f"({line['direction']})", m + 16 * mm, y - 2 * mm, width - 16 * mm, 9.5, "Sans-Italic", colour=(0.3, 0.3, 0.3))
             c.setFont("Sans", 8.5)
@@ -595,6 +649,7 @@ def main(argv: list[str] | None = None) -> int:
     facts = json.loads(facts_path.read_text(encoding="utf-8")) if facts_path.exists() else None
     apply_timing(folder, script)
     (folder / "script.md").write_text(markdown(script, facts), encoding="utf-8")
+    script, facts = drawable(script), drawable(facts)   # after script.md, which keeps the names' own letters
     pics = folder / "pictures"
     pics.mkdir(exist_ok=True)
     pictures = []
