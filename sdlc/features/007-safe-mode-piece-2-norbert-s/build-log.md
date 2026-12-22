@@ -25,3 +25,18 @@
 **Deviations:**
 - Two small helpers were added for phase 4: `picked_keys(topic)`, each key once, and `words(facts)`, which counts the sections' lines only.
 - A damaged `sources` value in the pick gives no sections instead of a crash.
+
+## Phase 3: Script checker
+
+**Status:** built. **Files:** `shows/tech-daily/safemode/write.py`, `shows/tech-daily/tests/test_safe_mode_write.py`.
+
+`check(script, facts)` lists what the model must fix: shape, lengths, moods, beats, cards, the set's length, numbers the feeds don't have, and other shows' phrases. It also lists the capitalised words the facts don't have, for a person to read. A field of the wrong type is a problem, never a crash.
+
+**Checks:** `python -m pytest shows/tech-daily/tests/test_safe_mode_write.py -v`: 52 passed. `ruff check shows`: clean. The approved pilot in `docs/safe-mode/pilot/` gives no problems, at 181 seconds.
+
+**Deviations:**
+- `end_card` must be a list. The plan would also accept one string, but the design's script has a list, and pieces 3 and 4 read it as one.
+- A hook in capitals is a problem, because the design asks for sentence case.
+- `BORROWED` also has both series' names without "the", and is compared without punctuation, so a comma or a curly quote can't hide a phrase.
+- The day after an item's title ("2026-12-21") counts only as its year. Otherwise 12 and 21 would pass as facts.
+- `names` leaves out common words that only open a sentence, words also said in lower case, and number words, so that the list is short enough to read.
