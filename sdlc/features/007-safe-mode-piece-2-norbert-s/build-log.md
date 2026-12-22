@@ -40,3 +40,19 @@
 - `BORROWED` also has both series' names without "the", and is compared without punctuation, so a comma or a curly quote can't hide a phrase.
 - The day after an item's title ("2026-12-21") counts only as its year. Otherwise 12 and 21 would pass as facts.
 - `names` leaves out common words that only open a sentence, words also said in lower case, and number words, so that the list is short enough to read.
+
+## Phase 4: Prompt, CLI, pilot and final checks
+
+**Status:** built. **Files:** `shows/tech-daily/safemode/write.py`, `shows/tech-daily/safemode/__main__.py`, `shows/tech-daily/episodes/2026-12-22-pilot/facts.json`, `shows/tech-daily/episodes/2026-12-22-pilot/script.json`, `shows/tech-daily/tests/test_safe_mode_write.py`.
+
+`python -m safemode write` reads the pick, collects its facts and asks the model for a set up to three times, each time with the problems of the last. Only a set that passes is written, with its facts and a short report. The pilot is a byte-for-byte copy of the approved one and is the prompt's example.
+
+**Checks:** `python -m pytest shows/tech-daily/tests -q`: 161 passed. `ruff check shows`: clean. `find`, `pick` and `write` were also run on the live feeds. There is no model key here, so the model's own writing is not tested.
+
+**Deviations:**
+- The producer's note reaches the model. `pick` keeps it beside the story, where the plan's `collect(topic, items)` would not see it.
+- The pilot test allows other episode folders and refuses only a second pilot. The plan's test would fail as soon as a daily episode is added.
+- A model service that fails is asked again after a pause, and with no key the command stops at once. The plan only covers bad answers.
+- A retry also shows the model its last answer. Fields a script doesn't have are dropped before the check, so a made-up `speech` length can't fool the clock.
+- A damaged or missing pick file ends with 2 and a message, as `pick` does.
+- `write` has no help text, so `--help` lists `find` and `pick` as the frozen test expects. `argparse.SUPPRESS`, as planned, would print "==SUPPRESS==".

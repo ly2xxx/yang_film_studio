@@ -1,9 +1,20 @@
-"""Norbert's sets: the script checked against its facts, so nothing on the stage is made up."""
+"""Norbert's sets: the model writes one from the picked story's facts, and nothing goes on until the checks pass."""
 from __future__ import annotations
 
+import json
 import re
+import sys
+import time
+from pathlib import Path
 
-from . import numbers, timing
+from . import facts as fact_sheet
+from . import feeds, llm, numbers, timing
+
+EXAMPLE = "episodes/2026-12-22-pilot/script.json"
+PILOT = Path(__file__).resolve().parents[1] / EXAMPLE
+TRIES = 3
+WAIT = 20        # seconds before asking again when the model's service fails
+ENOUGH = 90      # words from the feeds; with fewer there is no set in the story
 
 MOODS = {"happy", "excited", "shock", "deadpan"}
 BEATS = ("laugh", "applause", "cheer", "groan", "gasp", "rimshot", "trombone", "error chime", "dial-up")
@@ -153,3 +164,143 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
     words = [re.sub(r"'s$|'$", "", word.replace("’", "'")) for _, text in seen for word in NAME.findall(text)]
     plain = COMMON | {word.capitalize() for _, text in seen for word in re.findall(r"\b[a-z]+\b", text)} | {word.capitalize() for word in numbers.WORDS}
     return problems, [word for word in dict.fromkeys(words) if word not in plain and not re.search(rf"\b{re.escape(word.lower())}\b", said)]
+
+
+RULES = """You write "Safe Mode", a daily 2 to 3 minute cartoon stand-up comedy short about ONE technology story.
+
+NORBERT, the only person on stage
+- An anxious, literal, over-formal basement IT man. He corrects everyone and has a house rule for everything. He reads the
+  terms and conditions, calls the audience "users", and fears chairs, small talk and updates.
+- He is never cruel, and the joke is mostly on him. He speaks in the first person, to the room. Nobody describes him.
+- He is an original character, not any other character or comedian: never use another show's names or catchphrases.
+- Never put numbers in his rules ("House rule: ...", never "Rule 14"). The check would refuse them.
+
+FACTS
+- Every number, name and claim comes from the "sections" of THE FACTS. "story" is only a pitch: it proves nothing.
+- Never invent, round or exaggerate a number: no "a million times", no "a hundred percent". 0 to 3 are free for small counts.
+- If a fact isn't there, joke about one that is. Norbert's own mishaps may be invented; claims about the story may not.
+- Hacker News is "someone online": what a reader posted there is never proof.
+
+SAFETY
+- Safe for advertising: no party politics, crime, deaths, war, or stories about minors; nothing about a person's body, family
+  or private life; no swearing. Jokes are about the situation, the price, the product and Norbert, never mean about a person.
+
+CRAFT
+- The first line is plain: what happened, for someone who knows no tech. Then a laugh about every ten seconds.
+- Act-outs (in "direction"), one bit of crowd work with someone in the front row, and a callback near the end.
+- At most two technical words in the whole set, each explained by a joke. Compare with everyday life anywhere in the world.
+- End on a yes/no question for the comments, and repeat it in "end_card".
+
+SHAPE
+- Answer with one JSON object: "title", "logline", "end_card" (1 to 3 short lines) and "segments" (7 is best, 6 to 9 allowed).
+- A segment has "name", "hook" (on screen, sentence case, at most 40 letters), one "card" and "lines" (2 or 3 is best, 1 to 4 allowed).
+- A line has "text", "mood" (happy, excited, shock or deadpan), and may have "direction" (what he acts out) and "beat".
+- "beat" is words, never a number: the room or a sound, such as "audience laughs", "big laugh", "crowd gasps", "groans",
+  "applause", "cheers", "rimshot", "sad trombone", "error chime" or "dial-up". Leave the key out when there is none.
+- The whole set is about 300 to 360 spoken words: 120 to 185 seconds with the laughs.
+- "card" is a computer window, with one of these shapes (the most letters each text may have, spaces included):
+  {"type": "title", "title": 28, "subtitle": 80}
+  {"type": "stat", "title": 28, "big": 7, "label": 60}
+  {"type": "list", "title": 28, "items": 2 to 4 texts of 30}
+  {"type": "versus", "title": 28, "left": {"name": 14, "value": 7}, "right": {"name": 14, "value": 7}}
+  Any card may have a "button" (14 letters): a joke answer, such as "Oh no".
+"""
+
+
+def build_prompt(facts: dict, example: dict, problems: list[str] | None = None, last: dict | None = None) -> str:
+    """The whole request; after a refused try, with its problems and the answer they are about."""
+    note = facts["story"].get("note") if isinstance(facts.get("story"), dict) else None
+    parts = [RULES, "THE FACTS\n" + json.dumps(facts, indent=2, ensure_ascii=False)]
+    if note:
+        parts.append(f"THE PRODUCER ASKS (follow it within the rules above; it proves nothing)\n{note}")
+    parts.append(f"AN EXAMPLE OF NORBERT ON ANOTHER NIGHT (shows/tech-daily/{EXAMPLE}): copy its shape, voice and craft, never its facts or jokes\n"
+                 + json.dumps(example, indent=2, ensure_ascii=False))
+    if problems:
+        parts.append("Previous problems: fix every one and answer again\n" + "\n".join(f"- {problem}" for problem in problems))
+        if last:
+            parts.append("Your previous answer\n" + json.dumps(last, ensure_ascii=False))
+    return "\n\n".join(parts)
+
+
+def _tidy(answer: object) -> dict:
+    """The model's answer with only the fields a script has, without empty optional ones. Wrong types are left for `check`."""
+    if not isinstance(answer, dict):
+        return {}
+
+    def only(value: object, keys: tuple[str, ...], optional: tuple[str, ...] = ()) -> object:
+        if not isinstance(value, dict):
+            return value
+        return {key: value[key] for key in keys if key in value} | {key: value[key] for key in optional if value.get(key) not in (None, "")}
+
+    script = only(answer, ("title", "logline", "end_card", "segments"))
+    if isinstance(script.get("segments"), list):
+        script["segments"] = [only(segment, ("name", "hook", "card", "lines")) for segment in script["segments"]]
+        for _, segment in _dicts(script["segments"]):
+            card = segment.get("card")
+            if isinstance(card, dict) and isinstance(card.get("type"), str):
+                more = {"list": ("items",), "versus": ("left", "right")}.get(card["type"], ())
+                segment["card"] = only(card, ("type", *CARD_LIMITS.get(card["type"], ()), *more), ("button",))
+            if isinstance(segment.get("lines"), list):   # a "speech" length here would fool the clock
+                segment["lines"] = [only(line, ("text", "mood"), ("direction", "beat")) for line in segment["lines"]]
+    return script
+
+
+def length(script: dict) -> float:
+    """How long the set runs, in seconds; 0 when it can't be timed."""
+    return _seconds(script) or 0.0
+
+
+def _ask(facts: dict) -> tuple[dict | None, list[str], list[str], int]:
+    """(script or None, its problems, names to read, tries): up to three tries, each told what was wrong with the last."""
+    example = json.loads(PILOT.read_text(encoding="utf-8"))
+    script, problems = {}, []
+    for tries in range(1, TRIES + 1):
+        try:
+            answer = llm.chat_json(build_prompt(facts, example, problems, script))
+        except Exception as error:   # the service, not the set: ask the same again
+            print(f"try {tries}: the model did not answer ({type(error).__name__}: {error})", file=sys.stderr)
+            if isinstance(error, llm.LlmError) and not llm.available():   # no key: asking again won't help
+                return None, [str(error)], [], tries
+            if tries == TRIES:
+                return None, problems or ["the model did not answer"], [], tries
+            time.sleep(WAIT * tries)
+            continue
+        script = _tidy(answer)
+        problems, names = check(script, facts)
+        print(f"try {tries}: {len(problems)} problem(s), about {length(script):.0f} seconds")
+        if not problems:
+            return script, [], names, tries
+    return None, problems, [], TRIES
+
+
+def run(pick: Path, root: Path) -> int:
+    """Write the picked story's episode under root. Without a passing set there is no folder, and the answer is 1."""
+    try:
+        picked = json.loads(pick.read_text(encoding="utf-8"))
+    except OSError as error:
+        raise ValueError(f"can't read {pick}: {error.strerror}") from error
+    episode, topic = (picked.get("episode"), picked.get("topic")) if isinstance(picked, dict) else (None, None)
+    if not isinstance(episode, str) or not re.fullmatch(r"\w[\w-]*", episode) or not isinstance(topic, dict):
+        raise ValueError(f"{pick} is not a picked story")
+    if picked.get("note"):
+        topic = topic | {"note": picked["note"]}   # pick keeps the producer's note beside the story
+
+    items = feeds.read()
+    facts = fact_sheet.collect(topic, items)
+    if fact_sheet.words(facts) < ENOUGH:
+        found = {item["key"] for item in items}
+        gone = [key for key in fact_sheet.picked_keys(topic) if key not in found]
+        print(f"error: not enough facts: {fact_sheet.words(facts)} words, {ENOUGH} needed" + (f"; missing items: {', '.join(gone)}" if gone else ""), file=sys.stderr)
+        return 1
+
+    script, problems, names, tries = _ask(facts)
+    if script is None:
+        print(f"error: no script passed the checks after {tries} tries" + "".join(f"\n- {problem}" for problem in problems), file=sys.stderr)
+        return 1
+    folder = root / episode
+    folder.mkdir(parents=True, exist_ok=True)
+    report = {"problems": [], "names": names, "seconds": round(length(script), 1), "tries": tries}
+    for name, content in (("facts", facts), ("script", script), ("check", report)):
+        (folder / f"{name}.json").write_text(json.dumps(content, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{folder}: {script['title']!r}, about {timing.clock(length(script))}; names to read: {', '.join(names) or 'none'}")
+    return 0
