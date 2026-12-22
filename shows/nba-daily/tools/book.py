@@ -163,7 +163,7 @@ def bow_tie(d: ImageDraw.ImageDraw, cx: int, by: int, k: float = 1.0) -> None:
 
 def screen(img: Image.Image, g: dict) -> None:
     d = ImageDraw.Draw(img)
-    x0, y0, x1, y1 = 700, 70, 1230, 450
+    x0, y0, x1, y1 = 700, 120, 1230, 480
     d.rounded_rectangle([x0 - 10, y0 - 10, x1 + 10, y1 + 10], radius=22, fill=INK)
     d.rounded_rectangle([x0, y0, x1, y1], radius=16, fill=(14, 20, 40), outline=GOLD, width=4)
     cx = (x0 + x1) / 2
@@ -217,9 +217,22 @@ def desk(d: ImageDraw.ImageDraw) -> None:
     d.text((390 - d.textlength("BOUNCE BACK", font=f) / 2, 533), "BOUNCE BACK", font=f, fill=CREAM)
 
 
+def hook_band(img: Image.Image, text: str) -> None:
+    """The segment's hook: the big line that stops the scroll, across the top of the frame."""
+    d = ImageDraw.Draw(img)
+    f = font(50, True)
+    while d.textlength(text, font=f) > W - 120:
+        f = font(f.size - 2, True)
+    w = d.textlength(text, font=f)
+    d.rounded_rectangle([W / 2 - w / 2 - 30, 18, W / 2 + w / 2 + 30, 34 + f.size + 22], radius=16, fill=(255, 214, 64), outline=INK, width=5)
+    d.text((W / 2 - w / 2, 30), text, font=f, fill=INK)
+
+
 def segment_picture(segment: dict) -> Image.Image:
     img = studio()
     screen(img, segment.get("graphic", {}))
+    if segment.get("hook"):
+        hook_band(img, segment["hook"])
     first = segment["lines"][0]
     mood = first.get("mood", "happy")
     d = ImageDraw.Draw(img)
@@ -261,6 +274,8 @@ def markdown(script: dict, facts: dict | None) -> str:
     for segment in script["segments"]:
         seg = [r for r in rows if r["segment"] == segment["name"]]
         out += [f"## {segment['name']} ({clock(seg[0]['start'])})", ""]
+        if segment.get("hook"):
+            out += [f"**HOOK (on screen, first frame):** {segment['hook']}", ""]
         if segment.get("graphic"):
             out += [f"*[SCREEN: {describe(segment['graphic'])}]*", ""]
         for r in seg:
@@ -336,7 +351,8 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
     y = pdf.para(script.get("logline", ""), m, y - 6 * mm, width, 12)
     y = pdf.image(pictures[0], m, y - 8 * mm, width)
     y = pdf.para(script.get("facts_note", ""), m, y - 8 * mm, width, 9.5, "Sans-Italic")
-    y = pdf.para("How to read this book: each segment page shows the shot (Bounce at the desk, the studio screen behind him), then every line in order. "
+    y = pdf.para("How to read this book: one host, one monologue. Each segment opens with its hook (the yellow band and the first line), so it can also be cut on its own into a vertical clip. "
+                 "Each segment page shows the shot (Bounce at the desk, the studio screen behind him), then every line in order. "
                  "Bold is spoken. The mood says which face to use. Italic lines in brackets are stage directions and sound cues. "
                  "Timecodes are estimates at about 2.6 words a second; let the voice set the real timing.", m, y - 4 * mm, width, 9.5)
     pdf.footer(foot)
@@ -350,8 +366,9 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
     notes = [
         ("Look", "A basketball with a cartoon face: orange (#EC7A2C), dark ink seams and outline, cream eyes, a red bow tie. No arms except one small arm holding cue cards at the desk. No league or team logos anywhere."),
         ("Set", "Navy studio with a city skyline behind; a wooden desk with an orange BOUNCE BACK plate; a screen on the right for scores and numbers (gold frame)."),
-        ("Voice", "Bright, quick, a little self-mocking; a game-show host who happens to be the ball. Lands the joke, then moves on. No meanness about players."),
-        ("Running gags", "Ball jokes (getting dribbled, shot, staying inflated); 'Bounce Back' as the sign-off; a rimshot after the weakest pun."),
+        ("Voice", "A late-night stand-up comic who happens to be a basketball. Confident, a bit vain, a bit sorry for himself. Setup, pause, punchline; then straight on to the next joke. A laugh about every ten seconds."),
+        ("Comedy rules", "Joke about the numbers, the night and himself, never mean about a player. Absurd comparisons (a Roomba with a jump shot), callbacks to earlier jokes, and he groans at his own worst pun."),
+        ("Running gags", "Being a ball (dribbled, slapped on the floor, losing air, 'pray for my valve'); his agent; his producer reading the comments for him; 'Stay inflated' as the sign-off."),
         ("Faces", "happy: warm smile · excited: brows up, wide grin · shock: brows up, mouth wide open · deadpan: flat brows, straight mouth, dry delivery."),
     ]
     for label, text in notes:
@@ -373,6 +390,9 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
         span = f"{clock(seg[0]['start'])}–{clock(seg[-1]['start'] + seg[-1]['seconds'])}"
         c.drawRightString(pdf.w - m, y, span)
         y = pdf.image(picture, m, y - 6 * mm, width)
+        if segment.get("hook"):
+            y = pdf.para(f"HOOK (on screen, first frame): {segment['hook']}", m, y - 7 * mm, width, 11, "Sans-Bold", colour=(0.6, 0.3, 0.0))
+            y += 4 * mm
         if segment.get("graphic"):
             y = pdf.para(f"[SCREEN: {describe(segment['graphic'])}]", m, y - 7 * mm, width, 9.5, "Sans-Italic", colour=(0.25, 0.25, 0.45))
         y -= 3 * mm

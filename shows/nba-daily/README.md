@@ -1,8 +1,12 @@
 # Bounce Back (NBA daily, English)
 
-A daily cartoon talk show about last night's NBA games, hosted by Bounce, a basketball in a bow tie.
-Each episode is a script book (PDF) for whoever makes the video: the shot, the screen graphic, and every
-line with its mood, stage direction, sound cue and timecode, plus a fact sheet.
+A daily one-host cartoon talk show: Bounce, a stand-up comic who happens to be a basketball, turns
+last night's NBA news into a funny monologue. The news is the raw material; the jokes and the hooks are
+the product. Each segment opens with a hook line (on screen and spoken) so it can also be cut into a
+vertical clip.
+
+Each episode is a script book (PDF) for whoever makes the video: the shot with its hook, the screen
+graphic, and every line with its mood, stage direction, sound cue and timecode, plus a fact sheet.
 
 ## Make an episode
 
@@ -20,4 +24,4 @@ It needs Pillow and reportlab.
 
 - Facts come only from `facts.json`; games not final when the feed ran are left out and named on the fact sheet.
 - No league or team logos, no player likenesses: Bounce, the desk and the screen carry the show.
-- Jokes are about the ball, the numbers and the night, never mean about players.
+- One host only. A laugh about every ten seconds; jokes about the ball, the numbers and the night, never mean about players.

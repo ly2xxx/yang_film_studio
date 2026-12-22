@@ -1,72 +1,91 @@
 {
   "show": "Bounce Back",
   "episode": "2026-12-22",
-  "title": "Forty, Thirty-Nine and Three Thousand",
-  "logline": "Bounce recaps Monday night in the NBA: a 40-39 scoring duel in Minneapolis, Klay Thompson's 3,000th three, eight threes from Sam Merrill and a Spurs team that wins without its star.",
-  "facts_note": "Facts: ESPN scoreboard for Monday 21 December 2026, final games only (facts.json). The Lakers–Pacers and Nuggets–Clippers games were still in progress when this was written and are left out.",
+  "title": "Two Guys Scored Forty and Only One Is Happy",
+  "logline": "Bounce, the only talk-show host who gets slapped on the floor for a living, turns Monday night in the NBA into a stand-up monologue: a 40-39 duel, Klay Thompson's 3,000th three, the saddest anagram in sports and a pickpocket who forgot to run.",
+  "facts_note": "Facts: ESPN scoreboard for Monday 21 December 2026, final games only (see the fact sheet). The Lakers–Pacers and Nuggets–Clippers games were not final when this was written and are left out.",
   "segments": [
     {
       "name": "Cold open",
-      "graphic": {"type": "title", "title": "BOUNCE BACK", "subtitle": "Monday night in the NBA · 8 games final"},
+      "hook": "I GOT SLAPPED 11,000 TIMES LAST NIGHT",
+      "graphic": {"type": "title", "title": "BOUNCE BACK", "subtitle": "Monday night in the NBA · 8 games"},
       "lines": [
-        {"direction": "Lights up. Bounce rolls into frame and hops onto the desk.", "text": "Good morning, hoop heads! I'm Bounce, and this is Bounce Back: everything you missed last night, in the time it takes to tie your sneakers.", "mood": "excited"},
-        {"text": "Eight games went final, and somehow I got dribbled in every single one of them.", "mood": "deadpan", "beat": "rimshot"}
+        {"direction": "Bounce rolls in, hops onto the desk, winces.", "text": "Good evening! Good morning? I'm a basketball, I don't own a watch. I'm Bounce.", "mood": "happy", "beat": "audience laughs"},
+        {"text": "Last night there were eight NBA games. Do you know what that means for me? I got slapped on the floor about eleven thousand times. And people ask why I'm grumpy.", "mood": "deadpan", "beat": "audience laughs"},
+        {"text": "But I'm a professional. I bounce back. It's the name of the show. My agent fought very hard for that.", "mood": "happy", "beat": "rimshot"}
       ]
     },
     {
-      "name": "Duel of the night",
-      "game": "401910164",
+      "name": "39 and a loss",
+      "hook": "HE SCORED 39… AND LOST",
       "graphic": {"type": "score", "away": {"name": "Suns", "score": 119}, "home": {"name": "Timberwolves", "score": 113}, "note": "Booker 40 · Ball 39"},
       "lines": [
-        {"text": "Our main event is in Minneapolis. Devin Booker dropped forty for Phoenix, and LaMelo Ball answered with thirty-nine for Minnesota.", "mood": "excited"},
-        {"text": "Thirty-nine! One point short! That's like baking the whole cake and forgetting the candle.", "mood": "shock", "beat": "audience laughs"},
-        {"text": "Suns win it, one-nineteen to one-thirteen. Booker gets the W. LaMelo gets my sympathy card.", "mood": "happy"}
+        {"text": "LaMelo Ball scored thirty-nine points last night. Thirty-nine! You know what you get for thirty-nine points? A loss. And a very long shower.", "mood": "shock", "beat": "audience laughs"},
+        {"text": "Because Devin Booker scored forty. One more! That's not a basketball game, that's two guys fighting over the last slice of pizza.", "mood": "excited", "beat": "audience laughs"},
+        {"text": "Suns win, one-nineteen to one-thirteen. Seventy-nine points between two people. I was in that building. My cheeks still hurt.", "mood": "deadpan", "beat": "audience laughs"},
+        {"direction": "Points at camera.", "text": "So who had the better night: forty and a win, or thirty-nine and a sad bus ride? Tell me in the comments. I can't read, but my producer can.", "mood": "happy", "beat": "rimshot"}
       ]
     },
     {
-      "name": "Milestone",
-      "game": "401910163",
+      "name": "Three thousand",
+      "hook": "3,000 THREES. ONE MAN.",
       "graphic": {"type": "stat", "big": "3,000", "label": "career three-pointers for Klay Thompson"},
       "lines": [
-        {"text": "Over in Miami, Bam Adebayo and Giannis Antetokounmpo scored twenty-four apiece, and the Heat held off the Bulls, one-twenty-eight to one-twenty-two.", "mood": "happy"},
-        {"direction": "Bounce leans into the camera.", "text": "And Klay Thompson hit the three-thousandth three-pointer of his career. Three thousand! I've been shot a lot, folks, but never that accurately.", "mood": "excited", "beat": "rimshot"},
-        {"text": "Spare a thought for Norman Powell: forty points for Chicago, and he still flew home with an L.", "mood": "deadpan"}
+        {"text": "Klay Thompson made the three-thousandth three-pointer of his career last night. Three thousand!", "mood": "excited"},
+        {"direction": "Leans in, lowers voice.", "text": "And how many of those do you think were me? Most of them. I'd like royalties.", "mood": "deadpan", "beat": "audience laughs"},
+        {"text": "Three thousand threes is nine thousand points from behind the line. I don't even have nine thousand followers.", "mood": "shock", "beat": "audience laughs"},
+        {"text": "And it came in a big moment, as Miami held off Chicago, one-twenty-eight to one-twenty-two. Classic Klay: shows up, makes history, goes home.", "mood": "happy"}
       ]
     },
     {
-      "name": "Sharpshooter",
-      "game": "401910160",
+      "name": "The other forty",
+      "hook": "40 POINTS… STILL LOST",
+      "graphic": {"type": "stat", "big": "40", "label": "points for Norman Powell… in a loss"},
+      "lines": [
+        {"text": "Same game: Norman Powell scored forty for Chicago. And lost.", "mood": "deadpan"},
+        {"text": "So two guys scored forty last night, and only one of them is happy. That's like winning the lottery and the ticket says 'try again'.", "mood": "excited", "beat": "audience laughs"},
+        {"direction": "Softly, to camera.", "text": "Norman, buddy. If you need a hug, I'm round, I'm available, I'm mostly air.", "mood": "happy", "beat": "audience aww, then laughs"}
+      ]
+    },
+    {
+      "name": "Guess the number",
+      "hook": "GUESS HOW MANY BEFORE I SAY IT",
       "graphic": {"type": "stat", "big": "8", "label": "threes for Sam Merrill: Cavaliers 107, Knicks 100"},
       "lines": [
-        {"text": "In Cleveland, Sam Merrill made eight threes for a season-high twenty-six points, and the Cavs led wire to wire, one-oh-seven to one hundred over the short-handed Knicks.", "mood": "excited"},
-        {"text": "Karl-Anthony Towns did everything he could: twenty-two points and nineteen rebounds. Nineteen! He was basically a vacuum cleaner in sneakers.", "mood": "shock", "beat": "audience laughs"}
+        {"text": "Quick game. Sam Merrill, Cleveland. How many threes did he make last night? Shout it out!", "mood": "excited", "beat": "audience shouts numbers"},
+        {"text": "Eight! Eight threes! A season-high twenty-six points! He was so hot the rim filed a complaint.", "mood": "shock", "beat": "audience laughs"},
+        {"text": "Cleveland led wire to wire, one-oh-seven to one hundred over the Knicks. The Knicks never led. Not once. Not even during the anthem.", "mood": "deadpan", "beat": "audience laughs"},
+        {"text": "Karl-Anthony Towns did grab nineteen rebounds for New York. Nineteen! That's not a center, that's a Roomba with a jump shot.", "mood": "excited", "beat": "rimshot"}
       ]
     },
     {
-      "name": "Night off",
-      "game": "401910166",
-      "graphic": {"type": "score", "away": {"name": "Bucks", "score": 103}, "home": {"name": "Spurs", "score": 118}, "note": "Harper 30 · Castle 25 · Spurs 25-6"},
+      "name": "The saddest anagram",
+      "hook": "THEY RESTED THEIR SUPERSTAR… AND WON",
+      "graphic": {"type": "score", "away": {"name": "Bucks", "score": 103}, "home": {"name": "Spurs", "score": 118}, "note": "Spurs 25-6 · Bucks 5-26"},
       "lines": [
-        {"text": "San Antonio gave Victor Wembanyama the night off, and it didn't matter one bit. Dylan Harper scored thirty, Stephon Castle added twenty-five, and the Spurs beat the Bucks one-eighteen to one-oh-three.", "mood": "happy"},
-        {"text": "The Spurs are now twenty-five and six. At this point even their bench has a bench.", "mood": "deadpan", "beat": "rimshot"}
+        {"text": "San Antonio gave Victor Wembanyama the night off. Rest day. Feet up. Still taller than your house.", "mood": "happy", "beat": "audience laughs"},
+        {"text": "And the Spurs won anyway! Dylan Harper, thirty. Stephon Castle, twenty-five. Bucks lose, one-oh-three to one-eighteen.", "mood": "excited"},
+        {"direction": "Screen zooms on the two records.", "text": "Now look at the records. The Spurs are twenty-five and six. The Bucks are five and twenty-six. Same numbers, different order. That is the saddest anagram in sports.", "mood": "deadpan", "beat": "big laugh"}
       ]
     },
     {
       "name": "Speed round",
+      "hook": "4 GAMES. 30 SECONDS. GO!",
       "graphic": {"type": "list", "title": "SPEED ROUND", "items": ["Magic 136, Kings 103", "Hornets 107, 76ers 96", "Nets 112, Trail Blazers 95", "Grizzlies 102, Pelicans 90"]},
       "lines": [
-        {"direction": "A ticking clock sound starts. Bounce talks fast.", "text": "Speed round! Desmond Bane scores a season-high thirty, and the Magic crush the Kings by thirty-three.", "mood": "excited"},
-        {"text": "Grayson Allen hits five threes, and the Hornets beat the Sixers. That's five wins in six for Charlotte.", "mood": "excited"},
-        {"text": "Tyler Bilodeau scores a career-high nineteen, and the Nets cruise past Portland.", "mood": "excited"},
-        {"text": "And Memphis grinds out New Orleans, one-oh-two to ninety, with Cedric Coward going eighteen, nine and six.", "mood": "excited", "beat": "buzzer"}
+        {"direction": "A ticking clock starts. Bounce talks very fast.", "text": "Speed round! Desmond Bane, season-high thirty, Magic beat the Kings by thirty-three. The Kings are now four and twenty-four. Even their mascot asked for a trade.", "mood": "excited", "beat": "audience laughs"},
+        {"text": "Grayson Allen hits five threes, and the Hornets have won five of their last six. Hornets on a winning streak? That's a sting operation.", "mood": "excited", "beat": "audience groans"},
+        {"text": "Tyler Bilodeau, career-high nineteen, Nets beat Portland. Frame that box score, Tyler.", "mood": "happy"},
+        {"text": "And Memphis beat New Orleans. Jeremiah Fears had six steals for the Pelicans, and they still lost. Six steals! That's a pickpocket who forgot to run.", "mood": "shock", "beat": "buzzer, then laughs"}
       ]
     },
     {
       "name": "Sign-off",
-      "graphic": {"type": "title", "title": "SEE YOU TOMORROW", "subtitle": "Late games: Lakers–Pacers, Nuggets–Clippers"},
+      "hook": "PRAY FOR MY VALVE",
+      "graphic": {"type": "title", "title": "STAY INFLATED", "subtitle": "Late games: Lakers–Pacers, Nuggets–Clippers tomorrow"},
       "lines": [
-        {"text": "The Lakers and the Nuggets were still playing when I wrote this, so I'll bounce those to tomorrow. Pun fully intended.", "mood": "happy"},
-        {"direction": "Bounce hops off the desk and rolls out of frame.", "text": "I'm Bounce. Stay inflated, and I'll see you tomorrow on Bounce Back!", "mood": "excited", "beat": "crowd cheers"}
+        {"text": "The Lakers were still playing when I wrote this, so you'll hear about that tomorrow. If I don't lose air overnight. Pray for my valve.", "mood": "deadpan", "beat": "audience laughs"},
+        {"direction": "Hops off the desk and rolls out of frame.", "text": "I'm Bounce. Stay inflated. Good night, good morning, whatever, I'm a ball!", "mood": "excited", "beat": "cheers and band"}
       ]
     }
   ]
