@@ -14,3 +14,18 @@ Commands:
 Deviations:
 - `UNSAFE_TERMS` differs from the plan's list, which its open questions allow. Left out because they are everyday technology words: "trial" (free trial), "court" (company lawsuits), "president" (of a company), "poll" and "minor" (a minor update). Added because the rules name the subject and the list missed it: "killed", "shooting", "indicted", "abuse", "assault", "trafficking", "Trump", "White House", "senator", "kids" and their forms.
 - An item with no title, link or readable date is left out instead of failing its whole feed.
+
+## Phase 2: Topics, fallback, markers and issue body
+
+Status: done. Files: `shows/tech-daily/safemode/topics.py`, `tests/test_safe_mode_topics.py`.
+
+`suggest` groups the items into at most eight stories with the model and keeps only those that hold up; without the model each Ars Technica item with 90 words is a story. `markdown` writes the issue with its data on the last line, and `read_topics` and `parse_pick` read it back.
+
+Commands:
+- `python -m pytest shows/tech-daily/tests/test_safe_mode_topics.py -v`: 19 passed
+- `ruff check shows`: all checks passed
+
+Deviations:
+- "--" inside the data is written as an escape. A title with "-->" would otherwise end the hidden comment and break the pick.
+- When the model answers but no story holds up, the fallback is used, as when it does not answer. The design wants a list every evening.
+- At most six items a story, as the design says; the plan only asked the model for it.
