@@ -60,7 +60,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: bounce-back-${{ github.event.issue.number || inputs.issue || 'topics' }}
+  group: bounce-back-${{ (github.event_name == 'issue_comment' || inputs.issue) && github.run_id || 'topics' }}
   cancel-in-progress: false
 
 env:
@@ -109,15 +109,23 @@ jobs:
         run: |
           gh label create bounce-back-topics --repo "$REPO" --color F2A23A --description "Bounce Back: today's stories; reply /pick N" 2>/dev/null || true
           day=$(date -u +%F)
-          old=$(gh api "repos/$REPO/issues?labels=bounce-back-topics&state=open&per_page=100" --jq '.[].number')
           number=$(gh api "repos/$REPO/issues" -f title="Bounce Back topics $day" -F body=@out/topics.md \
             -f "labels[]=bounce-back-topics" -f "assignees[]=$OWNER" --jq .number)
           echo "number=$number" >> "$GITHUB_OUTPUT"
-          for n in $old; do
-            gh api "repos/$REPO/issues/$n/comments" -f body="Superseded by #$number." > /dev/null
-            gh api -X PATCH "repos/$REPO/issues/$n" -f state=closed -f state_reason=not_planned > /dev/null
-          done
           echo "Topics: https://github.com/$REPO/issues/$number" >> "$GITHUB_STEP_SUMMARY"
+      - name: Close the older topics issues
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEW: ${{ steps.issue.outputs.number }}
+        run: |
+          gh issue list --label bounce-back-topics --state open --limit 100 --json number --jq '.[].number' |
+          while read -r number; do
+            if [ "$number" != "$NEW" ]; then
+              gh issue comment "$number" --body "Superseded by #$NEW."
+              gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/$number" -f state=closed -f state_reason=not_planned
+            fi
+          done
       - name: Email the topics
         continue-on-error: true   # an email never stops the episode
         env:
@@ -141,7 +149,7 @@ jobs:
        startsWith(github.event.comment.body, '/pick') &&
        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)))
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     permissions:
       contents: write
       issues: write
@@ -182,6 +190,7 @@ jobs:
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation fonts-wqy-zenhei > /dev/null
           pip install -q -r shows/sports-daily/requirements.txt
       - name: Collect the facts and write the sets
+        timeout-minutes: 50   # a hanging model service fails this step, so the failure is reported on the issue
         env:
           DAILY: ${{ needs.topics.result == 'success' }}
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}

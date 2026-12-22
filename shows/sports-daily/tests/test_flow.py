@@ -448,3 +448,86 @@ def test_each_set_is_filmed_in_its_language_and_a_failed_video_never_stops_the_s
     _, pr, comment = episode.report(episode.film(made))
     assert "**English video:**" in pr and "**No Chinese video:**" in pr and "script book:** bounce-back-2026-12-22-united-zh.pdf" in comment
     assert not list(Path(made["books"][1]["folder"]).glob("*.mp4"))
+
+
+# --- the run always finishes or says why ---
+
+def _score_card(value):
+    """The first score card in a script."""
+    if isinstance(value, dict) and all(isinstance(value.get(side), dict) and "name" in value[side] for side in ("away", "home")):
+        return value
+    items = value.values() if isinstance(value, dict) else value if isinstance(value, list) else []
+    return next((card for card in map(_score_card, items) if card), None)
+
+
+def test_a_none_logline_passes_and_makes_a_book(tmp_path):
+    import book
+    facts, script = facts_and_script()
+    script["logline"] = None
+    cleaned = write.clean(script)
+    assert write.check(cleaned, facts)[0] == []
+    text = book.markdown(write.finish(cleaned, facts, tmp_path), facts)
+    assert isinstance(text, str) and text
+
+
+def test_a_number_title_becomes_text():
+    _, script = facts_and_script()
+    script["title"] = 20
+    assert write.clean(script)["title"] == "20"
+
+
+def test_a_missing_title_is_a_problem_not_an_exception():
+    facts, script = facts_and_script()
+    script["title"] = None
+    assert "title is missing" in write.check(write.clean(script), facts)[0]
+
+
+def test_an_empty_logline_is_allowed():
+    facts, script = facts_and_script()
+    script["logline"] = ""
+    assert write.check(write.clean(script), facts)[0] == []
+
+
+def test_end_card_items_and_score_card_names_become_text():
+    _, script = facts_and_script()
+    card = _score_card(script)
+    assert card is not None
+    card["away"]["name"] = card["home"]["name"] = 20
+    script["end_card"] = [20]
+    cleaned = write.clean(script)
+    assert cleaned["end_card"] == ["20"]
+    card = _score_card(cleaned)
+    assert card["away"]["name"] == "20" and card["home"]["name"] == "20"
+
+
+def test_the_episode_tool_times_out_after_ten_minutes(monkeypatch):
+    calls = []
+    monkeypatch.setattr(episode.subprocess, "run", lambda *args, **kwargs: calls.append(kwargs))
+    episode.tool("write.py", "--help")
+    assert calls and calls[0]["timeout"] == 600
+
+
+def workflow():
+    return (Path(__file__).resolve().parents[3] / ".github/workflows/bounce-back.yml").read_text(encoding="utf-8")
+
+
+def test_the_topics_job_closes_older_issues_after_opening_the_new_one():
+    text = workflow()
+    open_at, close_at = text.index("- name: Open the topics issue"), text.index("- name: Close the older topics issues")
+    assert close_at > open_at
+    open_block, close_block = text[open_at:close_at], text[close_at:text.index("- name: Email the topics")]
+    assert all(x in open_block for x in ("id: issue", "GITHUB_OUTPUT", "number="))
+    assert "Superseded by #" not in open_block and "not_planned" not in open_block
+    assert all(x in close_block for x in ("continue-on-error: true", "steps.issue.outputs.number", "bounce-back-topics", "Superseded by #", "not_planned"))
+
+
+def test_the_episode_job_has_time_limits():
+    text = workflow()
+    step_at = text.index("- name: Collect the facts and write the sets")
+    assert "timeout-minutes: 50" in text[step_at:step_at + 600]
+    assert "timeout-minutes: 120" in text
+
+
+def test_the_workflow_concurrency_gives_each_pick_its_own_group():
+    assert ("concurrency:\n  group: bounce-back-${{ (github.event_name == 'issue_comment' || inputs.issue) && github.run_id || 'topics' }}\n"
+            "  cancel-in-progress: false") in workflow()
