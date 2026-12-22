@@ -23,8 +23,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from feed import get_json  # noqa: E402
+from topics import SENSITIVE  # noqa: E402
 
 API = "https://site.api.espn.com/apis"
+ARTICLE = "https://content.core.api.espn.com/v1/sports/news/{id}"
 
 
 def match(summary: dict, league: str, event: str) -> dict:
@@ -33,16 +35,19 @@ def match(summary: dict, league: str, event: str) -> dict:
     team = lambda s: {"name": s["team"]["displayName"], "short": s["team"].get("shortDisplayName", s["team"]["displayName"]),
                       "score": s.get("score", ""), "record": "", "leaders": {}}
     article = summary.get("article") or {}
-    paragraphs = report(summary)
+    text = report(summary)
     return {"id": event, "league": league, "date": comp.get("date", "")[:10], "home": team(sides["home"]), "away": team(sides["away"]),
             "status": comp.get("status", {}).get("type", {}).get("detail", "FT"),
-            "recap_title": article.get("headline", ""), "recap": paragraphs[0] if paragraphs else ""}
+            "recap_title": article.get("headline", ""), "recap": text[0] if text else ""}
 
 
 def report(summary: dict) -> list[str]:
-    story = (summary.get("article") or {}).get("story", "")
-    paragraphs = [html.unescape(re.sub(r"<[^>]+>", "", p)).strip() for p in re.split(r"</p>", story)]
-    return [p for p in paragraphs if p]
+    return paragraphs((summary.get("article") or {}).get("story", ""))
+
+
+def paragraphs(story: str) -> list[str]:
+    lines = [html.unescape(re.sub(r"<[^>]+>", "", p)).strip() for p in re.split(r"</p>", story)]
+    return [p for p in lines if p]
 
 
 def events(summary: dict) -> list[str]:
@@ -65,14 +70,18 @@ def stats(summary: dict) -> list[str]:
 
 
 def table(standings: dict) -> list[str]:
-    """Soccer: one ranked line per team. Other sports: each conference, best record first."""
+    """Soccer: one ranked line per team. Formula 1: drivers, then teams. Other sports: each conference, best record first."""
     out = []
     for child in standings.get("children", []):
-        entries = [(e["team"]["displayName"], {x["name"]: x.get("displayValue") for x in e["stats"]}) for e in child["standings"]["entries"]]
+        entries = [((e.get("team") or e.get("athlete"))["displayName"], {x["name"]: x.get("displayValue") for x in e["stats"]}) for e in child["standings"]["entries"]]
         if entries and all(s.get("rank") and s.get("points") for _, s in entries):
             lines = [f"{s.get('rank')}. {name}: played {s.get('gamesPlayed')}, won {s.get('wins')}, drawn {s.get('ties')}, "
                      f"lost {s.get('losses')}, goals {s.get('pointsFor')}-{s.get('pointsAgainst')}, {s.get('points')} points" for name, s in entries]
             out += sorted(lines, key=lambda line: int(line.split(".")[0]))
+            continue
+        if entries and all(s.get("rank") and s.get("championshipPts") for _, s in entries):
+            out += [f"{child.get('name', '')}: {s['rank']}. {name}: {s['championshipPts']} points"
+                    for name, s in sorted(entries, key=lambda e: int(e[1]["rank"]))]
             continue
         def pct(s):
             try:
@@ -83,6 +92,22 @@ def table(standings: dict) -> list[str]:
             parts = [f"record {s['overall']}" if s.get("overall") else f"won {s.get('wins')}, lost {s.get('losses')}"]
             parts += [f"{label} {s[k]}" for k, label in (("points", "points"), ("streak", "streak"), ("pointsFor", "scored"), ("pointsAgainst", "conceded")) if s.get(k)]
             out.append(f"{child.get('name', '')}: {name}: " + ", ".join(parts))
+    return out
+
+
+def articles(topic: dict, fetch=get_json) -> list[dict]:
+    """The full text of the story's newest articles: most of the facts when there is no match (F1, cricket, tennis, a transfer)."""
+    out = []
+    for item in [n for n in topic.get("news", []) if n.get("id")][:3]:
+        try:
+            answer = fetch(ARTICLE.format(id=item["id"]))
+            text = (answer.get("headlines") or [{}])[0].get("story", "")
+        except Exception as error:
+            print(f"[warn] article {item['id']}: {error}", file=sys.stderr)
+            continue
+        lines = [p for p in paragraphs(text) if not SENSITIVE.search(p)][:16]
+        if lines:
+            out.append({"title": f"Article: {item['headline']} ({item.get('published', '')[:10]})", "lines": lines})
     return out
 
 
@@ -119,9 +144,16 @@ def main(argv: list[str] | None = None) -> int:
     if not league:
         parser.error("give --league or --topic")
     sections, games = [], []
+    game = None
     if event:
-        summary = get_json(f"{API}/site/v2/sports/{league}/summary?event={event}")
-        game = match(summary, name, str(event))
+        try:
+            summary = get_json(f"{API}/site/v2/sports/{league}/summary?event={event}")
+            game = match(summary, name, str(event))
+        except Exception as error:   # a race or a tournament is not a match with two sides
+            if not topic.get("news"):
+                raise
+            print(f"[warn] match {event}: {type(error).__name__} {error}; using the news", file=sys.stderr)
+    if game:
         games.append(game)
         sections += [
             {"title": f"{game['home']['name']} {game['home']['score']}, {game['away']['name']} {game['away']['score']}: key moments", "lines": events(summary)},
@@ -130,13 +162,18 @@ def main(argv: list[str] | None = None) -> int:
         ]
     if topic.get("news"):
         sections.append({"title": "News", "lines": news(topic)})
-    try:
-        sections.append({"title": "Standings", "lines": table(get_json(f"{API}/v2/sports/{league}/standings"))})
-    except Exception as error:  # some leagues (college) have no standings feed
-        print(f"[warn] standings: {error}", file=sys.stderr)
+        sections += articles(topic)
+    if not league.startswith("cricket/"):   # its table is an old tournament's
+        try:
+            sections.append({"title": "Standings", "lines": table(get_json(f"{API}/v2/sports/{league}/standings"))})
+        except Exception as error:  # some leagues (college) have no standings feed
+            print(f"[warn] standings: {error}", file=sys.stderr)
     if team_id:
-        schedule = get_json(f"{API}/site/v2/sports/{league}/teams/{team_id}/schedule")
-        sections.append({"title": f"{schedule.get('team', {}).get('displayName', 'Team')}: results this season", "lines": results(schedule)})
+        try:
+            schedule = get_json(f"{API}/site/v2/sports/{league}/teams/{team_id}/schedule")
+            sections.append({"title": f"{schedule.get('team', {}).get('displayName', 'Team')}: results this season", "lines": results(schedule)})
+        except Exception as error:  # cricket and Formula 1 teams have none in this shape
+            print(f"[warn] schedule: {type(error).__name__} {error}", file=sys.stderr)
     sections = [s for s in sections if s["lines"]]
     day = games[0]["date"] if games else topic.get("date", dt.date.today().isoformat())
     facts = {

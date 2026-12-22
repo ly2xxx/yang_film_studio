@@ -79,7 +79,7 @@ def test_topics_take_the_models_angles_and_ignore_unknown_stories(monkeypatch):
         {"key": "made-up", "title": "Nope"},
         {"key": "soccer/eng.1:401879204", "title": "Bottom at Christmas", "why": "w", "angle": "a", "hook": "H", "joke": "j"}]})
     chosen = topics.suggest(topics.gather(__import__("datetime").date(2026, 12, 22), fetch=fake_fetch))
-    assert [c["title"] for c in chosen] == ["Bottom at Christmas"]
+    assert [c["title"] for c in chosen] == ["Bottom at Christmas", "Chelsea sign a striker"]   # its choice first, then topped up
     assert "**Comedy angle:** a" in topics.markdown(__import__("datetime").date(2026, 12, 22), chosen)
 
 
@@ -168,7 +168,7 @@ ZH = TOOLS.parent / "episodes" / "2026-12-22-man-united-zh"
 
 
 @pytest.mark.parametrize("text, expected", [("十三次", {13}), ("三十四分之四", {34, 4}), ("第二十一名", {21}), ("一九三六", {1936}), ("两场", {2}),
-                                            ("百分之五十", {50}), ("七八个人", {7, 8}), ("千万别走，乱七八糟", set()), ("五万人", {50000}), ("7.5万", {75000})])
+                                            ("百分之五十", {50}), ("七八个人", {7, 8}), ("千万别走，乱七八糟，像双十一", set()), ("五万人", {50000}), ("7.5万", {75000})])
 def test_chinese_numbers(text, expected):
     assert write.numbers(text) == expected
 
@@ -336,3 +336,61 @@ def test_without_a_key_it_gives_up_at_once(tmp_path, monkeypatch):
     (tmp_path / "facts.json").write_text((EPISODE / "facts.json").read_text())
     assert write.write(tmp_path, {}) == 1
     assert "OLLAMA_API_KEY is not set" in (tmp_path / "check.json").read_text()
+
+
+# --- stories for the whole world ---
+
+def test_american_stories_come_last_and_are_few():
+    s = lambda key, league, title="t": {"key": key, "league": league, "title": title}
+    stories = [s("a", "NFL"), s("b", "NBA"), s("c", "Formula 1"), s("d", "World football", "New USMNT coach"), s("e", "Premier League"), s("f", "NHL")]
+    assert [x["key"] for x in topics.world_first(stories, 8, topics.US_MAX)] == ["c", "e", "a", "b"]
+
+
+def test_an_american_first_choice_is_moved_down_and_the_list_filled_up(monkeypatch):
+    monkeypatch.setenv("OLLAMA_API_KEY", "test")
+    base = {"teams": [], "score": "", "summary": "", "news": [], "event": None}
+    stories = [base | {"key": k, "league": league, "title": k} for k, league in (("nfl1", "NFL"), ("nfl2", "NFL"), ("nba", "NBA"), ("epl", "Premier League"), ("f1", "Formula 1"))]
+    monkeypatch.setattr(llm, "chat_json", lambda prompt, timeout=300: {"topics": [{"key": k, "title": k} for k in ("nfl1", "nba", "nfl2", "epl")]})
+    assert [t["key"] for t in topics.suggest(stories)] == ["epl", "f1", "nfl1", "nba"]
+
+
+def test_news_without_a_team_is_a_story_and_an_article_counts_once():
+    today = __import__("datetime").date(2026, 12, 22)
+    boss = article("Who will be Ferrari's next boss?", "2026-12-22T01:00Z") | {"id": 5}
+    star = article("Messi says goodbye", "2026-12-22T01:00Z") | {"id": 6}
+    star["categories"] = [{"type": "athlete", "athleteId": 45843}]
+    fetch = lambda url: {"articles": [boss, star]} if "f1/news" in url else {"articles": [star]} if "soccer/all/news" in url else {"events": [], "articles": []}
+    assert sorted(s["key"] for s in topics.gather(today, fetch=fetch)) == ["racing/f1:athlete:45843", "racing/f1:news:5"]
+
+
+def test_articles_become_facts_and_a_failed_one_is_skipped():
+    import story as facts_tool
+    topic = {"news": [{"id": "1", "headline": "H", "published": "2026-12-22T01:00"}, {"id": "2", "headline": "gone"}, {"id": "", "headline": "clip"}]}
+
+    def fetch(url):
+        if url.endswith("/2"):
+            raise OSError("404")
+        return {"headlines": [{"story": "<p>Ferrari won 1 race.</p><p>Police were called.</p>"}]}
+    assert facts_tool.articles(topic, fetch) == [{"title": "Article: H (2026-12-22)", "lines": ["Ferrari won 1 race."]}]
+
+
+def test_the_formula_one_table_lists_drivers_in_order():
+    import story as facts_tool
+    entry = lambda name, rank, pts: {"athlete": {"displayName": name}, "stats": [{"name": "rank", "displayValue": rank}, {"name": "championshipPts", "displayValue": pts}]}
+    lines = facts_tool.table({"children": [{"name": "Driver Standings", "standings": {"entries": [entry("B", "2", "10"), entry("A", "1", "20")]}}]})
+    assert lines == ["Driver Standings: 1. A: 20 points", "Driver Standings: 2. B: 10 points"]
+
+
+def test_the_jogging_gag_is_used_once_at_most():
+    facts, script = facts_and_script()
+    for i in (0, 1):
+        script["segments"][i]["lines"][0]["text"] += " I never finished a jog."
+    assert any("jogging gag" in p for p in write.check(script, facts)[0])
+
+
+def test_cricket_is_never_the_daily_story_unless_it_is_all_there_is():
+    s = lambda key, league: {"key": key, "league": league, "title": "t"}
+    keys = lambda *stories: [x["key"] for x in topics.world_first(list(stories), 8, topics.US_MAX)]
+    assert keys(s("c1", "Cricket"), s("c2", "Cricket"), s("f1", "Formula 1"), s("epl", "Premier League")) == ["f1", "c1", "c2", "epl"]
+    assert keys(s("c1", "Cricket"), s("nba", "NBA")) == ["c1", "nba"]
+    assert keys(s("nba", "NBA")) == ["nba"] and keys() == []

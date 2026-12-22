@@ -3,11 +3,14 @@
     python topics.py find --out-dir out/ [--language All]   # topics.json + topics.md (the issue body)
     python topics.py pick --body-file issue.md --pick 3 --out topic.json
 
-find: reads the last two days of final scores (feed.py's leagues) and the latest ESPN news
-for each league, groups them into stories (a match with its recap and the news about it, or a
-team's news), and asks Ollama to choose the best eight for a stand-up set: why the story is hot,
+find: reads the last days' final scores and the latest ESPN news for the sports in SPORTS, groups
+them into stories (a match with its recap and the news about it, or the news about a team or a
+player), and asks Ollama to choose the best eight for a stand-up set: why the story is hot,
 the comedy angle, an on-screen hook and a sample joke. Without OLLAMA_API_KEY it still lists the
 stories, ranked by how much news they have, and leaves the angles to you.
+
+The show is for the whole world, so American leagues get at most US_MAX places, after everything
+else: the first story, which the daily run makes, is American only when there is nothing else.
 
 topics.md ends with the stories as JSON in an HTML comment, so a "/pick N" reply on the issue
 can be turned into the story to collect facts for (pick). It also keeps the language chosen for the
@@ -27,12 +30,23 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import llm  # noqa: E402
-from feed import LEAGUES, SCOREBOARD, get_json, parse  # noqa: E402
+from feed import SCOREBOARD, get_json, parse  # noqa: E402
 
 NEWS = "https://site.api.espn.com/apis/site/v2/sports/{path}/news?limit=40"
 MARK = "bounce-back-topics"
 DONE = "bounce-back-story"   # marks the story in an episode's pull request (see episode.py)
 EPISODES = Path(__file__).resolve().parents[1] / "episodes"
+# What the world follows first; an article in two of them counts for the first one named.
+SPORTS = {
+    "Premier League": "soccer/eng.1", "LaLiga": "soccer/esp.1", "Serie A": "soccer/ita.1", "Bundesliga": "soccer/ger.1",
+    "Ligue 1": "soccer/fra.1", "Champions League": "soccer/uefa.champions", "Formula 1": "racing/f1", "Cricket": "cricket/8039",
+    "Tennis (men)": "tennis/atp", "Tennis (women)": "tennis/wta", "World football": "soccer/all", "Golf": "golf/pga", "UFC": "mma/ufc",
+    "NBA": "basketball/nba", "NFL": "football/nfl", "NHL": "hockey/nhl", "College football": "football/college-football",
+}
+US_LEAGUES = {"NBA", "NFL", "NHL", "College football"}
+US_WORDS = re.compile(r"\b(USMNT|USWNT|MLS|NWSL|USL|NCAA|U\.S\. (?:Soccer|Open Cup))\b")   # American football news inside the world feeds
+US_MAX = 2
+NEVER_FIRST = {"Cricket"}   # huge in some countries, unknown in China: worth a pick, wrong for the daily episode in both languages
 SHOW = 8
 LANGUAGES = {"all": "All", "en": "English", "zh": "Chinese"}
 LANGUAGE_WORDS = {"all": "all", "both": "all", "bilingual": "all", "双语": "all",
@@ -54,6 +68,10 @@ def _ids(article: dict, kind: str) -> list[str]:
     return out
 
 
+def is_american(story: dict) -> bool:
+    return story["league"] in US_LEAGUES or bool(US_WORDS.search(story["title"]))
+
+
 def _team_names(article: dict) -> list[str]:
     return [(c.get("team") or {}).get("description", "") for c in article.get("categories", []) if c.get("type") == "team"]
 
@@ -62,8 +80,9 @@ def gather(today: dt.date, fetch=get_json, hours: int = 48) -> list[dict]:
     """Every story worth a look: matches with their news, then teams with news but no match."""
     since = dt.datetime.combine(today, dt.time(), dt.timezone.utc) - dt.timedelta(hours=hours - 24)
     stories: dict[str, dict] = {}
-    for league, path in LEAGUES.items():
-        for day in (today - dt.timedelta(days=2), today - dt.timedelta(days=1), today):
+    seen: set[str] = set()
+    for league, path in SPORTS.items():
+        for day in () if path == "soccer/all" else (today - dt.timedelta(days=2), today - dt.timedelta(days=1), today):
             try:
                 finals, _ = parse(fetch(SCOREBOARD.format(path=path, yyyymmdd=day.strftime("%Y%m%d"))), league)
             except Exception as error:  # one league failing must not stop the list
@@ -89,15 +108,20 @@ def gather(today: dt.date, fetch=get_json, hours: int = 48) -> list[dict]:
                 when = dt.datetime.fromisoformat(published.replace("Z", "+00:00"))
             except ValueError:
                 continue
-            if when < since or not a.get("headline") or SENSITIVE.search(f"{a['headline']} {a.get('description', '')}"):
+            if when < since or not a.get("headline") or a["headline"] in seen or SENSITIVE.search(f"{a['headline']} {a.get('description', '')}"):
                 continue
+            seen.add(a["headline"])
             item = {"headline": a["headline"], "description": a.get("description", ""), "published": published[:16],
+                    "id": str(a.get("id") or "") if a.get("type") != "Media" else "",   # a clip has no text to read
                     "url": ((a.get("links") or {}).get("web") or {}).get("href", "")}
             events, teams = _ids(a, "event"), _ids(a, "team")
-            # A story is a match when ESPN tags one (even one older than the scoreboards read), else a team.
-            key = f"{path}:{events[0]}" if events else (f"{path}:team:{teams[0]}" if teams else None)
-            if key is None:
-                continue
+            # A story is a match when ESPN tags one (even one older than the scoreboards read), else a team,
+            # else a player (tennis, golf, fighting), else the article by itself.
+            players = _ids(a, "athlete")
+            key = (f"{path}:{events[0]}" if events else f"{path}:team:{teams[0]}" if teams else
+                   f"{path}:athlete:{players[0]}" if players else f"{path}:news:{a.get('id') or a['headline']}")
+            if events and path == "soccer/all":   # the same match in its own league
+                key = next((k for k, s in stories.items() if s["event"] == events[0] and k.startswith("soccer/")), key)
             stories.setdefault(key, {"key": key, "league": league, "path": path, "event": events[0] if events else None,
                                      "team": teams[0] if teams else None, "teams": _team_names(a), "score": "", "date": "",
                                      "team_ids": teams, "title": a["headline"], "summary": a.get("description", ""), "news": []})
@@ -107,7 +131,8 @@ def gather(today: dt.date, fetch=get_json, hours: int = 48) -> list[dict]:
     # News about a team that played in the last few days belongs to its latest game.
     for key in [k for k, s in stories.items() if ":team:" in k]:
         s = stories[key]
-        games = [g for g in stories.values() if g["event"] and g["path"] == s["path"] and s["team"] in g.get("team_ids", [])]
+        sport = s["path"].split("/")[0]   # a club has one id in every competition
+        games = [g for g in stories.values() if g["event"] and g["path"].split("/")[0] == sport and s["team"] in g.get("team_ids", [])]
         if games:
             game = max(games, key=lambda g: g.get("date", ""))
             game["news"] += [n for n in s["news"] if n["headline"] not in {m["headline"] for m in game["news"]}]
@@ -124,14 +149,23 @@ def gather(today: dt.date, fetch=get_json, hours: int = 48) -> list[dict]:
     per_league: dict[str, int] = {}
     shortlist = []
     for s in out:
-        if s["heat"] and per_league.get(s["league"], 0) < 5:
+        if s["heat"] and per_league.get(s["league"], 0) < (2 if is_american(s) else 5):
             per_league[s["league"]] = per_league.get(s["league"], 0) + 1
             shortlist.append(s)
-    return shortlist[:24]
+    return world_first(shortlist, 26, 5)
+
+
+def world_first(stories: list[dict], most: int, american: int) -> list[dict]:
+    """The stories in their order, but the first is one China and Britain both follow, and American ones are few and last."""
+    us = [s for s in stories if is_american(s)][:american]
+    world = [s for s in stories if not is_american(s)][:most - len(us)]
+    first = next((i for i, s in enumerate(world) if s["league"] not in NEVER_FIRST), 0)
+    return [world[first]] + world[:first] + world[first + 1:] + us if world else us
 
 
 PROMPT = """You pick stories for "Bounce Back", a daily 2-3 minute cartoon stand-up comedy show about sport.
-The host, Max, is an armchair fan who has never finished a jog. One story per episode. The goal is
+The host, Max, is an armchair fan. The audience is the whole world, above all China, Britain and the
+rest of Europe and Asia: mostly casual viewers, not Americans. One story per episode. The goal is
 a short that makes people stop scrolling, laugh, and comment, so it earns views.
 
 From the candidate stories below (JSON), choose the {n} with the most comedy potential and buzz
@@ -139,8 +173,17 @@ today. Prefer stories a casual fan gets in one line: a giant brought low, an abs
 upset, a streak, a record, a drama, a famous name. Avoid stories that are only about an injury,
 a death, a crime, or someone's private life.
 
+Balance matters. Choose stories people know in Beijing, London and Lagos: big football clubs, Messi,
+Neymar, Formula 1, tennis stars, a cricket shock. Cover at least three different sports when the
+candidates allow, and at most three stories from one league. At most two may come from American
+leagues (NBA, NFL, NHL, college sport, MLS), only when someone outside America would care, and never first.
+The first story becomes today's episode in English and Chinese: make it one that casual fans in both China
+and Britain already care about (a big football club or star, Formula 1, tennis), not cricket.
+
 Use ONLY the facts in the candidates; never add a number, name or claim that is not there.
 Jokes may be about the situation, the numbers and the host himself, never mean about a player.
+Give each story its own kind of joke, about that story: compare it with everyday life anywhere
+(work, trains, takeaway, families, phones), never with jogging or running.
 
 Answer JSON: {{"topics": [{{"key": "<candidate key>", "title": "<short punchy topic title>",
 "why": "<one sentence: why people care today>", "angle": "<the comedy premise, one sentence>",
@@ -165,11 +208,13 @@ def suggest(stories: list[dict]) -> list[dict]:
                 if t.get("key") in by_key and t["key"] not in {c["key"] for c in chosen}:
                     chosen.append(by_key[t["key"]] | {k: str(t.get(k, "")).strip() for k in ("title", "why", "angle", "hook", "joke")})
             if chosen:
-                return chosen[:SHOW]
+                chosen = world_first(chosen, SHOW, US_MAX)
+                spare = [s | {"why": "", "angle": "", "hook": "", "joke": ""} for s in world_first(stories, SHOW, 0) if s["key"] not in {c["key"] for c in chosen}]
+                return world_first(chosen + spare[:SHOW - len(chosen)], SHOW, US_MAX)
             print("[warn] the model chose no known story; listing by news volume", file=sys.stderr)
         except Exception as error:
             print(f"[warn] Ollama: {error}; listing by news volume", file=sys.stderr)
-    return [s | {"why": "", "angle": "", "hook": "", "joke": ""} for s in stories[:SHOW]]
+    return [s | {"why": "", "angle": "", "hook": "", "joke": ""} for s in world_first(stories, SHOW, US_MAX)]
 
 
 def language(text: str, default: str = "all") -> str:

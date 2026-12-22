@@ -47,7 +47,7 @@ Right Nobody Somebody Everybody""".split())
 CN_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 CN_UNITS = {"十": 10, "百": 100, "千": 1000}
 CN_NUMERAL = "[零〇一二两三四五六七八九十百千]+"
-CN_SAYINGS = re.compile(r"百分之|乱七八糟|七上八下|万一|千万(?=别|不|要)")   # these are not counts (百分之五十 is 50)
+CN_SAYINGS = re.compile(r"百分之|双十[一二]|乱七八糟|七上八下|万一|千万(?=别|不|要)")   # these are not counts (百分之五十 is 50)
 
 
 def chinese_number(run: str) -> int:
@@ -183,6 +183,9 @@ def language_problems(script: dict, facts: dict) -> list[str]:
     return out
 
 
+GAG = re.compile(r"\bjog(?:s|ged|ging|ger)?\b|跑完|晨跑|慢跑", re.I)
+
+
 def facts_only(facts: dict) -> dict:
     """The facts without the picked story's own pitch: the model wrote that, so it proves nothing."""
     return {k: v for k, v in facts.items() if k != "story"}
@@ -241,6 +244,9 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
         problems.append(f"the set runs about {seconds:.0f} seconds; it must run {SECONDS[0]:.0f} to {SECONDS[1]:.0f} "
                         + ("(about 400 to 600 Chinese characters with the laughs)" if chinese else "(about 330 to 420 spoken words with the laughs)"))
     problems += language_problems(script, facts)
+    gags = [where for where, text in script_text(script) if GAG.search(text)]
+    if len(gags) > 1:
+        problems.append(f"the jogging gag is used {len(gags)} times ({', '.join(gags)}); keep one at most and write new jokes for the rest")
     source = json.dumps(facts_only(facts), ensure_ascii=False)
     known = numbers(source)
     for where, text in script_text(script):
@@ -280,6 +286,11 @@ RULES
 - Stand-up craft: the first line states the hook. A laugh about every ten seconds. Use act-outs
   (a "direction" telling Max what to mime), one bit of crowd work (talking to someone in the front
   row), the rule of three, a deadpan tag after a big laugh, and a callback in the closer.
+- The viewer may live anywhere and may never have watched this sport. Open with one plain sentence that
+  says who, what and why it is surprising; never just read out the hook. No play-by-play: tell only the
+  two or three moments that matter. Never cite a source on stage ("the report says", "according to"). At most two technical terms in the whole set, each explained by a joke.
+- Compare with everyday life anywhere in the world, a different comparison each time. Max's own gag
+  (he has never finished a jog) may appear once at most, better not at all.
 - Shape: {segments} segments, 2 or 3 lines each, about 330 to 420 spoken words in all (2-3 minutes).
   Segment 1 sets up the story; the last segment is the closer, ending on a yes/no question for the
   comments (repeat it in end_card).
@@ -316,6 +327,9 @@ PROMPT_ZH = """你是中文脱口秀节目《触底反弹》（Bounce Back）的
 - 笑点对准处境、数字、球迷的痛苦和麦克斯自己；不拿球员的身材、家庭、私生活、种族、宗教、国籍开玩笑；不拿伤病、死亡、犯罪当笑点；不涉及政治；不说脏话。
 - 笑点要长在中国观众的生活里：熬夜看球、外卖、挤地铁、加班、年终奖、过年催婚、办了卡不去的健身房、抢红包、相亲、谐音梗、网络用语。
   每个比喻一听就懂，一场里不要重复同一个梗，不要照抄下面例子里的梗。谐音梗最多两个，必须真的谐音。
+- 观众很可能从没看过这项运动。第一段用一句大白话说清楚：谁、发生了什么、为什么让人吃惊。不要复述比赛流水账，只讲最关键的两三个瞬间。台上不要说“报告说”“据报道”。
+  整场最多两个专业术语（比如“第四档”“首攻线”这种），每个都要用一个笑话顺便解释清楚。少见的译名第一次出现时说明他是谁。
+- 麦克斯“从没跑完步”这个梗全场最多用一次，最好不用。
 - 脱口秀的手艺：第一句就把钩子抛出来；先铺垫、再抖包袱，包袱放在句子最后；大约每十秒一个笑点；有现场表演（"direction" 写麦克斯演什么）；
   有一次和前排观众互动；用三段式；大笑之后冷面补一刀；结尾呼应前面的梗。
 - 结构：{segments} 段，每段 2 到 3 句，台词总共 400 到 600 个汉字（2 到 3 分钟）。
