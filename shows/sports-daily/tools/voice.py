@@ -77,7 +77,7 @@ def spelled(text: str) -> str:
 def speakable(text: str) -> str:
     """What the voice should read: shouted words in lower case (so they aren't spelled out), some abbreviations as letters."""
     text = spelled(text.replace("…", "...").replace("–", " to "))
-    return re.sub(r"\b[A-Z][A-Z']+\b", lambda m: m.group(0) if m.group(0) in AS_WRITTEN else m.group(0).lower(), text)
+    return re.sub(r"\b[A-Z]+(?:'[A-Z]+)*\b", lambda m: m[0] if len(m[0]) == 1 or m[0] in AS_WRITTEN else m[0].lower(), text)
 
 
 def sentences(text: str) -> list[str]:
