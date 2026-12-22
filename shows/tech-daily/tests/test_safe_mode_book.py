@@ -13,6 +13,7 @@ from reportlab.pdfbase import pdfmetrics
 SHOW = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SHOW))
 from safemode import book, look, timing  # noqa: E402
+from safemode.__main__ import main  # noqa: E402
 
 SCRIPT = {"title": "The Free Printer", "logline": "A printer wants a word.", "end_card": ["Would you print?", "Yes or no"], "segments": [
     {"name": "The printer", "hook": "It is free. Run.", "card": {"type": "stat", "title": "Printer", "big": "$0", "label": "until the ink", "button": "Oh no"},
@@ -186,3 +187,41 @@ def test_the_pilot_makes_a_book(tmp_path, pages):
     script, facts = (json.loads((pilot / f"{name}.json").read_text(encoding="utf-8")) for name in ("script", "facts"))
     out = book.make(episode(tmp_path, script=script, facts=facts))
     assert len([page for page in pages if page]) == len(script["segments"]) + 3 and 200_000 < out.stat().st_size < 5_000_000
+
+
+# ---------------------------------------------------------------- the command
+
+def test_help_still_lists_only_find_and_pick(capsys):
+    with pytest.raises(SystemExit) as stop:
+        main(["--help"])
+    text = capsys.readouterr().out
+    assert stop.value.code == 0 and "find" in text and "pick" in text and "book" not in text and "write" not in text
+
+
+def test_book_command_writes_and_returns_zero(tmp_path, capsys):
+    folder = episode(tmp_path)
+    assert main(["book", str(folder)]) == 0
+    assert files(folder) == {"script.json", "facts.json", "script.md", "safe-mode-episode-1.pdf"}
+    assert "safe-mode-episode-1.pdf" in capsys.readouterr().out
+
+
+def test_book_command_names_the_book_after_the_folder_from_inside_it(tmp_path, monkeypatch):
+    monkeypatch.chdir(episode(tmp_path))
+    assert main(["book", "."]) == 0 and Path("safe-mode-episode-1.pdf").exists()
+
+
+@pytest.mark.parametrize("change, message", BAD)
+def test_book_command_refuses_bad_folders_with_status_two(tmp_path, capsys, change, message):
+    folder = episode(tmp_path, **change)
+    before = files(folder)
+    assert main(["book", str(folder)]) == 2 and main(["book", str(tmp_path / "nowhere")]) == 2
+    assert message in capsys.readouterr().err and files(folder) == before
+
+
+def test_book_command_overwrites_existing_book(tmp_path):
+    folder = episode(tmp_path)
+    for name in ("script.md", "safe-mode-episode-1.pdf"):
+        (folder / name).write_bytes(b"old")
+    assert main(["book", str(folder)]) == 0
+    assert (folder / "script.md").read_bytes() != b"old" and (folder / "safe-mode-episode-1.pdf").read_bytes().startswith(b"%PDF")
+    assert files(folder) == {"script.json", "facts.json", "script.md", "safe-mode-episode-1.pdf"}

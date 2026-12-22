@@ -58,3 +58,18 @@
 - A file that is valid JSON but not a script or fact sheet is refused with a message too, where the plan would end in a traceback.
 - `script.md` has no "[Stage picture]" marker and no `---` between pages. It holds the same text as the PDF, in the same order.
 - The tests read what is written on each page and where, and check that nothing runs off a page or over other text. The plan only counts pages.
+
+## Phase 4: Book command integration and regression
+
+**Status:** done
+
+**Files:** `shows/tech-daily/safemode/__main__.py`, `shows/tech-daily/tests/test_safe_mode_book.py`
+
+`python -m safemode book <folder>` makes the script book and prints the PDF's path. A folder it can't use ends with 2, a message, and no files. Like `write`, it isn't in `--help`.
+
+**Checks:** the phase's Verify block and the whole suite (`sdlc_stage.py verify --full`). `ruff check shows`: clean.
+
+**Deviations**
+
+- The parser gets no help text instead of `help=argparse.SUPPRESS`, the way `write` is already hidden: with SUPPRESS, argparse prints "==SUPPRESS==" in the list.
+- Errors go through the handler the other commands use, so a message starts with "error:".
