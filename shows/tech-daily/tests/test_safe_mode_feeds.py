@@ -120,3 +120,17 @@ def test_a_broken_hacker_news_entry_is_left_out_alone(capsys):
                                    "Lawmakers grill CEO", "App tracked a minor", "Underage users found"])
 def test_politics_crime_and_minors_in_everyday_words_go(title):
     assert titles(ars=rss(entry(title))) == []
+
+
+@pytest.mark.parametrize("title, stays", [
+    ("Update kills battery life", True), ("Google kills its reader again", True), ("New chip kills lag\nTwo people cheered", True),
+    ("Crash kills two", False), ("Heat kills nearly seventeen", False), ("Fire kills at least 12", False), ("Robot kills a factory worker", False), ("Blast KILLS dozens", False), ("Google killed it", False)])
+def test_kills_is_unsafe_only_near_people(title, stays):
+    assert (not feeds.UNSAFE.search(title)) is stays
+
+
+@pytest.mark.parametrize("odd", [entry("Odd").replace("https://example.com", "https://[example.com"),
+                                 entry("Odd").replace("<pubDate>", "<pubDate>soon ")])
+def test_one_odd_item_does_not_lose_its_feed(odd, capsys):
+    assert titles(ars=rss(entry("Before"), odd, entry("After")), techcrunch=rss(odd, entry("Last"))) == ["Before", "After", "Last"]
+    assert "left out one Ars Technica item" in (err := capsys.readouterr().err) and "left out one TechCrunch item" in err

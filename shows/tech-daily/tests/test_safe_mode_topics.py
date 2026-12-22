@@ -146,3 +146,19 @@ def test_no_story_tonight_still_makes_an_issue():
 @pytest.mark.parametrize("text, expected", [("Strava's $80 “Year”", "strava-s-80-year"), ("!!!", "topic"), ("a" * 80, "a" * 60)])
 def test_slug(text, expected):
     assert topics.slug(text) == expected
+
+
+def test_the_issue_says_when_the_model_did_not_choose(monkeypatch, model):
+    model(story(1))
+    assert "made without the model" not in topics.markdown(DAY, topics.suggest([item(1)]))
+    monkeypatch.setattr(llm, "available", lambda: False)
+    body = topics.markdown(DAY, topics.suggest([item(1)]))
+    assert "made without the model" in body and "OLLAMA_API_KEY" in body and topics.read_topics(body)[1]
+    assert "made without the model" not in topics.markdown(DAY, [])
+
+
+def test_a_mistake_in_the_prompt_is_not_the_models(monkeypatch, model):
+    model(story(1))
+    monkeypatch.setattr(topics, "PROMPT", "{unknown}")
+    with pytest.raises(KeyError, match="unknown"):
+        topics.suggest([item(1)])

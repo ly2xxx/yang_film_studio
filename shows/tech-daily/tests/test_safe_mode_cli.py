@@ -107,3 +107,21 @@ def test_a_wrong_pick_is_an_error_without_a_file(body, tmp_path, capsys, which):
 def test_help_lists_exactly_find_and_pick():
     shown = subprocess.run([sys.executable, "-m", "safemode", "--help"], env={**os.environ, "PYTHONPATH": str(PACKAGE)}, text=True, capture_output=True)
     assert shown.returncode == 0 and "{find,pick}" in shown.stdout
+
+
+@pytest.mark.parametrize("command", [
+    ["pick", "--body-file", "gone/issue.md", "--pick", "1", "--out", "topic.json"], ["pick", "--body-file", "issue.md", "--pick", "1", "--out", "gone/topic.json"],
+    ["write", "--pick", "gone/topic.json", "--root", "episodes"], ["book", "gone"], ["film", "gone"], ["report", "--made", "gone/made.json", "--out-dir", "out"]])
+def test_a_missing_file_or_folder_is_an_error_not_a_traceback(body, tmp_path, monkeypatch, capsys, command):
+    monkeypatch.chdir(tmp_path)
+    Path("issue.md").write_text(body.read_text(encoding="utf-8"), encoding="utf-8")
+    assert main(command) == 2
+    assert (err := capsys.readouterr().err).startswith("error: ") and "gone" in err
+
+
+def test_the_list_and_the_pick_need_no_installed_package():
+    """The evening's list, and the answer to a wrong /pick, come before the packages are installed."""
+    code = ("import sys; sys.modules.update(dict.fromkeys(('numpy', 'PIL', 'reportlab', 'soundfile', 'scipy', 'kokoro_onnx', 'markdown')))\n"
+            "from safemode.__main__ import main; sys.exit(main(['pick', '--body-file', 'gone.md', '--pick', '1', '--out', 'x']))")
+    done = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True)
+    assert done.returncode == 2 and done.stderr == "error: gone.md: No such file or directory\n"

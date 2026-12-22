@@ -320,3 +320,17 @@ def test_prompt_has_rules_and_example():
                   "shows/tech-daily/episodes/2026-12-22-pilot/script.json", "a previous problem", example["title"], "At most two technical words"):
         assert words in prompt, words
     assert all(mood in prompt for mood in write.MOODS) and all(beat in prompt for beat in write.BEATS)
+
+
+def test_a_mistake_in_the_prompt_is_not_the_models(desk, monkeypatch):
+    def broken(*args):
+        raise TypeError("a mistake")
+    monkeypatch.setattr(write, "build_prompt", broken)
+    with pytest.raises(TypeError, match="a mistake"):
+        desk(valid_script())
+
+
+def test_a_story_that_cannot_be_marked_is_reported(desk, monkeypatch, capsys):
+    assert desk(valid_script())[0] == 0 and "::warning" not in capsys.readouterr().out
+    monkeypatch.setattr(write, "_marker", lambda episode, topic: "")
+    assert desk(valid_script())[0] == 0 and "::warning title=Safe Mode::" in capsys.readouterr().out
