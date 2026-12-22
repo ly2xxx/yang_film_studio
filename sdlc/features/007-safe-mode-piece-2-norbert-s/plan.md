@@ -1,334 +1,227 @@
-<!-- sdlc stage=plan model=deepseek-v4.1-flash:cloud from=intent.md,spec.md,docs/safe-mode.md#rules-for-every-piece,docs/safe-mode.md#facts-the-plan-must-not-guess,docs/safe-mode.md#done,docs/safe-mode.md#piece-2@6b8bae2 -->
+<!-- sdlc stage=plan model=deepseek-v4.1-flash:cloud from=intent.md,spec.md,docs/safe-mode.md#rules-for-every-piece,docs/safe-mode.md#facts-the-plan-must-not-guess,docs/safe-mode.md#done,docs/safe-mode.md#piece-2@5355ac6 -->
 ## Approach
-Add the four small `safemode` modules as separate, testable pieces: `numbers.py`, `timing.py`, `facts.py` and `write.py`; wire `write` into the existing CLI; add the pilot episode with hand-written facts and script; and lock every rule with in-process pytest tests that use fake feeds and fake model output. Reuse `feeds.read` and `llm.chat_json`, add no dependencies, and leave existing `find` and `pick` behaviour unchanged apart from the help expectation now listing `write`.
+Add three pure modules (`timing`, `numbers`, `facts`) and a `write` module that checks and drives script generation, then wire a hidden `write` subcommand into the existing CLI and add the approved pilot as exact copies. Everything stays inside `shows/tech-daily/safemode/`; the existing `find`/`pick` behaviour and help text stay unchanged.
 
 ## Coverage
 
 | Done when (intent.md) | Spec behaviours | Phase |
 | :-- | :-- | :-- |
-| `python -m safemode write` turns a picked story into a script whose fields are checked against the facts, with every text a viewer sees — logline and buttons included — checked for numbers, and 0–3 free. | 1, 2, 3, 20 | 4 |
-| `facts.py` returns `fetched`, `rule`, `story`, `sources` and `sections`, one section per picked item, re-read from the feeds by key; under 90 words it stops and names the missing items. | 4, 5, 6, 7, 8 | 3 |
-| `timing.py` computes tokens, beat, speech, line and clock values at 2.6 words a second; `numbers.py` recognizes comma/decimal figures, `k/m/bn/trillion`, currency, number words up to trillions, ordinals first to ninety-ninth, “half a million”, and both written and scaled forms of “4K” and “50m”, while flagging invented numbers. | 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 | 1, 2 |
-| `write.py` checks the four card types (`title`, `stat`, `list`, `versus`) and their optional joke-answer button, rejects card text over the approved letter limits, reports wrong field types as problems instead of crashing, rejects scripts outside 120–185 seconds, with other than 6–9 segments of 1–4 lines in the four moods, or with a `BORROWED` phrase; its prompt carries the approved Norbert, safety, facts and craft rules and makes up to 3 tries, sending problems back. | 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 36 | 3, 4 |
-| `episodes/2026-12-22-pilot/` has `facts.json` and a hand-written `script.json` that passes `check` and serves as the prompt’s example; `test_safe_mode_numbers.py` and `test_safe_mode_write.py` pass with no network, secrets or model files, and `ruff check shows` stays clean. | 35, 36, 37, 38 | 3, 4 |
-| The existing tests still pass. | 39 | 4 |
+| `python -m safemode write --pick topic.json --root shows/tech-daily/episodes` turns a picked story into a script whose fields are checked against the facts and writes `facts.json`, `script.json` and `check.json` (`problems`, `names`, `seconds`, `tries`) in `<root>/<episode>`; with no passing set it leaves no folder and ends with 1, every text a viewer sees — logline and buttons included — is checked for numbers, and 0–3 are free. | 1, 2, 6, 29, 30, 31 | Phase 4 |
+| `facts.py` returns `fetched`, `rule`, `story`, `sources` and `sections`, one section per picked item titled `<source>: <title> (<day>)`, re-read from the feeds by key; under 90 words in all it stops and names the missing items. | 3, 4, 5, 6, 7 | Phase 2; Phase 4 |
+| `timing.py` computes tokens, beat, speech, line and clock values at 2.6 words a second; `numbers.py` recognizes comma/decimal figures, `k/m/bn/trillion`, currency, number words up to trillions, ordinals first to ninety-ninth, “half a million”, and both written and scaled forms of “4K” and “50m”, while flagging invented numbers. | 8, 9, 10, 11, 12, 13, 14, 15, 16 | Phase 1 |
+| `write.py`'s `check` returns problems and names (capitalised words not found in the facts, never a problem); it checks the four card types (`title`, `stat`, `list`, `versus`) and their optional joke-answer button, rejects card text over the approved letter limits, reports wrong field types as problems instead of crashing, rejects scripts with a hook over 40 letters or an end card outside 1–3 lines, outside 120–185 seconds, with other than 6–9 segments of 1–4 lines in the four moods, or with a `BORROWED` phrase; a line's `beat` is words, never a number, must contain one of `BEATS`, and is absent when there is no beat; its prompt carries the approved Norbert, safety, facts and craft rules and makes up to 3 tries, sending problems back. | 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31 | Phase 3; Phase 4 |
+| `episodes/2026-12-22-pilot/` has `facts.json` and `script.json` that are exact copies of `docs/safe-mode/pilot/`, passes `check` with no problems, is the prompt's example, and no other pilot is written; `test_safe_mode_numbers.py` and `test_safe_mode_write.py` pass with no network, secrets or model files, and `ruff check shows` stays clean. | 30, 32, 33, 34 | Phase 4 |
+| The existing tests still pass. | 35 | Phase 4 |
 
-## Phase 1: Number reader and invented-number checks
+## Phase 1: Timing and number helpers
+
 <!-- phase: 1 -->
-<!-- targets: shows/tech-daily/safemode/numbers.py, shows/tech-daily/tests/test_safe_mode_numbers.py -->
-<!-- frozen: shows/tech-daily/tests/test_safe_mode_cli.py, shows/tech-daily/tests/test_safe_mode_feeds.py, shows/tech-daily/tests/test_safe_mode_topics.py, shows/tech-daily/safemode/feeds.py, shows/tech-daily/safemode/topics.py, shows/tech-daily/safemode/llm.py, shows/tech-daily/safemode/__main__.py -->
+<!-- targets: shows/tech-daily/safemode/timing.py, shows/tech-daily/safemode/numbers.py, shows/tech-daily/tests/test_safe_mode_numbers.py -->
+<!-- frozen: shows/tech-daily/tests/test_safe_mode_cli.py, shows/tech-daily/tests/test_safe_mode_feeds.py, shows/tech-daily/tests/test_safe_mode_topics.py, docs/safe-mode/pilot/facts.json, docs/safe-mode/pilot/script.json -->
 
-**Goal:** `numbers.numbers` finds every approved numeric form and `numbers.invented` reports only unknown values above 3.
+**Goal:** `timing.py` and `numbers.py` return the exact timing values and number sets the approved spec describes, proved by one offline test file.
 
 **Changes:**
-- `shows/tech-daily/safemode/numbers.py`: add `import re`.
-- Export exactly `def numbers(text: str) -> set[int | float]` and `def invented(text: str, known: set[int | float]) -> list[int | float]`.
-- Add internal `_normalise(value: float) -> int | float`; return `int(value)` when `value.is_integer()`, else `float(value)`.
-- Add internal `_parse_cardinal(tokens: list[str]) -> int | None` for English number words. It must handle `zero`–`nineteen`, `twenty`–`ninety`, `hundred`, `thousand`, `million`, `billion`, `trillion`, and `and` inside a number phrase. It returns `None` when the token run contains no number word.
-- `numbers` must add:
-  - comma/decimal figures from regex `(?<![\w.])(-?\d[\d,]*(?:\.\d+)?)(?![\w])`, converting by removing commas and using `_normalise(float(...))`;
-  - scaled forms from regex `(?<![\w.])(-?\d[\d,]*(?:\.\d+)?)\s*(k|m|bn|trillion)\b` with `re.IGNORECASE`, adding both the bare figure and the scaled figure using `{"k": 1000, "m": 1_000_000, "bn": 1_000_000_000, "trillion": 1_000_000_000_000}`;
-  - number-word values by scanning token runs with regex `[A-Za-z]+(?:-[A-Za-z]+)?`, lowercasing tokens, and passing maximal runs of cardinal/scale words (plus internal `and`) to `_parse_cardinal`;
-  - ordinals from a generated map for `first` through `ninetieth` and hyphenated `twenty-first` through `ninety-ninth`, matched with word boundaries and `re.IGNORECASE`;
-  - `half a million` via `\bhalf\s+a\s+million\b`, adding `500000`.
-- `invented` returns `sorted(value for value in numbers(text) if not (0 <= value <= 3) and value not in known)`, preserving numeric ordering and filtering 0–3.
-- `shows/tech-daily/tests/test_safe_mode_numbers.py`: new pytest file with `sys.path.insert(0, str(Path(__file__).resolve().parents[1]))`, `from safemode import numbers`, and no network or model access.
+- `shows/tech-daily/safemode/timing.py`: create with `from __future__ import annotations`, `import json`, `from pathlib import Path`.
+  - `def tokens(text: str) -> list[str]`: return `text.split()` when `text` is truthy, else `[]`.
+  - `def beat_seconds(beat: str) -> float`: `""` returns `0.0`; casefold the beat and return `2.2` if it contains `big`, `applause` or `cheer`; `1.9` if it contains `trombone` or `dial-up`; `1.6` if it contains `laugh` or `groan`; otherwise `1.2`.
+  - `def speech_seconds(line: dict) -> float`: if `"speech"` is present and not `None`, return `float(line["speech"])`; otherwise return `len(tokens(line.get("text", ""))) / 2.6`. Empty text returns `0.0`.
+  - `def line_seconds(line: dict) -> float`: return `speech_seconds(line) + 0.35 + beat_seconds(line.get("beat", ""))`.
+  - `def timeline(script: dict) -> list[dict]`: iterate `script.get("segments", [])`; add `0.4` before every segment after the first; for each line append `{"index": overall_index, "segment": segment_index, "line": line_index, "start": current, "seconds": line_seconds(line)}`; advance `current` by `seconds`; use 0-based `index`, `segment` and `line`.
+  - `def apply_timing(folder: Path, script: dict) -> dict | None`: read `folder / "timing.json"`; if absent return `None` and do not mutate `script`; if present, accept either a list or `{"lines": [...]}`; copy `speech`, `voice_file` and `parts` from the matching entry into each script line, matching by `entry["index"]` when present else by line order; return the mutated script.
+  - `def clock(seconds: float) -> str`: use `total = int(seconds)`, return `f"{total // 60}:{total % 60:02d}"`.
+- `shows/tech-daily/safemode/numbers.py`: create with `from __future__ import annotations`, `import re`.
+  - `def numbers(text: str) -> set`: return a set of `int | float` values found in `text`.
+  - Recognize plain figures with optional commas and decimals, e.g. `1,234`, `3.5`, `80`.
+  - Recognize scaled suffixes `k`, `m`, `bn`, `billion`, `trillion`, case-insensitively, e.g. `4K`, `50m`, `1.2bn`, `2 trillion`; add both the written base value and the scaled value for every scaled match, so `4K` adds `4` and `4000`, and `50m` adds `50` and `50_000_000`.
+  - Recognize currency symbols before figures, e.g. `$80`, `£5`, `€10`; add the figure.
+  - Recognize English number words from zero through trillions, including `twenty-one`, `one hundred and five`, `two million`, using a small token parser with `ones`, `tens`, `hundred`, `thousand`, `million`, `billion`, `trillion`, and skipping `and`.
+  - Recognize ordinals from `first` through `ninety-ninth`, including hyphenated compounds such as `twenty-first` and `ninety-ninth`.
+  - Recognize `half a million` case-insensitively and add `500000`.
+  - `def invented(text: str, known: set[int | float]) -> list[int | float]`: return `sorted(value for value in numbers(text) if value > 3 and value not in known)`.
+- `shows/tech-daily/tests/test_safe_mode_numbers.py`: create with `sys.path.insert(0, str(Path(__file__).resolve().parents[1]))`, `from safemode import numbers, timing`, and pytest.
+  - `test_tokens_and_beat_words`: prove spec 8 and 9; assert `timing.tokens("") == []`, `timing.tokens("one two") == ["one", "two"]`, and every `beat_seconds` mapping from the spec.
+  - `test_speech_and_line_seconds`: prove spec 10 and 11; assert the `speech` override wins, empty text gives `0.0`, and `line_seconds` equals `speech_seconds + 0.35 + beat_seconds`, using `pytest.approx`.
+  - `test_timeline_and_clock`: prove spec 12 and 14; build a two-segment script, assert entries have exactly `index`, `segment`, `line`, `start`, `seconds`, assert starts include the `0.4` gap, and assert `timing.clock(65) == "1:05"`.
+  - `test_apply_timing_copies_and_returns_none`: prove spec 13; write `tmp_path / "timing.json"` as `{"lines": [{"index": 0, "speech": 1.5, "voice_file": "a.wav", "parts": [1, 2]}]}`, assert fields copied, then remove the file and assert `None` with the script unchanged.
+  - `test_numbers_recognizes_figures_scales_currency_words_ordinals_and_half`: prove spec 15; assert the returned set contains `1234`, `3.5`, `80`, `4`, `4000`, `50`, `50_000_000`, `21`, `99`, `500000`, and `2_000_000_000_000`.
+  - `test_invented_frees_zero_to_three_and_known`: prove spec 16; assert `numbers.invented("0 1 2 3 4 5", set()) == [4, 5]` and `numbers.invented("80 99", {80}) == [99]`.
 
 **Definition of done:**
-- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_numbers_reads_comma_decimal_and_currency`: proves spec 13; assert `numbers.numbers("It costs $1,234.5 and €50.") == {1234.5, 50}`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_numbers_scales_suffixes`: proves spec 14; assert `numbers.numbers("1.5k 2m 3bn 4trillion") == {1.5, 1500, 2, 2000000, 3, 3000000000, 4, 4000000000000}`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_numbers_reads_number_words_to_trillions`: proves spec 15; assert `numbers.numbers("two hundred and five") == {205}` and `numbers.numbers("one trillion") == {1000000000000}`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_numbers_reads_ordinals_first_to_ninety_ninth`: proves spec 16; assert `numbers.numbers("first ninety-ninth") == {1, 99}`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_numbers_reads_half_a_million`: proves spec 17; assert `numbers.numbers("half a million") == {500000}`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_numbers_counts_written_and_scaled_forms`: proves spec 18; assert `numbers.numbers("4K") == {4, 4000}` and `numbers.numbers("50m") == {50, 50000000}`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_invented_keeps_unknown_above_three`: proves spec 19; assert `numbers.invented("42 and 43", {42}) == [43]` and `numbers.invented("0 1 2 3 4", {4}) == []`.
+- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_tokens_and_beat_words`: proves spec 8 and 9 with direct assertions; no fixtures beyond pytest.
+- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_speech_and_line_seconds`: proves spec 10 and 11 with `pytest.approx`; no teardown needed.
+- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_timeline_and_clock`: proves spec 12 and 14 with exact dictionary keys and the `0.4` segment gap.
+- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_apply_timing_copies_and_returns_none`: proves spec 13 with `tmp_path`; no background threads or servers.
+- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_numbers_recognizes_figures_scales_currency_words_ordinals_and_half`: proves spec 15.
+- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_invented_frees_zero_to_three_and_known`: proves spec 16.
 
 **Verify:**
 ```bash
 python -m pytest shows/tech-daily/tests/test_safe_mode_numbers.py -v
-ruff check shows
 ```
 
 **Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
 
-## Phase 2: Timing at 2.6 words a second
+## Phase 2: Facts collection
+
 <!-- phase: 2 -->
-<!-- targets: shows/tech-daily/safemode/timing.py, shows/tech-daily/tests/test_safe_mode_numbers.py -->
-<!-- frozen: shows/tech-daily/safemode/numbers.py, shows/tech-daily/tests/test_safe_mode_cli.py, shows/tech-daily/tests/test_safe_mode_feeds.py, shows/tech-daily/tests/test_safe_mode_topics.py, shows/tech-daily/safemode/feeds.py, shows/tech-daily/safemode/topics.py, shows/tech-daily/safemode/llm.py, shows/tech-daily/safemode/__main__.py -->
+<!-- targets: shows/tech-daily/safemode/facts.py, shows/tech-daily/tests/test_safe_mode_write.py -->
+<!-- frozen: shows/tech-daily/safemode/timing.py, shows/tech-daily/safemode/numbers.py, shows/tech-daily/tests/test_safe_mode_numbers.py, shows/tech-daily/tests/test_safe_mode_cli.py, shows/tech-daily/tests/test_safe_mode_feeds.py, shows/tech-daily/tests/test_safe_mode_topics.py, docs/safe-mode/pilot/facts.json, docs/safe-mode/pilot/script.json -->
 
-**Goal:** timing functions add token, beat, speech, line and clock values at 2.6 words a second without mutating the input script.
-
-**Changes:**
-- `shows/tech-daily/safemode/timing.py`: add `import copy`.
-- Export exactly:
-  - `def tokens(text: str) -> int`
-  - `def beat_seconds(beat: int | float) -> float`
-  - `def speech_seconds(tokens: int) -> float`
-  - `def line_seconds(line: dict) -> float`
-  - `def timeline(script: dict) -> list[dict]`
-  - `def apply_timing(script: dict) -> dict`
-  - `def clock(seconds: float) -> str`
-- Set `WORDS_PER_SECOND = 2.6`.
-- `tokens(text)` returns `len(str(text).split())`.
-- `beat_seconds(beat)` returns `float(beat)`.
-- `speech_seconds(tokens)` returns `round(int(tokens) / WORDS_PER_SECOND, 2)`.
-- `line_seconds(line)` returns `round(speech_seconds(tokens(line.get("text", ""))) + beat_seconds(line.get("beat", 0)), 2)`.
-- `clock(seconds)` rounds to the nearest whole second, uses `divmod(total, 60)`, and returns `f"{minutes}:{rest:02d}"`.
-- `timeline(script)` returns one dict per line in segment order with exact keys `segment`, `line_index`, `text`, `mood`, `direction` when present, `tokens`, `beat`, `speech`, `line`, `clock`. `clock` is the cumulative start time of that line. `line` is the line duration.
-- `apply_timing(script)` deep-copies the script, uses `timeline(script)` to add `tokens`, `beat`, `speech`, `line` and `clock` to each line, and adds top-level `total_seconds` and `total_clock`. It must not mutate the input.
-- Extend `shows/tech-daily/tests/test_safe_mode_numbers.py` with timing tests; keep the existing number tests unchanged.
-
-**Definition of done:**
-- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_tokens_counts_whitespace_words`: proves spec 9; assert `timing.tokens(" ".join(["word"] * 26)) == 26`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_speech_seconds_at_2_6_words_a_second`: proves spec 10; assert `timing.speech_seconds(26) == 10.0`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_line_seconds_adds_beat`: proves spec 11; assert `timing.line_seconds({"text": " ".join(["word"] * 26), "beat": 2}) == 12.0`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_timeline_and_apply_timing_add_line_values`: proves spec 12; build a script with two lines, one 26-token line at beat 2 and one 13-token line at beat 0; assert first row `tokens == 26`, `beat == 2.0`, `speech == 10.0`, `line == 12.0`, `clock == "0:00"`, second row `clock == "0:12"`, `line == 5.0`, and `apply_timing` returns `total_seconds == 17.0`, `total_clock == "0:17"` while the input has no `tokens` key.
-- [ ] `shows/tech-daily/tests/test_safe_mode_numbers.py`, `test_clock_formats_minutes_and_seconds`: proves `clock`; assert `clock(0) == "0:00"`, `clock(12) == "0:12"`, `clock(65) == "1:05"`.
-
-**Verify:**
-```bash
-python -m pytest shows/tech-daily/tests/test_safe_mode_numbers.py -v
-ruff check shows
-```
-
-**Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
-
-## Phase 3: Facts collection, script check and pilot episode
-<!-- phase: 3 -->
-<!-- targets: shows/tech-daily/safemode/facts.py, shows/tech-daily/safemode/write.py, shows/tech-daily/episodes/2026-12-22-pilot/facts.json, shows/tech-daily/episodes/2026-12-22-pilot/script.json, shows/tech-daily/tests/test_safe_mode_write.py -->
-<!-- frozen: shows/tech-daily/safemode/numbers.py, shows/tech-daily/safemode/timing.py, shows/tech-daily/safemode/feeds.py, shows/tech-daily/safemode/topics.py, shows/tech-daily/safemode/llm.py, shows/tech-daily/safemode/__main__.py, shows/tech-daily/tests/test_safe_mode_numbers.py, shows/tech-daily/tests/test_safe_mode_cli.py, shows/tech-daily/tests/test_safe_mode_feeds.py, shows/tech-daily/tests/test_safe_mode_topics.py -->
-
-**Goal:** `facts.collect` re-reads picked feeds by key and `write.check` reports every approved script problem without crashing, with a pilot script that passes.
+**Goal:** `facts.collect(topic, items)` returns the approved facts shape, re-reads picked items by key, and reports keys that disappeared.
 
 **Changes:**
-- `shows/tech-daily/safemode/facts.py`: add `import datetime as dt`. Export `SAFE_RULE = "No party politics, crime, deaths, war, minors; no bodies, family or private life; no swearing."` and `def collect(topic: dict, items: list[dict]) -> dict`.
-- `facts.collect` exact return shape:
-  - `fetched`: `dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat()`;
-  - `rule`: `SAFE_RULE`;
-  - `story`: section titles plus section lines joined with newlines;
-  - `sources`: list of exactly `{"title": str, "url": str}` in `topic["sources"]` order;
-  - `sections`: list of exactly `{"title": str, "lines": list[str]}` in `topic["sources"]` order.
-- Match `topic["sources"][].key` against `item["key"]`. Use the re-read item’s `title`, `url` and `text` list, never the pick’s stored title. If any key is missing, raise `ValueError("missing picked items: " + ", ".join(missing_keys))`. If `len(story.split()) < 90`, raise `ValueError("not enough text from picked items: " + ", ".join(keys))`.
-- `shows/tech-daily/safemode/write.py`: add `import re`, `from . import numbers, timing`.
-- Add constants:
-  - `MOODS = ("happy", "excited", "shock", "deadpan")`
-  - `CARD_TYPES = ("title", "stat", "list", "versus")`
-  - `BORROWED = ("bazinga", "have you tried turning it off and on", "that's my spot", "moss", "sheldon", "the it crowd", "it crowd", "the big bang theory", "big bang theory")`
-- Export exactly `def check(script: dict, facts: dict) -> tuple[list[str], list[str]]`. The second value lists field paths such as `"logline"`, `"segments[0].lines[1].text"` and `"segments[0].card.button"`.
-- `check` must:
-  - return `(["script must be an object"], ["script"])` when `script` is not a dict;
-  - validate top-level `title` and `logline` strings, `end_card` as 1–3 strings, `segments` as 6–9 dicts;
-  - validate each segment’s `name` string, `hook` string at most 40 letters and sentence case (first alphabetic character uppercase), `card` dict, and `lines` list of 1–4 dicts;
-  - validate each line’s `text` string, `mood` one of `MOODS`, optional `direction` string, and `beat` as a non-bool int/float >= 0;
-  - validate cards using discriminator `"type"`: `title` requires `title` <= 28 and `subtitle` <= 80; `stat` requires `title` <= 28, `big` <= 7, `label` <= 60; `list` requires `title` <= 28, `items` list of 2–4 strings each <= 30; `versus` requires `title` <= 28 and `left`/`right` objects with `name` <= 14 and `value` <= 7;
-  - reject any `type` outside `CARD_TYPES`;
-  - validate optional `button` on any card as a string <= 14;
-  - treat length limits as `len(value)` including spaces and punctuation;
-  - collect every viewer-visible text: `title`, `logline`, `end_card` lines, segment `hook`, line `text`, and card strings/buttons; run `numbers.invented(text, known)` over each and add a problem naming the field and invented number;
-  - compute `known` only from `facts["story"]`, `facts["sections"]` titles/lines, and `facts["sources"]` titles; do not include `fetched` or `rule`;
-  - compute total timing with `timing.timeline(script)` inside `try/except Exception`; if computed and not `120 <= total <= 185`, add a duration problem;
-  - check borrowed phrases case-insensitively over every string value in the script using word boundaries for single words, and add a borrowed-phrase problem;
-  - never raise for wrong field types; add problems instead.
-- Create `shows/tech-daily/episodes/2026-12-22-pilot/facts.json` exactly as:
-```json
-{
-  "fetched": "2026-12-22T00:00:00+00:00",
-  "rule": "No party politics, crime, deaths, war, minors; no bodies, family or private life; no swearing.",
-  "story": "Norbert works alone in a basement office where the block wall is painted a quiet green and two beige racks hum beside his desk. Three network cables hang above the racks like bunting, one orange, one blue, one pink. Norbert calls the audience users and reads every support document before he touches a machine. Tonight a small update appears on a screen, so he checks the terms, writes a careful note, and asks the chair to remain still. A user calls for help, and Norbert explains that the password must be long, the cable must be labeled, and the chair must stay outside. Later the same user calls back, and he remembers the pink cable and the careful note. He ends with a yes or no question about waiting until morning, then says good night to the users and checks the chair one last time. Someone online is not proof, and the terms are still there if anyone wants them.",
-  "sources": [
-    {"title": "The basement update", "url": "https://example.com/basement-update"}
-  ],
-  "sections": [
-    {
-      "title": "The basement update",
-      "lines": [
-        "Norbert works alone in a basement office where the block wall is painted a quiet green and two beige racks hum beside his desk.",
-        "Three network cables hang above the racks like bunting, one orange, one blue, one pink.",
-        "Norbert calls the audience users and reads every support document before he touches a machine.",
-        "Tonight a small update appears on a screen, so he checks the terms, writes a careful note, and asks the chair to remain still.",
-        "A user calls for help, and Norbert explains that the password must be long, the cable must be labeled, and the chair must stay outside.",
-        "Later the same user calls back, and he remembers the pink cable and the careful note.",
-        "He ends with a yes or no question about waiting until morning, then says good night to the users and checks the chair one last time.",
-        "Someone online is not proof, and the terms are still there if anyone wants them."
-      ]
-    }
-  ]
-}
-```
-- Create `shows/tech-daily/episodes/2026-12-22-pilot/script.json` exactly as:
-```json
-{
-  "title": "Norbert and the Very Small Update",
-  "logline": "Norbert reads the terms, guards the cables, and tries to be calm about a tiny update.",
-  "end_card": [
-    "Norbert will be back after he checks the terms.",
-    "Please do not move the chairs.",
-    "Good night, users."
-  ],
-  "segments": [
-    {
-      "name": "The alert",
-      "hook": "Norbert finds a new update.",
-      "card": {"type": "title", "title": "A Small Update", "subtitle": "Norbert reads the terms before anyone touches the rack.", "button": "Oh no"},
-      "lines": [
-        {"text": "Norbert is an anxious man who works in a basement and trusts a checklist more than people.", "mood": "deadpan", "beat": 0.5},
-        {"text": "A small update appears on the screen, and he reads the terms before anyone touches the rack.", "mood": "deadpan", "beat": 0.5},
-        {"text": "He calls the audience users, because that is the polite word in every support document he keeps.", "mood": "happy", "beat": 0.5}
-      ]
-    },
-    {
-      "name": "The chair",
-      "hook": "A chair waits by the desk.",
-      "card": {"type": "stat", "title": "Chair Watch", "big": "Quiet", "label": "The chair has learned to wait.", "button": "Still"},
-      "lines": [
-        {"text": "A chair waits beside the desk, and Norbert treats it like a small machine that has learned to be quiet.", "mood": "shock", "beat": 0.5},
-        {"text": "He puts a note on the chair that says please remain still, then checks the note twice.", "mood": "deadpan", "beat": 0.5},
-        {"text": "The note is not a rule with a number, because Norbert never gives his rules numbers.", "mood": "deadpan", "beat": 0.5}
-      ]
-    },
-    {
-      "name": "The cables",
-      "hook": "The cables need a salute.",
-      "card": {"type": "list", "title": "Cable Rules", "items": ["Orange for people", "Blue for machines", "Pink for questions"], "button": "Ask later"},
-      "lines": [
-        {"text": "Three cables hang as bunting above the beige racks, orange and blue and pink, and he salutes them.", "mood": "excited", "beat": 0.5},
-        {"text": "He says the orange one is for people, the blue one is for machines, and the pink one is for questions.", "mood": "happy", "beat": 0.5},
-        {"text": "Nobody asks about the pink cable, which is how Norbert knows the system is running well.", "mood": "deadpan", "beat": 0.5}
-      ]
-    },
-    {
-      "name": "The call",
-      "hook": "A user calls for help.",
-      "card": {"type": "versus", "title": "User vs Norbert", "left": {"name": "User", "value": "Simple"}, "right": {"name": "Norbert", "value": "List"}, "button": "Read terms"},
-      "lines": [
-        {"text": "A user calls to ask if the update will change anything, and Norbert opens a document with great care.", "mood": "deadpan", "beat": 0.5},
-        {"text": "He explains that the password must be long, the cable must be labeled, and the chair must stay outside.", "mood": "deadpan", "beat": 0.5},
-        {"text": "The user asks for a simple answer, and Norbert gives a list of small steps instead.", "mood": "happy", "beat": 0.5}
-      ]
-    },
-    {
-      "name": "The joke",
-      "hook": "Norbert tries a joke.",
-      "card": {"type": "title", "title": "Tiny Weather", "subtitle": "A report for computers and their worried humans.", "button": "Oh no"},
-      "lines": [
-        {"text": "He tries a joke about the update being a tiny weather report for computers, then apologizes to the router.", "mood": "happy", "beat": 0.5},
-        {"text": "The joke is mostly on him, because the router does not answer and the chair does not move.", "mood": "deadpan", "beat": 0.5},
-        {"text": "He writes the joke in the log anyway, under a heading that says lessons from the basement.", "mood": "deadpan", "beat": 0.5}
-      ]
-    },
-    {
-      "name": "The callback",
-      "hook": "The same user calls back.",
-      "card": {"type": "stat", "title": "Callback", "big": "Again", "label": "The pink cable remembered the question.", "button": "Again"},
-      "lines": [
-        {"text": "Later the same user calls back, and Norbert remembers the pink cable and the careful note on the chair.", "mood": "happy", "beat": 0.5},
-        {"text": "He says the update was small, the checklist held, and the terms were read aloud to the rack.", "mood": "deadpan", "beat": 0.5},
-        {"text": "The user laughs, not at the rules, but at the man who saluted a cable and feared a chair.", "mood": "excited", "beat": 0.5}
-      ]
-    },
-    {
-      "name": "The sign off",
-      "hook": "Norbert says good night.",
-      "card": {"type": "list", "title": "Good Night", "items": ["Check the chair", "Thank the user"], "button": "Good night"},
-      "lines": [
-        {"text": "Norbert ends the show with a yes or no question about whether the update should wait until morning.", "mood": "deadpan", "beat": 0.5},
-        {"text": "He reminds everyone that someone online is not proof, and that the terms are still there if anyone wants them.", "mood": "deadpan", "beat": 0.5},
-        {"text": "He says good night, users, then checks the chair one last time before the basement lights go out.", "mood": "happy", "beat": 0.5}
-      ]
-    }
-  ]
-}
-```
-- `shows/tech-daily/tests/test_safe_mode_write.py`: new pytest file with `sys.path.insert(0, str(Path(__file__).resolve().parents[1]))`; import `from safemode import facts, write`; add helpers `pilot_script()` and `pilot_facts()` that load the two JSON files from `Path(__file__).resolve().parents[1] / "episodes/2026-12-22-pilot"`.
+- `shows/tech-daily/safemode/facts.py`: create with `from __future__ import annotations`, `import datetime as dt`, `import sys`.
+  - `RULE = "Every number, name and claim in the script comes from the sections below."`
+  - `def _day(value: object) -> str`: return `str(value)[:10]` when truthy, else `""`.
+  - `def _now() -> str`: return `dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")`.
+  - `def collect(topic: dict, items: list[dict]) -> dict`: build `by_key = {item["key"]: item for item in items if isinstance(item, dict) and item.get("key")}`.
+    - Build `story` from `topic` with keys `title`, `why`, `angle`, `hook`, `joke` always present, using `topic.get(key, "")`; include `note` only when `"note" in topic`.
+    - For each source in `topic.get("sources", [])`, read `key = source.get("key")`. If `key` is absent from `by_key`, print `missing item: <key>` to `sys.stderr` and omit it.
+    - For each found item, append `{"title": item["title"], "url": item["url"]}` to `sources`.
+    - Append `{"title": f'{item["source"]}: {item["title"]} ({_day(item.get("date"))})', "lines": list(item.get("text", []))}` to `sections`.
+    - Return exactly `{"fetched": _now(), "rule": RULE, "story": story, "sources": sources, "sections": sections}`.
+- `shows/tech-daily/tests/test_safe_mode_write.py`: create with `sys.path.insert(0, str(Path(__file__).resolve().parents[1]))`, `from safemode import facts`, and pytest. Add helpers `item(...)` and `topic(...)` that build real feed-item dictionaries with `key`, `source`, `section`, `title`, `date`, `url`, `text`, `points`, `comments`.
+  - `test_collect_returns_shape_and_re_reads_items_by_key`: prove spec 3 and 4; pass a stale topic title and a newer item title, assert exact top-level keys, `sources[0]["title"]`/`url`, and `sections[0]["title"] == "Ars Technica: New title (2026-12-21)"` with lines from the item.
+  - `test_collect_omits_and_reports_missing_key`: prove spec 5; pass one missing key and assert the key appears in `capsys.readouterr().err`, while `sources` and `sections` contain only found items.
+  - `test_collect_story_fields_and_optional_note`: prove spec 7; assert the five story fields are always present, `note` appears only when supplied.
+  - `test_collect_rule_and_fetched`: prove spec 3; assert `rule` equals the exact `RULE` string and `fetched` matches `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$`.
 
 **Definition of done:**
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_collect_returns_exact_keys_and_shapes`: proves spec 4 and 5; topic has two sources in order `k1`, `k2`; items include both with different titles; assert set of returned keys is exactly `{"fetched", "rule", "story", "sources", "sections"}`, each source has only `title`/`url`, each section has only `title`/`lines`, and section titles are `["Re-read one", "Re-read two"]`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_collect_uses_reread_title_url_and_text`: proves spec 6; stored title is `"Stored"`, re-read title is `"Fresh"`; assert source title, section title, and section lines come from the re-read item.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_collect_reports_missing_key`: proves spec 7; `pytest.raises(ValueError, match="missing picked items: k2")`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_collect_reports_short_story`: proves spec 8; item text has 10 words; `pytest.raises(ValueError, match="not enough text from picked items: k1")`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_pilot_script_passes_check`: proves specs 28–35; assert `write.check(pilot_script(), pilot_facts()) == ([], [])`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_reports_invented_number_in_logline_and_button`: proves spec 20; deep-copy pilot, set `logline = "Norbert counts 43 things."`, set first card `button = "Press 43"`; assert any `"43"` in a problem and names include `"logline"` and `"segments[0].card.button"`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_reports_wrong_type_without_raising`: proves spec 21; set `script["logline"] = 42`; assert a problem is returned and no exception escapes.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_reports_duration`: proves spec 22; set every line text to `"short"` and beat to `0`; assert a problem containing `"120-185"`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_reports_segment_count`: proves spec 23; keep only five segments; assert a problem containing `"6-9"`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_reports_line_count`: proves spec 24; set first segment `lines = []`; assert a line-count problem.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_reports_bad_mood`: proves spec 25; set first line `mood = "sad"`; assert a mood problem.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_reports_hook_length_and_case`: proves spec 26; set first hook to `"this hook is too long and not sentence case"`; assert a hook problem.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_reports_end_card_length`: proves spec 27; set `end_card = []`; assert an end-card problem.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_reports_title_card_limits`: proves spec 28; set first card `title` to 29 `"x"` and `subtitle` to 81 `"y"`; assert two card problems.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_reports_stat_card_limits`: proves spec 29; set second card `title` to 29 `"x"`, `big` to 8 `"y"`, `label` to 61 `"z"`; assert three card problems.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_reports_list_card_limits`: proves spec 30; set third card `title` to 29 `"x"` and `items = ["y" * 31]`; assert title, count and item problems.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_reports_versus_card_limits`: proves spec 31; set fourth card `title` to 29 `"x"`, `left` to `{"name": "y" * 15, "value": "z" * 8}`, `right` to `{"name": "w" * 15, "value": "v" * 8}`; assert versus card problems.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_reports_button_limit`: proves spec 32; set first card `button = "x" * 15`; assert a button problem.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_reports_unknown_card_type`: proves spec 33; set first card `type = "quote"`; assert a card-type problem.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_reports_borrowed_phrases`: proves spec 34; parametrize over `bazinga`, `have you tried turning it off and on`, `that's my spot`, `Moss`, `Sheldon`, `The IT Crowd`, `The Big Bang Theory`; set first line text to the phrase; assert a borrowed-phrase problem for each.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_collect_returns_shape_and_re_reads_items_by_key`: proves spec 3 and 4 with real feed-item field names.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_collect_omits_and_reports_missing_key`: proves spec 5 with `capsys`.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_collect_story_fields_and_optional_note`: proves spec 7.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_collect_rule_and_fetched`: proves spec 3 and the fixed pilot rule text.
+- [ ] No test starts a server, uses the network, reads secrets or writes model files.
 
 **Verify:**
 ```bash
 python -m pytest shows/tech-daily/tests/test_safe_mode_write.py -v
-ruff check shows
 ```
 
 **Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
 
-## Phase 4: Write command, prompt, retries and CLI help
-<!-- phase: 4 -->
-<!-- targets: shows/tech-daily/safemode/write.py, shows/tech-daily/safemode/__main__.py, shows/tech-daily/tests/test_safe_mode_write.py, shows/tech-daily/tests/test_safe_mode_cli.py -->
-<!-- frozen: shows/tech-daily/safemode/numbers.py, shows/tech-daily/safemode/timing.py, shows/tech-daily/safemode/facts.py, shows/tech-daily/safemode/feeds.py, shows/tech-daily/safemode/topics.py, shows/tech-daily/safemode/llm.py, shows/tech-daily/episodes/2026-12-22-pilot/facts.json, shows/tech-daily/episodes/2026-12-22-pilot/script.json, shows/tech-daily/tests/test_safe_mode_numbers.py, shows/tech-daily/tests/test_safe_mode_feeds.py, shows/tech-daily/tests/test_safe_mode_topics.py -->
+## Phase 3: Script checker
 
-**Goal:** `python -m safemode write` reads a pick file, collects facts, asks the model up to three times with problems sent back, writes `facts.json` and a timed `script.json`, and the CLI help lists `find`, `pick` and `write`.
+<!-- phase: 3 -->
+<!-- targets: shows/tech-daily/safemode/write.py, shows/tech-daily/tests/test_safe_mode_write.py -->
+<!-- frozen: shows/tech-daily/safemode/facts.py, shows/tech-daily/safemode/timing.py, shows/tech-daily/safemode/numbers.py, shows/tech-daily/tests/test_safe_mode_numbers.py, shows/tech-daily/tests/test_safe_mode_cli.py, shows/tech-daily/tests/test_safe_mode_feeds.py, shows/tech-daily/tests/test_safe_mode_topics.py, docs/safe-mode/pilot/facts.json, docs/safe-mode/pilot/script.json -->
+
+**Goal:** `write.check(script, facts)` returns `(problems, names)` for every approved script, card, beat, mood and number rule and never raises on wrong field types.
 
 **Changes:**
-- `shows/tech-daily/safemode/write.py`: add `import json`, `import sys`, `from pathlib import Path`, `from . import feeds, llm`.
-- Add constants with exact approved text:
-  - `NORBERT = "Norbert is an anxious, literal, over-formal basement IT man who corrects everyone and has a house rule for everything. He reads terms and conditions, calls the audience users, and fears chairs, small talk and updates. He is never cruel, and the joke is mostly on him. He is not Moss, Sheldon or any other character or comedian."`
-  - `SAFETY = "Safe for advertising: no party politics, crime, deaths, war, or stories about minors; nothing about a person's body, family or private life; no swearing. Every number, name and claim comes from the facts. Hacker News is someone online, never proof. Never open an article page."`
-  - `CRAFT = "A plain first line for someone who knows no tech. A laugh every ten seconds. Act-outs. One bit of crowd work. A callback. At most two technical words, each explained by a joke. End with a yes/no question. Norbert never gives his rules numbers."`
-- Add `def prompt(facts: dict, topic: dict, example: dict) -> str`. It returns one string containing `NORBERT`, `SAFETY`, `CRAFT`, the facts as pretty JSON, the topic as pretty JSON, the required script shape (top-level `title`, `logline`, `end_card`, 6–9 `segments`; segment `name`, `hook`, `card`, `lines`; line `text`, `mood`, optional `direction`, `beat`; card discriminator `type`), and the pilot `script.json` pretty JSON as the example.
-- Add `def build(facts: dict, topic: dict, example: dict, ask=None, tries: int = 3) -> tuple[dict | None, list[str]]`. Resolve `ask = llm.chat_json if ask is None else ask`. Loop exactly `tries` times; on attempts after the first, append `"\n\nPrevious problems:\n- " + "\n- ".join(problems)` to the prompt; call `ask(prompt)`; reject non-dict answers with problem `"the model answer is not a JSON object"`; call `check(answer, facts)`; return `(timing.apply_timing(answer), [])` on no problems; after the loop return `(None, problems)`.
-- Add `def write(pick_file: Path, episodes_dir: Path, fetch=None, ask=None) -> int`. Resolve `fetch = feeds.get if fetch is None else fetch` and `ask = llm.chat_json if ask is None else ask`. Read `pick_file` JSON, require string `episode` and dict `topic`. Call `feeds.read(fetch=fetch)` and `facts.collect(topic, items)`; on `ValueError` print `error: {error}` to stderr and return 2. Load the pilot example from `Path(__file__).resolve().parent.parent / "episodes/2026-12-22-pilot/script.json"`. Call `build`. On `None`, print `error: no passing script after 3 tries` and the problems to stderr and return 1 without writing `script.json`. On success, create `episodes_dir / episode` with `mkdir(parents=True, exist_ok=True)`, write `facts.json` and the timed `script.json` with `json.dumps(..., ensure_ascii=False, indent=2) + "\n"`, print the two paths, and return 0.
-- `shows/tech-daily/safemode/__main__.py`: import `write` module and add `write = commands.add_parser("write", help="write and check one episode from a pick file")`; add required `--pick-file` as `type=Path`, and `--episodes-dir` as `type=Path, default=Path(__file__).resolve().parent.parent / "episodes"`. Dispatch `find`, then `pick`, then `return write.write(args.pick_file, args.episodes_dir)`.
-- `shows/tech-daily/tests/test_safe_mode_cli.py`: update the existing `test_help_lists_exactly_find_and_pick` expected command set from `{"find", "pick"}` to `{"find", "pick", "write"}`; keep the existing `find` and `pick` tests unchanged. Add `test_write_command_calls_write_module` which monkeypatches `safemode.write.write` to return 0 and asserts `safemode.main(["write", "--pick-file", str(tmp_path / "pick.json"), "--episodes-dir", str(tmp_path)]) == 0`.
-- Extend `shows/tech-daily/tests/test_safe_mode_write.py` with fake-feed and fake-model tests. Use `monkeypatch.setattr("safemode.feeds.read", lambda fetch=None: items)` to avoid network. Pass `ask=fake_ask` directly to `write.write`; do not rely on monkeypatching default arguments.
+- `shows/tech-daily/safemode/write.py`: create with `from __future__ import annotations`, `import re`, `from . import numbers, timing`.
+  - Constants: `MOODS = {"happy", "excited", "shock", "deadpan"}`; `BEATS = ("laugh", "applause", "cheer", "groan", "gasp", "rimshot", "trombone", "error chime", "dial-up")`; `BORROWED = ("bazinga", "have you tried turning it off and on", "that's my spot", "moss", "sheldon", "the it crowd", "the big bang theory")`; `CARD_LIMITS = {"title": {"title": 28, "subtitle": 80}, "stat": {"title": 28, "big": 7, "label": 60}, "list": {"title": 28}, "versus": {"title": 28}}`.
+  - `def check(script: dict, facts: dict) -> tuple[list[str], list[str]]`: if `script` is not a dict, return `(["script must be an object"], [])`.
+  - Append problems for wrong top-level `title`, `logline` and `end_card` types. Accept `end_card` as a list of strings; also accept a string and treat `splitlines()` as lines. Require 1–3 non-empty lines.
+  - Validate `segments` is a list of 6–9 dictionaries. For each segment, validate `name` string, `hook` string of at most 40 characters, `card` dictionary, and `lines` list of 1–4 dictionaries.
+  - For each line, validate `text` string, `mood` in `MOODS`, optional `direction` string, and optional `beat`: absent means no beat problem; present non-string or number adds `"beat must be words, not a number"`; present string must contain one of `BEATS` case-insensitively or add `"beat must contain one of BEATS"`.
+  - Validate cards: unknown `type` adds a problem; required fields must be strings and within `CARD_LIMITS`; `list` requires a list of 2–4 strings of at most 30 characters each; `versus` requires `left` and `right` dictionaries with `name` at most 14 and `value` at most 7. Any card may have optional `button` string at most 14 characters.
+  - Compute timed length defensively by walking valid segments and lines and summing `timing.line_seconds(line)` with `0.4` between segments; append a problem unless `120 <= seconds <= 185`.
+  - Build known numbers only from `facts.get("sections", [])`, recursively collecting strings from section titles and lines through `numbers.numbers`. Do not use `facts["story"]` for known numbers.
+  - Collect viewer-visible strings: script `title`, `logline`, `end_card` lines, each segment `hook`, all card text (`title`, `subtitle`, `big`, `label`, `items`, `left`/`right` `name`/`value`, `button`), and each line `text`. For each string, call `numbers.invented(text, known)` and append `f"{label}: number {value} is not in the facts"` for each returned value. Values `0`, `1`, `2` and `3` are never reported.
+  - Check every script string case-insensitively for `BORROWED`; use word-boundary regex for one-word entries and substring for phrases. Append `BORROWED` problem messages.
+  - Build `names` from capitalised words in script strings using `re.findall(r"\b[A-Z][A-Za-z'’-]*\b", text)`, deduplicate in first-seen order, and keep only words not found in the facts text. Never add a name to `problems` solely because it is a name.
+  - Ensure all validations use `isinstance`/`try` so wrong types add problems and do not raise.
+- `shows/tech-daily/tests/test_safe_mode_write.py`: extend with helpers `valid_script()` and `valid_facts()`.
+  - `valid_script()` returns a 6-segment, 4-line-per-segment script with 12-word line text, no beats, valid cards, `hook = "A short hook"`, `end_card = ["The end"]`, and timed length above 120 seconds.
+  - `test_check_accepts_valid_script_without_problems`: prove spec 17 base case; assert `check(...)[0] == []` and names is a list.
+  - `test_check_names_are_not_problems`: prove spec 17; facts mention `Strava`, script line mentions `Norbert` and `Strava`; assert `"Norbert"` in names and no problem is only about `Norbert`.
+  - `test_check_hook_and_end_card_limits`: prove spec 18 and 19; mutate hook to 41 characters, then empty and four-line end cards.
+  - `test_check_timed_length`: prove spec 20; shorten all lines to 8 words and assert a length problem.
+  - `test_check_segments_lines_moods`: prove spec 21; use 5 segments, a 0-line segment, a 5-line segment, and mood `"sad"`.
+  - `test_check_beats_are_words_and_allowed`: prove spec 22, 23 and 24; `beat=1` and `beat="silly"` add problems, a line without `beat` does not add a beat problem.
+  - `test_check_borrowed_phrases`: prove spec 25; inject `bazinga`, `Moss`, and `The Big Bang Theory`; assert problems contain `BORROWED`.
+  - `test_check_cards_and_button_limits`: prove spec 26 and 27; invalid type, over-limit title, stat `big`, one-item list, over-limit versus name, and 15-letter button.
+  - `test_check_wrong_types_do_not_raise`: prove spec 28; set `segments` to a string, line `text` to an int, card `title` to an int, and `end_card` to a dict; assert `check` returns problems without raising.
+  - `test_check_numbers_use_sections_only_and_free_zero_to_three`: prove spec 29; facts sections contain `80`, story contains `99`, line text contains `80 99 0 1 2 3`; assert `99` is a problem, `80` and `0`–`3` are not number problems, and card/logline/button numbers are checked.
 
 **Definition of done:**
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_write_writes_facts_and_checked_script`: proves spec 1; pick file has `episode="2026-12-22-test"` and one topic source key `"k1"`; fake feed item has key `"k1"`, re-read title `"Re-read title"`, URL `"https://example.com/re-read"`, and 100 words of text; fake `ask` returns `pilot_script()`; assert exit 0, both files exist under `tmp_path / "2026-12-22-test"`, `facts.json` has exactly `fetched`, `rule`, `story`, `sources`, `sections`, and `script.json` contains `total_seconds` and per-line `tokens`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_write_retries_with_first_problem`: proves spec 2; first `ask` returns a deep copy of the pilot with `logline="Norbert counts 43 things."`, second returns the pilot; assert two calls, second prompt contains `"43"`, exit 0, and `script.json` is written.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_write_stops_after_three_failures`: proves spec 3; `ask` always returns the bad 43 script; assert exactly three calls, exit 1, `script.json` does not exist, and stderr contains `"no passing script after 3 tries"` and `"43"`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_prompt_contains_rules_and_pilot_example`: proves spec 36; call `write.prompt(pilot_facts(), topic, pilot_script())`; assert it contains `"Norbert is an anxious"`, `"Safe for advertising"`, `"Every number, name and claim comes from the facts"`, `"A laugh every ten seconds"`, `"yes/no question"`, and `"Norbert and the Very Small Update"`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_cli.py`, updated `test_help_lists_exactly_find_and_pick`: proves spec 39; assert help command names are exactly `{"find", "pick", "write"}` and the existing `find`/`pick` behaviour tests remain unchanged and pass.
-- [ ] `shows/tech-daily/tests/test_safe_mode_cli.py`, `test_write_command_calls_write_module`: proves the new CLI dispatches to `write.write` without network or model.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_accepts_valid_script_without_problems`: proves the valid script shape and spec 17 base case.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_names_are_not_problems`: proves names are reported only in `names`, never only as a problem.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_hook_and_end_card_limits`: proves spec 18 and 19.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_timed_length`: proves spec 20.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_segments_lines_moods`: proves spec 21.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_beats_are_words_and_allowed`: proves spec 22, 23 and 24.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_borrowed_phrases`: proves spec 25.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_cards_and_button_limits`: proves spec 26 and 27.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_wrong_types_do_not_raise`: proves spec 28.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_check_numbers_use_sections_only_and_free_zero_to_three`: proves spec 29.
 
 **Verify:**
 ```bash
-python -m pytest shows/tech-daily/tests -v
+python -m pytest shows/tech-daily/tests/test_safe_mode_write.py -v
+```
+
+**Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
+
+## Phase 4: Prompt, CLI, pilot and final checks
+
+<!-- phase: 4 -->
+<!-- targets: shows/tech-daily/safemode/write.py, shows/tech-daily/safemode/__main__.py, shows/tech-daily/episodes/2026-12-22-pilot/facts.json, shows/tech-daily/episodes/2026-12-22-pilot/script.json, shows/tech-daily/tests/test_safe_mode_write.py -->
+<!-- frozen: shows/tech-daily/safemode/facts.py, shows/tech-daily/safemode/timing.py, shows/tech-daily/safemode/numbers.py, shows/tech-daily/tests/test_safe_mode_numbers.py, shows/tech-daily/tests/test_safe_mode_cli.py, shows/tech-daily/tests/test_safe_mode_feeds.py, shows/tech-daily/tests/test_safe_mode_topics.py, docs/safe-mode/pilot/facts.json, docs/safe-mode/pilot/script.json -->
+
+**Goal:** `python -m safemode write` produces a checked episode folder only after a passing script, the approved pilot is an exact copy and the prompt’s example, and the new and existing tests plus Ruff pass offline.
+
+**Changes:**
+- `shows/tech-daily/safemode/write.py`: extend the phase-3 module.
+  - Add imports `from pathlib import Path`, `from . import feeds, llm`.
+  - Add `PILOT = Path(__file__).resolve().parents[1] / "episodes" / "2026-12-22-pilot" / "script.json"`.
+  - Add `def build_prompt(facts: dict, example: dict, problems: list[str] | None = None) -> str`: include the approved Norbert character, safety rule, facts rule and craft rule; include `json.dumps(facts, indent=2, ensure_ascii=False)` and `json.dumps(example, indent=2, ensure_ascii=False)`; name the pilot path `shows/tech-daily/episodes/2026-12-22-pilot/script.json` as the example; include the exact strings `Norbert`, `Safe for advertising`, `Hacker News is "someone online"`, `yes/no question`, and `Never put numbers in his rules`. On retry, append `Previous problems:` and each problem line.
+  - Add `def length(script: dict) -> float`: return the last `start + seconds` from `timing.timeline(script)` when possible, else `0.0`.
+  - Add `def run(pick: Path, root: Path) -> int`: read the pick JSON; require `episode` and `topic`; call `feeds.read()`; call `facts.collect(topic, items)`; count words in `facts["sections"][*]["lines"]` only. If fewer than 90 words, print `missing items: ...` for picked source keys absent from the fetched items (and `not enough facts` when none are missing) to `sys.stderr`, create no folder, and return `1`.
+  - Load the pilot example from `PILOT`. For `tries in range(1, 4)`, call `build_prompt(facts, example, problems if tries > 1 else None)` and `llm.chat_json(prompt)`. Coerce non-dict answers to `{}`; call `check(script, facts)`. Stop on no problems. After three failures, print the final problems to `sys.stderr`, create no folder, and return `1`.
+  - On success, create `root / episode` with parents, write `facts.json`, `script.json` and `check.json` using `json.dumps(..., indent=2, ensure_ascii=False) + "\n"`. `check.json` has exactly `{"problems": [], "names": names, "seconds": length(script), "tries": tries}`. Return `0`.
+- `shows/tech-daily/safemode/__main__.py`: add `def _write(pick: Path, root: Path) -> int: return writer.run(pick, root)` using `from . import write as writer`.
+  - Register a `write` subparser with `help=argparse.SUPPRESS`, required `--pick` and `--root` arguments of type `Path`.
+  - Preserve the existing top-level help text exactly by setting the subparsers’ `metavar` to `"{find,pick}"` after registering `write`, so `test_help_lists_exactly_find_and_pick` still sees only `find` and `pick`.
+  - Dispatch `if args.command == "write": return _write(args.pick, args.root)`.
+- `shows/tech-daily/episodes/2026-12-22-pilot/facts.json`: create as an exact byte copy of `docs/safe-mode/pilot/facts.json`.
+- `shows/tech-daily/episodes/2026-12-22-pilot/script.json`: create as an exact byte copy of `docs/safe-mode/pilot/script.json`.
+- `shows/tech-daily/tests/test_safe_mode_write.py`: extend with command and pilot tests.
+  - `test_pilot_is_exact_copy_and_check_clean`: prove spec 32; compare `read_bytes()` for both pilot files against `docs/safe-mode/pilot/`, assert `write.check(facts, script)[0] == []`, and assert the only folder under `shows/tech-daily/episodes` is `2026-12-22-pilot`.
+  - `test_write_command_writes_three_files_and_check_json`: prove spec 1 and 30; monkeypatch `safemode.feeds.read` to return one item with at least 90 words of text, monkeypatch `safemode.llm.chat_json` to return `valid_script()` and record the prompt; call `main(["write", "--pick", str(pick), "--root", str(root)])`; assert exit `0`, three files exist, `check.json` keys are exactly `problems`, `names`, `seconds`, `tries`, and `tries == 1`; assert the prompt contains the pilot path and Norbert/safety/facts/craft strings.
+  - `test_write_command_retries_three_times_with_problems`: prove spec 30 and 31; make `chat_json` return an invalid empty dict three times and record prompts; assert exit `1`, no episode folder, exactly three prompts, and prompts 2 and 3 contain the previous problems text.
+  - `test_write_stops_under_90_words_and_names_missing`: prove spec 6; make the fetched items omit the picked key and keep section words under 90; assert exit `1`, no folder, and `capsys.readouterr().err` contains the missing key.
+  - `test_prompt_has_rules_and_example`: prove spec 30; call `build_prompt(facts, example, ["a previous problem"])`; assert it contains `Norbert`, `Safe for advertising`, `Hacker News is "someone online"`, `yes/no question`, the pilot path, and `a previous problem`.
+- No production dependency is added; all new code uses the standard library and existing `pytest`/`ruff` tooling.
+
+**Definition of done:**
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_pilot_is_exact_copy_and_check_clean`: proves spec 32, including exact bytes and no other pilot folder.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_write_command_writes_three_files_and_check_json`: proves spec 1 and 30, including the exact `check.json` keys and one model try.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_write_command_retries_three_times_with_problems`: proves spec 30 and 31, including three attempts, previous problems in later prompts, and no folder on failure.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_write_stops_under_90_words_and_names_missing`: proves spec 6, including stderr naming and no folder.
+- [ ] `shows/tech-daily/tests/test_safe_mode_write.py`, `test_prompt_has_rules_and_example`: proves spec 30 prompt contents.
+- [ ] `shows/tech-daily/tests/test_safe_mode_cli.py` still passes unchanged, proving spec 35 and the exact help list.
+- [ ] `ruff check shows` exits 0.
+
+**Verify:**
+```bash
+python -m pytest shows/tech-daily/tests/test_safe_mode_write.py -v
+python -m pytest shows/tech-daily/tests/test_safe_mode_cli.py -v
 ruff check shows
 ```
 
 **Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
 
 ## Risks
-- Number-word parsing can over-match ordinary words such as `someone` or `mostly`; Phase 1 uses token runs and word-boundary regexes, and its tests cover phrases rather than substrings.
-- Scaled suffixes can double-count or miss `4K`/`50m`; Phase 1 tests assert both bare and scaled values.
-- Timing rounding can move a borderline script outside 120–185 seconds; Phase 2 tests fix exact rounding and Phase 3’s pilot test proves the full script total.
-- `check` can crash on wrong JSON shapes; Phase 3’s wrong-type test and defensive `try/except` around timing catch this.
-- Card limits depend on using `len(value)` including spaces; Phase 3’s per-card limit tests lock that interpretation.
-- Borrowed-phrase matching can false-positive on substrings; Phase 3 uses case-insensitive word-boundary matching for single words and tests `mostly` indirectly through the passing pilot.
-- The write command can accidentally use a network/model default in tests; Phase 4 passes fake `ask` and monkeypatches `feeds.read`, and the retry tests count calls.
-- The existing help test will fail until its expected set includes `write`; Phase 4 explicitly updates that test while keeping `find` and `pick` behaviour tests unchanged.
+- Number parsing may over-report written bases for scaled values or miss word ordinals; Phase 1’s `test_numbers_recognizes_figures_scales_currency_words_ordinals_and_half` and `test_invented_frees_zero_to_three_and_known` catch it.
+- `apply_timing` JSON shape is not shown in the approved snippets; Phase 1 accepts both a list and `{"lines": [...]}` and tests the `{"lines": [...]}` form, with the assumption listed below.
+- Missing item reporting could be duplicated between `facts.collect` and `write.run`; Phase 2 checks `facts.collect` stderr, and Phase 4 checks the command’s stderr still names the key.
+- `write.check` could be too strict and reject the approved pilot; Phase 4’s byte-for-byte pilot test plus `check(...)[0] == []` catches it.
+- `write.check` could crash on malformed model output; Phase 3’s wrong-type test catches it.
+- The command could create an episode folder before a passing script; Phase 4’s retry and under-90-word tests assert the folder is absent on failure.
+- Adding `write` could break `test_help_lists_exactly_find_and_pick`; Phase 4 hides it from top-level help, preserves `{find,pick}`, and reruns `test_safe_mode_cli.py`.
+- The pilot copy could drift from the approved source; Phase 4 compares bytes in both directions by file content.
 
 ## Open questions
-- The approved design does not define `facts.collect`’s `fetched` and `rule`; this plan assumes `fetched` is an ISO-8601 UTC timestamp of collection and `rule` is the exact `SAFE_RULE` advertising-safety statement above.
-- The `write` command arguments and output paths are not named; this plan assumes `--pick-file` and `--episodes-dir`, with output under `<episodes-dir>/<episode>/facts.json` and `script.json`.
-- The 90-word stop is not specified per item or whole story; this plan assumes the collected `story` text as a whole, matching the 90-word threshold used when stories are suggested.
-- The missing-item and short-story reporting mechanism is not specified; this plan assumes `facts.collect` raises `ValueError` naming the keys, matching the existing CLI’s `ValueError` handling.
-- The second return value of `check` is named `names` but its contents are not defined; this plan assumes it lists field paths that produced problems.
-- The script card discriminator is not shown in the approved design; this plan fixes it as the string field `"type"` with values `title`, `stat`, `list` and `versus`.
-- The timing signatures and shapes are not given; this plan fixes them as `tokens(text) -> int`, `beat_seconds(beat) -> float`, `speech_seconds(tokens) -> float`, `line_seconds(line) -> float`, `timeline(script) -> list[dict]`, `apply_timing(script) -> dict`, and `clock(seconds) -> "M:SS"`, with `timeline` rows carrying `segment`, `line_index`, `text`, `mood`, optional `direction`, `tokens`, `beat`, `speech`, `line` and `clock`.
-- “Letters” in card limits is assumed to mean `len(value)`, including spaces and punctuation.
-- The prompt builder is not named; this plan exposes it as `write.prompt(facts, topic, example) -> str`.
-- “Either series’ name” is not written out; this plan assumes `The IT Crowd` and `The Big Bang Theory` are included in `BORROWED`.
-- Adding `write` changes `safemode --help`; this plan assumes the existing help test’s expected set is updated to `{find, pick, write}` while `find` and `pick` behaviour stays unchanged.
+- `BORROWED` says “either series’ name” but the approved design does not print the literal names. Assumption: the two names are `The IT Crowd` and `The Big Bang Theory`, matching the `Moss`/`Sheldon` examples.
+- The prompt builder is not named in the approved interface. Assumption: it stays internal to `write.py` as `build_prompt(facts, example, problems=None)` and is tested through direct calls and a fake `llm.chat_json`.
+- `facts.collect` does not define `fetched` or `rule` derivation. Assumption: `fetched` is a UTC feed-read timestamp string like `2026-12-22T13:08Z`, and `rule` is the exact pilot sentence `Every number, name and claim in the script comes from the sections below.`
+- The approved docs do not define the missing-item report channel or the under-90-word exit. Assumption: `facts.collect` prints `missing item: <key>` to stderr; `write.run` prints the missing keys and `not enough facts` to stderr, creates no folder, and exits 1.
+- “Under 90 words in all” is assumed to count only `sections[*]["lines"]`, not section titles or `story`.
+- The approved snippets do not show the `timing.json` shape. Assumption: `apply_timing` accepts either a list of line objects or `{"lines": [...]}`, matching by `index` when present else by line order.
+- The approved snippets do not show the pilot script’s exact `end_card` field type. Assumption: `check` accepts a list of strings and also a single string split into lines, while still rejecting other field types.
 
 ## Hand back
 When every phase is built and its Verify block passes:
