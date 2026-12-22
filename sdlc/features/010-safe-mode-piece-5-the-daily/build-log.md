@@ -33,3 +33,27 @@
 - The text is formatted with the `markdown` package, which is in the show's requirements, not with a converter of our own. The hidden markers are left out of the email.
 - `mail` is a subcommand like the others, without help text.
 - A subject on two lines is put on one. A file that isn't there is left out.
+
+## Phase 3: The two workflows
+
+**Status:** done
+
+**Files:** `.github/workflows/safe-mode.yml`, `.github/workflows/safe-mode-tests.yml`, `shows/tech-daily/tests/test_safe_mode_daily.py`
+
+`safe-mode.yml` runs every day at 18:17 UTC: `topics` opens the issue, and `episode` turns the first story that passes into a pull request. `/pick N` or Run workflow makes another one. `safe-mode-tests.yml` runs the show's tests on pull requests that change it.
+
+**Checks:** the phase's Verify block: all passed. actionlint: clean. All pinned commits are the ones in `bounce-back.yml`. The workflow's own scripts were run in order in a fresh copy of the repository, with the live feeds and stand-ins for GitHub and the model:
+
+- an evening whose first story fails its checks three times and whose second passes, with the real voice and video: the issue, the commit (no video or sound file in it), the pull request and the report came out;
+- an evening where no story passes, and a `/pick 99`: the reason reached the issue as plain text;
+- a `/pick` with a shell command in its note: it stayed text.
+
+It has not run on GitHub yet, and the real model has not written for it.
+
+**Deviations**
+
+- The scripts use `gh`, as in the workflow the design starts from. The plan has them in JavaScript with `actions/github-script`, an action that is not among the pinned ones.
+- The command's option is `--pick`, not `--number`.
+- Run workflow makes a picked story when it is given an issue, as the design says. The plan looks at the pick, so an issue without a number would have started a new evening.
+- The pins are compared with `bounce-back.yml` by hand, not in a test: this show's tests should not fail when the other show updates an action.
+- Reading a pick needs no installed package, so a wrong `/pick` is answered at once.
