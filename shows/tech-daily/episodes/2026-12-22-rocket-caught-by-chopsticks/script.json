@@ -1,0 +1,202 @@
+{
+  "title": "The Chopstick Catch",
+  "logline": "SpaceX caught its Starship with tower arms after a 22-and-a-half-hour flight, completing a decades-long quest for a fully reusable rocket. Norbert reviews the safety of catching a rocket with chopsticks.",
+  "end_card": [
+    "Would you ride a rocket caught by chopsticks?",
+    "Comment: yes or no",
+    "Safe Mode, with Norbert"
+  ],
+  "segments": [
+    {
+      "name": "The catch",
+      "hook": "Chopsticks caught a rocket",
+      "card": {
+        "type": "stat",
+        "title": "Starship, caught",
+        "big": "Caught",
+        "label": "after a 22-and-a-half-hour flight",
+        "button": "Oh no"
+      },
+      "lines": [
+        {
+          "text": "Good evening, users. A rocket flew for twenty-two and a half hours, came back, and was caught by two mechanical arms on a tower.",
+          "mood": "deadpan",
+          "direction": "Norbert checks the ceiling for falling objects."
+        },
+        {
+          "text": "The arms are called chopsticks. In my kitchen, chopsticks are for noodles. If my noodles return from space, I am calling somebody.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "That completes a decades-long quest for a fully reusable rocket. Fully reusable means you get the whole rocket back, not just a receipt.",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The flight",
+      "hook": "Around Earth fourteen times",
+      "card": {
+        "type": "stat",
+        "title": "The flight",
+        "big": "14",
+        "label": "trips around Earth before the catch",
+        "button": "Track it"
+      },
+      "lines": [
+        {
+          "text": "It went around Earth fourteen times. It launched from the same tower that caught it.",
+          "mood": "happy"
+        },
+        {
+          "text": "That is a delivery driver who does fourteen loops of the ring road, then asks a tower to catch him with chopsticks.",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Safety review",
+      "hook": "Norbert's workplace safety review",
+      "card": {
+        "type": "list",
+        "title": "Safety review",
+        "items": [
+          "Tower arms: catch rocket",
+          "Tower arms: not lunch",
+          "Sandwich: unflown"
+        ],
+        "button": "Reject"
+      },
+      "lines": [
+        {
+          "text": "I have done a workplace safety review. The tower arms may catch a rocket. They may not touch my lunch.",
+          "mood": "deadpan",
+          "direction": "Norbert clicks a pen.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "My sandwich has not flown for twenty-two and a half hours. It has not gone around Earth fourteen times. It knows its limits.",
+          "mood": "happy"
+        },
+        {
+          "text": "House rule: if it has its own launch tower, it stays out of the staff fridge.",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Both came back",
+      "hook": "First time for both pieces",
+      "card": {
+        "type": "versus",
+        "title": "Both recovered",
+        "left": {
+          "name": "Ship",
+          "value": "Caught"
+        },
+        "right": {
+          "name": "Bottom bit",
+          "value": "Caught"
+        },
+        "button": "Respect"
+      },
+      "lines": [
+        {
+          "text": "For the first time, SpaceX recovered both the ship and the booster. That is the big bottom bit that does the lifting, like a very large uncle at a wedding.",
+          "mood": "happy"
+        },
+        {
+          "text": "I thought catching a bouquet was stressful.",
+          "mood": "excited",
+          "direction": "Act-out: catching a falling uncle in a tablecloth.",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "The move",
+      "hook": "Texas to Florida",
+      "card": {
+        "type": "list",
+        "title": "Launch addresses",
+        "items": [
+          "All sixteen flights: Texas",
+          "Next campaign: Florida",
+          "Norbert: basement"
+        ],
+        "button": "Update address"
+      },
+      "lines": [
+        {
+          "text": "All sixteen Starship flights so far left from Starbase in Texas. The next campaign begins in Florida.",
+          "mood": "deadpan"
+        },
+        {
+          "text": "That is an office move with a rocket. I once moved a monitor and lost a week.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "House rule: label every box. Especially the one marked rocket.",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Someone online",
+      "hook": "Someone posted it online",
+      "card": {
+        "type": "stat",
+        "title": "Hacker News",
+        "big": "674",
+        "label": "points, with 371 comments",
+        "button": "Read more"
+      },
+      "lines": [
+        {
+          "text": "You, in the front. Did you post about the rocket? He is smiling. That is not a source.",
+          "mood": "happy",
+          "direction": "Leans down to a person in the front row.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Someone online posted it: six hundred and seventy-four points, three hundred and seventy-one comments. That is not proof. That is a busy post office.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The question",
+      "hook": "Would you ride it?",
+      "card": {
+        "type": "title",
+        "title": "Would you ride it?",
+        "subtitle": "Comment: yes or no",
+        "button": "Ask me later"
+      },
+      "lines": [
+        {
+          "text": "So. A rocket the size of a passenger jet, caught by chopsticks, after twenty-two and a half hours.",
+          "mood": "deadpan"
+        },
+        {
+          "text": "My sandwich is still here. Uncaught. Still not a rocket.",
+          "mood": "happy",
+          "direction": "Holds up a lunch box, very carefully.",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Would you ride a rocket that gets caught by chopsticks? Yes or no, in the comments.",
+          "mood": "excited",
+          "beat": "applause"
+        }
+      ]
+    }
+  ]
+}

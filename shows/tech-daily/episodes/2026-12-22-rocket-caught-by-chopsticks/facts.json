@@ -1,0 +1,59 @@
+{
+  "fetched": "2026-12-22T22:42Z",
+  "rule": "Every number, name and claim in the script comes from the sections below.",
+  "story": {
+    "title": "Rocket caught by chopsticks",
+    "why": "SpaceX caught its Starship with tower chopsticks after a 22-and-a-half-hour flight, completing a decades-long quest for a fully reusable rocket.",
+    "angle": "Norbert treats a fully reusable rocket as a workplace safety violation because the catch mechanism is chopsticks.",
+    "hook": "Chopsticks caught the rocket",
+    "joke": "Norbert's house rule: the tower chopsticks may catch a spacecraft, but they may not touch his lunch. The rocket flew for 22 and a half hours and deployed 24 Starlink satellites; his sandwich has done neither."
+  },
+  "sources": [
+    {
+      "title": "SpaceX just seized the \"holy grail\" of rocketry on the mudflats of South Texas",
+      "url": "https://arstechnica.com/space/2026/12/spacex-just-seized-the-holy-grail-of-rocketry-on-the-mudflats-of-south-texas/"
+    },
+    {
+      "title": "Is SpaceX's Starship finally \"operational\"? Yes, with a few caveats.",
+      "url": "https://arstechnica.com/space/2026/12/is-spacexs-starship-finally-operational-yes-with-a-few-caveats/"
+    },
+    {
+      "title": "SpaceX recovered Starship and its booster together for the first time",
+      "url": "https://techcrunch.com/2026/12/22/spacex-recovered-starship-and-its-booster-together-for-the-first-time/"
+    },
+    {
+      "title": "Starship Caught",
+      "url": "https://www.space.com/news/live/spacex-starship-flight-16-live-updates-december-22-2026-starship-launch-double-landing-attempt"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Ars Technica: SpaceX just seized the \"holy grail\" of rocketry on the mudflats of South Texas (2026-12-22)",
+      "lines": [
+        "SpaceX's gleaming stainless steel Starship made a scorching hypersonic reentry over the deserts of northern Mexico, arced over the rural ranch lands of South Texas, then swooped over the Gulf of Mexico and returned to its home port Tuesday, completing a decades-long quest to build a fully reusable rocket.",
+        "The mechanical arms, or \"chopsticks,\" on SpaceX's launch tower caught Starship, which is the size of a commercial passenger jet, at 1:45 pm CDT (2:45 pm EST; 19:45 UTC) Tuesday. The ship's return to Starbase, Texas, completed a 22-and-a-half-hour flight, covering 14 orbits of Earth and deploying 24 Starlink Internet satellites. The mission began with a picture-perfect launch from the same tower Monday afternoon.",
+        "SpaceX has accomplished the Starship catch feat before. On November 14, SpaceX's previous Starship flight ended with a ghostly return to Starbase through cloud cover, culminating in a tower catch. It was the first time anyone recovered a spacecraft from low-Earth orbit directly back at the launch pad."
+      ]
+    },
+    {
+      "title": "Ars Technica: Is SpaceX's Starship finally \"operational\"? Yes, with a few caveats. (2026-12-22)",
+      "lines": [
+        "The engineer in charge of SpaceX's launch operations said something interesting during the company's live broadcast of the latest flight of the Starship mega-rocket Monday.",
+        "Kiko Dontchev, SpaceX's vice president of launch, participated in a prerecorded interview at Launch Complex 39A, the seaside facility SpaceX leases from NASA at Kennedy Space Center, Florida. Behind him, a stainless steel Super Heavy booster stood in the starting blocks undergoing tests ahead of the Starship program's first flight from Florida's Space Coast early next year. The rocket's Starship upper stage will arrive in Florida from its Texas factory in the coming weeks.",
+        "A thousand miles to the west, SpaceX counted down to launch of Starship's last flight of 2026 from Starbase, Texas, the company's privately owned spaceport just north of the US-Mexico border. All 16 Starship flights to date have departed from Starbase. SpaceX's Starship launch campaign in 2027 will begin in Florida."
+      ]
+    },
+    {
+      "title": "TechCrunch: SpaceX recovered Starship and its booster together for the first time (2026-12-22)",
+      "lines": [
+        "SpaceX's 16th flight test of the Starship rocket saw the company recover both the heavy booster and the spacecraft itself for the first time."
+      ]
+    },
+    {
+      "title": "Hacker News: Starship Caught (2026-12-22)",
+      "lines": [
+        "674 points and 371 comments on Hacker News"
+      ]
+    }
+  ]
+}
