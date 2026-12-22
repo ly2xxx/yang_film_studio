@@ -43,10 +43,16 @@ def free_name(root: Path, name: str) -> str:
     return out
 
 
+def made_key(topic: dict, facts: dict) -> str:
+    """The story's key for the marker. An episode made before its match was played leaves the result for another one."""
+    before = topics._event_id(topic) and not topic.get("score") and not facts.get("games")
+    return topic["key"] + (topics.BEFORE if before else "")
+
+
 def make(topic: dict, facts: Path, root: Path) -> dict:
     name = free_name(root, topic["episode"])
     language = topic.get("language", "all")
-    made = {"episode": name, "language": language, "story": topic["key"], "date": topic.get("date"), "number": topic.get("number"), "books": [], "failed": []}
+    made = {"episode": name, "language": language, "story": made_key(topic, json.loads(facts.read_text(encoding="utf-8"))), "date": topic.get("date"), "number": topic.get("number"), "books": [], "failed": []}
     english = None
     for lang in ("en", "zh") if language == "all" else (language,):
         folder = root / (name + SUFFIX[lang])
@@ -113,6 +119,8 @@ def report(made: dict) -> tuple[str, str, str]:
         missing += [f"**No {topics.LANGUAGES[f['lang']]} version:** its set did not pass the checks after {writer.TRIES} tries.", ""]
         missing += [f"- {p}" for p in f["problems"][:12]] + [""]
 
+    marker = f"<!-- {' '.join(filter(None, (topics.DONE, made['story'], made.get('date'))))} -->"
+    again = "the match can be a story again once it is played" if made["story"].endswith(topics.BEFORE) else "a match is not suggested again"
     pr = [f"Bounce Back episode for review, from the topics in #{issue}." if issue else "Bounce Back episode for review.", ""] + files + [""] + missing
     for b in books:
         names = b["check"].get("names_to_read") or []
@@ -122,9 +130,9 @@ def report(made: dict) -> tuple[str, str, str]:
                (f"- Chinese names, to read before posting: {'、'.join(names)}" if b["lang"] == "zh"
                 else f"- Names not found in the facts, to read before posting: {', '.join(names) or 'none'}"), ""]
     pr += ["Code checked the numbers. Please check the names, the claims and whether it is funny.", "",
-           "Merge to keep the scripts, facts and books in the repository. Close it to drop the episode. Either way a match is not suggested again, "
-           f"and news about a team or a player not for {topics.NEWS_DAYS} days.", "",
-           f"<!-- {' '.join(filter(None, (topics.DONE, made['story'], made.get('date'))))} -->", ""]
+           "Merge to keep the scripts, facts and books in the repository. Close it to drop the episode. Either way "
+           f"{again}, and news about a team or a player not for {topics.NEWS_DAYS} days.", "",
+           marker, ""]
 
     out = [f"### Episode ready: {title}", "", *files]
     if os.environ.get("PR"):
@@ -139,6 +147,7 @@ def report(made: dict) -> tuple[str, str, str]:
                 beat = f" *[{line['beat']}]*" if line.get("beat") else ""
                 out += [f"> {line['text']}{extra}{beat}", ""]
         out += ["</details>", ""]
+    out += [marker, ""]   # here too: the pull request may not have opened
     return title, "\n".join(pr), "\n".join(out)
 
 
