@@ -37,6 +37,11 @@ UNITS = {w: i for i, w in enumerate("zero one two three four five six seven eigh
 TENS = {w: 10 * i for i, w in enumerate("_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()) if w != "_"}
 ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9,
             "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13, "twentieth": 20, "thirtieth": 30}
+SCALES = {"hundred": 100, "thousand": 10**3, "k": 10**3, "million": 10**6, "m": 10**6, "mn": 10**6, "billion": 10**9, "bn": 10**9,
+          "万": 10**4, "亿": 10**8}
+FIGURE = re.compile(r"(\d[\d,]*(?:\.\d+)?)(?:([万亿])|[ -]?(hundred|thousand|million|billion)\b|(k|mn|m|bn)\b)?", re.I)   # 2.5 million, £50m, 3亿
+DIGIT = "zero|one|two|three|four|five|six|seven|eight|nine"
+POINT = re.compile(rf"\b((?:(?:{'|'.join(TENS)})[ -])?(?:{'|'.join(UNITS)})|{'|'.join(TENS)}) point ((?:{DIGIT})(?: (?:{DIGIT}))*)\b", re.I)
 FREE = {0, 1, 2, 3}   # small counts ("one story", "two mince pies") are allowed without a source
 COMMON = set("""I I'm I've I'd I'll OK Max Bounce Back Sunday Monday Tuesday Wednesday Thursday Friday Saturday January February
 March April May June July August September October November December Christmas Eve Day New Year Santa Mr Mrs Ms
@@ -47,11 +52,15 @@ Right Nobody Somebody Everybody""".split())
 CN_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
 CN_UNITS = {"十": 10, "百": 100, "千": 1000}
 CN_NUMERAL = "[零〇一二两三四五六七八九十百千]+"
+CN_POINT = re.compile(f"({CN_NUMERAL})点([零〇一二三四五六七八九]+)(?![零〇一二两三四五六七八九十百千分刻])")   # 两点五 is 2.5; 八点四十 is a time
 CN_SAYINGS = re.compile(r"百分之|双十[一二]|乱七八糟|七上八下|万一|千万(?=别|不|要)")   # these are not counts (百分之五十 is 50)
 
 
 def chinese_number(run: str) -> int:
-    """十三 is 13, 三十四 is 34, 二十 is 20, 一九三六 (a year read digit by digit) is 1936, 三万五千 is 35000."""
+    """十三 is 13, 三十四 is 34, 二十 is 20, 一九三六 (a year read digit by digit) is 1936, 三万五千 is 35000, 三亿五千万 is 350000000."""
+    if "亿" in run:
+        high, low = run.split("亿", 1)
+        return chinese_number(high) * 10**8 + (chinese_number(low) if low else 0)
     if "万" in run:
         high, low = run.split("万", 1)
         return chinese_number(high) * 10000 + (chinese_number(low) if low else 0)
@@ -67,42 +76,77 @@ def chinese_number(run: str) -> int:
     return total + (digit or 0)
 
 
-def numbers(text: str) -> set[int]:
-    """Every number written in digits, English words ("nineteen thirty-six" is 1936) or Chinese numerals."""
-    text = CN_SAYINGS.sub(" ", text)
-    out = {round(float(m.replace(",", "")) * 10000) for m in re.findall(r"(\d[\d,]*(?:\.\d+)?)万", text)}
-    out |= {int(m.replace(",", "")) for m in re.findall(r"\d[\d,]*", re.sub(r"\d[\d,]*(?:\.\d+)?万", " ", text))}
-    for run in re.findall(f"{CN_NUMERAL}(?:万{CN_NUMERAL}|万)?", text):
-        # 七八个 is "seven or eight", not 78
-        out |= {CN_DIGITS[ch] for ch in run} if len(run) == 2 and all(ch in CN_DIGITS for ch in run) else {chinese_number(run)}
-    value = None
-    for word in re.findall(r"[a-z]+", text.lower().replace("-", " ")):
-        v = UNITS.get(word, TENS.get(word))
-        if word in ORDINALS:
-            v = ORDINALS[word]
-        if v is None:
-            if word == "hundred" and value:
-                value *= 100
-                continue
-            if word == "thousand" and value:
-                value *= 1000
-                continue
-            if value is not None:
-                out.add(value)
-            value = None
-            continue
-        if value is None:
+def _spoken_decimal(match: re.Match) -> str:
+    """"two point five" as "2.5"."""
+    whole = sum(UNITS.get(word, TENS.get(word, 0)) for word in re.split("[ -]", match[1].lower()))
+    return f"{whole}." + "".join(str(UNITS[word]) for word in match[2].lower().split())
+
+
+def _english_numbers(text: str) -> set[int]:
+    """Whole amounts in words: "two hundred thousand", "a hundred", and a year said in two halves."""
+    out, total, value, previous = set(), 0, None, ""   # total: the thousands and millions so far; value: the part being read
+    words = re.findall(r"[a-z]+|[^\sa-z]", text.lower().replace("-", " "))
+    for word, following in zip(words, [*words[1:], ""]):
+        v = ORDINALS.get(word, UNITS.get(word, TENS.get(word)))
+        if word in ("hundred", "thousand", "million", "billion") and (value or previous == "a"):   # not "hundreds of fans"
+            value = (value or 1) * SCALES[word]
+            if word != "hundred":
+                total, value = total + value, None
+        elif word == "and" and previous in SCALES and (total or value) and (following in UNITS or following in TENS):
+            pass   # "a hundred and eighty" is one number
+        elif v is None:
+            if value is not None or total:
+                out.add(total + (value or 0))
+            total, value = 0, None
+        elif value is None:
             value = v
-        elif value >= 20 and value % 10 == 0 and v < 10:
+        elif value >= 100 and value % 100 == 0 or value >= 20 and value % 10 == 0 and v < 10:
             value += v
         elif 10 <= value < 100 and v >= 10:   # a year said in two halves
             value = value * 100 + v
         else:
-            out.add(value)
-            value = v
-    if value is not None:
-        out.add(value)
-    return out
+            out.add(total + value)
+            total, value = 0, v
+        previous = word
+    return out | ({total + (value or 0)} if value is not None or total else set())
+
+
+def numbers(text: str) -> set[int | float]:
+    """Every amount in figures ("£50m", "2.3", "3亿"), English words ("nineteen thirty-six" is 1936) or Chinese numerals."""
+    text = CN_POINT.sub(lambda m: f"{chinese_number(m[1])}.{''.join(str(CN_DIGITS[ch]) for ch in m[2])}", CN_SAYINGS.sub(" ", text))
+    text = POINT.sub(_spoken_decimal, text)
+    out: set[int | float] = set()
+    for figure, *units in FIGURE.findall(text):
+        value = round(float(figure.replace(",", "")) * SCALES.get("".join(units).lower(), 1), 6)
+        out.add(int(value) if value.is_integer() else value)
+    text = FIGURE.sub(" # ", text)
+    for run in re.findall(f"{CN_NUMERAL}(?:[万亿]{CN_NUMERAL}|[万亿])*", text):
+        # 七八个 is "seven or eight", not 78
+        out |= {CN_DIGITS[ch] for ch in run} if len(run) == 2 and all(ch in CN_DIGITS for ch in run) else {chinese_number(run)}
+    return out | _english_numbers(text)
+
+
+def _fact_strings(value: object) -> list[str]:
+    """Every value in a fact as text, without the names of its fields."""
+    if isinstance(value, (dict, list)):
+        return [text for item in (value.values() if isinstance(value, dict) else value) for text in _fact_strings(item)]
+    return [str(value)] if isinstance(value, (str, int, float)) and not isinstance(value, bool) else []
+
+
+def known_numbers(facts: dict) -> set[int | float]:
+    """The numbers a set may use: those in the facts a reader sees, not in game ids, fetch times or the story's own pitch."""
+    seen = [[section.get("title"), section.get("lines")] for section in facts.get("sections") or [] if isinstance(section, dict)]
+    for game in facts.get("games") or []:
+        if isinstance(game, dict):
+            seen.append([game.get(key) for key in ("league", "date", "status", "recap_title", "recap")])
+            seen += [[side.get(key) for key in ("name", "short", "score", "record", "leaders")]
+                     for side in (game.get("away"), game.get("home")) if isinstance(side, dict)]
+    known: set[int | float] = set()
+    for text in _fact_strings(seen):
+        known |= numbers(text)
+        for figure in re.findall(r"(\d[\d,]*(?:\.\d+)?)(?:m|mn)\b", text, re.I):   # 50m may be metres
+            known |= numbers(figure)
+    return known
 
 
 def script_text(script: dict) -> list[tuple[str, str]]:
@@ -164,6 +208,9 @@ def clean(answer) -> dict:
                         line.pop(key, None)
                     else:
                         line[key] = str(line[key])
+                line.pop("say", None)   # the voice would read words that nothing checks; only a person may write it
+                if "beat" in line:
+                    line["beat"] = line["beat"].lower()   # the sounds and the audience's laughs are looked up in lower case
     answer["title"], answer["logline"] = _text(answer.get("title")).strip(), _text(answer.get("logline")).strip()
     if isinstance(answer.get("end_card"), list):
         answer["end_card"] = [_text(item) for item in answer["end_card"]]
@@ -267,11 +314,15 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
     if len(gags) > 1:
         problems.append(f"the jogging gag is used {len(gags)} times ({', '.join(gags)}); keep one at most and write new jokes for the rest")
     source = json.dumps(facts_only(facts), ensure_ascii=False)
-    known = numbers(source)
+    known = known_numbers(facts)
     for where, text in script_text(script):
         extra = sorted(n for n in numbers(text) - known if n not in FREE)
         if extra:
             problems.append(f"{where}: {', '.join(map(str, extra))} not in the facts ({text[:90]!r})")
+    for i, seg in enumerate(segments, 1):
+        for j, line in enumerate(seg["lines"], 1):
+            if "beat" in line and not any(word in _text(line["beat"]).lower() for word in book.BEAT_WORDS):
+                problems.append(f"segment {i} line {j} beat must be one of {', '.join(book.BEAT_WORDS)}")
     lower = source.lower()
     names = set()
     for _, text in script_text(script):
@@ -299,6 +350,7 @@ RULES
 - Every number, name, date, score, quote and claim comes from THE FACTS. Never invent or round a
   number, never add a player, a record or a history the facts do not state. If a fact is not there,
   joke about something that is. Numbers may be digits or words, but they must match the facts.
+  Never exaggerate with numbers: no "a million times", no "a hundred percent".
 - Jokes target the situation, the numbers, the fans' pain and Max himself; never mean about a
   player's body, family, private life, race, religion or nationality; nothing about injuries, deaths
   or crimes as punchlines; no swearing. Family friendly, but with bite.
@@ -342,7 +394,8 @@ PROMPT_ZH = """你是中文脱口秀节目《触底反弹》（Bounce Back）的
 {source}
 【规则】
 - 每一个数字、名字、日期、比分、引语、说法都必须来自【事实】。不许编造或四舍五入，不许加事实里没有的球员、纪录、历史。没有的事实就别用，换一个笑点。
-  数字用阿拉伯数字或中文数字都行，但必须和事实一致；不要用“十分精彩”“一百个不愿意”这类带数字的夸张说法。讲进球顺序、比赛过程时，先核对时间。
+  数字用阿拉伯数字或中文数字都行，但必须和事实一致；不要用“十分精彩”“一百个不愿意”这类带数字的夸张说法。
+  不要用数字夸张，例如 "a million times"、"a hundred percent"。讲进球顺序、比赛过程时，先核对时间。
 - 笑点对准处境、数字、球迷的痛苦和麦克斯自己；不拿球员的身材、家庭、私生活、种族、宗教、国籍开玩笑；不拿伤病、死亡、犯罪当笑点；不涉及政治；不说脏话。
 - 笑点要长在中国观众的生活里：熬夜看球、外卖、挤地铁、加班、年终奖、过年催婚、办了卡不去的健身房、抢红包、相亲、谐音梗、网络用语。
   每个比喻一听就懂，一场里不要重复同一个梗，不要照抄下面例子里的梗。谐音梗最多两个，必须真的谐音。
@@ -390,6 +443,12 @@ def facts_text(facts: dict) -> str:
     return "\n\n".join(parts)
 
 
+def _example(script: dict, keys: list[str]) -> str:
+    """A finished set for the model to copy the shape of, without "say", which only a person writes."""
+    segments = [{**seg, "lines": [{k: v for k, v in line.items() if k != "say"} for line in seg["lines"]]} for seg in script["segments"]]
+    return json.dumps({k: segments if k == "segments" else script.get(k) for k in keys}, ensure_ascii=False, indent=1)
+
+
 def prompt(facts: dict, topic: dict, lang: str = "en", english: dict | None = None) -> str:
     story = facts.get("story") or {}
     story = {**story, **{k: topic[k] for k in ("title", "why", "angle", "hook", "joke") if topic.get(k)}}
@@ -402,14 +461,14 @@ def prompt(facts: dict, topic: dict, lang: str = "en", english: dict | None = No
     if lang != "zh":
         example = json.loads(EXAMPLE.read_text(encoding="utf-8"))
         return PROMPT.format(**fields, segments="7 to 9", note=f"- The producer asks: {note}\n" if note else "",
-                             example=json.dumps({k: example[k] for k in keys}, ensure_ascii=False, indent=1))
+                             example=_example(example, keys))
     example = json.loads(EXAMPLE_ZH.read_text(encoding="utf-8"))
     keys += ["names"] + (["adaptation"] if english else [])
     return PROMPT_ZH.format(
         **fields, segments="7 到 9", note=f"- 制片人的要求：{note}\n" if note else "",
-        source=ADAPT.format(english=json.dumps({k: english.get(k) for k in ("title", "logline", "end_card", "segments")}, ensure_ascii=False, indent=1)) if english else "",
+        source=ADAPT.format(english=_example(english, ["title", "logline", "end_card", "segments"])) if english else "",
         adaptation=ADAPT_NOTES if english else "",
-        example=json.dumps({k: example[k] for k in keys}, ensure_ascii=False, indent=1))
+        example=_example(example, keys))
 
 
 def finish(script: dict, facts: dict, folder: Path) -> dict:

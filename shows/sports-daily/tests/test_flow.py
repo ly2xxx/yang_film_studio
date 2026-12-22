@@ -107,7 +107,12 @@ def test_slug_cuts_at_a_word():
 
 @pytest.mark.parametrize("text, expected", [
     ("Nineteen thirty-six!", {1936}), ("thirteen titles", {13}), ("four of the 34", {4, 34}),
-    ("twenty-first", {21}), ("3-2 after 7 minutes", {2, 3, 7}), ("the fifth defeat", {5})])
+    ("twenty-first", {21}), ("3-2 after 7 minutes", {2, 3, 7}), ("the fifth defeat", {5}),
+    ("Two million fans", {2000000}), ("2.5 million", {2500000}), ("£50m", {50000000}), ("50m", {50000000}), ("a hundred goals", {100}),
+    ("two hundred thousand", {200000}), ("3亿", {300000000}), ("三亿五千万", {350000000}), ("2.3 goals", {2.3}), ("hundreds of fans", set()),
+    ("50k and £2bn", {50000, 2000000000}), ("1,204 runs", {1204}), ("a hundred and eighty", {180}), ("two hundred, three times", {200, 3}),
+    ("two thousand and twenty-six", {2026}), ("nineteen point four overs", {19.4}), ("two point five million", {2500000}),
+    ("场均两点五个", {2.5}), ("八点四十开球", {8, 40}), ("one hundred fans and three dogs", {100, 3})])
 def test_numbers(text, expected):
     assert write.numbers(text) == expected
 
@@ -531,3 +536,89 @@ def test_the_episode_job_has_time_limits():
 def test_the_workflow_concurrency_gives_each_pick_its_own_group():
     assert ("concurrency:\n  group: bounce-back-${{ (github.event_name == 'issue_comment' || inputs.issue) && github.run_id || 'topics' }}\n"
             "  cancel-in-progress: false") in workflow()
+
+
+# --- checks that catch what the model invents ---
+
+@pytest.mark.parametrize("text", ["Two million fans", "2.5 million", "£50m", "50m", "a hundred goals", "two hundred thousand", "3亿", "三亿五千万"])
+def test_whole_amounts_are_ints(text):
+    assert [type(n) for n in write.numbers(text)] == [int]
+    assert [type(n) for n in write.numbers("2.3 goals")] == [float]
+
+
+def test_known_numbers_reads_the_facts_the_reader_sees():
+    def side(n):
+        return {"name": f"Club {n}", "short": f"C{n + 1}", "score": n + 2, "record": f"{n + 3}-0", "leaders": {"goals": [f"Ann {n + 4}"]}}
+    facts = {"sections": [{"title": "Top 11", "lines": ["12 wins"]}],
+             "games": [{"league": "Division 13", "date": "14 May", "status": "After 15", "recap_title": "16 up", "recap": "17 down",
+                        "away": side(20), "home": side(30)}]}
+    assert write.known_numbers(facts) == {0, *range(11, 18), *range(20, 25), *range(30, 35)}
+    assert write.known_numbers({}) == set()
+
+
+def test_known_numbers_ignores_metadata_and_game_ids():
+    facts = {"fetched": "08:47Z", "from": "147", "to": "247", "source": "347", "rule": "447", "story": "547", "games": [{"id": "647"}]}
+    assert write.known_numbers(facts) == set()
+
+
+@pytest.mark.parametrize("line, expected", [("50m", {50000000, 50}), ("50mn", {50000000, 50}), ("50k", {50000}), ("50bn", {50000000000})])
+def test_known_numbers_adds_the_bare_metre_figure(line, expected):
+    assert write.known_numbers({"sections": [{"title": "", "lines": [line]}]}) == expected
+
+
+def test_a_number_in_the_fetched_time_is_still_invented():
+    _, script = facts_and_script()
+    script["segments"][0]["lines"][0]["text"] = "47"
+    problems, _ = write.check(script, {"fetched": "08:47Z", "games": [{"id": "647"}]})
+    assert any("line 1: 47 not in the facts" in p for p in problems)
+
+
+def test_the_man_united_set_catches_two_million_fans():
+    facts, script = facts_and_script()
+    script["segments"][0]["lines"][0]["text"] += " Two million fans cried."
+    assert any("2000000" in p for p in write.check(script, facts)[0])
+
+
+def test_book_beat_words_are_the_known_sounds():
+    import book
+    import sfx
+    assert book.BEAT_WORDS == ("rimshot", "air horn", "trombone", "groan", "gasp", "shout", "cheer", "applause", "roar", "laugh")
+    assert "import sfx" not in Path(book.__file__).read_text(encoding="utf-8")
+    assert all(sfx.cue(word, 1.0) is not None for word in book.BEAT_WORDS) and sfx.cue("观众大笑", 1.0) is None
+
+
+def test_clean_lowercases_a_beat():
+    _, script = facts_and_script()
+    script["segments"][0]["lines"][0]["beat"] = "Big Laugh"
+    assert write.clean(script)["segments"][0]["lines"][0]["beat"] == "big laugh"
+
+
+@pytest.mark.parametrize("beat, known", [("Big laugh", True), ("audience groans, then laughs", True), ("观众大笑", False), ("", False)])
+def test_a_big_laugh_passes_and_an_unknown_or_empty_beat_is_a_problem(beat, known):
+    facts, script = facts_and_script()
+    script["segments"][0]["lines"][0]["beat"] = beat
+    found = [p for p in write.check(script, facts)[0] if p.startswith("segment 1 line 1 beat must be one of ")]
+    assert found == [] if known else "laugh" in found[0]
+
+
+def test_clean_removes_say_from_every_line():
+    _, script = facts_and_script()
+    script["segments"][0]["lines"][0]["say"] = script["segments"][0]["lines"][-1]["say"] = "spoken"
+    assert all("say" not in line for seg in write.clean(script)["segments"] for line in seg["lines"])
+
+
+@pytest.mark.parametrize("lang", ["en", "zh"])
+def test_prompts_hide_say_and_warn_about_number_exaggeration(lang):
+    facts, english = facts_and_script()
+    english["segments"][0]["lines"][0]["say"] = "spoken"
+    topic = {"title": "Topic", "key": "sport/league:1", "angle": "angle"}
+    for text in (write.prompt(facts, topic, lang), write.prompt(facts, topic, lang, english)):
+        assert '"say"' not in text and "a million times" in text and "a hundred percent" in text
+    assert english["segments"][0]["lines"][0]["say"] == "spoken"   # the set itself is left alone
+
+
+def test_a_hand_written_say_is_read_by_voice():
+    import voice
+    line = {"text": "caption", "say": "spoken"}
+    assert voice._speech_text(line) == "spoken" and line["text"] == "caption"
+    assert voice._speech_text({"text": "caption"}) == "caption"
