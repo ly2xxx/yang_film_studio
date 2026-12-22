@@ -1,0 +1,260 @@
+# Bounce Back: a daily cartoon stand-up comedy short about one sports story.
+# Its own flow, separate from the VDLC Picture Book (vdlc-book.yml), which it never changes.
+#
+# 1. topics, every morning (or Run workflow with no issue): today's stories from ESPN, the best
+#    eight for stand-up chosen by Ollama with an angle, a hook and a sample joke each. They arrive as
+#    an issue labelled "bounce-back-topics" and assigned to the repository owner, so GitHub emails
+#    it; with the MAIL_* secrets set, also as an email of its own.
+# 2. episode: reply "/pick 2" on that issue (a note after it steers the jokes: "/pick 2 focus on
+#    the manager"), or Run workflow with the issue and the pick. It collects the story's facts,
+#    Ollama writes the set (code checks its shape, length and every number against the facts),
+#    Kokoro voices it, and the animation and the script book are rendered. The episode folder goes to
+#    a pull request, the video and the book to the run's artifacts, the email and an issue comment.
+#
+# Secrets: OLLAMA_API_KEY (the one the VDLC flow uses). Optional: MAIL_USERNAME, MAIL_PASSWORD
+# (for Gmail, an app password), MAIL_TO, MAIL_SERVER (default smtp.gmail.com).
+# Optional variables: BOUNCE_BACK_MODEL (default deepseek-v4.1-flash:cloud), OLLAMA_HOST,
+# BOUNCE_BACK_VOICE (default am_puck).
+# Only the owner, members and collaborators can start an episode with /pick.
+name: Bounce Back
+
+run-name: "Bounce Back · ${{ github.event_name == 'issue_comment' && format('episode from #{0}', github.event.issue.number) || (inputs.issue && format('episode from #{0}, pick {1}', inputs.issue, inputs.pick)) || 'topics' }}"
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Topics issue number to make an episode from (empty: find today's topics)"
+        required: false
+        default: ""
+        type: string
+      pick:
+        description: "Topic number on that issue"
+        required: false
+        default: ""
+        type: string
+      note:
+        description: "Optional note to steer the jokes"
+        required: false
+        default: ""
+        type: string
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bounce-back-${{ github.event.issue.number || inputs.issue || 'topics' }}
+  cancel-in-progress: false
+
+env:
+  TOOLS: shows/sports-daily/tools
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  topics:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.issue == '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install markdown
+      - name: Find today's stories
+        env:
+          OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
+          OLLAMA_HOST: ${{ vars.OLLAMA_HOST }}
+          BOUNCE_BACK_MODEL: ${{ vars.BOUNCE_BACK_MODEL }}
+        run: python "$TOOLS/topics.py" find --out-dir out
+      - name: Open the topics issue
+        id: issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          gh label create bounce-back-topics --repo "$REPO" --color F2A23A --description "Bounce Back: today's stories; reply /pick N" 2>/dev/null || true
+          day=$(date -u +%F)
+          old=$(gh api "repos/$REPO/issues?labels=bounce-back-topics&state=open&per_page=100" --jq '.[].number')
+          number=$(gh api "repos/$REPO/issues" -f title="Bounce Back topics $day" -F body=@out/topics.md \
+            -f "labels[]=bounce-back-topics" -f "assignees[]=$OWNER" --jq .number)
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          for n in $old; do
+            gh api "repos/$REPO/issues/$n/comments" -f body="Superseded by #$number." > /dev/null
+            gh api -X PATCH "repos/$REPO/issues/$n" -f state=closed -f state_reason=not_planned > /dev/null
+          done
+          echo "Topics: https://github.com/$REPO/issues/$number" >> "$GITHUB_STEP_SUMMARY"
+      - name: Email the topics
+        env:
+          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          MAIL_SERVER: ${{ secrets.MAIL_SERVER }}
+          LINK: ${{ github.server_url }}/${{ github.repository }}/issues/${{ steps.issue.outputs.number }}
+        run: |
+          { echo "Reply on the issue to pick one: $LINK"; echo; cat out/topics.md; } > out/mail.md
+          python "$TOOLS/mail.py" --subject "Bounce Back topics $(date -u '+%a %d %b')" --body-file out/mail.md
+
+  episode:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.issue != '') ||
+      (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+       contains(github.event.issue.labels.*.name, 'bounce-back-topics') &&
+       startsWith(github.event.comment.body, '/pick') &&
+       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number || inputs.issue }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Say it started
+        env:
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: |
+          case "$ISSUE" in ''|*[!0-9]*) echo "[ERR] issue must be a number"; exit 1;; esac
+          if [ -n "$COMMENT_ID" ]; then gh api "repos/$REPO/issues/comments/$COMMENT_ID/reactions" -f content=eyes > /dev/null || true; fi
+          gh api "repos/$REPO/issues/$ISSUE/comments" -f body="Making the episode (about 10 minutes): $RUN_URL" > /dev/null
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation > /dev/null
+          pip install -q pillow reportlab numpy scipy soundfile kokoro-onnx markdown
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/bounce-back/kokoro
+          key: kokoro-model-files-v1.0
+      - name: Read the pick
+        id: pick
+        env:
+          COMMENT: ${{ github.event.comment.body }}
+          PICK: ${{ inputs.pick }}
+          NOTE: ${{ inputs.note }}
+        run: |
+          mkdir -p out
+          gh api "repos/$REPO/issues/$ISSUE" --jq .body > out/issue.md
+          if [ -n "$COMMENT" ]; then
+            python "$TOOLS/topics.py" pick --body-file out/issue.md --comment "$COMMENT" --out out/topic.json
+          else
+            python "$TOOLS/topics.py" pick --body-file out/issue.md --pick "$PICK" --note "$NOTE" --out out/topic.json
+          fi
+          episode=$(python -c "import json; print(json.load(open('out/topic.json'))['episode'])")
+          folder="shows/sports-daily/episodes/$episode"
+          n=2; while [ -e "$folder" ]; do folder="shows/sports-daily/episodes/$episode-$n"; n=$((n+1)); done
+          echo "FOLDER=$folder" >> "$GITHUB_ENV"
+          echo "EPISODE=$(basename "$folder")" >> "$GITHUB_ENV"
+      - name: Collect the facts
+        run: python "$TOOLS/story.py" --topic out/topic.json --out "$FOLDER/facts.json"
+      - name: Write the set
+        env:
+          OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
+          OLLAMA_HOST: ${{ vars.OLLAMA_HOST }}
+          BOUNCE_BACK_MODEL: ${{ vars.BOUNCE_BACK_MODEL }}
+        run: python "$TOOLS/write.py" write "$FOLDER" --topic out/topic.json
+      - name: Voice, animate and build the book
+        env:
+          VOICE: ${{ vars.BOUNCE_BACK_VOICE || 'am_puck' }}
+        run: |
+          python "$TOOLS/voice.py" "$FOLDER" --voice "$VOICE"
+          python "$TOOLS/animate.py" "$FOLDER"
+          python "$TOOLS/book.py" "$FOLDER"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bounce-back-${{ env.EPISODE }}
+          path: |
+            ${{ env.FOLDER }}/*.mp4
+            ${{ env.FOLDER }}/*.pdf
+          retention-days: 30
+      - name: Open the pull request
+        id: pr
+        env:
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          title=$(python -c "import json, sys; print(' '.join(json.load(open(sys.argv[1]))['title'].split())[:90])" "$FOLDER/script.json")
+          branch="bounce-back/$EPISODE-${{ github.run_number }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add "$FOLDER"
+          git commit -qm "Bounce Back episode: $title" -m "From #$ISSUE. Run: $RUN_URL"
+          git push -q origin "$branch"
+          python - "$FOLDER" > out/pr.md <<'PY'
+          import json, sys, os
+          from pathlib import Path
+          folder = Path(sys.argv[1]); script = json.loads((folder / "script.json").read_text()); check = json.loads((folder / "check.json").read_text())
+          print(f"**{script['title']}**: {script['logline']}\n")
+          print(f"- Topic: #{os.environ['ISSUE']}. Video and script book: the run's artifacts, {os.environ['RUN_URL']}")
+          print(f"- {len(script['segments'])} segments, about {check['seconds']} s. Checks passed on try {check['tries']}: shape, length, every number in the facts.")
+          names = check.get("names_to_read") or []
+          print(f"- Names not found in the facts, to read before posting: {', '.join(names) if names else 'none'}")
+          print("\nMerge to keep the script, facts, timing and book in the repository (the video stays in the artifacts).")
+          PY
+          url=$(gh api "repos/$REPO/pulls" -f title="Bounce Back: $title" -f head="$branch" -f base="$BASE" -F body=@out/pr.md --jq .html_url) \
+            || url="https://github.com/$REPO/compare/$BASE...$branch (Actions may not open pull requests here: Settings → Actions → General)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "title=$title" >> "$GITHUB_OUTPUT"
+      - name: Report on the issue
+        env:
+          PR: ${{ steps.pr.outputs.url }}
+          TITLE: ${{ steps.pr.outputs.title }}
+        run: |
+          {
+            echo "### Episode ready: $TITLE"
+            echo
+            echo "- Video and script book: $RUN_URL (Artifacts)"
+            echo "- Pull request: $PR"
+            echo
+            echo "<details><summary>The set</summary>"
+            echo
+            python - "$FOLDER" <<'PY'
+          import json, sys
+          from pathlib import Path
+          script = json.loads((Path(sys.argv[1]) / "script.json").read_text())
+          for seg in script["segments"]:
+              print(f"**{seg['hook']}**\n")
+              for line in seg["lines"]:
+                  extra = f" *({line['direction']})*" if line.get("direction") else ""
+                  beat = f" *[{line['beat']}]*" if line.get("beat") else ""
+                  print(f"> {line['text']}{extra}{beat}\n")
+          PY
+            echo "</details>"
+          } > out/report.md
+          gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@out/report.md > /dev/null
+      - name: Email the episode
+        env:
+          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          MAIL_SERVER: ${{ secrets.MAIL_SERVER }}
+          TITLE: ${{ steps.pr.outputs.title }}
+        run: |
+          python "$TOOLS/mail.py" --subject "Bounce Back episode: $TITLE" --body-file out/report.md \
+            --attach "$FOLDER/bounce-back-$EPISODE.mp4" --attach "$FOLDER/bounce-back-$EPISODE.pdf"
+      - name: Report a failure
+        if: failure()
+        run: |
+          problems=""
+          if [ -n "$FOLDER" ] && [ -f "$FOLDER/check.json" ]; then
+            problems=$(python -c "import json, sys; print('\n'.join('- ' + p for p in json.load(open(sys.argv[1])).get('problems', [])))" "$FOLDER/check.json")
+          fi
+          body="Bounce Back episode failed: $RUN_URL"
+          if [ -n "$problems" ]; then body="$body"$'\n\n'"The script did not pass the checks:"$'\n'"$problems"$'\n\n'"Try /pick again, maybe with a note."; fi
+          gh api "repos/$REPO/issues/$ISSUE/comments" -f body="$body" > /dev/null

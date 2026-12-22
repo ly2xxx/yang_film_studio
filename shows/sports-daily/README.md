@@ -10,7 +10,56 @@ Each episode is a script book (PDF) for whoever makes the video: the shot with i
 graphic, and every line with its mood, stage direction, sound cue and timecode, plus a fact sheet of
 the games the script uses.
 
-## Make an episode
+## The daily flow (GitHub Actions)
+
+`.github/workflows/bounce-back.yml` runs the show every day. It is its own flow: it never calls or
+changes the VDLC Picture Book (`vdlc-book.yml`).
+
+```text
+06:17 UTC  topics    topics.py find: ESPN scores and news of the last three days, grouped into
+                     stories (a game with its news, or a team's news); Ollama picks the best 8 for
+                     stand-up, each with why it's hot, the comedy angle, a hook and a sample joke
+           ──► issue "Bounce Back topics <date>" (label bounce-back-topics, assigned to you:
+               GitHub emails it) + an email of its own when the MAIL_* secrets are set
+you        reply "/pick 2" on the issue (a note after it steers the jokes: "/pick 2 focus on the manager")
+           episode   topics.py pick → story.py (the facts) → write.py (Ollama writes the set; code
+                     checks its shape, its length and every number against the facts, up to 3 tries)
+                     → voice.py → animate.py → book.py
+           ──► pull request with the episode folder; video and script book in the run's
+               artifacts, in an issue comment with the whole set, and in the email
+```
+
+Only the owner, members and collaborators can start an episode. Run workflow does either step by
+hand: with no issue it finds topics; with an issue and a pick it makes that episode.
+
+Setup: the secret `OLLAMA_API_KEY` (the VDLC flow's). Without it the topics still arrive, ranked by
+how much news each story has and without angles, and an episode cannot be written. Optional:
+`MAIL_USERNAME`, `MAIL_PASSWORD` (for Gmail, an app password), `MAIL_TO` and `MAIL_SERVER`
+(default smtp.gmail.com) for the emails with the video attached; variables `BOUNCE_BACK_MODEL`
+(default `deepseek-v4.1-flash:cloud`), `OLLAMA_HOST` and `BOUNCE_BACK_VOICE` (default `am_puck`).
+For the pull request, Settings → Actions → General must allow Actions to create pull requests;
+otherwise the comment links the branch.
+
+Before posting an episode, read the pull request's "names to read": capitalised words in the set
+that are not in the facts. Numbers are checked by code; names and claims need a person.
+
+## One story by hand
+
+```bash
+python shows/sports-daily/tools/topics.py find --out-dir out             # out/topics.md, out/topics.json
+python shows/sports-daily/tools/topics.py pick --body-file out/topics.md --pick 2 --out out/topic.json
+python shows/sports-daily/tools/story.py --topic out/topic.json --out shows/sports-daily/episodes/<episode>/facts.json
+python shows/sports-daily/tools/write.py write shows/sports-daily/episodes/<episode> --topic out/topic.json  # needs OLLAMA_API_KEY
+python shows/sports-daily/tools/voice.py shows/sports-daily/episodes/<episode>
+python shows/sports-daily/tools/animate.py shows/sports-daily/episodes/<episode>
+python shows/sports-daily/tools/book.py shows/sports-daily/episodes/<episode>
+```
+
+A hand-written `script.json` goes through the same checks with `write.py check <episode>`.
+`story.py` also takes `--league soccer/eng.1 --event <id> --team <id>` directly. Tests:
+`python -m pytest -q shows/sports-daily/tests` (offline).
+
+## A multi-story episode
 
 ```bash
 python shows/sports-daily/tools/feed.py --from 2026-12-19 --to 2026-12-21 --out shows/sports-daily/episodes/2026-12-22/facts.json
@@ -43,6 +92,7 @@ of the games it uses (`games`), and the fact sheet shows exactly those.
 
 ## Rules
 
+- One story per episode, two to three minutes.
 - Facts and quotes come only from `facts.json`; games not final when the feed ran are left out and named on the fact sheet.
 - No league or team logos, no player likenesses: Max, the stage and the cards carry the show.
 - One comic only, an original voice: stand-up techniques (act-outs, crowd work, callbacks), never an impression of a real comedian.

@@ -50,6 +50,7 @@ def _team(side: dict) -> dict:
     records = side.get("records") or [{}]
     return {
         "name": side["team"]["displayName"],
+        "team_id": str(side["team"].get("id", "")),
         "short": side["team"].get("shortDisplayName", side["team"]["displayName"]),
         "score": side.get("score", ""),
         "record": records[0].get("summary", ""),
