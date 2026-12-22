@@ -1,0 +1,27 @@
+{
+  "fetched": "2026-12-22T23:01Z",
+  "rule": "Every number, name and claim in the script comes from the sections below.",
+  "story": {
+    "title": "Strava's $80 recap paywall",
+    "why": "Many people want their year-end sport recap, but Strava puts it behind an $80 annual subscription.",
+    "angle": "Norbert makes his own mandatory year-end recap from a .ZIP file and forces everyone to review it.",
+    "hook": "Your year in sport, audited",
+    "joke": "Strava charges $80 a year for Year in Sport. I made Year in Norbert from a .ZIP file, and the first card says 'No.'"
+  },
+  "sources": [
+    {
+      "title": "Vibe coders take on Strava's $80 \"Year in Sport\" paywall",
+      "url": "https://arstechnica.com/ai/2026/12/vibe-coders-take-on-stravas-80-year-in-sport-paywall/"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Ars Technica: Vibe coders take on Strava's $80 \"Year in Sport\" paywall (2026-12-21)",
+      "lines": [
+        "Frustrated that Strava’s popular annual “Year in Sport” recaps are available—just like last year—only to those who have subscriptions (which cost $80/year in the US), some users have taken matters into their own hands.",
+        "Om Lahorey from Mumbai, India, created “Yearbib,” a browser-based tool that takes the .ZIP file data exported from Strava and puts it into a recap-style set of cards that can easily be shared on social media.",
+        "Lahorey said that he's not even a Strava user, but he was inspired to create Yearbib when he learned that Strava’s end-of-year animation package now requires a subscription."
+      ]
+    }
+  ]
+}
