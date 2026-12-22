@@ -97,7 +97,8 @@ python shows/sports-daily/tools/voice.py shows/sports-daily/episodes/2026-12-22
 python shows/sports-daily/tools/animate.py shows/sports-daily/episodes/2026-12-22
 ```
 
-Python packages: `pip install pillow reportlab numpy scipy soundfile kokoro-onnx`, plus ffmpeg.
+Python packages: `pip install pillow reportlab numpy scipy soundfile kokoro-onnx`, plus ffmpeg;
+for a Chinese voice also `"misaki[zh]"`.
 
 `voice.py` speaks every line with Kokoro (open-source text-to-speech, Apache-2.0; voice `am_puck`,
 change with `--voice`), sentence by sentence with a breath between, slower for deadpan and quicker
@@ -105,6 +106,10 @@ when excited. It writes `voice/*.wav` (not committed) and `timing.json`; the boo
 animation follow `timing.json`. The model (about 350 MB) downloads once from the kokoro-onnx GitHub
 release. `sfx.py` synthesises the room (laughs, applause, cheers, groans, rimshot, air horn, sad
 trombone) from noise and oscillators, so no sound library is needed.
+
+A Chinese set is read in Mandarin (voice `zm_yunxi`) by the same model. If the voice gets a word wrong,
+add it to `READINGS` in `voice.py`, or give that line a `"say"` with what to read aloud; the captions and
+the book keep `"text"`. The daily run voices only the English set for now.
 
 `animate.py` renders the set as a 1280×720 video with sound (`bounce-back-<date>.mp4`, not committed):
 Max on a comedy-club stage, poses and faces following each line's mood, the hook and card per

@@ -1,15 +1,19 @@
 """Voice a Bounce Back episode: script.json -> voice/<segment>-<line>.wav and timing.json.
 
-    python shows/sports-daily/tools/voice.py shows/sports-daily/episodes/<date> [--voice am_puck]
+    python shows/sports-daily/tools/voice.py shows/sports-daily/episodes/<episode> [--voice am_puck]
 
 Each line is spoken by Kokoro (an open-source text-to-speech model, Apache-2.0) at a pace
 that follows its mood: quicker when excited, slower for deadpan, fastest when the stage
 direction says so. timing.json records how long each line really takes; book.py and
 animate.py use it, so the book's timecodes, the captions and the mouth follow the voice.
 
+A Chinese set ("lang": "zh") is read in Mandarin by one of the same model's Chinese voices; misaki
+turns the characters into sounds, tones included. A line may carry "say": what the voice reads
+instead of "text", for a name or a word it gets wrong (the captions keep "text").
+
 The model files (about 350 MB) are downloaded once from the kokoro-onnx GitHub release into
 ~/.cache/bounce-back/kokoro (or $BOUNCE_BACK_MODELS).
-Needs kokoro-onnx, soundfile and numpy.
+Needs kokoro-onnx, soundfile and numpy; for Chinese also "misaki[zh]".
 """
 from __future__ import annotations
 
@@ -24,11 +28,15 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import book  # noqa: E402  (the caption pieces the timing is counted in)
+
 RELEASE = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
 FILES = ("kokoro-v1.0.onnx", "voices-v1.0.bin")
-VOICE = "am_puck"
+VOICES = {"en": "am_puck", "zh": "zm_yunxi"}
 SPEED = {"excited": 1.04, "shock": 0.98, "happy": 0.98, "deadpan": 0.88}
-PAUSE = {".": 0.28, "!": 0.24, "?": 0.32, "…": 0.55}  # the beat after each sentence
+PAUSE = {".": 0.28, "!": 0.24, "?": 0.32, "…": 0.55,  # the beat after each sentence
+         "。": 0.28, "！": 0.24, "？": 0.32, "：": 0.22}
 
 
 def models() -> Path:
@@ -49,16 +57,85 @@ def speakable(text: str) -> str:
 
 
 def sentences(text: str) -> list[str]:
-    """Split a line where the comic takes a breath: after . ! ? and the dramatic …"""
+    """Split a line where the comic takes a breath: after . ! ? and the dramatic …
+    (in Chinese also after ：, the beat before a punchline)."""
+    if book.CJK.search(text):
+        return [s for s in re.findall(r"[^。！？：…]+(?:[。！？：…]+[”’》）]*)?", text.strip()) if s.strip()]
     return [s for s in re.split(r"(?<=[.!?…])\s+", text.strip()) if s]
+
+
+# Words the dictionary reads wrongly here (a character with two readings), mostly sports talk.
+READINGS = {"争冠": "zheng1 guan4", "夺冠": "duo2 guan4", "冠亚军": "guan4 ya4 jun1", "三冠王": "san1 guan4 wang2", "够不着": "gou4 bu5 zhao2",
+            "睡不着": "shui4 bu5 zhao2", "看得见": "kan4 de5 jian4", "待的时间": "dai1 de5 shi2 jian1", "补觉": "bu3 jiao4",
+            "点球": "dian3 qiu2", "一脚": "yi4 jiao3", "主场": "zhu2 chang3", "客场": "ke4 chang3", "两场": "liang2 chang3"}
+DIGITS = "零〇一二三四五六七八九十百千万"
+
+
+def pinyin(text: str) -> list[list[str]]:
+    """Each word's syllables with tone numbers as they are spoken, not as the dictionary has them:
+    third tones in a row (老板), and 一 and 不, which change with the syllable after them (一次, 不错)."""
+    import jieba
+    from pypinyin import Style, lazy_pinyin
+    jieba.setLogLevel(40)
+    for word in READINGS:
+        jieba.add_word(word, 10 ** 7)
+    words = [w for w in jieba.lcut(text) if w.strip()]
+    out = [lazy_pinyin(w, style=Style.TONE3, neutral_tone_with_five=True) if w not in READINGS else READINGS[w].split() for w in words]
+    flat = [(i, j) for i, syllables in enumerate(out) for j in range(len(syllables))]
+    chars = "".join(words)
+    if len(chars) != len(flat):
+        return out
+    for i, syllables in enumerate(out):   # two third tones in one word: the first becomes a second
+        for j in range(len(syllables) - 1):
+            if syllables[j].endswith("3") and syllables[j + 1].endswith("3"):
+                syllables[j] = syllables[j][:-1] + "2"
+    for n, (i, j) in enumerate(flat):   # 第一 keeps its first tone
+        if chars[n] == "一" and n and chars[n - 1] == "第":
+            out[i][j] = "yi1"
+    for n, (i, j) in enumerate(flat[:-1]):
+        if words[i] in READINGS:
+            continue
+        tone = out[flat[n + 1][0]][flat[n + 1][1]][-1]
+        if chars[n] == "不" and tone == "4":
+            out[i][j] = "bu2"
+        elif chars[n] == "一" and chars[n + 1] not in DIGITS and (n == 0 or chars[n - 1] not in DIGITS + "第"):
+            out[i][j] = "yi2" if tone == "4" else "yi4"
+    return out
+
+
+def mandarin(tts):
+    """A function from Chinese text to the model's sounds. Latin letters (VAR, B费) are read as in English."""
+    import warnings
+    warnings.filterwarnings("ignore", category=SyntaxWarning)
+    import cn2an
+    from misaki.zh import ZHG2P
+    known = set(tts.tokenizer.vocab)
+
+    def sounds(text: str) -> str:
+        text = ZHG2P.map_punctuation(cn2an.transform(re.sub(r"[“”‘’《》（）()·]", "", text).replace("…", "。"), "an2cn"))
+        out = ""
+        for run in re.findall(r"[\u4e00-\u9fff]+|[A-Za-z][A-Za-z' ]*|[^\u4e00-\u9fffA-Za-z]+", text):
+            if book.CJK.match(run):
+                out += " ".join("".join(ZHG2P.py2ipa(s) for s in word) for word in pinyin(run)).replace(chr(815), "")
+            elif run[0].isalpha():
+                out += tts.tokenizer.phonemize(run.strip(), "en-us") + " "
+            else:
+                out += run
+        lost = {c for c in out if c not in known}
+        if lost:
+            print(f"[warn] no sound for {' '.join(sorted(lost))} in {text!r}", file=sys.stderr)
+        return re.sub(r"(\. )+", ". ", out)
+    return sounds
 
 
 def speed(line: dict) -> float:
     s = SPEED.get(line.get("mood", "happy"), 1.0)
-    if "fast" in line.get("direction", "").lower():
+    if re.search("fast|语速(加|很)?快", line.get("direction", "").lower()):
         s *= 1.15
-    if "slow" in line.get("direction", "").lower():
+    if re.search("slow|放慢|慢慢", line.get("direction", "").lower()):
         s *= 0.9
+    if book.CJK.search(line["text"]):   # Mandarin slurs when it is slowed further than this
+        s = max(s, 0.88)
     return round(s, 2)
 
 
@@ -73,7 +150,7 @@ def trim(samples: np.ndarray, rate: int, floor: float = 0.01) -> np.ndarray:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("episode", help="episode folder with script.json")
-    parser.add_argument("--voice", default=VOICE, help=f"Kokoro voice (default {VOICE}; e.g. am_michael, am_fenrir, bm_george)")
+    parser.add_argument("--voice", help="Kokoro voice (default am_puck, e.g. am_michael, bm_george; for Chinese zm_yunxi, e.g. zm_yunjian, zf_xiaoxiao)")
     args = parser.parse_args(argv)
     from kokoro_onnx import Kokoro
 
@@ -81,6 +158,9 @@ def main(argv: list[str] | None = None) -> int:
     script = json.loads((folder / "script.json").read_text(encoding="utf-8"))
     m = models()
     tts = Kokoro(str(m / FILES[0]), str(m / FILES[1]))
+    chinese = script.get("lang") == "zh"
+    voice = args.voice or VOICES["zh" if chinese else "en"]
+    sounds = mandarin(tts) if chinese else None
     out = folder / "voice"
     out.mkdir(exist_ok=True)
     for old in out.glob("*.wav"):
@@ -90,24 +170,30 @@ def main(argv: list[str] | None = None) -> int:
         for n, line in enumerate(segment["lines"], 1):
             pieces, parts, at = [], [], 0.0
             said = sentences(line["text"])
-            for i, sentence in enumerate(said):
-                samples, rate = tts.create(speakable(sentence), voice=args.voice, speed=speed(line), lang="en-us")
+            read = sentences(line.get("say") or line["text"])
+            if len(read) != len(said):
+                raise SystemExit(f"segment {s} line {n}: \"say\" needs the same sentences as \"text\"")
+            for i, (sentence, aloud) in enumerate(zip(said, read)):
+                if chinese:
+                    samples, rate = tts.create(sounds(aloud), voice=voice, speed=speed(line), is_phonemes=True)
+                else:
+                    samples, rate = tts.create(speakable(aloud), voice=voice, speed=speed(line), lang="en-us")
                 samples = trim(np.asarray(samples, dtype=np.float32), rate)
-                parts.append({"words": len(sentence.split()), "start": round(at, 2), "end": round(at + len(samples) / rate, 2)})
+                parts.append({"words": len(book.tokens(sentence)), "start": round(at, 2), "end": round(at + len(samples) / rate, 2)})
                 pieces.append(samples)
                 at += len(samples) / rate
                 if i < len(said) - 1:
-                    gap = PAUSE.get(sentence.rstrip("'\"")[-1:], 0.2)
+                    gap = PAUSE.get(sentence.rstrip("'\"”’》）")[-1:], 0.2)
                     pieces.append(np.zeros(int(gap * rate), np.float32))
                     at += gap
             samples = np.concatenate(pieces)
             name = f"{s:02}-{n:02}.wav"
             sf.write(out / name, samples, rate)
             lines.append({"file": f"voice/{name}", "speech": round(len(samples) / rate, 2), "parts": parts})
-    timing = {"voice": args.voice, "engine": "Kokoro v1.0 (kokoro-onnx)", "rate": rate, "lines": lines}
+    timing = {"voice": voice, "engine": "Kokoro v1.0 (kokoro-onnx)", "rate": rate, "lines": lines}
     (folder / "timing.json").write_text(json.dumps(timing, indent=1) + "\n", encoding="utf-8")
     total = sum(x["speech"] for x in lines)
-    print(f"{len(lines)} lines voiced with {args.voice}: {int(total // 60)}:{int(total % 60):02d} of speech -> {out}")
+    print(f"{len(lines)} lines voiced with {voice}: {int(total // 60)}:{int(total % 60):02d} of speech -> {out}")
     return 0
 
 

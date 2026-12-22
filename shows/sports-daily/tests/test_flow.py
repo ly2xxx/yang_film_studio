@@ -394,3 +394,25 @@ def test_cricket_is_never_the_daily_story_unless_it_is_all_there_is():
     assert keys(s("c1", "Cricket"), s("c2", "Cricket"), s("f1", "Formula 1"), s("epl", "Premier League")) == ["f1", "c1", "c2", "epl"]
     assert keys(s("c1", "Cricket"), s("nba", "NBA")) == ["c1", "nba"]
     assert keys(s("nba", "NBA")) == ["nba"] and keys() == []
+
+
+def test_a_chinese_line_breathes_before_the_punchline_and_captions_keep_up():
+    pytest.importorskip("soundfile")
+    import book
+    import voice
+    line = "门柱！就是足球界的饮料瓶盖：“谢谢惠顾。”曼联……第20，VAR看过了。"
+    said = voice.sentences(line)
+    assert said == ["门柱！", "就是足球界的饮料瓶盖：", "“谢谢惠顾。”", "曼联……", "第20，VAR看过了。"]
+    assert sum(len(book.tokens(s)) for s in said) == len(book.tokens(line))
+    assert voice.sentences("Two-nil. Then… nothing!") == ["Two-nil.", "Then…", "nothing!"]
+
+
+def test_mandarin_is_read_as_spoken():
+    pytest.importorskip("soundfile")
+    pytest.importorskip("jieba")
+    pytest.importorskip("pypinyin")
+    import voice
+    read = lambda text: " ".join(s for word in voice.pinyin(text) for s in word)
+    assert read("一次") == "yi2 ci4" and read("一起") == "yi4 qi3" and read("第一名") == "di4 yi1 ming2"
+    assert read("一九三六年") == "yi1 jiu3 san1 liu4 nian2" and read("不错") == "bu2 cuo4"
+    assert read("老板") == "lao2 ban3" and read("争冠") == "zheng1 guan4" and read("够不着") == "gou4 bu5 zhao2"
