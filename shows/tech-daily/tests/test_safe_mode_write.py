@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import json
 import re
 import sys
 from pathlib import Path
@@ -10,7 +11,8 @@ import pytest
 
 SHOW = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SHOW))
-from safemode import facts, write  # noqa: E402
+from safemode import facts, feeds, llm, write  # noqa: E402
+from safemode.__main__ import main  # noqa: E402
 
 
 def item(key="ars:one", title="New title", source="Ars Technica", words=95, **more):
@@ -197,3 +199,124 @@ def test_check_numbers_use_sections_only_and_free_zero_to_three():
 def test_the_day_of_an_item_is_no_source_for_its_parts():
     got = problems(line(text="in 2026 all 21 legs stay inside the chair until it has finished"))
     assert got == ["segment 1 line 1 text: number 21 is not in the facts"]
+
+
+# ---------------------------------------------------------------- the pilot, the prompt and the command
+
+PILOT = SHOW / "episodes" / "2026-12-22-pilot"
+
+
+@pytest.fixture
+def desk(tmp_path, monkeypatch):
+    """Runs `write` on a pick with replaced feeds and model answers; gives the exit code, the prompts and the episode folder."""
+    monkeypatch.setattr(write, "WAIT", 0)
+
+    def use(*answers, items=None, picked=None):
+        prompts = []
+
+        def chat(prompt):
+            prompts.append(prompt)
+            answer = answers[len(prompts) - 1]
+            if isinstance(answer, Exception):
+                raise answer
+            return copy.deepcopy(answer)
+        monkeypatch.setattr(feeds, "read", lambda *a, **k: [item(title="Strava asks $80")] if items is None else items)
+        monkeypatch.setattr(llm, "chat_json", chat)
+        pick = tmp_path / "topic.json"
+        pick.write_text(json.dumps({"episode": "2026-12-22-strava", "topic": topic()} if picked is None else picked))
+        code = main(["write", "--pick", str(pick), "--root", str(tmp_path / "episodes")])
+        return code, prompts, tmp_path / "episodes" / "2026-12-22-strava"
+    return use
+
+
+def test_pilot_is_exact_copy_and_check_clean():
+    approved = SHOW.parents[1] / "docs" / "safe-mode" / "pilot"
+    for name in ("facts.json", "script.json"):
+        assert (PILOT / name).read_bytes() == (approved / name).read_bytes(), name
+    script, sheet = (json.loads((PILOT / f"{name}.json").read_text(encoding="utf-8")) for name in ("script", "facts"))
+    assert write.check(script, sheet)[0] == [] and write._tidy(script) == script
+    assert [folder.name for folder in PILOT.parent.glob("*pilot*")] == ["2026-12-22-pilot"]
+
+
+def test_write_command_writes_three_files_and_check_json(desk):
+    code, prompts, folder = desk(valid_script())
+    assert code == 0 and sorted(path.name for path in folder.iterdir()) == ["check.json", "facts.json", "script.json"]
+    report = json.loads((folder / "check.json").read_text())
+    assert set(report) == {"problems", "names", "seconds", "tries"} and report["tries"] == 1 and report["problems"] == []
+    assert 120 <= report["seconds"] <= 185
+    assert json.loads((folder / "script.json").read_text()) == valid_script()
+    assert json.loads((folder / "facts.json").read_text())["sources"] == [{"title": "Strava asks $80", "url": "https://example.com/one"}]
+    assert len(prompts) == 1 and all(words in prompts[0] for words in ("shows/tech-daily/episodes/2026-12-22-pilot/script.json", "Norbert", "Safe for advertising",
+                                                                       'comes from the "sections"', "a laugh about every ten seconds", "Strava asks $80"))
+    assert "Previous problems" not in prompts[0]
+
+
+def test_write_command_retries_three_times_with_problems(desk, capsys):
+    code, prompts, folder = desk({}, {}, {})
+    assert code == 1 and len(prompts) == 3 and not folder.exists() and not folder.parent.exists()
+    assert all("Previous problems" in prompt and "segments must be a list of 6 to 9 segments" in prompt for prompt in prompts[1:])
+    assert "segments must be a list" in capsys.readouterr().err
+
+
+def test_a_second_try_sees_its_last_answer_and_can_pass(desk):
+    bad = valid_script()
+    bad["logline"] = "Forty-three legs."
+    code, prompts, folder = desk(bad, valid_script())
+    assert code == 0 and "logline: number 43 is not in the facts" in prompts[1] and "Forty-three legs." in prompts[1]
+    assert json.loads((folder / "check.json").read_text())["tries"] == 2
+
+
+@pytest.mark.parametrize("answer", ["text", None, [], 5])
+def test_an_answer_that_is_no_object_is_a_refused_try(desk, answer):
+    assert desk(answer, valid_script())[0] == 0
+
+
+def test_a_failing_service_is_asked_again(desk):
+    code, prompts, _ = desk(OSError("down"), valid_script())
+    assert code == 0 and prompts[0] == prompts[1]
+
+
+def test_without_a_key_it_stops_at_once(desk, monkeypatch, capsys):
+    monkeypatch.delenv("OLLAMA_API_KEY", raising=False)
+    code, prompts, folder = desk(llm.LlmError("OLLAMA_API_KEY is not set"))
+    assert code == 1 and len(prompts) == 1 and not folder.exists() and "OLLAMA_API_KEY" in capsys.readouterr().err
+
+
+def test_write_stops_under_90_words_and_names_missing(desk, capsys):
+    code, prompts, folder = desk(items=[item("ars:other")])
+    assert code == 1 and prompts == [] and not folder.exists() and "missing items: ars:one" in capsys.readouterr().err
+    assert desk(items=[item(words=89)])[0] == 1 and "not enough facts: 89 words" in capsys.readouterr().err
+    assert desk(valid_script(), items=[item(title="Strava asks $80", words=90)])[0] == 0
+
+
+def test_the_producers_note_reaches_the_model(desk):
+    code, prompts, folder = desk(valid_script(), picked={"episode": "2026-12-22-strava", "topic": topic(), "note": "focus on the price"})
+    assert code == 0 and "THE PRODUCER ASKS" in prompts[0] and "focus on the price" in prompts[0]
+    assert json.loads((folder / "facts.json").read_text())["story"]["note"] == "focus on the price"
+
+
+def test_fields_a_script_does_not_have_are_dropped(desk):
+    answer = valid_script() | {"notes": "mine"}
+    answer["segments"][0]["lines"][0] |= {"speech": 500, "say": "something unchecked", "beat": None, "direction": ""}
+    answer["segments"][0]["card"] |= {"button": None, "big": "$99"}
+    code, _, folder = desk(answer)
+    assert code == 0 and json.loads((folder / "script.json").read_text()) == valid_script()
+
+
+@pytest.mark.parametrize("picked", [[], {}, {"episode": "2026-12-22-strava"}, {"episode": "../up", "topic": {}}, {"episode": "", "topic": {}}, {"episode": 5, "topic": {}}])
+def test_a_damaged_pick_is_refused(desk, picked, capsys):
+    code, prompts, _ = desk(picked=picked)
+    assert code == 2 and prompts == [] and "not a picked story" in capsys.readouterr().err
+
+
+def test_a_missing_pick_file_is_an_error_not_a_traceback(tmp_path, capsys):
+    assert main(["write", "--pick", str(tmp_path / "none.json"), "--root", str(tmp_path)]) == 2 and "can't read" in capsys.readouterr().err
+
+
+def test_prompt_has_rules_and_example():
+    sheet, example = (json.loads((PILOT / f"{name}.json").read_text(encoding="utf-8")) for name in ("facts", "script"))
+    prompt = write.build_prompt(sheet, example, ["a previous problem"])
+    for words in ("Norbert", "Safe for advertising", 'Hacker News is "someone online"', "yes/no question", "Never put numbers in his rules",
+                  "shows/tech-daily/episodes/2026-12-22-pilot/script.json", "a previous problem", example["title"], "At most two technical words"):
+        assert words in prompt, words
+    assert all(mood in prompt for mood in write.MOODS) and all(beat in prompt for beat in write.BEATS)

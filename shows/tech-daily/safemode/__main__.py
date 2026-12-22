@@ -2,6 +2,7 @@
 
     python -m safemode find --out-dir out                                   # out/topics.md, the issue with tonight's stories
     python -m safemode pick --body-file issue.md --pick 2 --out topic.json  # or --comment "/pick 2 focus on the price"
+    python -m safemode write --pick topic.json --root shows/tech-daily/episodes   # the episode's facts and checked script
 
 find leaves out the stories marked in <out-dir>/done.txt, when there is one.
 """
@@ -14,6 +15,7 @@ import sys
 from pathlib import Path
 
 from . import feeds, topics
+from . import write as writer
 
 
 def _find(out_dir: Path) -> int:
@@ -52,7 +54,7 @@ def _pick(body_file: Path, number: int | None, comment: str | None, out: Path) -
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="safemode", description=__doc__.splitlines()[0])
-    commands = parser.add_subparsers(dest="command", required=True)
+    commands = parser.add_subparsers(dest="command", required=True, metavar="{find,pick}")
     find = commands.add_parser("find", help="list tonight's stories")
     find.add_argument("--out-dir", type=Path, default=Path("out"))
     pick = commands.add_parser("pick", help="choose one story from the issue")
@@ -61,8 +63,13 @@ def main(argv: list[str] | None = None) -> int:
     which.add_argument("--pick", type=int)
     which.add_argument("--comment")
     pick.add_argument("--out", type=Path, required=True)
+    write = commands.add_parser("write")   # no help text: --help lists the two commands a person uses
+    write.add_argument("--pick", type=Path, required=True)
+    write.add_argument("--root", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
+        if args.command == "write":
+            return writer.run(args.pick, args.root)
         return _find(args.out_dir) if args.command == "find" else _pick(args.body_file, args.pick, args.comment, args.out)
     except ValueError as error:
         print(f"error: {error}", file=sys.stderr)
