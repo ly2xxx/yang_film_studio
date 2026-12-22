@@ -40,3 +40,21 @@
 - `stills()` takes each segment 1.25 s in, with the hook up, as in the approved picture. The plan takes it after the hook is gone.
 - The plan names no end card on screen, but `END_CARD` is its time. It shows the script's `end_card`.
 - The tests use the shapes a script really has (card types, a list for `end_card`).
+
+## Phase 3: Script book
+
+**Status:** done
+
+**Files:** `shows/tech-daily/safemode/book.py`, `shows/tech-daily/tests/test_safe_mode_book.py`
+
+`book.make(folder)` reads the script, the facts and the recorded times, and writes `script.md` and `safe-mode-<episode>.pdf`: the title page, the host page, a page or more for each segment and the fact sheet. Both files are ready in memory before either is written, so a refused episode leaves nothing new and keeps its last book.
+
+**Checks:** `python -m pytest shows/tech-daily/tests/test_safe_mode_book.py -v`: 24 passed. `ruff check shows`: clean. The pilot's ten pages were looked at. Twelve deliberate faults in copies of the code, across the three modules, were each caught by a test.
+
+**Deviations**
+
+- The plan draws whole pages as pictures and saves them with Pillow. The PDF is made with reportlab, which the design names and the show already installs, so its words can be searched, copied and printed sharply. Only the drawings are pictures (JPEG, made in memory, so there is no temporary folder).
+- The host page has the approved sheet of four moods with notes on how to play him, not one full-page picture.
+- A file that is valid JSON but not a script or fact sheet is refused with a message too, where the plan would end in a traceback.
+- `script.md` has no "[Stage picture]" marker and no `---` between pages. It holds the same text as the PDF, in the same order.
+- The tests read what is written on each page and where, and check that nothing runs off a page or over other text. The plan only counts pages.
