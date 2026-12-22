@@ -12,3 +12,14 @@ Status: built. Files: `shows/sports-daily/tools/write.py`, `shows/sports-daily/t
 Deviations:
 - The plan's word recipe adds words up, so "nineteen thirty-six" would be 55, and it has no ordinals. Both are rows of the existing tests, so the existing word reader was extended instead of replaced.
 - "two point five" and 两点五 are read as 2.5. Before, 2.5 and "two point five" both gave 2 and 5; now that 2.5 is one number, a true line in words would have been rejected.
+
+## Phase 2: Known facts numbers
+
+Status: built. Files: `shows/sports-daily/tools/write.py`, `shows/sports-daily/tests/test_flow.py`.
+
+`write.known_numbers(facts)` collects the numbers from the facts a reader sees, and `check` compares the set with those. Game ids, fetch times and the story's own pitch no longer make an invented number look true.
+
+- `python -m pytest shows/sports-daily/tests/test_flow.py -v`: 117 passed.
+- `write.py check` on both Man United episodes: 0 problems.
+
+Deviations: none.
