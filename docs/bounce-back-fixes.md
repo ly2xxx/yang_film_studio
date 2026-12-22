@@ -35,6 +35,8 @@ Read from the code, or run, on 2026-12-22 at commit 0bfaec6.
 
 ## Done
 
+- **Piece 1** (merged): `write.clean` returns `title`, `logline`, the `end_card` lines and score-card team names as text, through the private helpers `_text(value)` and `_text_score_card(value)` in `write.py`. `episode.tool` stops after 600 seconds. In `bounce-back.yml`, "Close the older topics issues" is a step of its own, writing the sets has 50 minutes, the job 120, and each pick its own concurrency group. The test file has `workflow()`, which returns the text of `bounce-back.yml`, and `_score_card(script)`.
+
 ## Piece 1: The run always finishes or says why
 
 A slip in the model's answer, a hanging service or a failed tidy-up no longer loses the episode silently, and no `/pick` is dropped.
