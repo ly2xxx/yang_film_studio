@@ -1,0 +1,73 @@
+{
+  "show": "Bounce Back",
+  "episode": "2026-12-22",
+  "title": "Forty, Thirty-Nine and Three Thousand",
+  "logline": "Bounce recaps Monday night in the NBA: a 40-39 scoring duel in Minneapolis, Klay Thompson's 3,000th three, eight threes from Sam Merrill and a Spurs team that wins without its star.",
+  "facts_note": "Facts: ESPN scoreboard for Monday 21 December 2026, final games only (facts.json). The Lakers–Pacers and Nuggets–Clippers games were still in progress when this was written and are left out.",
+  "segments": [
+    {
+      "name": "Cold open",
+      "graphic": {"type": "title", "title": "BOUNCE BACK", "subtitle": "Monday night in the NBA · 8 games final"},
+      "lines": [
+        {"direction": "Lights up. Bounce rolls into frame and hops onto the desk.", "text": "Good morning, hoop heads! I'm Bounce, and this is Bounce Back: everything you missed last night, in the time it takes to tie your sneakers.", "mood": "excited"},
+        {"text": "Eight games went final, and somehow I got dribbled in every single one of them.", "mood": "deadpan", "beat": "rimshot"}
+      ]
+    },
+    {
+      "name": "Duel of the night",
+      "game": "401910164",
+      "graphic": {"type": "score", "away": {"name": "Suns", "score": 119}, "home": {"name": "Timberwolves", "score": 113}, "note": "Booker 40 · Ball 39"},
+      "lines": [
+        {"text": "Our main event is in Minneapolis. Devin Booker dropped forty for Phoenix, and LaMelo Ball answered with thirty-nine for Minnesota.", "mood": "excited"},
+        {"text": "Thirty-nine! One point short! That's like baking the whole cake and forgetting the candle.", "mood": "shock", "beat": "audience laughs"},
+        {"text": "Suns win it, one-nineteen to one-thirteen. Booker gets the W. LaMelo gets my sympathy card.", "mood": "happy"}
+      ]
+    },
+    {
+      "name": "Milestone",
+      "game": "401910163",
+      "graphic": {"type": "stat", "big": "3,000", "label": "career three-pointers for Klay Thompson"},
+      "lines": [
+        {"text": "Over in Miami, Bam Adebayo and Giannis Antetokounmpo scored twenty-four apiece, and the Heat held off the Bulls, one-twenty-eight to one-twenty-two.", "mood": "happy"},
+        {"direction": "Bounce leans into the camera.", "text": "And Klay Thompson hit the three-thousandth three-pointer of his career. Three thousand! I've been shot a lot, folks, but never that accurately.", "mood": "excited", "beat": "rimshot"},
+        {"text": "Spare a thought for Norman Powell: forty points for Chicago, and he still flew home with an L.", "mood": "deadpan"}
+      ]
+    },
+    {
+      "name": "Sharpshooter",
+      "game": "401910160",
+      "graphic": {"type": "stat", "big": "8", "label": "threes for Sam Merrill: Cavaliers 107, Knicks 100"},
+      "lines": [
+        {"text": "In Cleveland, Sam Merrill made eight threes for a season-high twenty-six points, and the Cavs led wire to wire, one-oh-seven to one hundred over the short-handed Knicks.", "mood": "excited"},
+        {"text": "Karl-Anthony Towns did everything he could: twenty-two points and nineteen rebounds. Nineteen! He was basically a vacuum cleaner in sneakers.", "mood": "shock", "beat": "audience laughs"}
+      ]
+    },
+    {
+      "name": "Night off",
+      "game": "401910166",
+      "graphic": {"type": "score", "away": {"name": "Bucks", "score": 103}, "home": {"name": "Spurs", "score": 118}, "note": "Harper 30 · Castle 25 · Spurs 25-6"},
+      "lines": [
+        {"text": "San Antonio gave Victor Wembanyama the night off, and it didn't matter one bit. Dylan Harper scored thirty, Stephon Castle added twenty-five, and the Spurs beat the Bucks one-eighteen to one-oh-three.", "mood": "happy"},
+        {"text": "The Spurs are now twenty-five and six. At this point even their bench has a bench.", "mood": "deadpan", "beat": "rimshot"}
+      ]
+    },
+    {
+      "name": "Speed round",
+      "graphic": {"type": "list", "title": "SPEED ROUND", "items": ["Magic 136, Kings 103", "Hornets 107, 76ers 96", "Nets 112, Trail Blazers 95", "Grizzlies 102, Pelicans 90"]},
+      "lines": [
+        {"direction": "A ticking clock sound starts. Bounce talks fast.", "text": "Speed round! Desmond Bane scores a season-high thirty, and the Magic crush the Kings by thirty-three.", "mood": "excited"},
+        {"text": "Grayson Allen hits five threes, and the Hornets beat the Sixers. That's five wins in six for Charlotte.", "mood": "excited"},
+        {"text": "Tyler Bilodeau scores a career-high nineteen, and the Nets cruise past Portland.", "mood": "excited"},
+        {"text": "And Memphis grinds out New Orleans, one-oh-two to ninety, with Cedric Coward going eighteen, nine and six.", "mood": "excited", "beat": "buzzer"}
+      ]
+    },
+    {
+      "name": "Sign-off",
+      "graphic": {"type": "title", "title": "SEE YOU TOMORROW", "subtitle": "Late games: Lakers–Pacers, Nuggets–Clippers"},
+      "lines": [
+        {"text": "The Lakers and the Nuggets were still playing when I wrote this, so I'll bounce those to tomorrow. Pun fully intended.", "mood": "happy"},
+        {"direction": "Bounce hops off the desk and rolls out of frame.", "text": "I'm Bounce. Stay inflated, and I'll see you tomorrow on Bounce Back!", "mood": "excited", "beat": "crowd cheers"}
+      ]
+    }
+  ]
+}
