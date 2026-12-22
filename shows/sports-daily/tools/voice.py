@@ -50,10 +50,19 @@ def models() -> Path:
     return folder
 
 
+SPELLED = ("UFC", "VAR", "ATP", "ERS", "FIA", "KO", "ODI", "IPL", "FA")   # the voice reads these as words
+AS_WRITTEN = ("OK", "NBA", "NFL", "PSG", "FIFA", "UEFA")   # and these rightly
+
+
+def spelled(text: str) -> str:
+    """Write the abbreviations the voice gets wrong as letters: VAR as "V eigh R". Not \\b: a Chinese character counts as a letter there."""
+    return re.sub(rf"(?<![A-Za-z])(?:{'|'.join(SPELLED)})(?![A-Za-z])", lambda m: " ".join("eigh" if c == "A" else c for c in m[0]), text)
+
+
 def speakable(text: str) -> str:
-    """What the voice should read: shouted words in lower case (so they aren't spelled out)."""
-    text = text.replace("…", "...").replace("–", " to ")
-    return re.sub(r"\b[A-Z][A-Z']+\b", lambda m: m.group(0) if m.group(0) in ("I", "OK") else m.group(0).lower(), text)
+    """What the voice should read: shouted words in lower case (so they aren't spelled out), some abbreviations as letters."""
+    text = spelled(text.replace("…", "...").replace("–", " to "))
+    return re.sub(r"\b[A-Z][A-Z']+\b", lambda m: m.group(0) if m.group(0) in AS_WRITTEN else m.group(0).lower(), text)
 
 
 def sentences(text: str) -> list[str]:
@@ -128,7 +137,7 @@ def mandarin(tts):
             if book.CJK.match(run):
                 out += " ".join("".join(ZHG2P.py2ipa(s) for s in word) for word in pinyin(run)).replace(chr(815), "")
             elif run[0].isalpha():
-                out += tts.tokenizer.phonemize(run.strip(), "en-us") + " "
+                out += tts.tokenizer.phonemize(spelled(run.strip()), "en-us") + " "
             else:
                 out += run
         lost = {c for c in out if c not in known}
