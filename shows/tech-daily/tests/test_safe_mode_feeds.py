@@ -107,3 +107,16 @@ def test_safe_titles_stay(title):
 @pytest.mark.parametrize("title", ["The election app", "Trump phone delayed", "Three killed by a robot", "App for teens", "Police buy drones", "War by drone"])
 def test_unsafe_whole_words_and_approved_examples(title):
     assert titles(ars=rss(entry(title), entry("Fine", encoded=f"<p>{title}</p>"), entry("Kill switch"), entry("electioneering"))) == ["Kill switch", "electioneering"]
+
+
+def test_a_broken_hacker_news_entry_is_left_out_alone(capsys):
+    broken = [{"objectID": None}, {"created_at": None}, {"created_at": "soon"}, {"points": "many"}, {"title": 5}]
+    assert titles(hn=hacker_news(*broken, {"title": "Fine", "points": None})) == ["Fine"]
+    odd = json.dumps({"hits": ["nonsense", None, json.loads(hacker_news({"title": "Still fine"}))["hits"][0]]}).encode()
+    assert titles(hn=odd) == ["Still fine"] and capsys.readouterr().err == ""
+
+
+@pytest.mark.parametrize("title", ["Supreme Court rules on app stores", "Founder goes on trial", "US president signs chip order", "Presidential app",
+                                   "Lawmakers grill CEO", "App tracked a minor", "Underage users found"])
+def test_politics_crime_and_minors_in_everyday_words_go(title):
+    assert titles(ars=rss(entry(title))) == []

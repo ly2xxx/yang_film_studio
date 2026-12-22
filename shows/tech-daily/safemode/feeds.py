@@ -25,12 +25,13 @@ ENCODED = "{http://purl.org/rss/1.0/modules/content/}encoded"
 UNSAFE_TERMS = (
     "election", "elections", "electoral", "ballot", "ballots", "senate", "senator", "senators", "congress", "parliament", "prime minister",
     "democrat", "democrats", "republican", "republicans", "politician", "politicians", "trump", "white house",
+    "presidential", "us president", "u.s. president", "president of the united states", "lawmaker", "lawmakers", "supreme court", "on trial",
     "crime", "crimes", "criminal", "criminals", "arrest", "arrested", "arrests", "police", "prison", "jailed", "jail", "indicted", "indictment",
     "rape", "abuse", "abused", "assault", "assaulted", "trafficking", "shooting", "shootings", "gunman",
     "death", "deaths", "died", "dies", "dying", "killed", "kills", "fatal", "fatality", "fatalities", "murder", "murdered", "murders",
     "suicide", "suicides", "war", "wars", "warfare", "invasion", "invaded", "missile", "missiles", "bomb", "bombs", "bombing", "bombings",
-    "airstrike", "airstrikes", "child", "children", "kids", "minors", "teen", "teens", "teenager", "teenagers")
-UNSAFE = re.compile(r"\b(?:" + "|".join(UNSAFE_TERMS) + r")\b", re.IGNORECASE)
+    "airstrike", "airstrikes", "child", "children", "kids", "a minor(?! [a-z])", "minors", "underage", "teen", "teens", "teenager", "teenagers")
+UNSAFE = re.compile(r"\b(?:" + "|".join(term.replace(".", r"\.") for term in UNSAFE_TERMS) + r")\b", re.IGNORECASE)
 
 
 def get(url: str) -> bytes:
@@ -116,10 +117,14 @@ def _techcrunch(data: bytes) -> list[dict]:
 def _hacker_news(data: bytes) -> list[dict]:
     out = []
     for hit in json.loads(data)["hits"]:
-        points, comments = hit.get("points") or 0, hit.get("num_comments") or 0
-        if hit.get("title"):
-            out.append(_item(f"hn:{hit['objectID']}", "Hacker News", "", hit["title"], dt.datetime.fromisoformat(hit["created_at"].replace("Z", "+00:00")),
-                             hit.get("url") or "", [f"{points} points and {comments} comments on Hacker News"], points, comments))
+        try:
+            points, comments = int(hit.get("points") or 0), int(hit.get("num_comments") or 0)
+            when = dt.datetime.fromisoformat(hit["created_at"].replace("Z", "+00:00"))
+            if hit["objectID"] and isinstance(hit["title"], str) and hit["title"].strip():
+                out.append(_item(f"hn:{hit['objectID']}", "Hacker News", "", hit["title"], when, hit.get("url") or "",
+                                 [f"{points} points and {comments} comments on Hacker News"], points, comments))
+        except (AttributeError, KeyError, TypeError, ValueError):   # one broken entry must not lose the others
+            continue
     return out
 
 

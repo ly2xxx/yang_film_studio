@@ -17,6 +17,8 @@ Deviations:
 
 The first Phase check failed because the pipeline did not install Ruff. Pull request 69 added it on `main`, and `main` was merged into the feature branch.
 
+After the review of pull request 74: a broken Hacker News entry is left out alone, and `UNSAFE_TERMS` also has "Supreme Court", "on trial", "US president", "presidential", "lawmakers", "underage" and "a minor" (not "a minor update"). 34 tests pass.
+
 ## Phase 2: Topics, fallback, markers and issue body
 
 Status: done. Files: `shows/tech-daily/safemode/topics.py`, `tests/test_safe_mode_topics.py`.
