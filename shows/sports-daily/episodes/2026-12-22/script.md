@@ -1,6 +1,6 @@
 # Bounce Back: Nobody Won, and Other Christmas Miracles
 
-Episode 2026-12-22 · host: Max · about 5:15 · English
+Episode 2026-12-22 · host: Max · about 4:58 · English
 
 Max, a stand-up comic who has never finished a jog in his life, takes the stage with a whole weekend of sport: an NFL game nobody won, a birthday better than yours, a goal faster than a sandwich order, a 40-39 duel and a team that only had to do nothing.
 
@@ -26,7 +26,7 @@ Max, a stand-up comic who has never finished a jog in his life, takes the stage 
 
 *[SFX: audience laughs]*
 
-## Nobody won (0:35)
+## Nobody won (0:32)
 
 **HOOK (on screen, first frame):** THEY PLAYED OVERTIME… AND NOBODY WON
 
@@ -52,7 +52,7 @@ Max, a stand-up comic who has never finished a jog in his life, takes the stage 
 
 *[SFX: audience laughs]*
 
-## Birthday boy (1:15)
+## Birthday boy (1:11)
 
 **HOOK (on screen, first frame):** HIS BIRTHDAY WAS BETTER THAN YOURS
 
@@ -70,7 +70,7 @@ Max, a stand-up comic who has never finished a jog in his life, takes the stage 
 
 *[SFX: big laugh]*
 
-## Thirty-four seconds (1:46)
+## Thirty-four seconds (1:41)
 
 **HOOK (on screen, first frame):** GUESS HOW FAST THEY SCORED
 
@@ -96,7 +96,7 @@ Max, a stand-up comic who has never finished a jog in his life, takes the stage 
 
 *[SFX: audience laughs]*
 
-## Thirty-nine and a loss (2:18)
+## Thirty-nine and a loss (2:10)
 
 **HOOK (on screen, first frame):** HE SCORED 39… AND LOST
 
@@ -112,7 +112,7 @@ Max, a stand-up comic who has never finished a jog in his life, takes the stage 
 
 *[SFX: rimshot]*
 
-## The saddest anagram (2:46)
+## The saddest anagram (2:38)
 
 **HOOK (on screen, first frame):** THE SADDEST ANAGRAM IN SPORTS
 
@@ -130,7 +130,7 @@ Max, a stand-up comic who has never finished a jog in his life, takes the stage 
 
 *[SFX: big laugh]*
 
-## The comeback (3:09)
+## The comeback (3:03)
 
 **HOOK (on screen, first frame):** OUT 16 GAMES… BACK WITH 22 SECONDS LEFT
 
@@ -146,7 +146,7 @@ Max, a stand-up comic who has never finished a jog in his life, takes the stage 
 
 *[SFX: audience laughs]*
 
-## All they had to do (3:39)
+## All they had to do (3:30)
 
 **HOOK (on screen, first frame):** ALL THEY HAD TO DO WAS… NOTHING
 
@@ -164,7 +164,7 @@ Max, a stand-up comic who has never finished a jog in his life, takes the stage 
 
 *[SFX: big laugh]*
 
-## Speed round (4:09)
+## Speed round (3:58)
 
 **HOOK (on screen, first frame):** 4 STORIES. 30 SECONDS. GO!
 
@@ -190,7 +190,7 @@ Max, a stand-up comic who has never finished a jog in his life, takes the stage 
 
 *[SFX: big laugh]*
 
-## Closer (4:55)
+## Closer (4:41)
 
 **HOOK (on screen, first frame):** STAY ON THE COUCH
 

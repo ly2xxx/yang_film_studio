@@ -1,4 +1,4 @@
-"""Animate a Bounce Back episode as a stand-up set: script.json -> bounce-back-<date>.mp4.
+"""Animate a Bounce Back episode as a stand-up set: script.json (+ voice) -> bounce-back-<date>.mp4.
 
     python shows/sports-daily/tools/animate.py shows/sports-daily/episodes/<date>
 
@@ -11,9 +11,11 @@ the audience in silhouette in front) and performs the episode line by line:
 - captions are burned in word by word (most short-form video is watched muted);
 - on a laugh the audience bobs and "HA" floats up; sound cues show as captions.
 
-The video is silent: the timing is the script book's (about 2.6 words a second plus a
-beat for each laugh), so a voice track recorded to the book will line up with it.
-Needs Pillow and ffmpeg.
+Sound: when voice.py has voiced the episode (timing.json and voice/*.wav), every line is
+timed to its real length, the mouth opens with the voice, and the soundtrack mixes Max's
+voice with the room (sfx.py: applause on and off, a laugh, groan, gasp or sting on each
+beat). Without a voice the video is silent and timed at about 2.6 words a second.
+Needs Pillow, ffmpeg, and for sound numpy, scipy and soundfile.
 """
 from __future__ import annotations
 
@@ -161,15 +163,22 @@ class Show:
         for r in self.rows:
             r["start"] += LEAD
             words = r["line"]["text"].split()
-            r["speech"] = len(words) / book.WORDS_PER_SECOND
-            weights = [len(w) + 2 for w in words]
-            total, acc, r["word_at"] = sum(weights), 0, []
-            for w in weights:
-                r["word_at"].append(r["start"] + r["speech"] * acc / total)
-                acc += w
+            r["speech"] = book.speech_seconds(r["line"])
+            spans = r["line"].get("parts") or [{"words": len(words), "start": 0.0, "end": r["speech"]}]
+            r["word_at"], i = [], 0
+            for span in spans:
+                chunk = words[i:i + span["words"]]
+                weights = [len(w) + 2 for w in chunk]
+                total, acc = sum(weights), 0
+                for w in weights:
+                    r["word_at"].append(r["start"] + span["start"] + (span["end"] - span["start"]) * acc / total)
+                    acc += w
+                i += span["words"]
+            r["word_at"] += [r["start"] + r["speech"]] * (len(words) - len(r["word_at"]))
         self.end = self.rows[-1]["start"] + self.rows[-1]["seconds"]
         self.duration = self.end + WALK_OFF + END_CARD
         self.base = stage()
+        self.audio, self.mouth = None, None
         self.seats = audience_seats()
         self.segments = []
         for segment in script["segments"]:
@@ -218,7 +227,7 @@ class Show:
             cx = BASE_X + 6 * math.sin(t * 1.1)
         mood = row["line"].get("mood", "happy") if row else "happy"
         speaking = bool(row) and row["start"] <= t < row["start"] + row["speech"]
-        talking = speaking and int(t * 8) % 2 == 0
+        talking = speaking and (self.mouth[int(t * FPS)] if self.mouth is not None else int(t * 8) % 2 == 0)
         cy = HEAD_Y + (3 * math.sin(t * 9) if speaking else 0)
         target = POSES.get(mood, POSES["happy"])
         source = POSES.get(prev["line"].get("mood", "happy"), target) if prev else POSES["happy"]
@@ -306,9 +315,50 @@ class Show:
     def stills(self) -> list[Image.Image]:
         return [self.frame(s["start"] + 1.2) for s in self.segments]
 
+    def mix(self, folder: Path) -> Path:
+        """The sound: Max's voice on each line, the room on each beat, applause on and off."""
+        import numpy as np
+        import soundfile as sf
+        import sfx
+        rate = sfx.RATE
+        n = int(self.duration * rate) + rate
+        voice, room = np.zeros(n, np.float32), np.zeros(n, np.float32)
+
+        def put(track, at, x):
+            i = int(at * rate)
+            x = x[: max(0, n - i)]
+            track[i:i + len(x)] += x
+
+        put(room, 0.0, sfx.applause(LEAD + 1.2, 240, 11))
+        for r in self.rows:
+            line = r["line"]
+            samples, sr = sf.read(folder / line["voice_file"], dtype="float32")
+            if sr != rate:
+                raise SystemExit(f"{line['voice_file']}: expected {rate} Hz")
+            put(voice, r["start"], samples)
+            if line.get("beat"):
+                sound = sfx.cue(line["beat"], book.beat_seconds(line["beat"]))
+                if sound is not None:
+                    put(room, r["start"] + r["speech"] + 0.08, sound)
+        put(room, self.end - 0.3, sfx.cheer(WALK_OFF + END_CARD, 12) * np.linspace(1, 0, int((WALK_OFF + END_CARD) * rate)) ** 0.5)
+        out = voice * 0.9 + room * 1.05 + sfx.room_tone(n / rate)[:n]
+        out = (out / max(1.0, float(np.abs(out).max()) / 0.95))[: int(self.duration * rate)]
+        path = folder / "voice" / "mix.wav"
+        sf.write(path, out, rate)
+        # the mouth opens with the voice: loudness per frame, with a little hysteresis
+        hop = rate // FPS
+        frames = len(voice) // hop
+        level = np.sqrt(np.mean(voice[: frames * hop].reshape(frames, hop) ** 2, axis=1))
+        open_ = level > 0.25 * np.percentile(level[level > 0.001], 75)
+        self.mouth = open_ & ~(np.roll(open_, 1) & np.roll(open_, 2) & (np.arange(frames) % 5 == 0))
+        self.mouth = np.concatenate([self.mouth, np.zeros(int(self.duration * FPS) + 2, bool)])
+        self.audio = path
+        return path
+
     def render(self, out: Path) -> None:
-        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-               "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)]
+        sound = ["-i", str(self.audio), "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "160k"] if self.audio else []
+        cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", *sound,
+               "-c:v", "libx264", "-preset", "medium", "-crf", "24", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-shortest", str(out)]
         ff = subprocess.Popen(cmd, stdin=subprocess.PIPE)
         for n in range(int(self.duration * FPS)):
             ff.stdin.write(self.frame(n / FPS).tobytes())
@@ -335,7 +385,10 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     folder = Path(args.episode)
     script = json.loads((folder / "script.json").read_text(encoding="utf-8"))
+    voiced = book.apply_timing(folder, script)
     show = Show(script)
+    if voiced and args.still is None:
+        show.mix(folder)
     if args.still is not None:
         out = folder / f"still-{args.still:g}.png"
         show.frame(args.still).save(out)

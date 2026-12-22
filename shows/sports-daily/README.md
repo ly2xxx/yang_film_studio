@@ -16,10 +16,20 @@ the games the script uses.
 python shows/sports-daily/tools/feed.py --from 2026-12-19 --to 2026-12-21 --out shows/sports-daily/episodes/2026-12-22/facts.json
 # write episodes/<date>/script.json from facts.json (every number and quote must come from it)
 python shows/sports-daily/tools/book.py shows/sports-daily/episodes/2026-12-22
+python shows/sports-daily/tools/voice.py shows/sports-daily/episodes/2026-12-22
 python shows/sports-daily/tools/animate.py shows/sports-daily/episodes/2026-12-22
 ```
 
-`animate.py` renders the set as a silent 1280×720 video (`bounce-back-<date>.mp4`, not committed):
+Python packages: `pip install pillow reportlab numpy scipy soundfile kokoro-onnx`, plus ffmpeg.
+
+`voice.py` speaks every line with Kokoro (open-source text-to-speech, Apache-2.0; voice `am_puck`,
+change with `--voice`), sentence by sentence with a breath between, slower for deadpan and quicker
+when excited. It writes `voice/*.wav` (not committed) and `timing.json`; the book's timecodes and the
+animation follow `timing.json`. The model (about 350 MB) downloads once from the kokoro-onnx GitHub
+release. `sfx.py` synthesises the room (laughs, applause, cheers, groans, rimshot, air horn, sad
+trombone) from noise and oscillators, so no sound library is needed.
+
+`animate.py` renders the set as a 1280×720 video with sound (`bounce-back-<date>.mp4`, not committed):
 Max on a comedy-club stage, poses and faces following each line's mood, the hook and card per
 segment, word-by-word captions and the audience laughing on each beat. Its timing is the book's,
 so a voice recorded to the book lines up. `--still <seconds>` writes one frame. The book's

@@ -52,8 +52,42 @@ def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
 
 # ---------------------------------------------------------------- timing
 
+def beat_seconds(beat: str) -> float:
+    """How long the room reacts before the next line."""
+    b = beat.lower()
+    if not b:
+        return 0.0
+    if any(w in b for w in ("big", "roar", "cheer", "applause")):
+        return 2.2
+    if "trombone" in b:
+        return 1.9
+    if any(w in b for w in ("laugh", "groan", "shout")):
+        return 1.6
+    return 1.2
+
+
+def speech_seconds(line: dict) -> float:
+    """The voiced length when the episode has been voiced (timing.json), else an estimate."""
+    return line.get("speech") or len(line["text"].split()) / WORDS_PER_SECOND
+
+
 def line_seconds(line: dict) -> float:
-    return round(len(line["text"].split()) / WORDS_PER_SECOND + 0.5 + (0.9 if line.get("beat") else 0.0), 1)
+    return round(speech_seconds(line) + 0.35 + beat_seconds(line.get("beat", "")), 2)
+
+
+def apply_timing(folder: Path, script: dict) -> dict | None:
+    """Copy each line's voiced length from timing.json into the script, if there is one."""
+    path = folder / "timing.json"
+    if not path.exists():
+        return None
+    timing = json.loads(path.read_text(encoding="utf-8"))
+    lines = [line for segment in script["segments"] for line in segment["lines"]]
+    if len(lines) != len(timing["lines"]):
+        raise SystemExit("timing.json does not match script.json: run voice.py again")
+    for line, voiced in zip(lines, timing["lines"]):
+        line["speech"], line["voice_file"], line["parts"] = voiced["speech"], voiced["file"], voiced.get("parts")
+    script["voice"] = timing.get("voice")
+    return timing
 
 
 def timeline(script: dict) -> list[dict]:
@@ -293,7 +327,8 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
     y = pdf.para("How to read this book: one comic, one stand-up set. Each segment opens with its hook (the yellow band and the first line), so it can also be cut on its own into a vertical clip. "
                  "Each segment page shows a frame from the animation (Max on stage, the segment's card beside him, the captions), then every line in order. "
                  "Bold is spoken. The mood says which face to use. Italic lines in brackets are stage directions and sound cues. "
-                 "Timecodes are estimates at about 2.6 words a second; let the voice set the real timing.", m, y - 4 * mm, width, 9.5)
+                 + (f"Timecodes follow the voice track (Kokoro voice {script['voice']}), so they match the animation." if script.get("voice")
+                    else "Timecodes are estimates at about 2.6 words a second; let the voice set the real timing."), m, y - 4 * mm, width, 9.5)
     pdf.footer(foot)
     pdf.page()
 
@@ -392,6 +427,7 @@ def main(argv: list[str] | None = None) -> int:
     script = json.loads((folder / "script.json").read_text(encoding="utf-8"))
     facts_path = folder / "facts.json"
     facts = json.loads(facts_path.read_text(encoding="utf-8")) if facts_path.exists() else None
+    apply_timing(folder, script)
     (folder / "script.md").write_text(markdown(script, facts), encoding="utf-8")
     pics = folder / "pictures"
     pics.mkdir(exist_ok=True)
