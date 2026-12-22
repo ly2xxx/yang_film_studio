@@ -505,3 +505,29 @@ def test_the_episode_tool_times_out_after_ten_minutes(monkeypatch):
     monkeypatch.setattr(episode.subprocess, "run", lambda *args, **kwargs: calls.append(kwargs))
     episode.tool("write.py", "--help")
     assert calls and calls[0]["timeout"] == 600
+
+
+def workflow():
+    return (Path(__file__).resolve().parents[3] / ".github/workflows/bounce-back.yml").read_text(encoding="utf-8")
+
+
+def test_the_topics_job_closes_older_issues_after_opening_the_new_one():
+    text = workflow()
+    open_at, close_at = text.index("- name: Open the topics issue"), text.index("- name: Close the older topics issues")
+    assert close_at > open_at
+    open_block, close_block = text[open_at:close_at], text[close_at:text.index("- name: Email the topics")]
+    assert all(x in open_block for x in ("id: issue", "GITHUB_OUTPUT", "number="))
+    assert "Superseded by #" not in open_block and "not_planned" not in open_block
+    assert all(x in close_block for x in ("continue-on-error: true", "steps.issue.outputs.number", "bounce-back-topics", "Superseded by #", "not_planned"))
+
+
+def test_the_episode_job_has_time_limits():
+    text = workflow()
+    step_at = text.index("- name: Collect the facts and write the sets")
+    assert "timeout-minutes: 50" in text[step_at:step_at + 600]
+    assert "timeout-minutes: 120" in text
+
+
+def test_the_workflow_concurrency_gives_each_pick_its_own_group():
+    assert ("concurrency:\n  group: bounce-back-${{ (github.event_name == 'issue_comment' || inputs.issue) && github.run_id || 'topics' }}\n"
+            "  cancel-in-progress: false") in workflow()
