@@ -459,6 +459,8 @@ def build_pdf(folder: Path, script: dict, facts: dict | None, pictures: list[Pat
     notes = T("notes")
     indent = T("note_indent") * mm
     for label, text in notes:
+        if label == "中文版" and not script.get("adapted_from"):   # written in Chinese from the start: no English version to compare
+            continue
         c.setFont("Sans-Bold", 11)
         c.setFillColorRGB(0, 0, 0)
         c.drawString(m, y - 9 * mm, label)

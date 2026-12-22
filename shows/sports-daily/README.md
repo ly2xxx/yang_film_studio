@@ -1,4 +1,4 @@
-# Bounce Back (daily sports, English)
+# Bounce Back (daily sports, English and Chinese)
 
 A daily cartoon stand-up set: Max, a stand-up comic and the world's biggest armchair fan,
 turns the latest sports news, from any sport, into a funny monologue. The content is the product:
@@ -18,30 +18,48 @@ changes the VDLC Picture Book (`vdlc-book.yml`).
 ```text
 06:17 UTC  topics    topics.py find: ESPN scores and news of the last three days, grouped into
                      stories (a game with its news, or a team's news); Ollama picks the best 8 for
-                     stand-up, each with why it's hot, the comedy angle, a hook and a sample joke
+                     stand-up, each with why it's hot, the comedy angle, a hook and a sample joke.
+                     Stories already made are left out
            ──► issue "Bounce Back topics <date>" (label bounce-back-topics, assigned to you:
-               GitHub emails it) + an email of its own when the MAIL_* secrets are set
-you        reply "/pick 2" on the issue (a note after it steers the jokes: "/pick 2 focus on the manager")
-           episode   topics.py pick → story.py (the facts) → write.py (Ollama writes the set; code
-                     checks its shape, its length and every number against the facts, up to 3 tries)
-                     → voice.py → animate.py → book.py
-           ──► pull request with the episode folder; video and script book in the run's
-               artifacts, in an issue comment with the whole set, and in the email
+               GitHub emails it) + an email of its own when the MAIL_* secrets work
+           episode   story 1 → story.py (the facts) → episode.py (Ollama writes the English set, then
+                     adapts it into Chinese; code checks the shape, length, language and every number
+                     against the facts, up to 3 tries each) → voice.py and animate.py (English) →
+                     book.py (each language). If no script passes for story 1, it tries 2, then 3
+           ──► a pull request for you to review, with the script books; the English video in the
+               run's artifacts; both sets in a comment on the issue
+you        review the pull request: merge it to keep the episode, close it to drop it.
+           For another story, reply "/pick 2" on the issue
 ```
 
-Only the owner, members and collaborators can start an episode. Run workflow does either step by
-hand: with no issue it finds topics; with an issue and a pick it makes that episode.
+### Language
+
+| Where | How |
+| :-- | :-- |
+| Run workflow | the **Language** menu: All (default), English or Chinese |
+| The morning run | the repository variable `BOUNCE_BACK_LANGUAGE`: `All` (default), `English` or `Chinese` |
+| `/pick` | the first word after the number: `/pick 2 chinese`, `/pick 2 english`, `/pick 2 all`; without one it follows the day's choice. A note may follow: `/pick 2 chinese focus on the manager` |
+
+All makes `<episode>` and `<episode>-zh` in one pull request, and the Chinese set adapts the English one
+(with its page of adaptation notes). Chinese alone is written straight from the facts. If one language
+fails its checks, the other still goes ahead and the pull request says what is missing. The Chinese
+version is a script book only: there is no Chinese voice or video yet.
+
+Only the owner, members and collaborators can start an episode with `/pick`. Run workflow with no issue
+does what the morning run does; with an issue and a pick it makes that episode.
 
 Setup: the secret `OLLAMA_API_KEY` (the VDLC flow's). Without it the topics still arrive, ranked by
 how much news each story has and without angles, and an episode cannot be written. Optional:
 `MAIL_USERNAME`, `MAIL_PASSWORD` (for Gmail, an app password), `MAIL_TO` and `MAIL_SERVER`
-(default smtp.gmail.com) for the emails with the video attached; variables `BOUNCE_BACK_MODEL`
+(default smtp.gmail.com) for the emails with the books and video attached: when they are missing or
+wrong, the run prints a warning and carries on to the pull request. Variables: `BOUNCE_BACK_LANGUAGE`, `BOUNCE_BACK_MODEL`
 (default `deepseek-v4.1-flash:cloud`), `OLLAMA_HOST` and `BOUNCE_BACK_VOICE` (default `am_puck`).
 For the pull request, Settings → Actions → General must allow Actions to create pull requests;
 otherwise the comment links the branch.
 
 Before posting an episode, read the pull request's "names to read": capitalised words in the set
-that are not in the facts. Numbers are checked by code; names and claims need a person.
+that are not in the facts, and for Chinese every name beside its English original. Numbers are checked
+by code; names and claims need a person.
 
 ## One story by hand
 
@@ -55,7 +73,8 @@ python shows/sports-daily/tools/animate.py shows/sports-daily/episodes/<episode>
 python shows/sports-daily/tools/book.py shows/sports-daily/episodes/<episode>
 ```
 
-A hand-written `script.json` goes through the same checks with `write.py check <episode>`.
+For a Chinese set, copy `facts.json` to `<episode>-zh` and run `write.py write <episode>-zh --lang zh`,
+with `--adapt <episode>` to adapt the English one. A hand-written `script.json` goes through the same checks with `write.py check <episode>`.
 `story.py` also takes `--league soccer/eng.1 --event <id> --team <id>` directly. Tests:
 `python -m pytest -q shows/sports-daily/tests` (offline).
 
