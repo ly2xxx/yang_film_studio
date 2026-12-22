@@ -42,6 +42,7 @@ LATIN_FONTS = (FONT, FONT_BOLD, FONT_ITALIC)
 CJK_FONT = "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc"
 CHARS_PER_SECOND = 4.2
 CJK = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
+LATIN = "A-Za-zÀ-ÖØ-öø-ɏ"   # with the accented letters of European names
 OPENING = "“‘（《「『([<"
 CLOSING = "，。！？、；：”’）》」』…—,.!?;:)]>%"
 
@@ -153,8 +154,10 @@ def plain(value, has):
         return [plain(item, has) for item in value]
     if not isinstance(value, str):
         return value
-    return "".join(ch if ord(ch) in has else next(
-        (c for c in ("·" if ch == "•" else unicodedata.normalize("NFKD", ch)) if ord(c) in has and not unicodedata.combining(c)), ch) for ch in value)
+    def letter(ch: str) -> str:
+        bare = "·" if ch == "•" else "".join(c for c in unicodedata.normalize("NFKD", ch) if not unicodedata.combining(c))
+        return ch if ord(ch) in has or not bare or any(ord(c) not in has for c in bare) else bare
+    return "".join(map(letter, value))
 
 
 def drawable(value):
@@ -172,7 +175,7 @@ def tokens(text: str) -> list[str]:
     if not CJK.search(text):
         return text.split()
     out, pending = [], ""
-    for m in re.finditer(r"[A-Za-z0-9][A-Za-z0-9'’.\-]*|\S", text):
+    for m in re.finditer(rf"[{LATIN}0-9][{LATIN}0-9'’.\-]*|\S", text):
         tok = m.group()
         if tok in OPENING:
             pending += tok
