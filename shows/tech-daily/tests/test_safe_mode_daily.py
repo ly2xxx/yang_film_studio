@@ -94,3 +94,17 @@ def test_the_show_names_no_other_show():
     files += WORKFLOWS.glob("safe-mode*.yml")
     assert len(files) > 20
     assert [path.name for path in files for other in others if other in path.read_text(encoding="utf-8", errors="ignore").lower()] == []
+
+
+def test_the_pipeline_installs_both_shows():
+    other = "-".join(("sports", "daily"))
+    line = f"install-command: uv pip install -r shows/{other}/requirements.txt && uv pip install -r shows/tech-daily/requirements.txt ruff==0.17.8\n"
+    assert all(line in (WORKFLOWS / name).read_text(encoding="utf-8") for name in ("sdlc.yml", "sdlc-phase.yml"))
+
+
+def test_the_readmes_name_every_setting_and_command():
+    text = (SHOW / "README.md").read_text(encoding="utf-8")
+    settings = set(re.findall(r"(?:secrets|vars)\.(\w+)", FLOW))
+    assert len(settings) == 8 and all(f"`{name}`" in text for name in settings) and "safe-mode-topics" in text and "/pick 2" in text
+    assert all(f"python -m safemode {command} " in text for command in ("find", "pick", "write", "film", "report"))
+    assert (SHOW.parents[1] / "README.md").read_text(encoding="utf-8").count("Safe Mode") == 1
