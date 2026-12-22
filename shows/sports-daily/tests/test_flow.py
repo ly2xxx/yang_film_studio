@@ -1008,3 +1008,43 @@ def test_a_name_is_one_caption_word_with_and_without_its_accents(vera):
     assert vera.tokens(line)[:3] == ["Šeško", " 和", " Gyökeres"]
     assert len(vera.tokens(line)) == len(vera.tokens(vera.plain(line, has)))   # the voice counts the first, the captions the second
     assert vera.plain("ﬁve", {ord(c): 1 for c in "five"}) == "five"
+
+
+# --- the voice, its model files and the linters ---
+
+@pytest.mark.parametrize("text, said", [
+    ("UFC", "U F C"), ("VAR", "V eigh R"), ("ATP", "eigh T P"), ("ERS", "E R S"), ("FIA", "F I eigh"), ("KO", "K O"), ("ODI", "O D I"), ("IPL", "I P L"),
+    ("FA", "F eigh"), ("UFC VAR ATP ERS FIA KO ODI IPL FA", "U F C V eigh R eigh T P E R S F I eigh K O O D I I P L F eigh"),
+    ("The FA Cup had no VAR, twice!", "The F eigh Cup had no V eigh R, twice!")])
+def test_speakable_spells_each_approved_abbreviation_as_letters(text, said):
+    import voice
+    assert voice.speakable(text) == said
+
+
+def test_speakable_spells_a_whole_capital_a_as_eigh():
+    import voice
+    assert voice.speakable("FA, FIA, ATP") == "F eigh, F I eigh, eigh T P"
+    assert voice.speakable("A vending machine. A VAR check.") == "A vending machine. A V eigh R check."   # the article is not a letter to spell
+
+
+@pytest.mark.parametrize("text", ["ufc", "Ufc", "", "NBA NFL PSG FIFA UEFA", "The KOALA had a FAN", "OK, I know"])
+def test_speakable_leaves_lowercase_mixed_case_empty_and_approved_untouched(text):
+    import voice
+    shouted = {"The KOALA had a FAN": "The koala had a fan"}   # shouted words are still read in lower case, not spelled
+    assert voice.speakable(text) == shouted.get(text, text)
+
+
+def test_speakable_finds_tokens_beside_chinese_characters():
+    import voice
+    assert voice.speakable("看VAR回放") == "看V eigh R回放"
+
+
+def test_mandarin_phonemizes_spelled_latin_runs():
+    from types import SimpleNamespace
+    import voice
+    seen = []
+    tokenizer = SimpleNamespace(vocab={}, phonemize=lambda text, lang: seen.append(text) or "")
+    read = voice.mandarin(SimpleNamespace(tokenizer=tokenizer))
+    read("看VAR回放")
+    read("NBA")
+    assert seen == ["V eigh R", "NBA"]
