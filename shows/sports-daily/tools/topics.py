@@ -299,7 +299,7 @@ def is_done(story: dict, done: set[str]) -> bool:
 
 
 def markdown(day: dt.date, topics: list[dict], lang: str = "all") -> str:
-    out = [f"Today's stories for a **Bounce Back** stand-up episode, best first.", "",
+    out = ["Today's stories for a **Bounce Back** stand-up episode, best first.", "",
            f"**Story 1 is being made now** (or the next one, if its script does not pass the checks), language: **{LANGUAGES[lang]}**. The pull request will be linked in a comment here for you to review.", "",
            "**For another story, reply to this issue with `/pick <number>`**, for example `/pick 2`. "
            "Add a language to change it (`/pick 2 chinese`, `english` or `all`), and a note to steer the jokes: "

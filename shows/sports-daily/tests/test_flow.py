@@ -1112,3 +1112,19 @@ def test_models_deletes_a_bad_download_and_names_it(model_folder, already):
 def test_every_model_file_has_a_hash():
     import voice
     assert set(voice.SHA256) == set(voice.FILES) and all(len(value) == 64 for value in voice.SHA256.values())
+
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def test_ruff_config_has_the_approved_select_and_ignore():
+    import tomllib
+    assert tomllib.loads((ROOT / "ruff.toml").read_text()) == {"lint": {"select": ["E4", "E7", "E9", "F"], "ignore": ["E731"]}}
+
+
+def test_topics_markdown_has_no_placeholderless_f_string():
+    import ast
+    tree = ast.parse(Path(topics.__file__).read_text(encoding="utf-8"))
+    specs = {id(node.format_spec) for node in ast.walk(tree) if isinstance(node, ast.FormattedValue)}   # the "02d" in {n:02d} is one too
+    assert not [node.lineno for node in ast.walk(tree) if isinstance(node, ast.JoinedStr) and id(node) not in specs
+                and not any(isinstance(part, ast.FormattedValue) for part in node.values)]

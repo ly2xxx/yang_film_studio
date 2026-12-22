@@ -25,3 +25,14 @@ Status: built. Files: `shows/sports-daily/tools/voice.py`, `shows/sports-daily/t
 Deviations:
 - The hash is read with `hashlib.file_digest` instead of a loop.
 - A wrong file already there is deleted before the new download, so it cannot be used if that fails.
+
+## Phase 3: Add ruff config and fix the placeholderless f-string
+
+Status: built. Files: `ruff.toml`, `shows/sports-daily/tools/topics.py`, `shows/sports-daily/tests/test_flow.py`.
+
+`ruff.toml` holds the approved rules, and the one f-string without a placeholder in `topics.markdown` is a plain string.
+
+- The phase's Verify command: 2 passed. The whole suite: 262 passed.
+- `ruff check shows` with ruff 0.17.8: one finding before (F541, `topics.py:302`), "All checks passed!" after.
+
+Deviations: none.
