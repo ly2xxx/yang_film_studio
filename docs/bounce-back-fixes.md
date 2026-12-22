@@ -35,6 +35,9 @@ Read from the code, or run, on 2026-12-22 at commit 0bfaec6.
 - `animate.Show(script)` sets the language, takes `book.timeline(script)` as `self.rows` and adds `LEAD` to each `start`. `self.segments` is a list of `{"start": float, "card": Image, "hook": Image}`, one per script segment, in order.
 - `book.build_pdf(folder, script, facts, pictures, sheet)` returns the PDF's path; `pictures` has one image path per segment and `sheet` is one more. It draws text with `pdf.c.drawString` and `drawRightString`, measured from the bottom of the page in points. `book.main` writes `script.md` first, then the pictures, then the PDF.
 - `write.width(text)` counts a Chinese character as two letters. `check` names a problem by its place, for example `segment 1 card: ...`; a list card has `title` and `items`, a stat card `big` and `label`.
+- `voice.speakable(text)` is for English; `voice.mandarin(tts)` returns a function that reads Latin runs with `tts.tokenizer.phonemize`, so it needs a model: test the spelling in a plain function both call. In Python's `re`, a Chinese character counts as a word character, so `\b` does not find VAR in 看VAR回放: use `(?<![A-Za-z])` and `(?![A-Za-z])`.
+- `voice.models()` takes no argument; its folder is `$BOUNCE_BACK_MODELS`, else `~/.cache/bounce-back/kokoro`. It downloads with `urllib.request.urlretrieve(url, file)` to `<name>.part` and renames it. A test puts small files there and replaces `voice.SHA256`.
+- `bounce-back.yml` uses `actions/checkout` twice, `actions/setup-python` twice, `actions/cache` once and `actions/upload-artifact` once. A test finds the workflows from `Path(__file__).resolve().parents[3] / ".github" / "workflows"`.
 
 ## Done
 
@@ -42,6 +45,7 @@ Read from the code, or run, on 2026-12-22 at commit 0bfaec6.
 - **Piece 2** (merged): `write.numbers(text)` returns whole amounts as `int` and decimals as `float` ("two point five" and 两点五 are 2.5). `write.known_numbers(facts)` gives the numbers `check` accepts. `book.BEAT_WORDS` lists the sounds; `clean` lowers `beat` and drops `say`, and `check` reports a beat that is written but has none of the words. `write._example(script, keys)` prepares a set for a prompt. `voice._speech_text(line)` is what the voice reads.
 - **Fix after piece 2** (merged): `write.invented(text, known)` gives the numbers of a text that the facts do not have, and `check` uses it. 三点一 passes when either reading, a time or 3.1, is known. "half a million" and "seven and a half million" are read as amounts.
 - **Piece 3** (merged): `topics.sensitive(text)` ignores ordinary sports phrases; `gather`, `story.report` and `story.match` use it. `topics._merge_events` leaves one story per match, and `topics._event_id(story)` reads the match from a key. `done_stories(text, episodes, *, today=None)` keeps a match for ever and other news for `NEWS_DAYS` (7). `made["date"]` is in the pull request's marker.
+- **Piece 4** (merged): `book.timeline` rows carry `index`. `book.plain(value, has)` and `book.drawable(value)` give a Chinese script in letters its font has; `book.main` and `animate.main` use them. `book.tokens` keeps an accented name as one word. `book._fit_font` shrinks card titles; `write.CARD_LIMITS` holds the limits for a list's title and items and a stat's label. `book.segment_heading` and `book.line_height` let a long segment go on on a new page.
 
 ## Piece 1: The run always finishes or says why
 
