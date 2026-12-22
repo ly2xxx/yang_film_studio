@@ -2,6 +2,7 @@
 
     pip install pytest pillow reportlab numpy && python -m pytest -q shows/sports-daily/tests
 """
+import datetime as dt
 import json
 import sys
 from pathlib import Path
@@ -638,3 +639,157 @@ def test_a_card_type_that_is_not_text_is_a_problem(kind):
     facts, script = facts_and_script()
     script["segments"][0]["graphic"]["type"] = kind
     assert any(p.startswith("segment 1 graphic type must be one of") for p in write.check(script, facts)[0])
+
+
+# --- the right stories ---
+
+@pytest.mark.parametrize("phrase", [
+    "", "shooting 31 percent from the field", "sudden death", "bowled the death overs", "at the death", "on the court", "off court", "down the court",
+    "across the court", "home court", "full court", "half court", "Centre Court", "court one", "court 3", "shooting guard", "shooting percentage",
+    "shooting night", "shooting slump", "shooting streak", "three-point shooting", "free-throw shooting", "field-goal shooting", "outside shooting",
+    "poor shooting", "hot shooting", "cold shooting", "jump shooting", "charged down", "charged forward", "charged upfield", "charged towards"])
+def test_sensitive_ignores_ordinary_sports_phrases(phrase):
+    assert topics.sensitive(phrase) is False
+
+
+@pytest.mark.parametrize("text", ["arrest at the death", "He is on trial in a London court.", "A shooting outside the stadium delayed kick-off.",
+                                  "The former captain died on Sunday.", "charged with assault"])
+def test_sensitive_still_sees_a_sensitive_term_beside_a_sports_phrase(text):
+    assert topics.sensitive(text) is True
+
+
+def summary_with(**article):
+    """ESPN's match summary, with this article."""
+    return {"header": {"competitions": board()["events"][0]["competitions"]}, "article": article}
+
+
+def test_report_drops_a_sensitive_paragraph_and_keeps_shooting():
+    import story as story_tool
+    summary = summary_with(story="<p>A man was arrested after the match.</p><p>They were shooting 31 percent from the field.</p>")
+    assert story_tool.report(summary) == ["They were shooting 31 percent from the field."]
+    assert story_tool.match(summary, "eng.1", "77")["recap"] == "They were shooting 31 percent from the field."
+
+
+def test_report_without_an_article_is_empty():
+    import story as story_tool
+    assert story_tool.report({}) == story_tool.report({"article": {"story": ""}}) == story_tool.report({"article": {"story": None}}) == []
+
+
+@pytest.mark.parametrize("headline, expected", [("Arrest after the match", ""), ("At the death", "At the death"), (None, "")])
+def test_match_blanks_a_sensitive_recap_title(headline, expected):
+    import story as story_tool
+    assert story_tool.match(summary_with(headline=headline), "eng.1", "77")["recap_title"] == expected
+    assert story_tool.match(summary_with(), "eng.1", "77")["recap_title"] == ""
+
+
+@pytest.mark.parametrize("title, recap, expected", [
+    ("Player arrested", "— Police came.", ("Manchester United at Arsenal", "")), ("At the death", "— A late goal.", ("At the death", "A late goal."))])
+def test_gather_blanks_only_a_sensitive_recap_and_recap_title(title, recap, expected):
+    def fetch(url):
+        answer = fake_fetch(url)
+        for event in answer.get("events", []):
+            event["competitions"][0]["headlines"] = [{"shortLinkText": title, "description": recap}]
+        return answer
+    game = next(s for s in topics.gather(dt.date(2026, 12, 22), fetch=fetch) if s["event"] == "401879204")
+    assert (game["title"], game["summary"]) == expected
+
+
+def feed_story(key, *headlines, score="", **mentions):
+    return {"key": key, "path": key.split(":")[0], "score": score, "news": [{"headline": h} for h in headlines],
+            "mentions": {team.strip("t"): n for team, n in mentions.items()}}
+
+
+def test_merge_events_merges_two_feeds_for_event_77():
+    one, = topics._merge_events([feed_story("soccer/eng.1:77", "A", t359=2), feed_story("soccer/esp.1:77", "B", "A", t359=3, t360=1)])
+    assert one["key"] == "soccer/eng.1:77" and one["mentions"] == {"359": 5, "360": 1}
+    assert [n["headline"] for n in one["news"]] == ["A", "B"]
+
+
+def test_merge_events_keeps_the_scored_story_and_its_key():
+    other = feed_story("soccer/eng.1:team:360", "C")
+    one, last = topics._merge_events([feed_story("soccer/eng.1:77", "A"), feed_story("soccer/esp.1:77", "B", score="1-0"), other])
+    assert (one["key"], one["score"]) == ("soccer/esp.1:77", "1-0") and [n["headline"] for n in one["news"]] == ["A", "B"]
+    assert last == other
+
+
+def test_merge_events_does_not_merge_different_sports():
+    assert len(topics._merge_events([feed_story("soccer/eng.1:77", "A"), feed_story("basketball/nba:77", "B")])) == 2
+
+
+def test_gather_gives_one_story_for_a_match_in_two_feeds():
+    def fetch(url):   # the Champions League feed has news about the match, without its score
+        if "uefa.champions/news" in url:
+            return {"articles": [article("Europe watches Arsenal", "2026-12-21T13:00Z", [("359", "Arsenal")], "401879204")]}
+        return fake_fetch(url)
+    stories = [s for s in topics.gather(dt.date(2026, 12, 22), fetch=fetch) if s["event"] == "401879204"]
+    assert [s["key"] for s in stories] == ["soccer/eng.1:401879204"]
+    assert {n["headline"] for n in stories[0]["news"]} == {"United bottom at Christmas", "Can United avoid the drop?", "Europe watches Arsenal"}
+
+
+def test_done_stories_adds_the_event_key_for_a_match_marker(tmp_path):
+    for marker in ("soccer/eng.1:77 2026-01-15", "soccer/eng.1:77"):
+        assert topics.done_stories(f"<!-- bounce-back-story {marker} -->", tmp_path) == {"soccer/eng.1:77", "event:77"}
+
+
+def test_done_stories_does_not_add_an_event_key_for_team_news(tmp_path):
+    assert topics.done_stories("<!-- bounce-back-story soccer/eng.1:team:360 2026-01-15 -->", tmp_path) == {"soccer/eng.1:team:360"}
+
+
+def test_is_done_accepts_the_event_key_of_a_merged_story():
+    story = {"key": "soccer/eng.1:77"}
+    assert topics.is_done(story, {"soccer/eng.1:77"}) and topics.is_done(story, {"event:77"}) and not topics.is_done(story, {"event:78"})
+    assert not topics.is_done({"key": "soccer/eng.1:team:77"}, {"event:77"})
+
+
+NEWS_KEYS = ["soccer/eng.1:team:360", "tennis/atp:athlete:42", "golf/pga:news:7"]
+
+
+@pytest.mark.parametrize("key", NEWS_KEYS)
+def test_done_stories_keeps_news_for_seven_days_and_undated_markers(tmp_path, key):
+    today = dt.date(2026, 1, 15)
+    done = lambda marked, day=today: key in topics.done_stories(f"<!-- bounce-back-story {key}{marked} -->", tmp_path, today=day)
+    assert done(" 2026-01-08") and done("") and done(" 2026-01-01", None) and done(" 2026-13-45")
+    assert not done(" 2026-01-07")
+
+
+def test_is_done_forgets_a_team_story_after_seven_days(tmp_path):
+    story, today = {"key": "soccer/eng.1:team:360"}, dt.date(2026, 1, 15)
+    old, new = (f"<!-- bounce-back-story soccer/eng.1:team:360 2026-01-{day} -->" for day in ("01", "13"))
+    assert not topics.is_done(story, topics.done_stories(old, tmp_path, today=today))
+    assert topics.is_done(story, topics.done_stories(new, tmp_path, today=today))
+    assert topics.is_done(story, topics.done_stories(new + old, tmp_path, today=today))   # the last time counts
+
+
+def test_done_stories_keeps_an_old_match_marker_and_its_event_key(tmp_path):
+    marker = "<!-- bounce-back-story soccer/eng.1:77 2026-01-01 -->"
+    assert topics.done_stories(marker, tmp_path, today=dt.date(2026, 1, 15)) == {"soccer/eng.1:77", "event:77"}
+
+
+def test_done_stories_on_empty_text_is_empty(tmp_path):
+    assert topics.done_stories("", tmp_path) == set()
+
+
+@pytest.mark.parametrize("date, marker", [("2026-01-15", "<!-- bounce-back-story soccer/eng.1:team:360 2026-01-15 -->"),
+                                          (None, "<!-- bounce-back-story soccer/eng.1:team:360 -->")])
+def test_the_topics_date_reaches_the_report_marker(story, tmp_path, date, marker):
+    made = made_by(story, key="soccer/eng.1:team:360", date=date)
+    assert made["date"] == date
+    pr = episode.report(made)[1]
+    assert marker in pr
+    assert topics.done_stories(pr, tmp_path / "none", today=dt.date(2026, 1, 16)) == {"soccer/eng.1:team:360"}   # what find reads back
+
+
+@pytest.mark.parametrize("marked, suggested", [("2026-12-08", True), ("2026-12-20", False)])
+def test_find_checks_done_stories_with_its_day(tmp_path, monkeypatch, marked, suggested):
+    monkeypatch.setattr(topics, "gather", lambda day, real=topics.gather: real(day, fetch=fake_fetch))
+    monkeypatch.setattr(topics.done_stories, "__defaults__", (tmp_path,))
+    monkeypatch.delenv("OLLAMA_API_KEY", raising=False)
+    (tmp_path / "done.txt").write_text(f"<!-- bounce-back-story soccer/eng.1:team:363 {marked} -->")
+    assert topics.main(["find", "--date", "2026-12-22", "--out-dir", str(tmp_path), "--done", str(tmp_path / "done.txt")]) == 0
+    keys = [t["key"] for t in json.loads((tmp_path / "topics.json").read_text())]
+    assert ("soccer/eng.1:team:363" in keys) == suggested
+
+
+def test_readme_says_news_is_left_out_for_seven_days():
+    text = (TOOLS.parent / "README.md").read_text(encoding="utf-8").lower()
+    assert all(word in text for word in (":team:", ":athlete:", ":news:", "seven days", "undated", "match"))

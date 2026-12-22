@@ -19,7 +19,7 @@ changes the VDLC Picture Book (`vdlc-book.yml`).
 06:17 UTC  topics    topics.py find: ESPN scores and news of the last three days, grouped into
                      stories (a game with its news, or a team's news); Ollama picks the best 8 for
                      stand-up, each with why it's hot, the comedy angle, a hook and a sample joke.
-                     Stories already made are left out
+                     Stories already made are left out (see below)
            ──► issue "Bounce Back topics <date>" (label bounce-back-topics, assigned to you:
                GitHub emails it) + an email of its own when the MAIL_* secrets work
            episode   story 1 → story.py (the facts) → episode.py (Ollama writes the English set, then
@@ -31,6 +31,13 @@ changes the VDLC Picture Book (`vdlc-book.yml`).
 you        review the pull request: merge it to keep the episode, close it to drop it.
            For another story, reply "/pick 2" on the issue
 ```
+
+### Stories already made
+
+Each episode's pull request ends with a hidden marker: the story's key and its date. A match is made
+once: it stays left out, whichever league's feed it comes from next. News about a club, a player or
+anything else (a `:team:`, `:athlete:` or `:news:` key) is left out for seven days after its marker, then
+it can be a story again. An undated marker, from an older pull request, counts as done.
 
 ### Which sports
 

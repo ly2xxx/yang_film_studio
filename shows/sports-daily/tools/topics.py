@@ -17,7 +17,8 @@ can be turned into the story to collect facts for (pick). It also keeps the lang
 day (All, English or Chinese), which a pick follows unless it names its own: "/pick 2 chinese".
 
 --done is a file of earlier pull request descriptions: the stories they were made from are left out,
-so the daily run never makes the same story twice. So are the one-story episodes already in the repository.
+so the daily run never makes the same match twice, nor news about the same team or player within a week.
+So are the one-story episodes already in the repository.
 """
 from __future__ import annotations
 
@@ -48,6 +49,7 @@ US_WORDS = re.compile(r"\b(USMNT|USWNT|MLS|NWSL|USL|NCAA|U\.S\. (?:Soccer|Open C
 US_MAX = 2
 NEVER_FIRST = {"Cricket"}   # huge in some countries, unknown in China: worth a pick, wrong for the daily episode in both languages
 SHOW = 8
+NEWS_DAYS = 7   # a club or a player can be news again; a match cannot
 LANGUAGES = {"all": "All", "en": "English", "zh": "Chinese"}
 LANGUAGE_WORDS = {"all": "all", "both": "all", "bilingual": "all", "双语": "all",
                   "english": "en", "en": "en", "英文": "en", "英语": "en",
@@ -56,6 +58,17 @@ LANGUAGE_WORDS = {"all": "all", "both": "all", "bilingual": "all", "双语": "al
 SENSITIVE = re.compile(r"\b(indict\w*|arrest\w*|charged|charges|domestic|violen\w*|assault\w*|abus\w*|police|court|lawsuit|"
                        r"sued|trial|prison|jail\w*|dies|died|death|dead|killed|suicide|shooting|gun|cancer|DUI|harass\w*|"
                        r"gambling|betting probe|investigation)\b", re.I)
+# The same words in ordinary sports talk, which stay.
+_SPORTS_PHRASES = re.compile(r"\b(?:sudden[- ]death|death overs?|at the death|(?:on|off|down|across)[- ](?:the )?court|"
+                             r"(?:home|full|half|cent(?:re|er))[- ]court|court (?:one|two|\d+)|"
+                             r"shooting (?:guard|from|percentage|night|slump|streak|\d+)|"
+                             r"(?:(?:three|3)[- ]point|free[- ]throw|field[- ]goal|outside|poor|hot|cold|jump)[- ]shooting|"
+                             r"charged (?:down|forward|upfield|towards?))\b", re.I)
+
+
+def sensitive(text: str) -> bool:
+    """True when the text has a sensitive term, ignoring ordinary sports wording."""
+    return bool(SENSITIVE.search(_SPORTS_PHRASES.sub(" ", text or "")))
 
 
 def _ids(article: dict, kind: str) -> list[str]:
@@ -76,6 +89,34 @@ def _team_names(article: dict) -> list[str]:
     return [(c.get("team") or {}).get("description", "") for c in article.get("categories", []) if c.get("type") == "team"]
 
 
+_EVENT_KEY = re.compile(r"[^/\s]+/[^:\s]+:(\d+)")
+
+
+def _event_id(story: dict) -> str | None:
+    """The match a story is about, from its key (soccer/eng.1:401879204), or None for team, player and other news."""
+    found = _EVENT_KEY.fullmatch(str(story.get("key", "")))
+    return found[1] if found else None
+
+
+def _merge_events(stories: list[dict]) -> list[dict]:
+    """One story per match, though several leagues' feeds may carry it: the one with a score, else the first, with all the news."""
+    kept: dict[tuple, dict] = {}
+    for story in stories:
+        event = _event_id(story)
+        key = (story["path"].split("/")[0], event) if event else (story["key"],)
+        first = kept.get(key)
+        if first is None:
+            kept[key] = story
+            continue
+        news, mentions = {n["headline"]: n for n in [*story["news"], *first["news"]]}, dict(first.get("mentions", {}))
+        order = dict.fromkeys(n["headline"] for n in [*first["news"], *story["news"]])
+        for team, count in story.get("mentions", {}).items():
+            mentions[team] = mentions.get(team, 0) + count
+        best = story if story.get("score") and not first.get("score") else first
+        kept[key] = best | {"news": [news[headline] for headline in order], "mentions": mentions}
+    return list(kept.values())
+
+
 def gather(today: dt.date, fetch=get_json, hours: int = 48) -> list[dict]:
     """Every story worth a look: matches with their news, then teams with news but no match."""
     since = dt.datetime.combine(today, dt.time(), dt.timezone.utc) - dt.timedelta(hours=hours - 24)
@@ -89,6 +130,9 @@ def gather(today: dt.date, fetch=get_json, hours: int = 48) -> list[dict]:
                 print(f"[warn] {league} scoreboard {day}: {error}", file=sys.stderr)
                 continue
             for g in finals:
+                for field in ("recap", "recap_title"):
+                    if sensitive(g.get(field)):
+                        g[field] = ""   # as when the feed has none: the title names the teams
                 stories[f"{path}:{g['id']}"] = {
                     "key": f"{path}:{g['id']}", "league": league, "path": path, "event": g["id"],
                     "team": g["home"].get("team_id") or g["away"].get("team_id"), "date": g.get("date", ""),
@@ -128,6 +172,7 @@ def gather(today: dt.date, fetch=get_json, hours: int = 48) -> list[dict]:
             stories[key]["news"].append(item)
             for team in teams:
                 stories[key].setdefault("mentions", {})[team] = stories[key].get("mentions", {}).get(team, 0) + 1
+    stories = {s["key"]: s for s in _merge_events(list(stories.values()))}
     # News about a team that played in the last few days belongs to its latest game.
     for key in [k for k, s in stories.items() if ":team:" in k]:
         s = stories[key]
@@ -225,9 +270,23 @@ def language(text: str, default: str = "all") -> str:
     return LANGUAGE_WORDS.get(word, default)
 
 
-def done_stories(text: str, episodes: Path = EPISODES) -> set[str]:
-    """Stories already made: the keys marked in earlier pull requests, and the games of one-story episodes here."""
-    done = set(re.findall(rf"<!-- {DONE} (\S+) -->", text))
+def _days_since(marked: str, today: dt.date | None) -> int:
+    """How long ago a story was made; 0 without a readable date or a day to count from, so it still counts as made."""
+    try:
+        return (today - dt.date.fromisoformat(marked)).days if marked and today else 0
+    except ValueError:
+        return 0
+
+
+def done_stories(text: str, episodes: Path = EPISODES, *, today: dt.date | None = None) -> set[str]:
+    """Stories already made: the keys marked in earlier pull requests, and the games of one-story episodes here.
+    A match is made once. A team, a player or other news can be a story again NEWS_DAYS days after the last one."""
+    done = set()
+    for key, marked in re.findall(rf"<!-- {DONE} (\S+)(?: (\d{{4}}-\d{{2}}-\d{{2}}))? -->", text):
+        if event := _event_id({"key": key}):   # the same match may come from another league's feed next time
+            done |= {key, f"event:{event}"}
+        elif _days_since(marked, today) <= NEWS_DAYS:
+            done.add(key)
     for path in episodes.glob("*/facts.json"):
         games = json.loads(path.read_text(encoding="utf-8")).get("games", [])
         if len(games) == 1:
@@ -236,7 +295,7 @@ def done_stories(text: str, episodes: Path = EPISODES) -> set[str]:
 
 
 def is_done(story: dict, done: set[str]) -> bool:
-    return story["key"] in done or f"event:{story['event']}" in done
+    return story["key"] in done or f"event:{_event_id(story)}" in done
 
 
 def markdown(day: dt.date, topics: list[dict], lang: str = "all") -> str:
@@ -306,7 +365,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "find":
         day = dt.date.fromisoformat(args.date) if args.date else dt.datetime.now(dt.timezone.utc).date()
-        done = done_stories(args.done.read_text(encoding="utf-8") if args.done and args.done.exists() else "")
+        done = done_stories(args.done.read_text(encoding="utf-8") if args.done and args.done.exists() else "", today=day)
         topics = suggest([s for s in gather(day) if not is_done(s, done)])
         out = Path(args.out_dir)
         out.mkdir(parents=True, exist_ok=True)
