@@ -1048,3 +1048,67 @@ def test_mandarin_phonemizes_spelled_latin_runs():
     read("看VAR回放")
     read("NBA")
     assert seen == ["V eigh R", "NBA"]
+
+
+@pytest.fixture
+def model_folder(tmp_path, monkeypatch):
+    """A models folder with small files' hashes in place of the real ones, and a download that gives what `serve` holds."""
+    import hashlib
+    import voice
+    good = {name: f"good {name}".encode() for name in voice.FILES}
+    serve, fetched = dict(good), []
+
+    def download(url, file):
+        name = Path(file).name.removesuffix(".part")
+        assert url == voice.RELEASE + name and Path(file).name.endswith(".part")
+        fetched.append(name)
+        Path(file).write_bytes(serve[name])
+    monkeypatch.setenv("BOUNCE_BACK_MODELS", str(tmp_path))
+    monkeypatch.setattr(voice, "SHA256", {name: hashlib.sha256(data).hexdigest() for name, data in good.items()})
+    monkeypatch.setattr(voice.urllib.request, "urlretrieve", download)
+    return tmp_path, good, serve, fetched
+
+
+def files_in(folder):
+    return {path.name: path.read_bytes() for path in folder.iterdir()}
+
+
+def test_models_keeps_good_files_without_downloading(model_folder):
+    import voice
+    folder, good, _, fetched = model_folder
+    for name, data in good.items():
+        (folder / name).write_bytes(data)
+    assert voice.models() == folder and not fetched and files_in(folder) == good
+
+
+def test_models_downloads_missing_file_to_part_then_renames(model_folder):
+    import voice
+    folder, good, _, fetched = model_folder
+    assert voice.models() == folder and fetched == list(voice.FILES) and files_in(folder) == good
+
+
+def test_models_replaces_a_bad_existing_file(model_folder):
+    import voice
+    folder, good, _, fetched = model_folder
+    bad = voice.FILES[0]
+    for name, data in (good | {bad: b"bad"}).items():
+        (folder / name).write_bytes(data)
+    assert voice.models() == folder and fetched == [bad] and files_in(folder) == good
+
+
+@pytest.mark.parametrize("already", [None, b"old and bad"])
+def test_models_deletes_a_bad_download_and_names_it(model_folder, already):
+    import voice
+    folder, _, serve, _ = model_folder
+    bad = voice.FILES[0]
+    serve[bad] = b"bad"
+    if already:
+        (folder / bad).write_bytes(already)
+    with pytest.raises(SystemExit, match=bad):
+        voice.models()
+    assert files_in(folder) == {}   # nothing wrong is left for the next run, or for the cache
+
+
+def test_every_model_file_has_a_hash():
+    import voice
+    assert set(voice.SHA256) == set(voice.FILES) and all(len(value) == 64 for value in voice.SHA256.values())
