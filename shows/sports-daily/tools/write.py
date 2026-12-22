@@ -208,6 +208,7 @@ def clean(answer) -> dict:
                         line.pop(key, None)
                     else:
                         line[key] = str(line[key])
+                line.pop("say", None)   # the voice would read words that nothing checks; only a person may write it
                 if "beat" in line:
                     line["beat"] = line["beat"].lower()   # the sounds and the audience's laughs are looked up in lower case
     answer["title"], answer["logline"] = _text(answer.get("title")).strip(), _text(answer.get("logline")).strip()
@@ -349,6 +350,7 @@ RULES
 - Every number, name, date, score, quote and claim comes from THE FACTS. Never invent or round a
   number, never add a player, a record or a history the facts do not state. If a fact is not there,
   joke about something that is. Numbers may be digits or words, but they must match the facts.
+  Never exaggerate with numbers: no "a million times", no "a hundred percent".
 - Jokes target the situation, the numbers, the fans' pain and Max himself; never mean about a
   player's body, family, private life, race, religion or nationality; nothing about injuries, deaths
   or crimes as punchlines; no swearing. Family friendly, but with bite.
@@ -392,7 +394,8 @@ PROMPT_ZH = """你是中文脱口秀节目《触底反弹》（Bounce Back）的
 {source}
 【规则】
 - 每一个数字、名字、日期、比分、引语、说法都必须来自【事实】。不许编造或四舍五入，不许加事实里没有的球员、纪录、历史。没有的事实就别用，换一个笑点。
-  数字用阿拉伯数字或中文数字都行，但必须和事实一致；不要用“十分精彩”“一百个不愿意”这类带数字的夸张说法。讲进球顺序、比赛过程时，先核对时间。
+  数字用阿拉伯数字或中文数字都行，但必须和事实一致；不要用“十分精彩”“一百个不愿意”这类带数字的夸张说法。
+  不要用数字夸张，例如 "a million times"、"a hundred percent"。讲进球顺序、比赛过程时，先核对时间。
 - 笑点对准处境、数字、球迷的痛苦和麦克斯自己；不拿球员的身材、家庭、私生活、种族、宗教、国籍开玩笑；不拿伤病、死亡、犯罪当笑点；不涉及政治；不说脏话。
 - 笑点要长在中国观众的生活里：熬夜看球、外卖、挤地铁、加班、年终奖、过年催婚、办了卡不去的健身房、抢红包、相亲、谐音梗、网络用语。
   每个比喻一听就懂，一场里不要重复同一个梗，不要照抄下面例子里的梗。谐音梗最多两个，必须真的谐音。
@@ -440,6 +443,12 @@ def facts_text(facts: dict) -> str:
     return "\n\n".join(parts)
 
 
+def _example(script: dict, keys: list[str]) -> str:
+    """A finished set for the model to copy the shape of, without "say", which only a person writes."""
+    segments = [{**seg, "lines": [{k: v for k, v in line.items() if k != "say"} for line in seg["lines"]]} for seg in script["segments"]]
+    return json.dumps({k: segments if k == "segments" else script.get(k) for k in keys}, ensure_ascii=False, indent=1)
+
+
 def prompt(facts: dict, topic: dict, lang: str = "en", english: dict | None = None) -> str:
     story = facts.get("story") or {}
     story = {**story, **{k: topic[k] for k in ("title", "why", "angle", "hook", "joke") if topic.get(k)}}
@@ -452,14 +461,14 @@ def prompt(facts: dict, topic: dict, lang: str = "en", english: dict | None = No
     if lang != "zh":
         example = json.loads(EXAMPLE.read_text(encoding="utf-8"))
         return PROMPT.format(**fields, segments="7 to 9", note=f"- The producer asks: {note}\n" if note else "",
-                             example=json.dumps({k: example[k] for k in keys}, ensure_ascii=False, indent=1))
+                             example=_example(example, keys))
     example = json.loads(EXAMPLE_ZH.read_text(encoding="utf-8"))
     keys += ["names"] + (["adaptation"] if english else [])
     return PROMPT_ZH.format(
         **fields, segments="7 到 9", note=f"- 制片人的要求：{note}\n" if note else "",
-        source=ADAPT.format(english=json.dumps({k: english.get(k) for k in ("title", "logline", "end_card", "segments")}, ensure_ascii=False, indent=1)) if english else "",
+        source=ADAPT.format(english=_example(english, ["title", "logline", "end_card", "segments"])) if english else "",
         adaptation=ADAPT_NOTES if english else "",
-        example=json.dumps({k: example[k] for k in keys}, ensure_ascii=False, indent=1))
+        example=_example(example, keys))
 
 
 def finish(script: dict, facts: dict, folder: Path) -> dict:
