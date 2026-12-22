@@ -1,0 +1,210 @@
+{
+  "show": "Bounce Back",
+  "host": "Max",
+  "style": "stand-up",
+  "episode": "2026-12-22-mbapp-s-birthday-double",
+  "title": "Birthday Double",
+  "logline": "Kylian Mbappé scores twice and sets up a third on his 28th birthday as Real Madrid beat Deportivo 3-0, and Max, an armchair fan, has thoughts about birthday parties, cake and title races.",
+  "facts_note": "Facts: ESPN (Real Madrid 3, Deportivo 0); see the fact sheet.",
+  "end_card": [
+    "Will Real Madrid catch Barcelona?",
+    "Comment: YES or NO",
+    "New show every day"
+  ],
+  "segments": [
+    {
+      "name": "Birthday",
+      "hook": "BIRTHDAY BOY SCORES TWICE",
+      "graphic": {
+        "type": "score",
+        "away": {
+          "name": "Real Madrid",
+          "score": 3
+        },
+        "home": {
+          "name": "Deportivo",
+          "score": 0
+        },
+        "note": "Mbappé 20', 65' · Bellingham 78'"
+      },
+      "games": [
+        "401882763"
+      ],
+      "lines": [
+        {
+          "text": "Kylian Mbappé turned twenty-eight and scored twice on his birthday as Real Madrid beat Deportivo three-nil.",
+          "mood": "happy"
+        },
+        {
+          "text": "Two goals from the birthday boy, one more from Jude Bellingham, and Real Madrid kept pace with Barcelona.",
+          "mood": "excited",
+          "beat": "cheers"
+        }
+      ]
+    },
+    {
+      "name": "Penalty",
+      "hook": "PENALTY, THEN A SLIDE",
+      "graphic": {
+        "type": "stat",
+        "big": "20'",
+        "label": "Mbappé penalty opens the scoring · 65' second from Güler's pass"
+      },
+      "games": [
+        "401882763"
+      ],
+      "lines": [
+        {
+          "text": "The first gift came at twenty minutes: a penalty. A penalty is a free shot from twelve yards because someone used their hand. Here, David Mella used his.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "The second came at sixty-five. Arda Güler slipped him in, and Mbappé slid it past Leo Román. That's not blowing out candles. That's lighting the whole cake.",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Cake",
+      "hook": "CAKE AND A MUTED CHAT",
+      "graphic": {
+        "type": "title",
+        "title": "BIRTHDAY COMPARISON",
+        "subtitle": "Mbappé: 2 goals on his 28th birthday"
+      },
+      "games": [],
+      "lines": [
+        {
+          "text": "Mbappé turned twenty-eight and got two goals plus a pass that made another. Most birthdays I get a cake and a group chat I forgot to mute.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "And the cake had better finishing than my five-a-side team.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Bellingham",
+      "hook": "THREE GOALS. NO REPLY.",
+      "graphic": {
+        "type": "stat",
+        "big": "2+1",
+        "label": "Mbappé: two goals and a pass for the third at Deportivo"
+      },
+      "games": [
+        "401882763"
+      ],
+      "lines": [
+        {
+          "text": "Jude Bellingham made it three at seventy-eight, from Mbappé's pass. Birthday boy didn't just blow out candles; he handed out the matches.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Two goals, one pass for a goal, three points. That's a birthday where every guest brings something and nobody brings a plus-one.",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Crowd",
+      "hook": "SIR, IS IT YOUR BIRTHDAY?",
+      "graphic": {
+        "type": "title",
+        "title": "FRONT ROW CHECK",
+        "subtitle": "Any birthdays in the room?"
+      },
+      "games": [],
+      "lines": [
+        {
+          "direction": "Crowd work: points at a man in the front row.",
+          "text": "Sir, is it your birthday this week? No? Then you're the group chat that forgot to mute. You're still getting a slice.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        },
+        {
+          "direction": "Offers an imaginary slice.",
+          "text": "There. It's mostly air. Same as a birthday card from your bank.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Stats",
+      "hook": "14 SHOTS EACH. 3-0.",
+      "graphic": {
+        "type": "stat",
+        "big": "14-14",
+        "label": "shots · Deportivo 7 at goal, Real Madrid 6 · Real won 3-0"
+      },
+      "games": [
+        "401882763"
+      ],
+      "lines": [
+        {
+          "text": "Both teams took fourteen shots. Deportivo put seven at the goal; Real Madrid put six. Real scored three. Deportivo scored none.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "That's not a match. That's a bakery where one oven works and the other just warms the room.",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Table",
+      "hook": "8 POINTS BEHIND BARCA",
+      "graphic": {
+        "type": "stat",
+        "big": "8",
+        "label": "points between Barcelona (51) and Real Madrid (43) after 18 games"
+      },
+      "games": [
+        "401882763"
+      ],
+      "lines": [
+        {
+          "text": "That win kept Real Madrid eight points behind Barcelona. Barcelona have fifty-one points; Real have forty-three. Eight points is the gap between 'nearly there' and 'check the map'.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "And Real have to hope Barcelona slip. That's like waiting for the group chat to un-mute itself. It doesn't happen.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Closer",
+      "hook": "WILL REAL CATCH BARCA?",
+      "graphic": {
+        "type": "title",
+        "title": "TITLE RACE?",
+        "subtitle": "Comment: YES or NO"
+      },
+      "games": [],
+      "lines": [
+        {
+          "text": "So: will Mbappé's birthday party become a title party, or will Real Madrid be left holding the cake? Tell me in the comments.",
+          "mood": "excited"
+        },
+        {
+          "direction": "Waves and walks off.",
+          "text": "I'm Max, this was Bounce Back. Keep the group chat muted. Will Real Madrid catch Barcelona? Comment YES or NO.",
+          "mood": "excited",
+          "beat": "cheers"
+        }
+      ]
+    }
+  ]
+}
