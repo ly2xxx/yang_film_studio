@@ -23,6 +23,7 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -141,6 +142,24 @@ def set_language(lang: str | None) -> None:
     global LANG, FONT, FONT_BOLD, FONT_ITALIC
     LANG = lang if lang in TEXT else "en"
     FONT, FONT_BOLD, FONT_ITALIC = (CJK_FONT,) * 3 if LANG == "zh" else LATIN_FONTS
+
+
+def plain(value, has):
+    """A text, or a list or dict of them, in letters a font can draw: "Šeško •" as "Sesko ·".
+    `has` holds the code points the font has. A letter with no plain form in it stays as it is."""
+    if isinstance(value, dict):
+        return {key: plain(item, has) for key, item in value.items()}
+    if isinstance(value, list):
+        return [plain(item, has) for item in value]
+    if not isinstance(value, str):
+        return value
+    return "".join(ch if ord(ch) in has else next(
+        (c for c in ("·" if ch == "•" else unicodedata.normalize("NFKD", ch)) if ord(c) in has and not unicodedata.combining(c)), ch) for ch in value)
+
+
+def drawable(value):
+    """A script or its facts as the pictures and the PDF can show them. The Chinese font lacks some European letters."""
+    return plain(value, TTFont("letters", CJK_FONT, subfontIndex=0).face.charToGlyph) if LANG == "zh" else value
 
 
 def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
@@ -352,11 +371,11 @@ def screen(img: Image.Image, g: dict) -> None:
             centred(line, y0 + 250 - lift + i * 40, font(30))
     elif kind == "list":
         centred(g["title"], y0 + 24, font(32, True), GOLD)
-        size = 30
-        while size > 16 and max(d.textlength("•  " + item, font=font(size)) for item in g["items"][:5]) > x1 - x0 - 60:
+        bullet, size = ("·  " if LANG == "zh" else "•  "), 30   # the Chinese font has no •
+        while size > 16 and max(d.textlength(bullet + item, font=font(size)) for item in g["items"][:5]) > x1 - x0 - 60:
             size -= 2
         for i, item in enumerate(g["items"][:5]):
-            d.text((x0 + 30, y0 + 86 + i * 62), "•  " + item, font=font(size), fill=CREAM)
+            d.text((x0 + 30, y0 + 86 + i * 62), bullet + item, font=font(size), fill=CREAM)
 
 
 def hook_band(img: Image.Image, text: str) -> None:
@@ -595,6 +614,7 @@ def main(argv: list[str] | None = None) -> int:
     facts = json.loads(facts_path.read_text(encoding="utf-8")) if facts_path.exists() else None
     apply_timing(folder, script)
     (folder / "script.md").write_text(markdown(script, facts), encoding="utf-8")
+    script, facts = drawable(script), drawable(facts)   # after script.md, which keeps the names' own letters
     pics = folder / "pictures"
     pics.mkdir(exist_ok=True)
     pictures = []
