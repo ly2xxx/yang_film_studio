@@ -28,7 +28,7 @@ EXAMPLE = HERE.parent / "episodes" / "2026-12-22-man-united" / "script.json"
 EXAMPLE_ZH = HERE.parent / "episodes" / "2026-12-22-man-united-zh" / "script.json"
 MOODS = ("happy", "excited", "shock", "deadpan")
 CARDS = ("title", "score", "stat", "list")
-CARD_LIMITS = {"title": 30, "item": 46, "label": 75}   # a list's title and items and a stat's label, in letters as `width` counts them
+CARD_LIMITS = {"subtitle": 60, "title": 30, "item": 46, "label": 75}   # a title card's subtitle, a list's title and items and a stat's label, in letters as `width` counts them
 SECONDS = (120.0, 185.0)   # the set's estimated length (speech and laughs), before the walk-on and end card
 TRIES = 3
 WAIT = 20   # seconds before asking again when the model service fails
@@ -37,7 +37,8 @@ UNITS = {w: i for i, w in enumerate("zero one two three four five six seven eigh
                                     "fourteen fifteen sixteen seventeen eighteen nineteen".split())}
 TENS = {w: 10 * i for i, w in enumerate("_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()) if w != "_"}
 ORDINALS = {"first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7, "eighth": 8, "ninth": 9,
-            "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13, "twentieth": 20, "thirtieth": 30}
+            "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13, "fourteenth": 14, "fifteenth": 15, "sixteenth": 16, "seventeenth": 17, "eighteenth": 18,
+            "nineteenth": 19, "twentieth": 20, "thirtieth": 30, "fortieth": 40, "fiftieth": 50, "sixtieth": 60, "seventieth": 70, "eightieth": 80, "ninetieth": 90}
 SCALES = {"hundred": 100, "thousand": 10**3, "k": 10**3, "million": 10**6, "m": 10**6, "mn": 10**6, "billion": 10**9, "bn": 10**9,
           "万": 10**4, "亿": 10**8}
 FIGURE = re.compile(r"(\d[\d,]*(?:\.\d+)?)(?:([万亿])|[ -]?(hundred|thousand|million|billion)\b|(k|mn|m|bn)\b)?", re.I)   # 2.5 million, £50m, 3亿
@@ -59,17 +60,38 @@ CN_NUMERAL = "[零〇一二两三四五六七八九十百千]+"
 CN_POINT = re.compile(f"({CN_NUMERAL})点([零〇一二三四五六七八九]+)(?![零〇一二两三四五六七八九十百千分刻])")   # 两点五 is 2.5; 八点四十 is a time
 CN_CLOCK = re.compile(f"((?:凌晨|清晨|早上|早晨|上午|中午|下午|傍晚|晚上|夜里|半夜|深夜){CN_NUMERAL})点")
 CN_TENTH = re.compile(f"({CN_NUMERAL}点一)(?![零〇一二两三四五六七八九十百千分刻])")   # 三点一个人 is "at three, one person", or 3.1
-CN_SAYINGS = re.compile(r"差一点|百分之|双十[一二]|乱七八糟|七上八下|万一|千万(?=别|不|要)")   # these are not counts (百分之五十 is 50)
+CN_SAYINGS = re.compile(r"差一点|百分之|双十[一二]|乱七八糟|七上八下|四面八方|五花八门|五湖四海|八卦|万一|千万(?=别|不|要)"
+                        r"|(?<![\d零〇一二两三四五六七八九十百千几半])(?:周|星期|礼拜)[一二三四五六](?![场次轮局个])")   # these are not counts (百分之五十 is 50)
+
+
+MIXED = re.compile(r"(?:\d[\d,]*(?:\.\d+)?[百千]?[万亿]?)+")   # 1亿5000万, 3万5, 5千万
+
+
+def _mixed_amount(match: re.Match) -> str:
+    """Figures with Chinese units as one figure: 1亿5000万 is 150000000, and 3万5 is 35000."""
+    if not re.search("[百千万亿]", match[0]):
+        return match[0]
+    total, unit = 0.0, 1
+    for figure, *units in re.findall(r"(\d[\d,]*(?:\.\d+)?)([百千]?)([万亿]?)", match[0]):
+        scale = CN_UNITS.get(units[0], 1) * SCALES.get(units[1], 1)
+        total += float(figure.replace(",", "")) * (unit / 10 if scale == 1 and len(figure) == 1 and unit > 1 else scale)
+        unit = SCALES.get(units[1]) or CN_UNITS.get(units[0], 1)
+    return str(int(total)) if total.is_integer() else str(round(total, 6))
+
+
+def _after(unit: int, low: str) -> int:
+    """What follows 万 or 亿: a digit alone counts the next unit down, so 三万五 is 35000."""
+    return 0 if not low else CN_DIGITS[low] * unit // 10 if low in CN_DIGITS else chinese_number(low)
 
 
 def chinese_number(run: str) -> int:
     """十三 is 13, 三十四 is 34, 二十 is 20, 一九三六 (a year read digit by digit) is 1936, 三万五千 is 35000, 三亿五千万 is 350000000."""
     if "亿" in run:
         high, low = run.split("亿", 1)
-        return chinese_number(high) * 10**8 + (chinese_number(low) if low else 0)
+        return chinese_number(high) * 10**8 + _after(10**8, low)
     if "万" in run:
         high, low = run.split("万", 1)
-        return chinese_number(high) * 10000 + (chinese_number(low) if low else 0)
+        return chinese_number(high) * 10000 + _after(10**4, low)
     if not any(ch in CN_UNITS for ch in run):
         return int("".join(str(CN_DIGITS[ch]) for ch in run))
     total, digit = 0, None
@@ -79,7 +101,7 @@ def chinese_number(run: str) -> int:
             digit = None
         else:
             digit = CN_DIGITS[ch]
-    return total + (digit or 0)
+    return total + (digit or 0) * (CN_UNITS[run[-2]] // 10 if len(run) > 1 and run[-2] in CN_UNITS else 1)   # 一百八 is 180, 一百零八 is 108
 
 
 def _spoken_decimal(match: re.Match) -> str:
@@ -93,12 +115,14 @@ def _english_numbers(text: str) -> set[int]:
     out, total, value, previous = set(), 0, None, ""   # total: the thousands and millions so far; value: the part being read
     words = re.findall(r"[a-z]+|[^\sa-z]", text.lower().replace("-", " "))
     for word, following in zip(words, [*words[1:], ""]):
+        if word in ("hundredth", "thousandth", "millionth"):
+            word, value = word[:-2], value or 1
         v = ORDINALS.get(word, UNITS.get(word, TENS.get(word)))
         if word in ("hundred", "thousand", "million", "billion") and (value or previous == "a"):   # not "hundreds of fans"
             value = (value or 1) * SCALES[word]
             if word != "hundred":
                 total, value = total + value, None
-        elif word == "and" and previous in SCALES and (total or value) and (following in UNITS or following in TENS):
+        elif word == "and" and previous in SCALES and (total or value) and (following in UNITS or following in TENS or following in ORDINALS):
             pass   # "a hundred and eighty" is one number
         elif v is None:
             if value is not None or total:
@@ -119,7 +143,7 @@ def _english_numbers(text: str) -> set[int]:
 
 def numbers(text: str) -> set[int | float]:
     """Every amount in figures ("£50m", "2.3", "3亿"), English words ("nineteen thirty-six" is 1936) or Chinese numerals."""
-    text = CN_TENTH.sub(lambda m: m[1].replace("点", " 点 "), CN_CLOCK.sub(r"\1 点 ", CN_SAYINGS.sub(" ", text)))
+    text = CN_TENTH.sub(lambda m: m[1].replace("点", " 点 "), CN_CLOCK.sub(r"\1 点 ", MIXED.sub(_mixed_amount, CN_SAYINGS.sub(" ", text))))
     text = CN_POINT.sub(lambda m: f"{chinese_number(m[1])}.{''.join(str(CN_DIGITS[ch]) for ch in m[2])}", text)
     text = PART.sub(lambda m: "0.5 " if m[1].lower() == "half" else "0.25 ", HALF.sub(_spoken_decimal, POINT.sub(_spoken_decimal, text)))
     out: set[int | float] = set()
@@ -164,7 +188,7 @@ def invented(text: str, known: set[int | float]) -> list[int | float]:
 
 def script_text(script: dict) -> list[tuple[str, str]]:
     """(where, text) for everything the audience hears or sees."""
-    out = [("title", script.get("title", ""))] + [("end card", x) for x in script.get("end_card", [])]
+    out = [("title", script.get("title", ""))] + [("logline", x) for x in [_text(script.get("logline"))] if x] + [("end card", x) for x in script.get("end_card", [])]
     for i, seg in enumerate(script.get("segments", []), 1):
         g = seg.get("graphic", {})
         out.append((f"segment {i} hook", seg.get("hook", "")))
@@ -249,7 +273,11 @@ def language_problems(script: dict, facts: dict) -> list[str]:
         elif chinese and ("line" in where and found < len(re.findall(r"[A-Za-z]", text)) or not found):
             out.append(f"{where} must be in Chinese ({text[:60]!r})")
     source = json.dumps(facts_only(facts), ensure_ascii=False).lower()
-    for name in script.get("names") or []:
+    names = script.get("names") or []
+    if not isinstance(names, list):
+        out.append('names must be a list of {"en", "zh"} entries')
+        names = []
+    for name in names:
         if not isinstance(name, dict) or not name.get("en") or not name.get("zh"):
             out.append('names: each entry needs "en" and "zh"')
         elif str(name["en"]).lower() not in source:
@@ -311,6 +339,8 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
             problems.append(f"{where} card: a list's title must be at most {CARD_LIMITS['title']} letters (15 Chinese characters)")
         elif kind == "list" and any(width(item) > CARD_LIMITS["item"] for item in g["items"]):
             problems.append(f"{where} card: each list item must be at most {CARD_LIMITS['item']} letters (23 Chinese characters)")
+        elif kind == "title" and width(_text(g.get("subtitle"))) > CARD_LIMITS["subtitle"]:
+            problems.append(f"{where} card: the subtitle must be at most {CARD_LIMITS['subtitle']} letters ({CARD_LIMITS['subtitle'] // 2} Chinese characters)")
         elif width(g.get("title", "")) > 44 or width(g.get("note", "")) > 70:
             problems.append(f"{where} card: the title must be at most 44 letters (22 Chinese characters), the note 70 (35)")
         lines = seg.get("lines")
@@ -329,7 +359,7 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
         problems.append(f"the set runs about {seconds:.0f} seconds; it must run {SECONDS[0]:.0f} to {SECONDS[1]:.0f} "
                         + ("(about 400 to 600 Chinese characters with the laughs)" if chinese else "(about 330 to 420 spoken words with the laughs)"))
     problems += language_problems(script, facts)
-    gags = [where for where, text in script_text(script) if GAG.search(text)]
+    gags = [where for where, text in script_text(script) if where != "logline" and GAG.search(text)]
     if len(gags) > 1:
         problems.append(f"the jogging gag is used {len(gags)} times ({', '.join(gags)}); keep one at most and write new jokes for the rest")
     source = json.dumps(facts_only(facts), ensure_ascii=False)
@@ -350,8 +380,9 @@ def check(script: dict, facts: dict) -> tuple[list[str], list[str]]:
             base = word.rstrip("'’s") if word.endswith(("'s", "’s")) else word
             if base not in COMMON and base.lower() not in lower and not base.isupper():
                 names.add(base)
+    listed = script.get("names")
     if chinese:   # no capitals to go by: the list the set came with, for a person to read
-        return problems, [f"{n['zh']} = {n['en']}" for n in script.get("names") or [] if isinstance(n, dict) and n.get("en") and n.get("zh")]
+        return problems, [f"{n['zh']} = {n['en']}" for n in (listed if isinstance(listed, list) else []) if isinstance(n, dict) and n.get("en") and n.get("zh")]
     return problems, sorted(names)
 
 
@@ -386,7 +417,7 @@ RULES
   comments (repeat it in end_card).
 - Each segment has a hook: an on-screen line, CAPITALS, at most 34 characters, with the shocking fact.
 - Each segment has one card ("graphic"), one of:
-  {{"type": "title", "title": "...", "subtitle": "..."}}
+  {{"type": "title", "title": "...", "subtitle": "..."}}   (subtitle: at most 60 characters)
   {{"type": "score", "away": {{"name": "...", "score": 2}}, "home": {{"name": "...", "score": 3}}, "note": "..."}}
   {{"type": "stat", "big": "20th", "label": "..."}}   (big: at most 8 characters, label: at most 75)
   {{"type": "list", "title": "...", "items": ["...", "..."]}}   (title: at most 30 characters; at most 5 items of at most 46 characters each)
@@ -427,7 +458,7 @@ PROMPT_ZH = """你是中文脱口秀节目《触底反弹》（Bounce Back）的
   第一段交代故事，让外行也听懂；最后一段收尾，用一个“会还是不会”这样的二选一问题引导评论（end_card 里再写一遍）。
 - 每段有一个钩子 "hook"：屏幕上的一行字，最多 17 个汉字，写最惊人的事实。
 - 每段有一张卡片 "graphic"，四选一：
-  {{"type": "title", "title": "……", "subtitle": "……"}}
+  {{"type": "title", "title": "……", "subtitle": "……"}}   （subtitle 最多 30 个汉字）
   {{"type": "score", "away": {{"name": "……", "score": 2}}, "home": {{"name": "……", "score": 3}}, "note": "……"}}
   {{"type": "stat", "big": "倒数第一", "label": "……"}}   （big 最多 5 个汉字或 8 个字符；label 最多 75 个字母的宽度，即 37 个汉字）
   {{"type": "list", "title": "……", "items": ["……", "……"]}}   （title 最多 30 个字母的宽度，即 15 个汉字；最多 5 条，每条最多 46 个字母的宽度，即 23 个汉字）

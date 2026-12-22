@@ -1,0 +1,27 @@
+name: Bounce Back tests
+
+# The show's own tests, on every pull request to main that changes its code. Episode pull requests, which only add an episode, don't run them.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "shows/sports-daily/**"
+      - "!shows/sports-daily/episodes/**"
+      - "shows/sports-daily/episodes/2026-12-22-man-united*/**"   # the examples in the prompts
+      - ".github/workflows/bounce-back*.yml"
+      - ".github/workflows/lint.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - run: pip install -r shows/sports-daily/requirements.txt pytest
+      - run: python -m pytest -q shows/sports-daily/tests
