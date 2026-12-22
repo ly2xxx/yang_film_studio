@@ -99,8 +99,8 @@ python shows/sports-daily/tools/voice.py shows/sports-daily/episodes/2026-12-22
 python shows/sports-daily/tools/animate.py shows/sports-daily/episodes/2026-12-22
 ```
 
-Python packages: `pip install pillow reportlab numpy scipy soundfile kokoro-onnx`, plus ffmpeg;
-for a Chinese voice also `"misaki[zh]"`.
+Python 3.12 and `pip install -r shows/sports-daily/requirements.txt`, plus ffmpeg. The versions are pinned,
+so a new release never changes a morning run by surprise; `requirements.in` says how to update them.
 
 `voice.py` speaks every line with Kokoro (open-source text-to-speech, Apache-2.0; voice `am_puck`,
 change with `--voice`), sentence by sentence with a breath between, slower for deadpan and quicker

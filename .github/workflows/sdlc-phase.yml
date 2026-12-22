@@ -16,6 +16,6 @@ jobs:
     uses: ly2xxx/.github/.github/workflows/sdlc-phase.yml@main
     with:
       # The same test suite as sdlc.yml.
-      # What the tests import; the repository has no requirements.txt. Same list as bounce-back.yml.
-      install-command: uv pip install pillow reportlab numpy scipy soundfile kokoro-onnx "misaki[zh]" markdown
+      # The packages are the show's; there is no requirements.txt at the top level.
+      install-command: uv pip install -r shows/sports-daily/requirements.txt
       test-command: python -m pytest -q

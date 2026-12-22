@@ -83,7 +83,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install markdown
+      - run: pip install markdown -c shows/sports-daily/requirements.txt
       - name: List the stories already made
         env:
           GH_TOKEN: ${{ github.token }}
@@ -180,7 +180,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fonts-liberation fonts-wqy-zenhei > /dev/null
-          pip install -q pillow reportlab numpy scipy soundfile kokoro-onnx "misaki[zh]" markdown
+          pip install -q -r shows/sports-daily/requirements.txt
       - name: Collect the facts and write the sets
         env:
           DAILY: ${{ needs.topics.result == 'success' }}
