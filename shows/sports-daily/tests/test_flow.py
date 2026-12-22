@@ -739,3 +739,57 @@ def test_is_done_accepts_the_event_key_of_a_merged_story():
     story = {"key": "soccer/eng.1:77"}
     assert topics.is_done(story, {"soccer/eng.1:77"}) and topics.is_done(story, {"event:77"}) and not topics.is_done(story, {"event:78"})
     assert not topics.is_done({"key": "soccer/eng.1:team:77"}, {"event:77"})
+
+
+NEWS_KEYS = ["soccer/eng.1:team:360", "tennis/atp:athlete:42", "golf/pga:news:7"]
+
+
+@pytest.mark.parametrize("key", NEWS_KEYS)
+def test_done_stories_keeps_news_for_seven_days_and_undated_markers(tmp_path, key):
+    today = dt.date(2026, 1, 15)
+    done = lambda marked, day=today: key in topics.done_stories(f"<!-- bounce-back-story {key}{marked} -->", tmp_path, today=day)
+    assert done(" 2026-01-08") and done("") and done(" 2026-01-01", None) and done(" 2026-13-45")
+    assert not done(" 2026-01-07")
+
+
+def test_is_done_forgets_a_team_story_after_seven_days(tmp_path):
+    story, today = {"key": "soccer/eng.1:team:360"}, dt.date(2026, 1, 15)
+    old, new = (f"<!-- bounce-back-story soccer/eng.1:team:360 2026-01-{day} -->" for day in ("01", "13"))
+    assert not topics.is_done(story, topics.done_stories(old, tmp_path, today=today))
+    assert topics.is_done(story, topics.done_stories(new, tmp_path, today=today))
+    assert topics.is_done(story, topics.done_stories(new + old, tmp_path, today=today))   # the last time counts
+
+
+def test_done_stories_keeps_an_old_match_marker_and_its_event_key(tmp_path):
+    marker = "<!-- bounce-back-story soccer/eng.1:77 2026-01-01 -->"
+    assert topics.done_stories(marker, tmp_path, today=dt.date(2026, 1, 15)) == {"soccer/eng.1:77", "event:77"}
+
+
+def test_done_stories_on_empty_text_is_empty(tmp_path):
+    assert topics.done_stories("", tmp_path) == set()
+
+
+@pytest.mark.parametrize("date, marker", [("2026-01-15", "<!-- bounce-back-story soccer/eng.1:team:360 2026-01-15 -->"),
+                                          (None, "<!-- bounce-back-story soccer/eng.1:team:360 -->")])
+def test_the_topics_date_reaches_the_report_marker(story, tmp_path, date, marker):
+    made = made_by(story, key="soccer/eng.1:team:360", date=date)
+    assert made["date"] == date
+    pr = episode.report(made)[1]
+    assert marker in pr
+    assert topics.done_stories(pr, tmp_path / "none", today=dt.date(2026, 1, 16)) == {"soccer/eng.1:team:360"}   # what find reads back
+
+
+@pytest.mark.parametrize("marked, suggested", [("2026-12-08", True), ("2026-12-20", False)])
+def test_find_checks_done_stories_with_its_day(tmp_path, monkeypatch, marked, suggested):
+    monkeypatch.setattr(topics, "gather", lambda day, real=topics.gather: real(day, fetch=fake_fetch))
+    monkeypatch.setattr(topics.done_stories, "__defaults__", (tmp_path,))
+    monkeypatch.delenv("OLLAMA_API_KEY", raising=False)
+    (tmp_path / "done.txt").write_text(f"<!-- bounce-back-story soccer/eng.1:team:363 {marked} -->")
+    assert topics.main(["find", "--date", "2026-12-22", "--out-dir", str(tmp_path), "--done", str(tmp_path / "done.txt")]) == 0
+    keys = [t["key"] for t in json.loads((tmp_path / "topics.json").read_text())]
+    assert ("soccer/eng.1:team:363" in keys) == suggested
+
+
+def test_readme_says_news_is_left_out_for_seven_days():
+    text = (TOOLS.parent / "README.md").read_text(encoding="utf-8").lower()
+    assert all(word in text for word in (":team:", ":athlete:", ":news:", "seven days", "undated", "match"))

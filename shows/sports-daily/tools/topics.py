@@ -17,7 +17,8 @@ can be turned into the story to collect facts for (pick). It also keeps the lang
 day (All, English or Chinese), which a pick follows unless it names its own: "/pick 2 chinese".
 
 --done is a file of earlier pull request descriptions: the stories they were made from are left out,
-so the daily run never makes the same story twice. So are the one-story episodes already in the repository.
+so the daily run never makes the same match twice, nor news about the same team or player within a week.
+So are the one-story episodes already in the repository.
 """
 from __future__ import annotations
 
@@ -48,6 +49,7 @@ US_WORDS = re.compile(r"\b(USMNT|USWNT|MLS|NWSL|USL|NCAA|U\.S\. (?:Soccer|Open C
 US_MAX = 2
 NEVER_FIRST = {"Cricket"}   # huge in some countries, unknown in China: worth a pick, wrong for the daily episode in both languages
 SHOW = 8
+NEWS_DAYS = 7   # a club or a player can be news again; a match cannot
 LANGUAGES = {"all": "All", "en": "English", "zh": "Chinese"}
 LANGUAGE_WORDS = {"all": "all", "both": "all", "bilingual": "all", "双语": "all",
                   "english": "en", "en": "en", "英文": "en", "英语": "en",
@@ -268,13 +270,23 @@ def language(text: str, default: str = "all") -> str:
     return LANGUAGE_WORDS.get(word, default)
 
 
-def done_stories(text: str, episodes: Path = EPISODES) -> set[str]:
-    """Stories already made: the keys marked in earlier pull requests, and the games of one-story episodes here."""
+def _days_since(marked: str, today: dt.date | None) -> int:
+    """How long ago a story was made; 0 without a readable date or a day to count from, so it still counts as made."""
+    try:
+        return (today - dt.date.fromisoformat(marked)).days if marked and today else 0
+    except ValueError:
+        return 0
+
+
+def done_stories(text: str, episodes: Path = EPISODES, *, today: dt.date | None = None) -> set[str]:
+    """Stories already made: the keys marked in earlier pull requests, and the games of one-story episodes here.
+    A match is made once. A team, a player or other news can be a story again NEWS_DAYS days after the last one."""
     done = set()
-    for key in re.findall(rf"<!-- {DONE} (\S+)(?: \d{{4}}-\d{{2}}-\d{{2}})? -->", text):
-        done.add(key)
+    for key, marked in re.findall(rf"<!-- {DONE} (\S+)(?: (\d{{4}}-\d{{2}}-\d{{2}}))? -->", text):
         if event := _event_id({"key": key}):   # the same match may come from another league's feed next time
-            done.add(f"event:{event}")
+            done |= {key, f"event:{event}"}
+        elif _days_since(marked, today) <= NEWS_DAYS:
+            done.add(key)
     for path in episodes.glob("*/facts.json"):
         games = json.loads(path.read_text(encoding="utf-8")).get("games", [])
         if len(games) == 1:
@@ -353,7 +365,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "find":
         day = dt.date.fromisoformat(args.date) if args.date else dt.datetime.now(dt.timezone.utc).date()
-        done = done_stories(args.done.read_text(encoding="utf-8") if args.done and args.done.exists() else "")
+        done = done_stories(args.done.read_text(encoding="utf-8") if args.done and args.done.exists() else "", today=day)
         topics = suggest([s for s in gather(day) if not is_done(s, done)])
         out = Path(args.out_dir)
         out.mkdir(parents=True, exist_ok=True)
