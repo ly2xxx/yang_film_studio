@@ -26,6 +26,7 @@ LIMIT = 17 * 1024 * 1024   # Gmail takes 25 MB, and attachments grow by a third 
 def html(markdown_text: str) -> str:
     try:
         import markdown
+        markdown_text = markdown_text.replace("<details>", '<details markdown="1">')   # else the script inside stays unformatted
         return markdown.markdown(markdown_text, extensions=["extra"])
     except ImportError:
         from html import escape

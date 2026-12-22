@@ -190,7 +190,7 @@ def sad_trombone() -> np.ndarray:
 
 
 def room_tone(seconds: float, seed: int = 8) -> np.ndarray:
-    x = _low(_rng(seed).standard_normal(int(seconds * RATE)), 700)
+    x = _low(_rng(seed).standard_normal(round(seconds * RATE)), 700)   # int() can lose a sample
     return _norm(x, 0.012)
 
 

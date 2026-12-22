@@ -34,8 +34,10 @@ you        review the pull request: merge it to keep the episode, close it to dr
 
 ### Stories already made
 
-Each episode's pull request ends with a hidden marker: the story's key and its date. A match is made
-once: it stays left out, whichever league's feed it comes from next. News about a club, a player or
+Each episode's pull request, and its report on the topics issue, end with a hidden marker: the story's key
+and its date. A match is made once: it stays left out, whichever league's feed it comes from next. An
+episode made before its match was played is marked `:before`, so the result can still be a story. Club news that
+comes after its match's episode is listed last, as a story of its own. News about a club, a player or
 anything else (a `:team:`, `:athlete:` or `:news:` key) is left out for seven days after its marker, then
 it can be a story again. An undated marker, from an older pull request, counts as done.
 
@@ -94,7 +96,7 @@ python shows/sports-daily/tools/book.py shows/sports-daily/episodes/<episode>
 For a Chinese set, copy `facts.json` to `<episode>-zh` and run `write.py write <episode>-zh --lang zh`,
 with `--adapt <episode>` to adapt the English one. A hand-written `script.json` goes through the same checks with `write.py check <episode>`.
 `story.py` also takes `--league soccer/eng.1 --event <id> --team <id>` directly. Tests:
-`python -m pytest -q shows/sports-daily/tests` (offline).
+`python -m pytest -q shows/sports-daily/tests` (offline). They also run on every pull request to `main` that changes the show's code (`bounce-back-tests.yml`).
 
 ## A multi-story episode
 
@@ -114,7 +116,8 @@ change with `--voice`), sentence by sentence with a breath between, slower for d
 when excited. It writes `voice/*.wav` (not committed) and `timing.json`; the book's timecodes and the
 animation follow `timing.json`. The model (about 350 MB) downloads once from the kokoro-onnx GitHub
 release and is checked against the hashes in `SHA256` each time. Abbreviations the voice would read as a
-word (UFC, VAR, FA) are in `SPELLED`, and are read letter by letter. `sfx.py` synthesises the room (laughs, applause, cheers, groans, rimshot, air horn, sad
+word (UFC, VAR, FA) are in `SPELLED`, and are read letter by letter; those it reads rightly in capitals are in
+`AS_WRITTEN`. Any other word in capitals is read as a shouted word. `sfx.py` synthesises the room (laughs, applause, cheers, groans, rimshot, air horn, sad
 trombone) from noise and oscillators, so no sound library is needed.
 
 A Chinese set is read in Mandarin (voice `zm_yunxi`) by the same model. If the voice gets a word wrong,
@@ -126,7 +129,7 @@ Max on a comedy-club stage, poses and faces following each line's mood, the hook
 segment, word-by-word captions and the audience laughing on each beat. Its timing is the book's,
 so a voice recorded to the book lines up. `--still <seconds>` writes one frame. The book's
 pictures are frames from the same animation. Text on a card shrinks until it fits, and `write.py check`
-limits a list's title to 30 letters, each list item to 46 and a stat's label to 75 (a Chinese character
+limits a title card's subtitle to 60 letters, a list's title to 30, each list item to 46 and a stat's label to 75 (a Chinese character
 counts as two).
 
 `feed.py` reads ESPN's public scoreboards (NFL, NBA, NHL, Premier League, LaLiga, college football;

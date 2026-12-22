@@ -71,7 +71,7 @@ jobs:
       ollama-host: ${{ vars.OLLAMA_HOST }}
       # The whole test suite; it must fail when it finds no tests. npm test for Node.js.
       # The packages are the show's; there is no requirements.txt at the top level.
-      install-command: uv pip install -r shows/sports-daily/requirements.txt
+      install-command: uv pip install -r shows/sports-daily/requirements.txt ruff==0.17.8
       test-command: python -m pytest -q
       build-wait-minutes: 180
     secrets:
