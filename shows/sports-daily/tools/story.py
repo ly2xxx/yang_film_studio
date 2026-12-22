@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from feed import get_json  # noqa: E402
-from topics import SENSITIVE  # noqa: E402
+from topics import SENSITIVE, sensitive  # noqa: E402
 
 API = "https://site.api.espn.com/apis"
 ARTICLE = "https://content.core.api.espn.com/v1/sports/news/{id}"
@@ -34,15 +34,16 @@ def match(summary: dict, league: str, event: str) -> dict:
     sides = {c["homeAway"]: c for c in comp["competitors"]}
     team = lambda s: {"name": s["team"]["displayName"], "short": s["team"].get("shortDisplayName", s["team"]["displayName"]),
                       "score": s.get("score", ""), "record": "", "leaders": {}}
-    article = summary.get("article") or {}
+    headline = (summary.get("article") or {}).get("headline") or ""
     text = report(summary)
     return {"id": event, "league": league, "date": comp.get("date", "")[:10], "home": team(sides["home"]), "away": team(sides["away"]),
             "status": comp.get("status", {}).get("type", {}).get("detail", "FT"),
-            "recap_title": article.get("headline", ""), "recap": text[0] if text else ""}
+            "recap_title": "" if sensitive(headline) else headline, "recap": text[0] if text else ""}
 
 
 def report(summary: dict) -> list[str]:
-    return paragraphs((summary.get("article") or {}).get("story", ""))
+    """The match report's paragraphs, without those a comedy show leaves alone."""
+    return [p for p in paragraphs((summary.get("article") or {}).get("story") or "") if not sensitive(p)]
 
 
 def paragraphs(story: str) -> list[str]:
