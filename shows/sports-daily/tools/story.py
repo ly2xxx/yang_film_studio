@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from feed import get_json  # noqa: E402
-from topics import SENSITIVE, sensitive  # noqa: E402
+from topics import sensitive  # noqa: E402
 
 API = "https://site.api.espn.com/apis"
 ARTICLE = "https://content.core.api.espn.com/v1/sports/news/{id}"
@@ -106,7 +106,7 @@ def articles(topic: dict, fetch=get_json) -> list[dict]:
         except Exception as error:
             print(f"[warn] article {item['id']}: {error}", file=sys.stderr)
             continue
-        lines = [p for p in paragraphs(text) if not SENSITIVE.search(p)][:16]
+        lines = [p for p in paragraphs(text) if not sensitive(p)][:16]
         if lines:
             out.append({"title": f"Article: {item['headline']} ({item.get('published', '')[:10]})", "lines": lines})
     return out
@@ -149,7 +149,12 @@ def main(argv: list[str] | None = None) -> int:
     if event:
         try:
             summary = get_json(f"{API}/site/v2/sports/{league}/summary?event={event}")
-            game = match(summary, name, str(event))
+            if summary["header"]["competitions"][0].get("status", {}).get("type", {}).get("completed"):
+                game = match(summary, name, str(event))
+            elif topic.get("news"):   # a preview, or a match being played: no score to joke about yet
+                print(f"[warn] match {event} is not over; using the news", file=sys.stderr)
+            else:
+                raise SystemExit(f"match {event} is not over, and there is no news about it")
         except Exception as error:   # a race or a tournament is not a match with two sides
             if not topic.get("news"):
                 raise

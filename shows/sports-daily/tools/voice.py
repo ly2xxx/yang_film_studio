@@ -65,8 +65,9 @@ def models() -> Path:
     return folder
 
 
-SPELLED = ("UFC", "VAR", "ATP", "ERS", "FIA", "KO", "ODI", "IPL", "FA")   # the voice reads these as words
-AS_WRITTEN = ("OK", "NBA", "NFL", "PSG", "FIFA", "UEFA")   # and these rightly
+SPELLED = ("UFC", "VAR", "ATP", "ERS", "FIA", "KO", "ODI", "IPL", "FA", "AFC", "LAFC", "USC", "NCAA", "BYU", "VIP")   # the voice reads these as words
+AS_WRITTEN = set("""OK NBA NFL PSG FIFA UEFA US USA UK AC RB WTA PGA LPGA MMA MLS NHL NFC UCLA LSU TCU LIV FC CF GP DP TV BBC ESPN MVP
+CEO TKO PK WBC MCG LBW DNF BMW DJ AI LA NY""".split())   # and these rightly
 
 
 def spelled(text: str) -> str:
@@ -76,8 +77,13 @@ def spelled(text: str) -> str:
 
 def speakable(text: str) -> str:
     """What the voice should read: shouted words in lower case (so they aren't spelled out), some abbreviations as letters."""
-    text = spelled(text.replace("…", "...").replace("–", " to "))
-    return re.sub(r"\b[A-Z]+(?:'[A-Z]+)*\b", lambda m: m[0] if len(m[0]) == 1 or m[0] in AS_WRITTEN else m[0].lower(), text)
+    text = re.sub(r"(\d[a-z%]{0,2}) ?– ?(?=[£$€]?\d)", r"\1 to ", text.replace("…", "..."))   # 2–1, £50m–£60m
+    text = spelled(re.sub(r"\s+–\s+", ", ", text).replace("–", " "))   # any other dash is a breath, or joins two names
+
+    def word(m: re.Match) -> str:
+        shouted = m[0] == "US" and re.search(r"\b(?!THE\b)[A-Z]{2,} $", text[:m.start()])   # GIVE US A BREAK, but THE US OPEN
+        return m[0] if len(m[0]) == 1 or m[0] in AS_WRITTEN and not shouted else m[0].lower()
+    return re.sub(r"\b[A-Z]+(?:'[A-Z]+)*\b", word, text)
 
 
 def sentences(text: str) -> list[str]:

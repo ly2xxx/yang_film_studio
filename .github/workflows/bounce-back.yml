@@ -93,6 +93,10 @@ jobs:
           gh api "repos/$REPO/pulls?state=all&sort=created&direction=desc&per_page=100" \
             --jq '.[] | select((.head.ref | startswith("bounce-back/")) and .head.repo.full_name == .base.repo.full_name) | .body // ""' > out/done.txt \
             || echo "::warning::could not read earlier pull requests; a story may repeat"
+          # the reports on the topics issues carry the same marker, for an episode whose pull request could not be opened
+          gh api "repos/$REPO/issues/comments?sort=created&direction=desc&per_page=100" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- bounce-back-story "))) | .body' >> out/done.txt \
+            || echo "::warning::could not read earlier issue comments; a story may repeat"
       - name: Find today's stories
         env:
           LANGUAGE: ${{ inputs.language || vars.BOUNCE_BACK_LANGUAGE || 'All' }}
