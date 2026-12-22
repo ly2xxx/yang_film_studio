@@ -34,6 +34,8 @@ Deviations:
 - When the model answers but no story holds up, the fallback is used, as when it does not answer. The design wants a list every evening.
 - At most six items a story, as the design says; the plan only asked the model for it.
 
+After the review of pull request 74: damaged topics data raises `ValueError`, so `pick` prints an error instead of a traceback.
+
 ## Phase 3: CLI `find` and `pick`
 
 Status: done. Files: `shows/tech-daily/safemode/__main__.py`, `tests/test_safe_mode_cli.py`.
