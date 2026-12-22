@@ -2,6 +2,7 @@
 
     pip install pytest pillow reportlab numpy && python -m pytest -q shows/sports-daily/tests
 """
+import datetime as dt
 import json
 import sys
 from pathlib import Path
@@ -638,3 +639,56 @@ def test_a_card_type_that_is_not_text_is_a_problem(kind):
     facts, script = facts_and_script()
     script["segments"][0]["graphic"]["type"] = kind
     assert any(p.startswith("segment 1 graphic type must be one of") for p in write.check(script, facts)[0])
+
+
+# --- the right stories ---
+
+@pytest.mark.parametrize("phrase", [
+    "", "shooting 31 percent from the field", "sudden death", "bowled the death overs", "at the death", "on the court", "off court", "down the court",
+    "across the court", "home court", "full court", "half court", "Centre Court", "court one", "court 3", "shooting guard", "shooting percentage",
+    "shooting night", "shooting slump", "shooting streak", "three-point shooting", "free-throw shooting", "field-goal shooting", "outside shooting",
+    "poor shooting", "hot shooting", "cold shooting", "jump shooting", "charged down", "charged forward", "charged upfield", "charged towards"])
+def test_sensitive_ignores_ordinary_sports_phrases(phrase):
+    assert topics.sensitive(phrase) is False
+
+
+@pytest.mark.parametrize("text", ["arrest at the death", "He is on trial in a London court.", "A shooting outside the stadium delayed kick-off.",
+                                  "The former captain died on Sunday.", "charged with assault"])
+def test_sensitive_still_sees_a_sensitive_term_beside_a_sports_phrase(text):
+    assert topics.sensitive(text) is True
+
+
+def summary_with(**article):
+    """ESPN's match summary, with this article."""
+    return {"header": {"competitions": board()["events"][0]["competitions"]}, "article": article}
+
+
+def test_report_drops_a_sensitive_paragraph_and_keeps_shooting():
+    import story as story_tool
+    summary = summary_with(story="<p>A man was arrested after the match.</p><p>They were shooting 31 percent from the field.</p>")
+    assert story_tool.report(summary) == ["They were shooting 31 percent from the field."]
+    assert story_tool.match(summary, "eng.1", "77")["recap"] == "They were shooting 31 percent from the field."
+
+
+def test_report_without_an_article_is_empty():
+    import story as story_tool
+    assert story_tool.report({}) == story_tool.report({"article": {"story": ""}}) == story_tool.report({"article": {"story": None}}) == []
+
+
+@pytest.mark.parametrize("headline, expected", [("Arrest after the match", ""), ("At the death", "At the death"), (None, "")])
+def test_match_blanks_a_sensitive_recap_title(headline, expected):
+    import story as story_tool
+    assert story_tool.match(summary_with(headline=headline), "eng.1", "77")["recap_title"] == expected
+    assert story_tool.match(summary_with(), "eng.1", "77")["recap_title"] == ""
+
+
+@pytest.mark.parametrize("title, recap, expected", [
+    ("Player arrested", "— Police came.", ("Manchester United at Arsenal", "")), ("At the death", "— A late goal.", ("At the death", "A late goal."))])
+def test_gather_blanks_only_a_sensitive_recap_and_recap_title(title, recap, expected):
+    def fetch(url):
+        answer = fake_fetch(url)
+        for event in answer.get("events", []):
+            event["competitions"][0]["headlines"] = [{"shortLinkText": title, "description": recap}]
+        return answer
+    game = next(s for s in topics.gather(dt.date(2026, 12, 22), fetch=fetch) if s["event"] == "401879204")
+    assert (game["title"], game["summary"]) == expected

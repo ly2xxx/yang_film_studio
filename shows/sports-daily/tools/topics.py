@@ -56,6 +56,17 @@ LANGUAGE_WORDS = {"all": "all", "both": "all", "bilingual": "all", "双语": "al
 SENSITIVE = re.compile(r"\b(indict\w*|arrest\w*|charged|charges|domestic|violen\w*|assault\w*|abus\w*|police|court|lawsuit|"
                        r"sued|trial|prison|jail\w*|dies|died|death|dead|killed|suicide|shooting|gun|cancer|DUI|harass\w*|"
                        r"gambling|betting probe|investigation)\b", re.I)
+# The same words in ordinary sports talk, which stay.
+_SPORTS_PHRASES = re.compile(r"\b(?:sudden[- ]death|death overs?|at the death|(?:on|off|down|across)[- ](?:the )?court|"
+                             r"(?:home|full|half|cent(?:re|er))[- ]court|court (?:one|two|\d+)|"
+                             r"shooting (?:guard|from|percentage|night|slump|streak|\d+)|"
+                             r"(?:(?:three|3)[- ]point|free[- ]throw|field[- ]goal|outside|poor|hot|cold|jump)[- ]shooting|"
+                             r"charged (?:down|forward|upfield|towards?))\b", re.I)
+
+
+def sensitive(text: str) -> bool:
+    """True when the text has a sensitive term, ignoring ordinary sports wording."""
+    return bool(SENSITIVE.search(_SPORTS_PHRASES.sub(" ", text or "")))
 
 
 def _ids(article: dict, kind: str) -> list[str]:
@@ -89,6 +100,9 @@ def gather(today: dt.date, fetch=get_json, hours: int = 48) -> list[dict]:
                 print(f"[warn] {league} scoreboard {day}: {error}", file=sys.stderr)
                 continue
             for g in finals:
+                for field in ("recap", "recap_title"):
+                    if sensitive(g.get(field)):
+                        g[field] = ""   # as when the feed has none: the title names the teams
                 stories[f"{path}:{g['id']}"] = {
                     "key": f"{path}:{g['id']}", "league": league, "path": path, "event": g["id"],
                     "team": g["home"].get("team_id") or g["away"].get("team_id"), "date": g.get("date", ""),
