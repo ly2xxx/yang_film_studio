@@ -13,3 +13,15 @@
 - `invented` frees only 0, 1, 2 and 3. The plan's `value > 3` would also let an invented 2.5 pass.
 - `invented` doesn't report the 4 of "4K" when 4,000 is known. A 4 elsewhere in the text is still reported.
 - `apply_timing` stops with a `ValueError` when the recording has a different number of lines from the script, instead of putting a length on the wrong line.
+
+## Phase 2: Facts collection
+
+**Status:** built. **Files:** `shows/tech-daily/safemode/facts.py`, `shows/tech-daily/tests/test_safe_mode_write.py`.
+
+`collect` reads the picked items again from the feeds by key and gives one section per item. An item that has left the feeds is named on stderr and left out.
+
+**Checks:** `python -m pytest shows/tech-daily/tests/test_safe_mode_write.py -v`: 9 passed. `ruff check shows`: clean.
+
+**Deviations:**
+- Two small helpers were added for phase 4: `picked_keys(topic)`, each key once, and `words(facts)`, which counts the sections' lines only.
+- A damaged `sources` value in the pick gives no sections instead of a crash.
