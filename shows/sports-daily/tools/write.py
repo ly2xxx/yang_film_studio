@@ -121,6 +121,21 @@ def estimate(script: dict) -> float:
     return sum(book.line_seconds(line) for seg in script.get("segments", []) for line in seg.get("lines", []))
 
 
+def _text(value: object) -> str:
+    """Text for a field the model may have left null or written as a number."""
+    return "" if value is None else str(value)
+
+
+def _text_score_card(value: object) -> None:
+    """Team names as text on every score card: a club can be called 1860."""
+    if isinstance(value, dict):
+        away, home = value.get("away"), value.get("home")
+        if isinstance(away, dict) and isinstance(home, dict) and "name" in away and "name" in home:
+            away["name"], home["name"] = _text(away["name"]), _text(home["name"])
+    for item in value.values() if isinstance(value, dict) else value if isinstance(value, list) else []:
+        _text_score_card(item)
+
+
 def clean(answer) -> dict:
     """The model's answer with its harmless slips put right: nulls dropped, text as text, scores as numbers."""
     if not isinstance(answer, dict):
@@ -149,6 +164,10 @@ def clean(answer) -> dict:
                         line.pop(key, None)
                     else:
                         line[key] = str(line[key])
+    answer["title"], answer["logline"] = _text(answer.get("title")).strip(), _text(answer.get("logline")).strip()
+    if isinstance(answer.get("end_card"), list):
+        answer["end_card"] = [_text(item) for item in answer["end_card"]]
+    _text_score_card(answer)
     return answer
 
 
