@@ -14,7 +14,7 @@ MAX_ITEMS = 6
 PITCH = ("why", "angle", "hook", "joke")
 SOURCE = ("key", "source", "section", "title", "date", "url", "points", "comments")   # what is kept of an item: never its text
 DONE = re.compile(r"<!--\s*safe-mode-story\s+(\d{4}-\d{2}-\d{2})\s+(ai|other)\s+([^>]*?)\s*-->", re.I)
-TOPICS = re.compile(r"<!-- safe-mode-topics (\d{4}-\d{2}-\d{2}) (\{.*\}) -->")
+TOPICS = re.compile(r"<!-- safe-mode-topics (\d{4}-\d{2}-\d{2}) (.*) -->")
 
 PROMPT = """You pick stories for "Safe Mode", a daily 2-3 minute cartoon stand-up comedy show about technology.
 The comic is Norbert, an original character: an anxious, literal, over-formal IT man from an office basement who corrects
@@ -159,9 +159,10 @@ def read_topics(body: str) -> tuple[dt.date, list[dict]]:
     if not found:
         raise ValueError("this issue has no Safe Mode topics data")
     day, data = found[-1]
-    topics = json.loads(data).get("topics")
-    if not isinstance(topics, list):
-        raise ValueError("this issue's Safe Mode data has no list of topics")
+    answer = json.loads(data)   # its error is a ValueError too
+    topics = answer.get("topics") if isinstance(answer, dict) else None
+    if not isinstance(topics, list) or not all(isinstance(story, dict) for story in topics):
+        raise ValueError("this issue's Safe Mode data is damaged: it has no list of stories")
     return dt.date.fromisoformat(day), topics
 
 

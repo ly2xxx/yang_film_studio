@@ -131,7 +131,9 @@ def test_read_topics_and_parse_pick(monkeypatch):
     for wrong in ("/wrong", "/pick two", "pick 2"):
         with pytest.raises(ValueError):
             topics.parse_pick(wrong)
-    for wrong in ("no data", "<!-- safe-mode-topics 2026-12-22 {} -->"):
+    marker = "<!-- safe-mode-topics 2026-12-22 %s -->"
+    for wrong in ("no data", marker % "{}", marker % "[]", marker % '{"topics":[1]}', marker % '{"topics":[{"title":"x"}', marker % '{"topics":{}}',
+                  "<!-- safe-mode-topics 2026-99-99 {} -->"):
         with pytest.raises(ValueError):
             topics.read_topics(wrong)
 
