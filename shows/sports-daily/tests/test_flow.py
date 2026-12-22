@@ -1160,3 +1160,182 @@ def test_lint_workflow_runs_ruff_and_sha_verified_actionlint():
 def test_speakable_reads_an_abbreviations_possessive(text, said):
     import voice
     assert voice.speakable(text) == said
+
+
+# ---------------------------------------------------------------- the third QA run
+
+def summary_of(state, completed, scores=("", "")):
+    side = lambda where, name, score: {"homeAway": where, "team": {"displayName": name}, "score": score}
+    return {"header": {"competitions": [{"date": "2026-12-26T12:30Z", "status": {"type": {"state": state, "completed": completed, "detail": "Sat"}},
+                                         "competitors": [side("home", "Arsenal", scores[0]), side("away", "Liverpool", scores[1])]}]}}
+
+
+def facts_from(monkeypatch, tmp_path, summary, news=True):
+    import story as facts
+    monkeypatch.setattr(facts, "get_json", lambda url: summary if "summary?" in url else {})
+    topic = {"key": "soccer/eng.1:77", "path": "soccer/eng.1", "league": "Premier League", "event": "77", "title": "Before the match",
+             "news": [{"headline": "Arsenal wait for Liverpool", "description": "They meet on Saturday.", "published": "2026-12-22T10:00"}] if news else []}
+    (tmp_path / "topic.json").write_text(json.dumps(topic))
+    assert facts.main(["--topic", str(tmp_path / "topic.json"), "--out", str(tmp_path / "out.json")]) == 0
+    return json.loads((tmp_path / "out.json").read_text())
+
+
+@pytest.mark.parametrize("state, completed, scores", [("pre", False, ("", "")), ("in", False, ("1", "0"))])
+def test_a_match_that_is_not_over_is_told_from_its_news_only(monkeypatch, tmp_path, state, completed, scores):
+    facts = facts_from(monkeypatch, tmp_path, summary_of(state, completed, scores))
+    assert facts["games"] == [] and [s["title"] for s in facts["sections"]] == ["News"]
+    with pytest.raises(SystemExit, match="not over"):
+        facts_from(monkeypatch, tmp_path, summary_of(state, completed, scores), news=False)
+
+
+def test_a_finished_match_is_still_a_game(monkeypatch, tmp_path):
+    assert facts_from(monkeypatch, tmp_path, summary_of("post", True, ("2", "1")))["games"][0]["home"]["score"] == "2"
+
+
+def test_an_episode_before_the_match_leaves_the_result_for_later(story, tmp_path):
+    folder, topic, _ = story
+    facts = json.loads((folder / "facts.json").read_text()) | {"games": []}
+    (folder / "facts.json").write_text(json.dumps(facts))
+    before = topics.done_stories(f"<!-- bounce-back-story {episode.made_key(topic, facts)} 2026-12-22 -->", tmp_path, today=dt.date(2026, 12, 23))
+    assert topics.is_done({"key": topic["key"], "score": ""}, before)   # not the same preview again
+    assert not topics.is_done({"key": topic["key"], "score": "Arsenal 3, Manchester United 2 (FT)"}, before)
+    assert episode.made_key(topic | {"score": "3-2"}, facts) == topic["key"]   # the match was over; only its summary could not be read
+    assert episode.made_key(topic, {"games": [{}]}) == topic["key"]
+
+
+def test_fresh_news_about_a_club_outlives_its_match(tmp_path):
+    def fetch(url):
+        if "eng.1/news" not in url:
+            return fake_fetch(url)
+        return {"articles": [article("United sack the manager", "2026-12-22T09:00Z", [("360", "Manchester United")]),
+                             article("United fans on the defeat", "2026-12-21T01:00Z", [("360", "Manchester United")])]}
+    marker = "<!-- bounce-back-story soccer/eng.1:401879204 2026-12-21 -->"
+    left = lambda text: topics.still_to_make(topics.gather(dt.date(2026, 12, 22), fetch=fetch), topics.done_stories(text, tmp_path), topics.made_days(text, tmp_path))
+    assert [s["key"] for s in left("")] == ["soccer/eng.1:401879204"]
+    (club,) = left(marker)
+    assert club["key"] == "soccer/eng.1:team:360" and club["title"] == "United sack the manager" and club["event"] is None
+    assert club["made_before"].startswith("2026-12-21: ") and "made_before" in topics.PROMPT
+    assert [n["headline"] for n in club["news"]] == ["United sack the manager"]   # what came before the episode is the old story
+    assert [n["headline"] for s in left(marker.replace("-21 ", "-22 ")) for n in s["news"]] == ["United sack the manager"]   # news from later that day
+    assert left(marker + "<!-- bounce-back-story soccer/eng.1:team:360 2026-12-22 -->") == []
+    assert left(marker.replace(" 2026-12-21", "")) == []   # no day to count from
+
+
+def test_made_days_reads_the_markers_and_the_episodes(tmp_path):
+    (tmp_path / "2026-12-20-cup").mkdir()
+    (tmp_path / "2026-12-20-cup" / "facts.json").write_text(json.dumps({"games": [{"id": "5"}]}))
+    text = "<!-- bounce-back-story soccer/eng.1:77 2026-12-18 --><!-- bounce-back-story soccer/all:77 2026-12-19 --><!-- bounce-back-story soccer/eng.1:team:3 2026-12-19 -->"
+    assert topics.made_days(text, tmp_path) == {"77": "2026-12-19", "5": "2026-12-20"}
+
+
+@pytest.mark.parametrize("text, expected", [("seventeenth", 17), ("fourteenth", 14), ("nineteenth", 19), ("fortieth", 40), ("ninetieth", 90),
+                                            ("fifty-first", 51), ("the hundredth", 100), ("two hundredth", 200), ("a hundred and fiftieth", 150)])
+def test_every_ordinal_is_a_number(text, expected):
+    assert write.numbers(text) == {expected}
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("三万五", {35000}), ("两千五", {2500}), ("一百八", {180}), ("三亿五", {350000000}), ("三万零五", {30005}), ("一百零八", {108}), ("三万五千", {35000}),
+    ("十五", {15}), ("二十五", {25}), ("一九三六", {1936}), ("1亿5000万", {150000000}), ("1亿5千万", {150000000}), ("3万5", {35000}), ("3万5千", {35000}),
+    ("1万2000", {12000}), ("2.5万", {25000}), ("5千万", {50000000}), ("3亿", {300000000}), ("5万人，2026年", {50000, 2026})])
+def test_everyday_chinese_amounts(text, expected):
+    assert write.numbers(text) == expected
+
+
+@pytest.mark.parametrize("text, expected", [("周六晚上", set()), ("上周五", set()), ("星期五", set()), ("礼拜四", set()), ("每周六", set()), ("八卦", set()),
+                                            ("一周五场", {1, 5}), ("五周六场", {5, 6}), ("四面八方", set()), ("八个人", {8})])
+def test_a_weekday_is_not_a_count(text, expected):
+    assert write.numbers(text) == expected
+
+
+def test_a_number_in_the_logline_is_checked():
+    facts, script = facts_and_script()
+    script["logline"] = "United lose their 987th game in a row"
+    assert any(p.startswith("logline: 987") for p in write.check(script, facts)[0])
+    script["logline"] = ""
+    assert write.check(script, facts)[0] == []
+
+
+@pytest.mark.parametrize("names", [True, 5, "Max", {"en": "Max"}])
+def test_names_of_the_wrong_type_are_a_problem_not_a_crash(names):
+    facts, script = facts_and_script()
+    assert any("names must be a list" in p for p in write.check(script | {"names": names}, facts)[0])
+
+
+@pytest.mark.parametrize("text, said", [("She won the US Open", "She won the US Open"), ("AC Milan", "AC Milan"), ("MMA and NHL", "MMA and NHL"),
+                                        ("the NCAA final", "the N C eigh eigh final"), ("WHAT A GAME", "what A game"), ("BYU", "B Y U"), ("GIVE US A BREAK", "give us A break"), ("THE US OPEN", "the US open")])
+def test_known_abbreviations_stay_in_capitals(text, said):
+    import voice
+    assert voice.speakable(text) == said
+
+
+@pytest.mark.parametrize("text, said", [("Max – an armchair fan – is here.", "Max, an armchair fan, is here."), ("won 2–1", "won 2 to 1"),
+                                        ("2 – 1", "2 to 1"), ("Patriots–Chiefs", "Patriots Chiefs"), ("£50m–£60m", "£50m to £60m")])
+def test_a_dash_is_to_only_between_numbers(text, said):
+    import voice
+    assert voice.speakable(text) == said
+
+
+@pytest.mark.parametrize("answer, title", [({}, "Real title"), ({"title": None}, "Real title"), ({"title": " "}, "Real title"), ({"title": "Better"}, "Better")])
+def test_a_topic_keeps_its_title_when_the_model_gives_none(monkeypatch, answer, title):
+    found = {"key": "a/b:1", "league": "L", "path": "a/b", "event": "1", "team": None, "teams": [], "score": "", "title": "Real title", "summary": "s", "news": []}
+    monkeypatch.setenv("OLLAMA_API_KEY", "x")
+    monkeypatch.setattr(llm, "chat_json", lambda prompt: {"topics": [{"key": "a/b:1", "angle": "x", "why": None} | answer]})
+    (topic,) = topics.suggest([found])
+    assert topic["title"] == title and topic["why"] == ""
+
+
+def test_a_title_cards_subtitle_has_a_limit_and_stays_on_the_card():
+    import book
+    from PIL import Image
+    facts, script = facts_and_script()
+    limit = write.CARD_LIMITS["subtitle"]
+    card = {"type": "title", "title": "Bottom at Christmas", "subtitle": ("WWWWW " * 40)[:limit]}
+    script["segments"][1]["graphic"] = card
+    assert write.check(script, facts)[0] == []
+    script["segments"][1]["graphic"] = card | {"subtitle": card["subtitle"] + "WW"}
+    assert any("subtitle" in p for p in write.check(script, facts)[0])
+    draw = lambda subtitle: book.screen(image := Image.new("RGB", (1280, 720)), card | {"subtitle": subtitle}) or image
+    edge = (690, 470, 1241, 491)   # the foot of the card, its border included
+    assert draw(card["subtitle"]).crop(edge).tobytes() == draw("").crop(edge).tobytes()
+    assert all(words in text for words, text in ((f"subtitle: at most {limit}", write.PROMPT), (f"subtitle 最多 {limit // 2}", write.PROMPT_ZH)))
+
+
+@pytest.mark.parametrize("samples", [3095520, 3075361, 24001])
+def test_room_tone_is_as_long_as_asked(samples):
+    import sfx
+    assert len(sfx.room_tone(samples / sfx.RATE)) == samples
+
+
+def test_ordinary_sports_words_do_not_drop_news_or_paragraphs():
+    import story as facts
+    news = {"articles": [article("Alcaraz back on-court after a rest", "2026-12-21T10:00Z"), article("Player in court on a charge", "2026-12-21T10:00Z")]}
+    found = topics.gather(dt.date(2026, 12, 22), fetch=lambda url: news if "tennis/atp/news" in url else {"events": [], "articles": []})
+    assert [s["title"] for s in found] == ["Alcaraz back on-court after a rest"]
+    text = "<p>He won on Centre Court.</p><p>He was charged by police.</p>"
+    (section,) = facts.articles({"news": [{"id": "1", "headline": "h"}]}, fetch=lambda url: {"headlines": [{"story": text}]})
+    assert section["lines"] == ["He won on Centre Court."]
+
+
+def test_the_issue_comment_carries_the_marker_too(story):
+    _, pr, comment = episode.report(made_by(story, date="2026-12-22"))
+    marker = "<!-- bounce-back-story soccer/eng.1:401879204 2026-12-22 -->"
+    assert marker in pr and marker in comment
+    flow = (ROOT / ".github/workflows/bounce-back.yml").read_text(encoding="utf-8")
+    listing = flow.split("name: List the stories already made")[1].split("- name:")[0]
+    assert "/issues/comments?" in listing and 'github-actions[bot]' in listing and listing.count("out/done.txt") == 2
+
+
+def test_the_email_shows_the_script_formatted():
+    pytest.importorskip("markdown")
+    page = mail.html("<details><summary>The English set</summary>\n\n**HOOK**\n\n> line *(mimes)*\n\n</details>\n")
+    assert "<strong>HOOK</strong>" in page and "<blockquote>" in page and "<em>(mimes)</em>" in page and "**" not in page
+    assert "The English set" in page and "markdown=" not in page
+
+
+def test_pull_requests_to_main_run_these_tests():
+    text = (ROOT / ".github/workflows/bounce-back-tests.yml").read_text(encoding="utf-8")
+    assert "pull_request:\n    branches: [main]" in text and "permissions:\n  contents: read\n" in text and "secrets." not in text
+    assert "pip install -r shows/sports-daily/requirements.txt pytest" in text and "python -m pytest -q shows/sports-daily/tests" in text
+    pins = re.findall(r"uses: (\S+)", text)
+    assert pins and all(re.fullmatch(r"actions/[a-z-]+@[0-9a-f]{40}", pin) for pin in pins)

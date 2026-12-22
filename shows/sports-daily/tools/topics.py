@@ -49,6 +49,8 @@ US_WORDS = re.compile(r"\b(USMNT|USWNT|MLS|NWSL|USL|NCAA|U\.S\. (?:Soccer|Open C
 US_MAX = 2
 NEVER_FIRST = {"Cricket"}   # huge in some countries, unknown in China: worth a pick, wrong for the daily episode in both languages
 SHOW = 8
+BEFORE = ":before"   # after the key of a match whose episode was made before it was played
+GATHERED = "T07:00"   # the day's list is ready by then (the run starts at 06:17 UTC): later news was not in it
 NEWS_DAYS = 7   # a club or a player can be news again; a match cannot
 LANGUAGES = {"all": "All", "en": "English", "zh": "Chinese"}
 LANGUAGE_WORDS = {"all": "all", "both": "all", "bilingual": "all", "双语": "all",
@@ -152,7 +154,7 @@ def gather(today: dt.date, fetch=get_json, hours: int = 48) -> list[dict]:
                 when = dt.datetime.fromisoformat(published.replace("Z", "+00:00"))
             except ValueError:
                 continue
-            if when < since or not a.get("headline") or a["headline"] in seen or SENSITIVE.search(f"{a['headline']} {a.get('description', '')}"):
+            if when < since or not a.get("headline") or a["headline"] in seen or sensitive(f"{a['headline']} {a.get('description', '')}"):
                 continue
             seen.add(a["headline"])
             item = {"headline": a["headline"], "description": a.get("description", ""), "published": published[:16],
@@ -169,6 +171,8 @@ def gather(today: dt.date, fetch=get_json, hours: int = 48) -> list[dict]:
             stories.setdefault(key, {"key": key, "league": league, "path": path, "event": events[0] if events else None,
                                      "team": teams[0] if teams else None, "teams": _team_names(a), "score": "", "date": "",
                                      "team_ids": teams, "title": a["headline"], "summary": a.get("description", ""), "news": []})
+            if teams and not events:   # news about a club, which can outlive the match it is filed under
+                item["club"] = [teams[0], next(iter(_team_names(a)), "")]
             stories[key]["news"].append(item)
             for team in teams:
                 stories[key].setdefault("mentions", {})[team] = stories[key].get("mentions", {}).get(team, 0) + 1
@@ -225,6 +229,9 @@ leagues (NBA, NFL, NHL, college sport, MLS), only when someone outside America w
 The first story becomes today's episode in English and Chinese: make it one that casual fans in both China
 and Britain already care about (a big football club or star, Formula 1, tennis), not cricket.
 
+A candidate with "made_before" is a club that had an episode about that match that day. Choose it only when its news
+is a new event (a manager sacked, a star sold), never for more talk about the same match.
+
 Use ONLY the facts in the candidates; never add a number, name or claim that is not there.
 Jokes may be about the situation, the numbers and the host himself, never mean about a player.
 Give each story its own kind of joke, about that story: compare it with everyday life anywhere
@@ -245,13 +252,15 @@ def suggest(stories: list[dict]) -> list[dict]:
     by_key = {s["key"]: s for s in stories}
     if llm.available() and stories:
         compact = [{k: s[k] for k in ("key", "league", "teams", "score", "title", "summary")} | {"news": [n["headline"] + ": " + n["description"] for n in s["news"][:6]]}
+                   | ({"made_before": s["made_before"]} if s.get("made_before") else {})
                    for s in stories]
         try:
             answer = llm.chat_json(PROMPT.format(n=SHOW, candidates=json.dumps(compact, ensure_ascii=False, indent=1)))
             chosen = []
             for t in answer.get("topics", []):
                 if t.get("key") in by_key and t["key"] not in {c["key"] for c in chosen}:
-                    chosen.append(by_key[t["key"]] | {k: str(t.get(k, "")).strip() for k in ("title", "why", "angle", "hook", "joke")})
+                    chosen.append(by_key[t["key"]] | {k: str(t.get(k) or "").strip() for k in ("why", "angle", "hook", "joke")}
+                                  | {"title": str(t.get("title") or "").strip() or by_key[t["key"]]["title"]})
             if chosen:
                 chosen = world_first(chosen, SHOW, US_MAX)
                 spare = [s | {"why": "", "angle": "", "hook": "", "joke": ""} for s in world_first(stories, SHOW, 0) if s["key"] not in {c["key"] for c in chosen}]
@@ -280,10 +289,12 @@ def _days_since(marked: str, today: dt.date | None) -> int:
 
 def done_stories(text: str, episodes: Path = EPISODES, *, today: dt.date | None = None) -> set[str]:
     """Stories already made: the keys marked in earlier pull requests, and the games of one-story episodes here.
-    A match is made once. A team, a player or other news can be a story again NEWS_DAYS days after the last one."""
+    A match is made once, and once more if the first episode came before it was played. A team, a player or other news can be a story again NEWS_DAYS days after the last one."""
     done = set()
     for key, marked in re.findall(rf"<!-- {DONE} (\S+)(?: (\d{{4}}-\d{{2}}-\d{{2}}))? -->", text):
-        if event := _event_id({"key": key}):   # the same match may come from another league's feed next time
+        if key.endswith(BEFORE):
+            done.add(f"before:{_event_id({'key': key.removesuffix(BEFORE)})}")
+        elif event := _event_id({"key": key}):   # the same match may come from another league's feed next time
             done |= {key, f"event:{event}"}
         elif _days_since(marked, today) <= NEWS_DAYS:
             done.add(key)
@@ -295,7 +306,41 @@ def done_stories(text: str, episodes: Path = EPISODES, *, today: dt.date | None 
 
 
 def is_done(story: dict, done: set[str]) -> bool:
-    return story["key"] in done or f"event:{_event_id(story)}" in done
+    event = _event_id(story)
+    return story["key"] in done or f"event:{event}" in done or (not story.get("score") and f"before:{event}" in done)
+
+
+def made_days(text: str, episodes: Path = EPISODES) -> dict[str, str]:
+    """The day each match's last episode was made, by the match's id."""
+    made = [(_event_id({"key": key.removesuffix(BEFORE)}), day) for key, day in re.findall(rf"<!-- {DONE} (\S+) (\d{{4}}-\d{{2}}-\d{{2}}) -->", text)]
+    for path in episodes.glob("*/facts.json"):
+        games = json.loads(path.read_text(encoding="utf-8")).get("games", [])
+        if len(games) == 1 and re.match(r"\d{4}-\d{2}-\d{2}", path.parent.name):
+            made.append((str(games[0]["id"]), path.parent.name[:10]))
+    return {event: max(day for other, day in made if other == event) for event, _ in made if event}
+
+
+def still_to_make(stories: list[dict], done: set[str], days: dict[str, str]) -> list[dict]:
+    """The stories without those already made. News about a club that came after its match's episode is a story of its own,
+    listed last, with the day and the title of that episode's match in "made_before"."""
+    out, again = [], []
+    for s in stories:
+        if not is_done(s, done):
+            out.append(s)
+            continue
+        day = days.get(_event_id(s) or "")
+        clubs: dict[str, list[dict]] = {}
+        for n in s["news"]:
+            if day and n.get("club") and n["published"] > day + GATHERED:
+                clubs.setdefault(n["club"][0], []).append(n)
+        for club, news in clubs.items():
+            news.sort(key=lambda n: n["published"], reverse=True)
+            fresh = s | {"key": f"{s['path']}:team:{club}", "event": None, "team": club, "team_ids": [club], "teams": [news[0]["club"][1]],
+                         "score": "", "date": "", "title": news[0]["headline"], "summary": news[0]["description"], "news": news,
+                         "made_before": f"{day}: {s['title']}"}
+            if not is_done(fresh, done):
+                again.append(fresh)
+    return out + again
 
 
 def markdown(day: dt.date, topics: list[dict], lang: str = "all") -> str:
@@ -354,7 +399,7 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--date", help="today, YYYY-MM-DD (default: today in UTC)")
     f.add_argument("--out-dir", required=True)
     f.add_argument("--language", default="", help="All (default), English or Chinese")
-    f.add_argument("--done", type=Path, help="earlier pull request descriptions, whose stories are left out")
+    f.add_argument("--done", type=Path, help="earlier pull requests' and issue comments' text, whose stories are left out")
     p = sub.add_parser("pick")
     p.add_argument("--body-file", required=True, help="the topics issue body")
     p.add_argument("--comment", default="", help="the /pick comment (or use --pick)")
@@ -365,8 +410,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "find":
         day = dt.date.fromisoformat(args.date) if args.date else dt.datetime.now(dt.timezone.utc).date()
-        done = done_stories(args.done.read_text(encoding="utf-8") if args.done and args.done.exists() else "", today=day)
-        topics = suggest([s for s in gather(day) if not is_done(s, done)])
+        earlier = args.done.read_text(encoding="utf-8") if args.done and args.done.exists() else ""
+        topics = suggest(still_to_make(gather(day), done_stories(earlier, today=day), made_days(earlier)))
         out = Path(args.out_dir)
         out.mkdir(parents=True, exist_ok=True)
         (out / "topics.json").write_text(json.dumps(topics, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
