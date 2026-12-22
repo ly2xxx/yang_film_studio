@@ -23,3 +23,14 @@ Status: built. Files: `shows/sports-daily/tools/write.py`, `shows/sports-daily/t
 - `write.py check` on both Man United episodes: 0 problems.
 
 Deviations: none.
+
+## Phase 3: Beat vocabulary and validation
+
+Status: built. Files: `shows/sports-daily/tools/book.py`, `shows/sports-daily/tools/write.py`, `shows/sports-daily/tests/test_flow.py`.
+
+`book.BEAT_WORDS` lists the sounds the show can make. `clean` puts a beat in lower case, and `check` reports a beat that names none of them, so a sound cue no longer ends in silence.
+
+- `python -m pytest shows/sports-daily/tests/test_flow.py -v`: 123 passed.
+- The test also asks `sfx.cue` for every word in the list, so the list and the sounds cannot drift apart.
+
+Deviations: a line without a `beat` stays without one, in `clean` and in `check`. The plan's code would add an empty beat to every line and then report it, but a beat is optional and the hand-written sets leave it out. A beat that is written as `""` is reported, as the spec says.

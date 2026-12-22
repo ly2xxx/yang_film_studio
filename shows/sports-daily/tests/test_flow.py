@@ -577,3 +577,25 @@ def test_the_man_united_set_catches_two_million_fans():
     facts, script = facts_and_script()
     script["segments"][0]["lines"][0]["text"] += " Two million fans cried."
     assert any("2000000" in p for p in write.check(script, facts)[0])
+
+
+def test_book_beat_words_are_the_known_sounds():
+    import book
+    import sfx
+    assert book.BEAT_WORDS == ("rimshot", "air horn", "trombone", "groan", "gasp", "shout", "cheer", "applause", "roar", "laugh")
+    assert "import sfx" not in Path(book.__file__).read_text(encoding="utf-8")
+    assert all(sfx.cue(word, 1.0) is not None for word in book.BEAT_WORDS) and sfx.cue("观众大笑", 1.0) is None
+
+
+def test_clean_lowercases_a_beat():
+    _, script = facts_and_script()
+    script["segments"][0]["lines"][0]["beat"] = "Big Laugh"
+    assert write.clean(script)["segments"][0]["lines"][0]["beat"] == "big laugh"
+
+
+@pytest.mark.parametrize("beat, known", [("Big laugh", True), ("audience groans, then laughs", True), ("观众大笑", False), ("", False)])
+def test_a_big_laugh_passes_and_an_unknown_or_empty_beat_is_a_problem(beat, known):
+    facts, script = facts_and_script()
+    script["segments"][0]["lines"][0]["beat"] = beat
+    found = [p for p in write.check(script, facts)[0] if p.startswith("segment 1 line 1 beat must be one of ")]
+    assert found == [] if known else "laugh" in found[0]
