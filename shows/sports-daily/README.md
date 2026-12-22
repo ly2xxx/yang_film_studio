@@ -113,7 +113,8 @@ so a new release never changes a morning run by surprise; `requirements.in` says
 change with `--voice`), sentence by sentence with a breath between, slower for deadpan and quicker
 when excited. It writes `voice/*.wav` (not committed) and `timing.json`; the book's timecodes and the
 animation follow `timing.json`. The model (about 350 MB) downloads once from the kokoro-onnx GitHub
-release. `sfx.py` synthesises the room (laughs, applause, cheers, groans, rimshot, air horn, sad
+release and is checked against the hashes in `SHA256` each time. Abbreviations the voice would read as a
+word (UFC, VAR, FA) are in `SPELLED`, and are read letter by letter. `sfx.py` synthesises the room (laughs, applause, cheers, groans, rimshot, air horn, sad
 trombone) from noise and oscillators, so no sound library is needed.
 
 A Chinese set is read in Mandarin (voice `zm_yunxi`) by the same model. If the voice gets a word wrong,
