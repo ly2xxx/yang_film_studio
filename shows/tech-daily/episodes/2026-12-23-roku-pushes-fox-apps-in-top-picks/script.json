@@ -1,0 +1,201 @@
+{
+  "lang": "en",
+  "title": "Top Picks for Somebody Else",
+  "logline": "Roku's home screen is recommending Fox apps and free trials next to the row called Top Picks for You, and Norbert defends the meaning of a pick.",
+  "end_card": [
+    "Should a Top Pick say who picked it?",
+    "Comment: yes or no",
+    "Safe Mode, with Norbert"
+  ],
+  "segments": [
+    {
+      "name": "The row",
+      "hook": "Fox apps in Top Picks for You",
+      "card": {
+        "type": "title",
+        "title": "Roku home screen",
+        "subtitle": "Fox apps and free trials appear alongside Top Picks for You",
+        "button": "Oh no"
+      },
+      "lines": [
+        {
+          "text": "Good evening, users. Roku's home screen is recommending Fox's apps and free trials next to the row called Top Picks for You.",
+          "mood": "happy"
+        },
+        {
+          "text": "An app is a little door on your television that leads to a subscription. Roku is holding the door open and pointing.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "The acquisition",
+      "hook": "A twenty-two billion dollar row",
+      "card": {
+        "type": "stat",
+        "title": "The new neighbour",
+        "big": "$22B",
+        "label": "Fox closed it in November",
+        "button": "Move house"
+      },
+      "lines": [
+        {
+          "text": "The changes come after Fox closed a twenty-two billion dollar acquisition in November. That is a large number in a small lanyard.",
+          "mood": "shock",
+          "beat": "crowd gasps"
+        },
+        {
+          "text": "A twenty-two billion dollar acquisition does not knock. It changes the name on the doorbell and says: hello, neighbour.",
+          "mood": "excited",
+          "direction": "Act-out: a doorbell putting on a new name badge.",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The free trial",
+      "hook": "Free trials, no questions",
+      "card": {
+        "type": "list",
+        "title": "Alongside Top Picks",
+        "items": [
+          "Fox Nation free trial",
+          "Fox One free trial",
+          "Top Picks for You"
+        ],
+        "button": "Accept all"
+      },
+      "lines": [
+        {
+          "text": "Some users over the past month have reported promotions for free trials for Fox Nation and Fox One beside Top Picks for You.",
+          "mood": "deadpan",
+          "beat": "groans"
+        },
+        {
+          "text": "A free trial is a polite hand on your wallet saying: I am only looking. I will just live here now.",
+          "mood": "happy",
+          "direction": "Act-out: a hand very politely resting on a wallet.",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Norbert's picks",
+      "hook": "My picks are picked by me",
+      "card": {
+        "type": "versus",
+        "title": "Top Picks for You",
+        "left": {
+          "name": "Picked by me",
+          "value": "Yes"
+        },
+        "right": {
+          "name": "Picked by Fox",
+          "value": "No"
+        },
+        "button": "House rule"
+      },
+      "lines": [
+        {
+          "text": "I have a house rule. Top Picks for You means picked by me. Not by an acquisition with a free trial.",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "My top picks are: a chair I do not trust, a document I have saved twice, and the exit.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "The exit is not a pick. It is a policy.",
+          "mood": "deadpan",
+          "beat": "rimshot"
+        }
+      ]
+    },
+    {
+      "name": "Front row audit",
+      "hook": "Sir, did you pick this row?",
+      "card": {
+        "type": "list",
+        "title": "Front row audit",
+        "items": [
+          "Did you pick it?",
+          "Did Fox pick it?",
+          "Do you trust chairs?"
+        ],
+        "button": "Explain"
+      },
+      "lines": [
+        {
+          "text": "You, sir, in the front. Did you pick this row, or did the theatre pick it for you?",
+          "mood": "happy",
+          "direction": "Leans down to a man in the front row.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "He is laughing. That is not a yes or a no. That is a man who has accepted all.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "House rule. If a row says Top Picks for You, it must be able to name the you.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "The paperwork",
+      "hook": "I read the home screen aloud",
+      "card": {
+        "type": "title",
+        "title": "Terms of the row",
+        "subtitle": "Norbert has read the home screen. Twice.",
+        "button": "Accept"
+      },
+      "lines": [
+        {
+          "text": "I read the whole home screen aloud. It is the only way to know what a menu has agreed to behind your back.",
+          "mood": "deadpan",
+          "direction": "Reads the home screen from a clipboard.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Cord Cutters News reported the promotions this week. They reported it, and I have reported them to the manager of the row.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The question",
+      "hook": "Should a pick say who picked it?",
+      "card": {
+        "type": "title",
+        "title": "Would you trust it?",
+        "subtitle": "Comment: yes or no",
+        "button": "Ask me later"
+      },
+      "lines": [
+        {
+          "text": "So. Top Picks for You now has Fox Nation and Fox One beside it, with free trials. My top pick remains the chair. I still do not trust it.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "My top pick is a saved document, a chair at a safe distance, and a row that says who picked it.",
+          "mood": "happy",
+          "direction": "Reads from a small laminated card.",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Should a Top Pick say who picked it? Yes or no, in the comments. Thank you, users! Please leave by the exit. It is a policy.",
+          "mood": "excited",
+          "beat": "applause"
+        }
+      ]
+    }
+  ]
+}
