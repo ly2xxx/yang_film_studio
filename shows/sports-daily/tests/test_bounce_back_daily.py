@@ -85,8 +85,10 @@ def test_every_action_is_a_pinned_commit(text):
 
 
 @pytest.mark.parametrize("name", ["sdlc.yml", "sdlc-phase.yml"])
-def test_the_pipeline_installs_the_engine_too(name):
-    assert "install-command: bash shows/sports-daily/install.sh uv pip install && " in (WORKFLOWS / name).read_text(encoding="utf-8")
+def test_the_pipeline_installs_the_engine_and_the_fonts_too(name):
+    command = re.search(r"^ +install-command: (.+)$", (WORKFLOWS / name).read_text(encoding="utf-8"), re.M)[1].split(" && ")
+    assert "bash shows/sports-daily/install.sh uv pip install" in command
+    assert any("apt-get install" in part and {"fonts-dejavu-core", "fonts-liberation", "fonts-wqy-zenhei"} <= set(part.split()) for part in command)
 
 
 def test_the_linters_run_on_every_change():
