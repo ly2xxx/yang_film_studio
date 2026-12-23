@@ -274,7 +274,16 @@ jobs:
           DOWNLOAD: ${{ steps.files.outputs.artifact-url }}
         run: |
           python "$TOOLS/episode.py" report --made out/made.json --out-dir out
-          cat out/report.md >> "$GITHUB_STEP_SUMMARY"
+          list() {
+            find "$1" -maxdepth 1 -type f \( -name '*.mp4' -o -name '*.pdf' -o -name script.md \) -printf '%f %s\n' | sort |
+            while read -r file size; do echo "| $file | $(numfmt --to=si --suffix=B "$size") |"; done
+          }
+          {
+            cat out/report.md
+            printf '\n| File made | Size |\n| :-- | --: |\n'
+            jq -r '.books[].folder' out/made.json | while read -r folder; do list "$folder"; done
+            if [ -n "$DOWNLOAD" ]; then printf '\n**Download the videos and books** (kept for 30 days): %s\n' "$DOWNLOAD"; fi
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Report on the issue
         run: gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@out/report.md > /dev/null
       - name: Email the episode

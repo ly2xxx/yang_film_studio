@@ -25,3 +25,16 @@ Verify: `python -m pytest shows/sports-daily/tests/test_flow.py shows/tech-daily
 Deviations:
 
 - The tests run the show's real report command on a committed episode with a stand-in video. The plan replaced `python` with a stand-in and wrote the report by hand, which would not notice a report that fails.
+
+## Phase 3: Episode file table and optional download line
+
+Status: built. Files changed: `.github/workflows/bounce-back.yml`, `.github/workflows/safe-mode.yml`, `shows/sports-daily/tests/test_flow.py`, `shows/tech-daily/tests/test_safe_mode_daily.py`.
+
+`Show what was made` adds a table of the videos, books and scripts with their sizes, and the download link when there is one.
+
+Verify: `python -m pytest shows/sports-daily/tests/test_flow.py shows/tech-daily/tests/test_safe_mode_daily.py -v` → 376 passed, exit 0.
+
+Deviations:
+
+- The table is made with `find` and `numfmt`, not the plan's Python script inside the workflow. The design's `9.1MB` is the same; a small file shows as `4.3KB`, where the plan would show `0.0MB`.
+- Bounce Back reads its folders from `out/made.json`; Safe Mode uses `$FOLDER`, as its other steps do.

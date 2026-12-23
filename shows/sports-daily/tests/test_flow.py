@@ -630,6 +630,22 @@ def test_report_on_the_issue_only_posts_the_report():
     assert "body=@out/report.md" in step and "episode.py report" not in step
 
 
+def test_show_what_was_made_writes_the_report_table_and_download(tmp_path):
+    said = show_what_was_made(tmp_path, "https://example.test/files")
+    assert "\n\n| File made | Size |\n| :-- | --: |\n| bounce-back-match.mp4 | 9.1MB |\n| script.md | " in said and "facts.json" not in said
+    assert said.endswith("\n\n**Download the videos and books** (kept for 30 days): https://example.test/files\n")
+
+
+def test_show_what_was_made_leaves_out_an_empty_download(tmp_path):
+    said = show_what_was_made(tmp_path, "")
+    assert "| File made | Size |" in said and "Download the videos" not in said
+
+
+def test_show_what_was_made_lists_every_book_folder(tmp_path):
+    said = show_what_was_made(tmp_path, "")
+    assert "| bounce-back-match.mp4 | 9.1MB |" in said and "| bounce-back-match-zh.mp4 | 9.1MB |" in said and said.count("\n| script.md | ") == 2
+
+
 # --- checks that catch what the model invents ---
 
 @pytest.mark.parametrize("text", ["Two million fans", "2.5 million", "£50m", "50m", "a hundred goals", "two hundred thousand", "3亿", "三亿五千万"])
