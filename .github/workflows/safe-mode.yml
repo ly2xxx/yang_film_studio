@@ -102,7 +102,10 @@ jobs:
           number=$(gh api "repos/$REPO/issues" -f title="Safe Mode topics $(date -u +%F)" -F body=@out/topics.md \
             -f "labels[]=safe-mode-topics" -f "assignees[]=$OWNER" --jq .number)
           echo "number=$number" >> "$GITHUB_OUTPUT"
-          echo "Topics: https://github.com/$REPO/issues/$number" >> "$GITHUB_STEP_SUMMARY"
+          {
+            printf 'The topics issue: %s\n\n' "https://github.com/$REPO/issues/$number"
+            cat out/topics.md
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Close the older topics issues
         continue-on-error: true
         env:

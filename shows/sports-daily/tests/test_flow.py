@@ -4,8 +4,11 @@
 """
 import datetime as dt
 import json
+import os
 import re
+import subprocess
 import sys
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -539,6 +542,49 @@ def test_the_episode_job_has_time_limits():
 def test_the_workflow_concurrency_gives_each_pick_its_own_group():
     assert ("concurrency:\n  group: bounce-back-${{ (github.event_name == 'issue_comment' || inputs.issue) && github.run_id || 'topics' }}\n"
             "  cancel-in-progress: false") in workflow()
+
+
+def job(name):
+    text = workflow()
+    start, end = text.index("\n  topics:\n"), text.index("\n  episode:\n")
+    return text[start:end] if name == "topics" else text[end:]
+
+
+def steps(job):
+    """The job's steps, each under its name (or the action it uses)."""
+    parts = re.split(r"(?m)^      - ", job[job.index("\n    steps:\n"):])[1:]
+    return {re.match(r"(?:name: |uses: |run: )([^#@\n]*)", part)[1].strip(): part for part in parts}
+
+
+def script_of(job, name):
+    """A step's own script, as bash gets it."""
+    return textwrap.dedent(steps(job)[name].split("\n        run: ", 1)[1].removeprefix("|\n"))
+
+
+def run_step(job, name, folder, **env):
+    """Run a step's script in the folder, with a gh that notes its calls in gh.txt and answers 7. Gives what the run's summary shows."""
+    tools, summary = folder / "bin", folder / "summary.md"
+    tools.mkdir(exist_ok=True)
+    (tools / "gh").write_text('#!/bin/sh\necho "$*" >> gh.txt\necho 7\n', encoding="utf-8")
+    (tools / "gh").chmod(0o755)
+    summary.unlink(missing_ok=True)
+    kept = {key: value for key, value in os.environ.items() if key not in ("PR", "DOWNLOAD", "ISSUE", "RUN_URL", "BRANCH")}
+    paths = os.pathsep.join((str(tools), str(Path(sys.executable).parent), os.environ["PATH"]))
+    subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script_of(job, name)], cwd=folder, check=True, env=kept | {
+        "PATH": paths, "TOOLS": str(TOOLS), "REPO": "owner/repo", "GITHUB_STEP_SUMMARY": str(summary), "GITHUB_OUTPUT": str(folder / "output.txt")} | env)
+    return summary.read_text(encoding="utf-8")
+
+
+def test_the_topics_reach_the_summary(tmp_path):
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out/topics.md").write_text("STORY ONE\n", encoding="utf-8")
+    said = run_step(job("topics"), "Open the topics issue", tmp_path, OWNER="owner")
+    assert said == "The topics issue: https://github.com/owner/repo/issues/7\n\nSTORY ONE\n"
+    assert (tmp_path / "output.txt").read_text(encoding="utf-8") == "number=7\n"
+
+
+def test_the_comment_no_longer_denies_a_chinese_voice():
+    assert "no Chinese voice" not in workflow() and "Chinese voice" in workflow()
 
 
 # --- checks that catch what the model invents ---

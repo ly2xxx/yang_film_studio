@@ -1,7 +1,11 @@
 """The evening run and the tests' own workflow, read as text, and that the show stays apart from the others."""
 from __future__ import annotations
 
+import os
 import re
+import subprocess
+import sys
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -76,6 +80,33 @@ def test_no_outside_text_stands_inside_a_script():
 def test_a_failure_is_reported_as_plain_text():
     step = steps(EPISODE)["Report a failure"]
     assert "if: failure()" in step and "tail -n 20 out/errors.txt | sed 's/^/    /'" in step
+
+
+def script_of(job: str, name: str) -> str:
+    """A step's own script, as bash gets it."""
+    return textwrap.dedent(steps(job)[name].split("\n        run: ", 1)[1].removeprefix("|\n"))
+
+
+def run_step(job: str, name: str, folder: Path, **env: str) -> str:
+    """Run a step's script in the folder, with a gh that notes its calls in gh.txt and answers 7. Gives what the run's summary shows."""
+    tools, summary = folder / "bin", folder / "summary.md"
+    tools.mkdir(exist_ok=True)
+    (tools / "gh").write_text('#!/bin/sh\necho "$*" >> gh.txt\necho 7\n', encoding="utf-8")
+    (tools / "gh").chmod(0o755)
+    summary.unlink(missing_ok=True)
+    kept = {key: value for key, value in os.environ.items() if key not in ("PR", "DOWNLOAD", "ISSUE", "RUN_URL", "BRANCH")}
+    paths = os.pathsep.join((str(tools), str(Path(sys.executable).parent), os.environ["PATH"]))
+    subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script_of(job, name)], cwd=folder, check=True, env=kept | {
+        "PATH": paths, "PYTHONPATH": str(SHOW), "REPO": "owner/repo", "GITHUB_STEP_SUMMARY": str(summary), "GITHUB_OUTPUT": str(folder / "output.txt")} | env)
+    return summary.read_text(encoding="utf-8")
+
+
+def test_the_topics_reach_the_summary(tmp_path):
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out/topics.md").write_text("STORY ONE\n", encoding="utf-8")
+    said = run_step(TOPICS, "Open the topics issue", tmp_path, OWNER="owner")
+    assert said == "The topics issue: https://github.com/owner/repo/issues/7\n\nSTORY ONE\n"
+    assert (tmp_path / "output.txt").read_text(encoding="utf-8") == "number=7\n"
 
 
 def test_mail_never_stops_the_run():
