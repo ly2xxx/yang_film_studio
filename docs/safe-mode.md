@@ -1,5 +1,7 @@
 # Safe Mode: a daily tech stand-up show
 
+> How the show was first built, in December 2026. It now calls the shows' engine, [`ly2xxx/.vdlc-shows`](https://github.com/ly2xxx/.vdlc-shows), and its own part is described in [its README](../shows/tech-daily/README.md). Norbert, the look and the rules on facts and taste below still hold.
+
 Safe Mode is a daily 2-3 minute cartoon stand-up set about one hot tech story, in English, for casual viewers anywhere. Its host is Norbert, an original character. Every evening it makes a script book (PDF) and a video, and opens a pull request for a person to review.
 It works like Bounce Back (`shows/sports-daily`) but shares nothing with it. It is built in 5 pieces, one SDLC feature each, in order. Each piece builds on the code the earlier ones merged: extend those files, never redesign them.
 
