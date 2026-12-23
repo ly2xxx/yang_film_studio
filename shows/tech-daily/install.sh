@@ -3,7 +3,11 @@
 # What follows the script's name installs them: bash shows/tech-daily/install.sh pip install
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-commit=$(grep -oP 'uses: ly2xxx/\.vdlc-shows/\S+@\K[0-9a-f]{40}\b' .github/workflows/safe-mode.yml)
+commit=$(sed -n 's#^ *uses: ly2xxx/\.vdlc-shows/[^@]*@\([0-9a-f]\{40\}\).*#\1#p' .github/workflows/safe-mode.yml)
+if [ -z "$commit" ]; then
+  echo "safe-mode.yml doesn't name the engine's full commit after the @" >&2
+  exit 1
+fi
 git init -q .vdlc-engine
 git -C .vdlc-engine fetch -q --depth 1 https://github.com/ly2xxx/.vdlc-shows "$commit"
 git -C .vdlc-engine checkout -q --force --detach FETCH_HEAD

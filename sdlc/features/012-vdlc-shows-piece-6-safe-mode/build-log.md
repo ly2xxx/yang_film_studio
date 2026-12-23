@@ -14,6 +14,7 @@ Safe Mode's workflow is now a call to the shows' engine at one commit, with the 
 **Deviations and notes**
 
 - The first plan came from a design with short paths; the design was made exact and the plan written again, before anything was built.
+- After the review: `install.sh` says so when the workflow doesn't name the engine's full commit, and finds it with `sed`, because a Mac's `grep` can't.
 - `install.sh` fetches one commit instead of cloning the engine with its history, and fails when the workflow names none. It is tested as it is: the engine it installed must be the one the workflow names. The plan has stand-ins for `git` and the installer.
 - The tests workflow installs what this show needs with `pip`, as before, and not Bounce Back's packages.
 - Without the engine, `conftest.py` stops at once and says what to run. The plan lets the tests start and fail one by one.
