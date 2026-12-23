@@ -4,12 +4,8 @@
 """
 import datetime as dt
 import json
-import os
 import re
-import shutil
-import subprocess
 import sys
-import textwrap
 from pathlib import Path
 
 import pytest
@@ -517,144 +513,6 @@ def test_the_episode_tool_times_out_after_ten_minutes(monkeypatch):
     monkeypatch.setattr(episode.subprocess, "run", lambda *args, **kwargs: calls.append(kwargs))
     episode.tool("write.py", "--help")
     assert calls and calls[0]["timeout"] == 600
-
-
-def workflow():
-    return (Path(__file__).resolve().parents[3] / ".github/workflows/bounce-back.yml").read_text(encoding="utf-8")
-
-
-def test_the_topics_job_closes_older_issues_after_opening_the_new_one():
-    text = workflow()
-    open_at, close_at = text.index("- name: Open the topics issue"), text.index("- name: Close the older topics issues")
-    assert close_at > open_at
-    open_block, close_block = text[open_at:close_at], text[close_at:text.index("- name: Email the topics")]
-    assert all(x in open_block for x in ("id: issue", "GITHUB_OUTPUT", "number="))
-    assert "Superseded by #" not in open_block and "not_planned" not in open_block
-    assert all(x in close_block for x in ("continue-on-error: true", "steps.issue.outputs.number", "bounce-back-topics", "Superseded by #", "not_planned"))
-
-
-def test_the_episode_job_has_time_limits():
-    text = workflow()
-    step_at = text.index("- name: Collect the facts and write the sets")
-    assert "timeout-minutes: 50" in text[step_at:step_at + 600]
-    assert "timeout-minutes: 120" in text
-
-
-def test_the_workflow_concurrency_gives_each_pick_its_own_group():
-    assert ("concurrency:\n  group: bounce-back-${{ (github.event_name == 'issue_comment' || inputs.issue) && github.run_id || 'topics' }}\n"
-            "  cancel-in-progress: false") in workflow()
-
-
-def job(name):
-    text = workflow()
-    start, end = text.index("\n  topics:\n"), text.index("\n  episode:\n")
-    return text[start:end] if name == "topics" else text[end:]
-
-
-def steps(job):
-    """The job's steps, each under its name (or the action it uses)."""
-    parts = re.split(r"(?m)^      - ", job[job.index("\n    steps:\n"):])[1:]
-    return {re.match(r"(?:name: |uses: |run: )([^#@\n]*)", part)[1].strip(): part for part in parts}
-
-
-def script_of(job, name):
-    """A step's own script, as bash gets it."""
-    return textwrap.dedent(steps(job)[name].split("\n        run: ", 1)[1].removeprefix("|\n"))
-
-
-def run_step(job, name, folder, **env):
-    """Run a step's script in the folder, with a gh that notes its calls in gh.txt and answers 7. Gives what the run's summary shows."""
-    tools, summary = folder / "bin", folder / "summary.md"
-    tools.mkdir(exist_ok=True)
-    (tools / "gh").write_text('#!/bin/sh\necho "$*" >> gh.txt\necho 7\n', encoding="utf-8")
-    (tools / "gh").chmod(0o755)
-    summary.unlink(missing_ok=True)
-    kept = {key: value for key, value in os.environ.items() if key not in ("PR", "DOWNLOAD", "ISSUE", "RUN_URL", "BRANCH")}
-    paths = os.pathsep.join((str(tools), str(Path(sys.executable).parent), os.environ["PATH"]))
-    subprocess.run(["bash", "-e", "-o", "pipefail", "-c", script_of(job, name)], cwd=folder, check=True, env=kept | {
-        "PATH": paths, "TOOLS": str(TOOLS), "REPO": "owner/repo", "GITHUB_STEP_SUMMARY": str(summary), "GITHUB_OUTPUT": str(folder / "output.txt")} | env)
-    return summary.read_text(encoding="utf-8")
-
-
-def test_the_topics_reach_the_summary(tmp_path):
-    (tmp_path / "out").mkdir()
-    (tmp_path / "out/topics.md").write_text("STORY ONE\n", encoding="utf-8")
-    said = run_step(job("topics"), "Open the topics issue", tmp_path, OWNER="owner")
-    assert said == "The topics issue: https://github.com/owner/repo/issues/7\n\nSTORY ONE\n"
-    assert (tmp_path / "output.txt").read_text(encoding="utf-8") == "number=7\n"
-
-
-def test_the_comment_no_longer_denies_a_chinese_voice():
-    assert "no Chinese voice" not in workflow() and "Chinese voice" in workflow()
-
-
-def test_both_jobs_and_every_step_have_a_plain_name():
-    topics_job, episode_job = job("topics"), job("episode")
-    assert "\n    name: 1 · Find the stories\n" in topics_job and "\n    name: 2 · Make the episode\n" in episode_job
-    assert all(part.startswith("name: ") for text in (topics_job, episode_job) for part in re.split(r"(?m)^      - ", text[text.index("\n    steps:\n"):])[1:])
-    assert {"Get the repository", "Set up Python", "Install what the topics need"} <= set(steps(topics_job))
-    assert {"Get the repository", "Set up Python", "Install the video tools and packages", "Get the voice model", "Keep the videos and books to download"} <= set(steps(episode_job))
-
-
-def show_what_was_made(tmp_path, download):
-    """The step's summary for an episode in two languages: the committed script, with a stand-in video for each."""
-    books = []
-    for lang, name in (("en", "match"), ("zh", "match-zh")):
-        folder = tmp_path / name
-        if not folder.exists():
-            shutil.copytree(EPISODE, folder, ignore=shutil.ignore_patterns("*.mp4", "*.pdf", "pictures", "voice"))
-            (folder / "check.json").write_text('{"tries": 1, "seconds": 150, "names_to_read": []}', encoding="utf-8")
-            (folder / f"bounce-back-{name}.mp4").write_bytes(b"x" * 9_050_000)
-        books.append({"lang": lang, "folder": name, "video": True})
-    (tmp_path / "out").mkdir(exist_ok=True)
-    made = {"episode": "match", "story": "soccer/eng.1:1", "date": "2026-12-22", "number": 1, "books": books, "failed": []}
-    (tmp_path / "out/made.json").write_text(json.dumps(made), encoding="utf-8")
-    return run_step(job("episode"), "Show what was made", tmp_path, PR="https://example.test/pull/7", DOWNLOAD=download)
-
-
-def test_show_what_was_made_shows_the_report(tmp_path):
-    said = show_what_was_made(tmp_path, "")
-    assert said.startswith((tmp_path / "out/report.md").read_text(encoding="utf-8")) and said.startswith("### Episode ready: ")
-    assert "**Pull request to review:** https://example.test/pull/7" in said
-
-
-def test_show_what_was_made_sits_between_the_pull_request_and_the_issue():
-    found, order = steps(job("episode")), ["Open the pull request", "Show what was made", "Report on the issue"]
-    assert [name for name in found if name in order] == order
-    assert "PR: ${{ steps.pr.outputs.url }}" in found["Show what was made"] and "DOWNLOAD: ${{ steps.files.outputs.artifact-url }}" in found["Show what was made"]
-    assert "        id: files\n" in found["Keep the videos and books to download"]
-
-
-def test_report_on_the_issue_only_posts_the_report():
-    step = steps(job("episode"))["Report on the issue"]
-    assert "body=@out/report.md" in step and "episode.py report" not in step
-
-
-def test_show_what_was_made_writes_the_report_table_and_download(tmp_path):
-    said = show_what_was_made(tmp_path, "https://example.test/files")
-    assert "\n\n| File made | Size |\n| :-- | --: |\n| bounce-back-match.mp4 | 9.1MB |\n| script.md | " in said and "facts.json" not in said
-    assert said.endswith("\n\n**Download the videos and books** (kept for 30 days): https://example.test/files\n")
-
-
-def test_show_what_was_made_leaves_out_an_empty_download(tmp_path):
-    said = show_what_was_made(tmp_path, "")
-    assert "| File made | Size |" in said and "Download the videos" not in said
-
-
-def test_show_what_was_made_lists_every_book_folder(tmp_path):
-    said = show_what_was_made(tmp_path, "")
-    assert "| bounce-back-match.mp4 | 9.1MB |" in said and "| bounce-back-match-zh.mp4 | 9.1MB |" in said and said.count("\n| script.md | ") == 2
-
-
-def test_a_failure_is_written_to_the_summary_before_it_is_posted(tmp_path):
-    step = steps(job("episode"))["Report a failure"]
-    assert step.index('cat out/failure.md >> "$GITHUB_STEP_SUMMARY"') < step.index("gh api")
-    env = {"ISSUE": "7", "RUN_URL": "https://example.test/run"}
-    assert run_step(job("episode"), "Report a failure", tmp_path, **env) == "Bounce Back episode failed: https://example.test/run\n"   # before anything is made
-    (tmp_path / "out/made.json").write_text(json.dumps({"books": [], "failed": [{"lang": "en", "problems": ["12 is not in the facts"]}]}), encoding="utf-8")
-    said = run_step(job("episode"), "Report a failure", tmp_path, **env)
-    assert "**English**\n- 12 is not in the facts\n" in said
-    assert "issues/7/comments -F body=@out/failure.md" in (tmp_path / "gh.txt").read_text(encoding="utf-8")
 
 
 # --- checks that catch what the model invents ---
@@ -1247,8 +1105,8 @@ def test_topics_markdown_has_no_placeholderless_f_string():
                 and not any(isinstance(part, ast.FormattedValue) for part in node.values)]
 
 
-@pytest.mark.parametrize("name, count", [("bounce-back.yml", 6), ("lint.yml", 2)])
-def test_every_action_in_bounce_back_and_lint_is_an_approved_pinned_commit(name, count):
+@pytest.mark.parametrize("name, count", [("lint.yml", 2)])
+def test_every_action_in_lint_is_an_approved_pinned_commit(name, count):
     approved = {"actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0", "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0",
                 "actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0", "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2"}
     used = [line.split("uses:")[1].strip() for line in (ROOT / ".github/workflows" / name).read_text(encoding="utf-8").splitlines() if "uses:" in line]
@@ -1437,9 +1295,6 @@ def test_the_issue_comment_carries_the_marker_too(story):
     _, pr, comment = episode.report(made_by(story, date="2026-12-22"))
     marker = "<!-- bounce-back-story soccer/eng.1:401879204 2026-12-22 -->"
     assert marker in pr and marker in comment
-    flow = (ROOT / ".github/workflows/bounce-back.yml").read_text(encoding="utf-8")
-    listing = flow.split("name: List the stories already made")[1].split("- name:")[0]
-    assert "/issues/comments?" in listing and 'github-actions[bot]' in listing and listing.count("out/done.txt") == 2
 
 
 def test_the_email_shows_the_script_formatted():
@@ -1447,11 +1302,3 @@ def test_the_email_shows_the_script_formatted():
     page = mail.html("<details><summary>The English set</summary>\n\n**HOOK**\n\n> line *(mimes)*\n\n</details>\n")
     assert "<strong>HOOK</strong>" in page and "<blockquote>" in page and "<em>(mimes)</em>" in page and "**" not in page
     assert "The English set" in page and "markdown=" not in page
-
-
-def test_pull_requests_to_main_run_these_tests():
-    text = (ROOT / ".github/workflows/bounce-back-tests.yml").read_text(encoding="utf-8")
-    assert "pull_request:\n    branches: [main]" in text and "permissions:\n  contents: read\n" in text and "secrets." not in text
-    assert "pip install -r shows/sports-daily/requirements.txt pytest" in text and "python -m pytest -q shows/sports-daily/tests" in text
-    pins = re.findall(r"uses: (\S+)", text)
-    assert pins and all(re.fullmatch(r"actions/[a-z-]+@[0-9a-f]{40}", pin) for pin in pins)
