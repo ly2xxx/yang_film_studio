@@ -19,7 +19,7 @@ pipeline's pull request is open), `merged`.
 
 ## Next
 
-Watch two of Safe Mode's evenings (18:17 UTC). Then piece 7, Bounce Back, in `yang_film_studio`. Both shows stay there and call the engine, as the films call `.vdlc-films`. The engine has [its own design](https://github.com/ly2xxx/.vdlc-shows/blob/main/docs/vdlc-shows.md) and [status file](https://github.com/ly2xxx/.vdlc-shows/blob/main/sdlc/epics/001-vdlc-shows.md), which hold the detail of pieces 1 to 5.
+Piece 7, Bounce Back, in `yang_film_studio`, and piece 8, the plugin's skill. The owner asked for both on 23 December, so piece 7 doesn't wait for two of Safe Mode's evenings (18:17 UTC). Both shows stay in the studio and call the engine, as the films call `.vdlc-films`. The engine has [its own design](https://github.com/ly2xxx/.vdlc-shows/blob/main/docs/vdlc-shows.md) and [status file](https://github.com/ly2xxx/.vdlc-shows/blob/main/sdlc/epics/001-vdlc-shows.md), which hold the detail of pieces 1 to 5.
 
 ## Deviations and follow-ups
 

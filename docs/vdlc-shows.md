@@ -109,13 +109,14 @@ The show's old code is deleted in the last phase of the piece. To go back, rever
 For pieces 6 and 7. The engine's commands, settings and names are in [its README](https://github.com/ly2xxx/.vdlc-shows#readme) and [its design](https://github.com/ly2xxx/.vdlc-shows/blob/main/docs/vdlc-shows.md#done).
 
 - The engine is used at commit `0327e7c7109b6de179155ee6084d97dfe882e709`, called as `ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@<commit>`. Its inputs are `show`, `language`, `issue`, `pick`, `note`; its secrets `OLLAMA_API_KEY`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_TO`, `MAIL_SERVER`. An empty `pick` is 1. It isn't a package to install: it is found through `PYTHONPATH` or `sys.path`, and its packages are in its `requirements.txt` (PyYAML too).
-- `shows/tech-daily/install.sh <how to install>` gets what the show's tests need: `sdlc.yml` and `sdlc-phase.yml` call it as `bash shows/tech-daily/install.sh uv pip install ruff==0.17.8`. `.vdlc-engine/` is already in `.gitignore`, and pytest leaves folders with a dot alone.
+- `shows/<show>/install.sh <how to install>` gets what a show's tests need. `sdlc.yml` and `sdlc-phase.yml` run `bash shows/sports-daily/install.sh uv pip install && bash shows/tech-daily/install.sh uv pip install ruff==0.17.8`. Until piece 7's first phase, Bounce Back's only installs its `requirements.txt`. Both shows' tests run in one process there and share `.vdlc-engine`, so both workflows name the same commit. `.vdlc-engine/` is already in `.gitignore`, and pytest leaves folders with a dot alone.
 - `settings.load(folder)` gives the show; `show.module("stage")` a file of its folder, always the same module. Those files may import each other (`from . import look`) and `vdlc_shows`, never through `sys.path`.
-- The engine calls `sources.items(made)` with what each marker says after `safe-mode-story `, such as `2026-12-22 ai ars:some-story`; `arrange(stories, items, made)`; `facts(topic)`, which gives `sources` and `sections`; `mark(topic, facts, day)`; `prompts.topics(items)`, `prompts.script(facts, language, source)`; `checks.problems(script, facts, language)` only for a script whose shape is right; `checks.describe(card, language)`.
+- The engine calls `sources.items(made)` with what each marker says after `<prefix>-story `, such as `2026-12-22 ai ars:some-story` or `soccer/eng.1:401879204 2026-12-22`; `arrange(stories, items, made)`; `facts(topic)`, which gives `sources` and `sections`; `mark(topic, facts, day)`; `prompts.topics(items)`, `prompts.script(facts, language, source)`; `checks.problems(script, facts, language)` only for a script whose shape is right; `checks.describe(card, language)`.
 - In `checks.CARDS` a number is a text's most letters, `(2, 4, 30)` a list of 2 to 4 texts of 30, a table an object, and a `?` after a name makes it optional.
 - `vdlc_shows.report`: `warning(title, text)` and `say(text)`. `vdlc_shows.topics`: `story(numbers, items, title, pitch)`, `words(title, items)`, `STORIES`, `MAX_ITEMS`. `vdlc_shows.timing`: `FPS`, `LEAD`, `WALK_OFF`, `END_CARD`, `timeline`, `tokens`, `speech_seconds`, `beat_seconds`.
 - Committed episodes to test with: `shows/sports-daily/episodes/2026-12-22-man-united` and `shows/tech-daily/episodes/2026-12-22-pilot`. The pilot is an exact copy of `docs/safe-mode/pilot/`, and the example in the prompt.
-- No file of Safe Mode may name the other show, except the pipeline's own workflows.
+- No file of a show may name the other show, except the pipeline's own workflows.
+- Bounce Back's story keys are `<path>:<event>`, `<path>:team:<id>`, `<path>:athlete:<id>` and `<path>:news:<id>`. Its first episode, `2026-12-22`, has several stories and an older shape: today's checks refuse it, and that stays so. The other four must pass.
 
 ## Done
 
@@ -158,33 +159,32 @@ Tests, in both files: every step of both jobs has a name; the topics reach the s
 
 ## Piece 6: Safe Mode uses the engine
 
-Safe Mode stays in `shows/tech-daily` and calls the engine for the work every show needs. What a person sees keeps its names; the run page gets the engine's stages.
-
-- **`.github/workflows/safe-mode.yml`** becomes the short call, from the engine's `templates/show.yml`: 18:17 UTC, the same form (`issue`, `pick`, `note`), who may pick, concurrency, one job `show` whose `with` has `show: shows/tech-daily` and the form's three values (`issue: ${{ inputs.issue }}` and so on: in a `with` they are text, never a command), each secret by name, and the engine's full commit. 18:17 is its only hour.
-- **`install.sh`** reads that commit from the workflow, puts the engine in `.vdlc-engine` and installs its packages with the command it is given. `safe-mode-tests.yml` uses it, and needs no ffmpeg any more. `shows/tech-daily/tests/conftest.py` puts `.vdlc-engine` on `sys.path`, or says to run `install.sh`.
-- **`show.toml`**, with the values themselves (it can't point to Python): Safe Mode, Norbert, `safe-mode`, English, 120 to 185 seconds, `min_words` 90, voice `bm_daniel`, `[aloud]` from `SPELLED` and `SAID` in `voice.py`, `[book.en]` from `SOURCES`, `ORIGINAL` and `NOTES` in `book.py`.
-- **`sources.py`**: the old `feeds.py`, renamed (no `feeds.py`, `voice.py` or `book.py` stays in the folder), with `read(now=None)`, and warnings through `report.warning`. `items` leaves out the stories made. `facts` is the old `collect`, naming what has left the feeds. `arrange`: without the model, the Ars Technica items with 90 words, newest first; after an episode about AI, the first other story moves to the top. `mark`: `<day> ai|other <keys>`.
-- **`prompts.py`**: both prompts and the issue's opening, word for word.
-- **`checks.py`**: the cards, `HOOK` 40, `BORROWED`, no hook in capitals, `describe`.
-- **`stage.py`, `look.py`**: the old files, with times from `vdlc_shows.timing`, and `host_sheet`.
-
-Then `safemode/`, `requirements.in` and `requirements.txt` go, with the tests of code that is now the engine's.
-
-**Compared once, by hand, before the old code goes**, and noted in `build-log.md`; no test keeps the old code, a corpus or a fixture folder. With tonight's saved feeds and the committed episodes: 300 topics issues, prompts, fact sheets and markers the same; 3,000 good and bad scripts with the same verdict; every twelfth frame of three episodes and both committed PDFs the same, pixel for pixel. Meant to differ: a list made without the model stops at 8 stories; Norbert's name is no longer among the names to read; the end card is one line in `script.md`; scripts say `"lang": "en"`.
-
-Phases, each with exactly these targets:
-
-1. The call: `.github/workflows/safe-mode.yml`, `.github/workflows/safe-mode-tests.yml`, `shows/tech-daily/install.sh`, `shows/tech-daily/tests/conftest.py`, `shows/tech-daily/tests/test_safe_mode_daily.py`.
-2. The news and the words: `shows/tech-daily/show.toml`, `shows/tech-daily/sources.py`, `shows/tech-daily/prompts.py`, `shows/tech-daily/checks.py`, `shows/tech-daily/tests/test_safe_mode_sources.py`, `shows/tech-daily/tests/test_safe_mode_script.py`.
-3. The stage, and the old code goes: `shows/tech-daily/stage.py`, `shows/tech-daily/look.py`, `shows/tech-daily/tests/test_safe_mode_stage.py`, `shows/tech-daily/tests/test_safe_mode_show.py`, `shows/tech-daily/README.md`, `docs/safe-mode.md`; deleted: `shows/tech-daily/safemode/**`, `shows/tech-daily/requirements.in`, `shows/tech-daily/requirements.txt` and `test_safe_mode_book.py`, `_cli.py`, `_episode.py`, `_feeds.py`, `_mail.py`, `_numbers.py`, `_topics.py`, `_voice.py`, `_write.py` in `shows/tech-daily/tests/`.
-
-The files of phase 1 may change again in phase 2 or 3 if a test there needs it: never freeze a file named here. The pipeline's own workflows don't change. `docs/safe-mode.md` gets a line that says it describes the first build; its text stays.
-
-Two evenings are watched before piece 7.
+Safe Mode stays in `shows/tech-daily` and calls the engine for the work every show needs, in three phases: the call, the news and the words, the stage. What was built is under Done; what was compared with the old code, and every deviation, is in `sdlc/features/012-vdlc-shows-piece-6-safe-mode/build-log.md`.
 
 ## Piece 7: Bounce Back uses the engine
 
-The show stays in `shows/sports-daily` and calls the engine the same way, with both languages and the match rules. `seconds` is `[120, 188]`: the engine counts the short pauses between segments, about 3 seconds a set, which `write.py` leaves out today. `tools/` is deleted once the comparison passes. Both shows' tests run in one process in the SDLC pipeline, so both shows name the same engine commit, and `.vdlc-engine` is shared.
+Bounce Back stays in `shows/sports-daily` and calls the engine as Safe Mode does, in English and Chinese. Safe Mode's files of the same names in `shows/tech-daily/` are the pattern for all of them.
+
+- **`.github/workflows/bounce-back.yml`** becomes the short call: 06:17 UTC only, today's form (`language` a choice of All, English and Chinese with All first; `issue`, `pick`, `note`), who may pick, concurrency, one job `show` whose `with` has `show: shows/sports-daily` and the form's four values, each secret by name, the engine's full commit.
+- **`install.sh`** reads that commit from the workflow, puts the engine in `.vdlc-engine` and installs its packages with the command it is given. `bounce-back-tests.yml` uses it, installs the fonts `fonts-dejavu-core fonts-liberation fonts-wqy-zenhei` and no ffmpeg.
+- **`show.toml`** holds the values themselves: Bounce Back, Max, `bounce-back`, `["en", "zh"]`, seconds `[120, 188]`, voices `am_puck` and `zm_yunxi`, `[aloud]` from `voice.py`, `[book.en]` and `[book.zh]` from `TEXT` in `book.py`.
+- **`sources.py`**: the news, the order and the facts of `topics.py` and `episode.py`. `facts` has the match's own section, `The match`: league, date, score, status.
+- **`prompts.py`**: `INTRO`, `topics`, `script`, with today's words; `source` is the English set that the Chinese one adapts.
+- **`checks.py`**: `CARDS` (title, stat, list, score), `HOOK` 34, a stat's `big` at most 8 characters, the jogging joke once, `describe` in both languages.
+- **`stage.py`, `look.py`**: today's pictures from `book.py` and `animate.py`, the same pixel for pixel, with times from `vdlc_shows.timing`.
+- **The five episodes** in `shows/sports-daily/episodes/`: in `script.json`, `graphic` is called `card`, a segment has no `games`, and `lang` and `end_card` are there; in `timing.json`, `file` is `voice_file`. No other line changes.
+
+Meant to differ: the script book has Safe Mode's layout, with today's text and pictures; the video's sound is at about -15 LUFS; a list made without the model stops at 8 stories; a Chinese set without `names` is refused.
+
+**Compared once, by hand**, with the old code and saved ESPN answers, noted in `build-log.md`: topics issues, prompts, fact sheets, markers, 3,000 scripts' verdicts, the spoken words of every committed line, every twelfth frame of the five episodes. No test keeps the old code, a corpus or a fixture folder.
+
+Phases, each with exactly these targets:
+
+1. The call: `.github/workflows/bounce-back.yml`, `.github/workflows/bounce-back-tests.yml`, `shows/sports-daily/install.sh`, `shows/sports-daily/tests/conftest.py`, `shows/sports-daily/tests/test_bounce_back_daily.py`, `shows/sports-daily/tests/test_flow.py`. In this phase `install.sh` also installs `shows/sports-daily/requirements.txt`, and `test_flow.py` loses only its tests of the old workflow.
+2. The news and the words: `shows/sports-daily/show.toml`, `shows/sports-daily/sources.py`, `shows/sports-daily/prompts.py`, `shows/sports-daily/checks.py`, `shows/sports-daily/tests/test_bounce_back_sources.py`, `shows/sports-daily/tests/test_bounce_back_script.py`, `shows/sports-daily/episodes/**`, `shows/sports-daily/tests/test_flow.py`, which goes here: it tests the old code on the old shape of the episodes.
+3. The stage, and the old code goes: `shows/sports-daily/stage.py`, `shows/sports-daily/look.py`, `shows/sports-daily/install.sh`, `shows/sports-daily/tests/test_bounce_back_stage.py`, `shows/sports-daily/tests/test_bounce_back_show.py`, `shows/sports-daily/README.md`; deleted: `shows/sports-daily/tools/**`, `shows/sports-daily/requirements.in`, `shows/sports-daily/requirements.txt`.
+
+A file of an earlier phase may change again if a later test needs it: never freeze a file named here. The pipeline's own workflows don't change: they already call `install.sh`.
 
 ## Piece 8: The plugin skill
 
