@@ -17,5 +17,5 @@ jobs:
     with:
       # The same test suite as sdlc.yml.
       # The packages are the shows'; there is no requirements.txt at the top level. Two commands, so the shows' versions may differ.
-      install-command: uv pip install -r shows/sports-daily/requirements.txt && uv pip install -r shows/tech-daily/requirements.txt ruff==0.17.8
+      install-command: uv pip install -r shows/sports-daily/requirements.txt && bash shows/tech-daily/install.sh uv pip install ruff==0.17.8
       test-command: python -m pytest -q

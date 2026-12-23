@@ -188,7 +188,7 @@ def test_the_show_names_no_other_show():
 
 def test_the_pipeline_installs_both_shows():
     other = "-".join(("sports", "daily"))
-    line = f"install-command: uv pip install -r shows/{other}/requirements.txt && uv pip install -r shows/tech-daily/requirements.txt ruff==0.17.8\n"
+    line = f"install-command: uv pip install -r shows/{other}/requirements.txt && bash shows/tech-daily/install.sh uv pip install ruff==0.17.8\n"
     assert all(line in (WORKFLOWS / name).read_text(encoding="utf-8") for name in ("sdlc.yml", "sdlc-phase.yml"))
 
 

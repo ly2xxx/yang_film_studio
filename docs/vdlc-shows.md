@@ -2,7 +2,7 @@
 
 **Status: approved on 23 December 2026.** Progress: [`sdlc/epics/003-vdlc-shows.md`](../sdlc/epics/003-vdlc-shows.md).
 
-Bounce Back and Safe Mode do the same work with two separate sets of code. This plan moves the shared work into one engine, `ly2xxx/.vdlc-shows`, that both shows depend on, the way the films depend on `ly2xxx/.vdlc-films`. The `vdlc-github` plugin gets a skill for it, beside the film ones, so a third show needs a folder and a small workflow file, not a new program. The run page also gets clear stages and a summary of what was made.
+Bounce Back and Safe Mode do the same work with two separate sets of code. This plan moves the shared work into one engine, `ly2xxx/.vdlc-shows`, that both shows call, the way the films call `ly2xxx/.vdlc-films`. Both shows stay in this studio, with their hosts, jokes, prompts, news, stages, episodes, issues and hours: the engine is only their tools. The `vdlc-github` plugin gets a skill for it, beside the film ones, so a third show needs a folder and a small workflow file, not a new program. The run page also gets clear stages and a summary of what was made.
 
 It is built in eight pieces, in order, after a small first fix (piece 0). Pieces 1 to 5 are built in `.vdlc-shows`, from a design document of its own that is written from the sections below. Every day in between, both shows keep running as they do now.
 
@@ -10,7 +10,7 @@ It is built in eight pieces, in order, after a small first fix (piece 0). Pieces
 
 **Today** a Bounce Back run shows two jobs, `topics` and `episode`, and its summary is one link to the topics issue. What it made is only in the pull request and the issue.
 
-**After the move** each stage has its own line, for both shows:
+**With the engine** each stage has its own line, for both shows:
 
 | Job | Does | Its summary shows |
 | :-- | :-- | :-- |
@@ -106,20 +106,21 @@ The show's old code is deleted in the last phase of the piece. To go back, rever
 
 ## Facts the plan must not guess
 
-For piece 0. Facts for pieces 6 and 7 are added once the engine exists.
+For pieces 6 and 7. The engine's commands, settings and names are in [its README](https://github.com/ly2xxx/.vdlc-shows#readme) and [its design](https://github.com/ly2xxx/.vdlc-shows/blob/main/docs/vdlc-shows.md#done).
 
-- `.github/workflows/bounce-back.yml` and `safe-mode.yml` each have two jobs, `topics` and `episode`. Other parts of the files refer to the job ids, so these stay.
-- `out/topics.md` is the issue's text: the stories, and how to pick another. `out/report.md` is the issue's comment: the links and the whole script. `episode.py report` (Bounce Back) and `python -m safemode report` (Safe Mode) write it, with `title.txt` and `pr.md`, from `out/made.json`. They read `REPO`, `BRANCH`, `ISSUE`, `RUN_URL` and `PR` from the environment.
-- Bounce Back's `out/made.json` has `books`, each with a `folder`. Safe Mode's has one `folder`, which its later steps read as `$FOLDER`.
-- `actions/upload-artifact` v4.6.2 gives the output `artifact-url`, a link to the download. It is empty if nothing was uploaded.
-- `shows/tech-daily/tests/test_safe_mode_daily.py` finds a step by its name and counts the scripts: `len(scripts) == 15`. A `run:` step counts once it has a name on its own line, so the count is 15 since piece 0. No script there may hold `${{`, and no file of Safe Mode may name the other show.
-- `shows/sports-daily/tests/test_flow.py` reads `bounce-back.yml` as text through `workflow()`. Both test files must stay green, and every other step keeps its name.
-- Committed episodes to test with: `shows/sports-daily/episodes/2026-12-22-man-united` and `shows/tech-daily/episodes/2026-12-22-pilot`. Neither has the `check.json` that the report reads: `{"tries": 1, "seconds": 150, "names_to_read": []}` for Bounce Back, `{"problems": [], "names": [], "seconds": 180.0, "tries": 1}` for Safe Mode.
+- The engine is used at commit `0327e7c7109b6de179155ee6084d97dfe882e709`, called as `ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@<commit>`. Its inputs are `show`, `language`, `issue`, `pick`, `note`; its secrets `OLLAMA_API_KEY`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_TO`, `MAIL_SERVER`. An empty `pick` is 1. It isn't a package to install: it is found through `PYTHONPATH` or `sys.path`, and its packages are in its `requirements.txt` (PyYAML too).
+- `shows/tech-daily/install.sh <how to install>` gets what the show's tests need: `sdlc.yml` and `sdlc-phase.yml` call it as `bash shows/tech-daily/install.sh uv pip install ruff==0.17.8`. `.vdlc-engine/` is already in `.gitignore`, and pytest leaves folders with a dot alone.
+- `settings.load(folder)` gives the show; `show.module("stage")` a file of its folder, always the same module. Those files may import each other (`from . import look`) and `vdlc_shows`, never through `sys.path`.
+- The engine calls `sources.items(made)` with what each marker says after `safe-mode-story `, such as `2026-12-22 ai ars:some-story`; `arrange(stories, items, made)`; `facts(topic)`, which gives `sources` and `sections`; `mark(topic, facts, day)`; `prompts.topics(items)`, `prompts.script(facts, language, source)`; `checks.problems(script, facts, language)` only for a script whose shape is right; `checks.describe(card, language)`.
+- In `checks.CARDS` a number is a text's most letters, `(2, 4, 30)` a list of 2 to 4 texts of 30, a table an object, and a `?` after a name makes it optional.
+- `vdlc_shows.report`: `warning(title, text)` and `say(text)`. `vdlc_shows.topics`: `story(numbers, items, title, pitch)`, `words(title, items)`, `STORIES`, `MAX_ITEMS`. `vdlc_shows.timing`: `FPS`, `LEAD`, `WALK_OFF`, `END_CARD`, `timeline`, `tokens`, `speech_seconds`, `beat_seconds`.
+- Committed episodes to test with: `shows/sports-daily/episodes/2026-12-22-man-united` and `shows/tech-daily/episodes/2026-12-22-pilot`. The pilot is an exact copy of `docs/safe-mode/pilot/`, and the example in the prompt.
+- No file of Safe Mode may name the other show, except the pipeline's own workflows.
 
 ## Done
 
 - **Piece 0** (both workflows): jobs named `1 · Find the stories` and `2 · Make the episode`, every step named. The run's summary has the stories (`Open the topics issue`), then the report, the table `| File made | Size |` and the download link (`Show what was made`), or the reason for a failure (`Report a failure`, from `out/failure.md`). In both test files, `steps(job)`, `script_of(job, name)` and `run_step(job, name, folder, **env)` run a step's own script with a stand-in `gh`.
-- **Piece 1** (`.vdlc-shows`): a show's settings from `show.toml`, `check`, the reports, the model client and `mail`. Details in [the engine's design](https://github.com/ly2xxx/.vdlc-shows/blob/main/docs/vdlc-shows.md#done).
+- **Pieces 1 to 5** (`.vdlc-shows`): the engine, from a show's settings to the staged workflow. Details in [its design](https://github.com/ly2xxx/.vdlc-shows/blob/main/docs/vdlc-shows.md#done).
 
 ## Piece 0: A summary now
 
@@ -154,13 +155,29 @@ Tests, in both files: every step of both jobs has a name; the topics reach the s
 
 `vdlc-github-show.yml` with the jobs above. The hours, the comment trigger, the label and the permission to pick stay in the show's own workflow file, from `templates/show.yml`. The jobs hand files on as artifacts kept for a day; videos and books are kept for 30. Tested as text, and rehearsed from start to end.
 
-## Piece 6: Safe Mode moves
+## Piece 6: Safe Mode uses the engine
 
-First, because it is smaller and has one language. The folder gets its five files, the workflow becomes the short call, and `safemode/` is deleted once the comparison passes. Then two evenings are watched before Bounce Back moves.
+Safe Mode stays in `shows/tech-daily` and calls the engine for the work every show needs. What a person sees keeps its names; the run page gets the engine's stages.
 
-## Piece 7: Bounce Back moves
+- **`.github/workflows/safe-mode.yml`** becomes the short call, from the engine's `templates/show.yml`: 18:17 UTC, the same form (`issue`, `pick`, `note`), who may pick, concurrency, one job `show` with `show: shows/tech-daily`, each secret by name, and the engine's full commit.
+- **`install.sh`** reads that commit from the workflow, puts the engine in `.vdlc-engine` and installs its packages with the command it is given. `safe-mode-tests.yml` uses it. `tests/conftest.py` puts `.vdlc-engine` on `sys.path`, or says to run `install.sh`.
+- **`show.toml`**: Safe Mode, Norbert, `safe-mode`, English, 120 to 185 seconds, `min_words` 90, voice `bm_daniel`, `[aloud]` from `SPELLED` and `SAID` in `voice.py`, `[book.en]` from `SOURCES`, `ORIGINAL` and `NOTES` in `book.py`.
+- **`sources.py`**: `feeds.py` as it is, with `read(now=None)`, and warnings through `report.warning`. `items` leaves out the stories made. `facts` is the old `collect`, naming what has left the feeds. `arrange`: without the model, the Ars Technica items with 90 words, newest first; after an episode about AI, the first other story moves to the top. `mark`: `<day> ai|other <keys>`.
+- **`prompts.py`**: both prompts and the issue's opening, word for word.
+- **`checks.py`**: the cards, `HOOK` 40, `BORROWED`, no hook in capitals, `describe`.
+- **`stage.py`, `look.py`**: the old files, with times from `vdlc_shows.timing`, and `host_sheet`.
 
-The same, with both languages and the match rules. `seconds` is `[120, 188]`: the engine counts the short pauses between segments, about 3 seconds a set, which `write.py` leaves out today. `tools/` is deleted once the comparison passes.
+Then `safemode/`, `requirements.in` and `requirements.txt` go, with the tests of code that is now the engine's.
+
+**Compared before the old code goes**, with tonight's saved feeds and the committed episodes: 300 topics issues, prompts, fact sheets and markers the same; 3,000 good and bad scripts with the same verdict; every twelfth frame of three episodes and both committed PDFs the same, pixel for pixel. Meant to differ: a list made without the model stops at 8 stories; Norbert's name is no longer among the names to read; the end card is one line in `script.md`; scripts say `"lang": "en"`.
+
+Phases: 1 the call (`safe-mode.yml`, `safe-mode-tests.yml`, `shows/tech-daily/install.sh`, `tests/conftest.py`, `tests/test_safe_mode_daily.py`); 2 the news and the words (`show.toml`, `sources.py`, `prompts.py`, `checks.py`, `tests/test_safe_mode_sources.py`, `tests/test_safe_mode_script.py`); 3 the stage, and the old code goes (`stage.py`, `look.py`, `tests/test_safe_mode_stage.py`, `tests/test_safe_mode_show.py`, `README.md` of the show, `docs/safe-mode.md`; deleted: `safemode/`, `requirements.in`, `requirements.txt`, `tests/test_safe_mode_{book,cli,episode,feeds,mail,numbers,topics,voice,write}.py`). Never freeze a file named here. The pipeline's own workflows don't change.
+
+Two evenings are watched before piece 7.
+
+## Piece 7: Bounce Back uses the engine
+
+The show stays in `shows/sports-daily` and calls the engine the same way, with both languages and the match rules. `seconds` is `[120, 188]`: the engine counts the short pauses between segments, about 3 seconds a set, which `write.py` leaves out today. `tools/` is deleted once the comparison passes.
 
 ## Piece 8: The plugin skill
 
