@@ -6,6 +6,7 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import textwrap
@@ -585,6 +586,48 @@ def test_the_topics_reach_the_summary(tmp_path):
 
 def test_the_comment_no_longer_denies_a_chinese_voice():
     assert "no Chinese voice" not in workflow() and "Chinese voice" in workflow()
+
+
+def test_both_jobs_and_every_step_have_a_plain_name():
+    topics_job, episode_job = job("topics"), job("episode")
+    assert "\n    name: 1 · Find the stories\n" in topics_job and "\n    name: 2 · Make the episode\n" in episode_job
+    assert all(part.startswith("name: ") for text in (topics_job, episode_job) for part in re.split(r"(?m)^      - ", text[text.index("\n    steps:\n"):])[1:])
+    assert {"Get the repository", "Set up Python", "Install what the topics need"} <= set(steps(topics_job))
+    assert {"Get the repository", "Set up Python", "Install the video tools and packages", "Get the voice model", "Keep the videos and books to download"} <= set(steps(episode_job))
+
+
+def show_what_was_made(tmp_path, download):
+    """The step's summary for an episode in two languages: the committed script, with a stand-in video for each."""
+    books = []
+    for lang, name in (("en", "match"), ("zh", "match-zh")):
+        folder = tmp_path / name
+        if not folder.exists():
+            shutil.copytree(EPISODE, folder, ignore=shutil.ignore_patterns("*.mp4", "*.pdf", "pictures", "voice"))
+            (folder / "check.json").write_text('{"tries": 1, "seconds": 150, "names_to_read": []}', encoding="utf-8")
+            (folder / f"bounce-back-{name}.mp4").write_bytes(b"x" * 9_050_000)
+        books.append({"lang": lang, "folder": name, "video": True})
+    (tmp_path / "out").mkdir(exist_ok=True)
+    made = {"episode": "match", "story": "soccer/eng.1:1", "date": "2026-12-22", "number": 1, "books": books, "failed": []}
+    (tmp_path / "out/made.json").write_text(json.dumps(made), encoding="utf-8")
+    return run_step(job("episode"), "Show what was made", tmp_path, PR="https://example.test/pull/7", DOWNLOAD=download)
+
+
+def test_show_what_was_made_shows_the_report(tmp_path):
+    said = show_what_was_made(tmp_path, "")
+    assert said.startswith((tmp_path / "out/report.md").read_text(encoding="utf-8")) and said.startswith("### Episode ready: ")
+    assert "**Pull request to review:** https://example.test/pull/7" in said
+
+
+def test_show_what_was_made_sits_between_the_pull_request_and_the_issue():
+    found, order = steps(job("episode")), ["Open the pull request", "Show what was made", "Report on the issue"]
+    assert [name for name in found if name in order] == order
+    assert "PR: ${{ steps.pr.outputs.url }}" in found["Show what was made"] and "DOWNLOAD: ${{ steps.files.outputs.artifact-url }}" in found["Show what was made"]
+    assert "        id: files\n" in found["Keep the videos and books to download"]
+
+
+def test_report_on_the_issue_only_posts_the_report():
+    step = steps(job("episode"))["Report on the issue"]
+    assert "body=@out/report.md" in step and "episode.py report" not in step
 
 
 # --- checks that catch what the model invents ---

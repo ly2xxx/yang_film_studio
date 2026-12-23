@@ -13,3 +13,15 @@ Deviations:
 - The step keeps its own way of opening the issue, `gh api` with the number, so the link is made from the number. The plan assumed `gh issue create` and an `ISSUE_URL`.
 - A second line of the same comment, "Kokoro voices the English one", was out of date for the same reason and is corrected too.
 - One helper, `run_step`, runs a step's script with a stand-in `gh`. The later phases use it in place of the plan's `run_show`.
+
+## Phase 2: Job names, step names, and report-only episode summary
+
+Status: built. Files changed: `.github/workflows/bounce-back.yml`, `.github/workflows/safe-mode.yml`, `shows/sports-daily/tests/test_flow.py`, `shows/tech-daily/tests/test_safe_mode_daily.py`.
+
+The jobs are called `1 · Find the stories` and `2 · Make the episode`, every step has a plain name, and the new step `Show what was made` writes the report to the run's summary before `Report on the issue` posts it.
+
+Verify: `python -m pytest shows/sports-daily/tests/test_flow.py shows/tech-daily/tests/test_safe_mode_daily.py -v` → 371 passed, exit 0.
+
+Deviations:
+
+- The tests run the show's real report command on a committed episode with a stand-in video. The plan replaced `python` with a stand-in and wrote the report by hand, which would not notice a report that fails.
