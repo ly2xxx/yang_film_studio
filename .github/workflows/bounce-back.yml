@@ -8,14 +8,15 @@
 # 2. episode: the first story (or the next, if no script passes the checks for it; three at most)
 #    becomes an episode, in a pull request for a person to review. It
 #    collects the facts, Ollama writes the set (code checks its shape, length, language and every
-#    number against the facts), Kokoro voices the English one, and the animation and the script books
-#    are rendered. The books are in the pull request, the video in the run's artifacts.
+#    number against the facts), Kokoro voices each version, and the animation and the script books
+#    are rendered. The books are in the pull request, the videos in the run's artifacts.
 # To make another story: reply "/pick 2" on the issue (a language or a note may follow: "/pick 2
 # chinese focus on the manager"), or Run workflow with the issue and the pick.
 #
 # Language: All (an English and a Chinese book, the default), English or Chinese. Choose it in Run
 # workflow; for the morning run, set the variable BOUNCE_BACK_LANGUAGE. A /pick follows the choice made
-# for that day's topics unless it names its own. The Chinese version is a book only: there is no Chinese voice yet.
+# for that day's topics unless it names its own. Each version gets a book and a video; the
+# Chinese voice is BOUNCE_BACK_VOICE_ZH.
 #
 # Secret: OLLAMA_API_KEY (the one the VDLC flow uses). Optional: MAIL_USERNAME, MAIL_PASSWORD
 # (for Gmail, an app password), MAIL_TO, MAIL_SERVER (default smtp.gmail.com). Missing or wrong
@@ -116,7 +117,10 @@ jobs:
           number=$(gh api "repos/$REPO/issues" -f title="Bounce Back topics $day" -F body=@out/topics.md \
             -f "labels[]=bounce-back-topics" -f "assignees[]=$OWNER" --jq .number)
           echo "number=$number" >> "$GITHUB_OUTPUT"
-          echo "Topics: https://github.com/$REPO/issues/$number" >> "$GITHUB_STEP_SUMMARY"
+          {
+            printf 'The topics issue: %s\n\n' "https://github.com/$REPO/issues/$number"
+            cat out/topics.md
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Close the older topics issues
         continue-on-error: true
         env:
