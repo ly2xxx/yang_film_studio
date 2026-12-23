@@ -6,23 +6,36 @@ on him. He is an original character, not anyone from television.
 
 Each episode is two to three minutes: a script book (PDF) for whoever makes the video, and a video with Norbert's voice.
 
+## What is here
+
+The show's own part is in this folder. The work that every show needs, such as the voice, the video, the script book and the
+pull request, is done by the shows' engine, [`ly2xxx/.vdlc-shows`](https://github.com/ly2xxx/.vdlc-shows).
+
+| File | Holds |
+| :-- | :-- |
+| `show.toml` | The settings: names, voice, length, the words the voice gets wrong, what the script book says about Norbert |
+| `sources.py` | The three news feeds, what a comedy show leaves alone, and the order of the stories |
+| `prompts.py` | Norbert's character, and what the model is asked |
+| `checks.py` | The cards and their lengths, and the phrases that belong to other shows |
+| `stage.py`, `look.py` | The server room, the pictures of a set, and Norbert himself |
+| `install.sh` | Gets the engine, for the tests and for work by hand |
+| `episodes/` | The finished episodes. The pilot is the example the model is shown |
+
 ## The evening run (GitHub Actions)
 
 `.github/workflows/safe-mode.yml` runs the show every day at 18:17 UTC. GitHub can start a scheduled run late, sometimes by hours.
+Each stage is a job with its own page, which says what it made.
 
-```text
-topics    find: the last two days' news from Ars Technica, TechCrunch and Hacker News. Ollama picks up to 8 stories for
-          stand-up, each with why it's hot, the comedy angle, a hook and a sample joke. Stories already made are left out
-          ──► issue "Safe Mode topics <date>" (label safe-mode-topics, assigned to the owner: GitHub emails it)
-episode   story 1 → write: the facts, then Norbert's set; code checks its shape, length and every number, up to 3 tries.
-          If no set passes for story 1, it tries 2, then 3 → film: the book, the voice and the video
-          ──► a pull request to review, with the script book; the video in the run's artifacts for 30 days;
-              the whole set in a comment on the issue
-you       merge the pull request to keep the episode, or close it to drop it
-```
+| Job | Does |
+| :-- | :-- |
+| 1 · Find the stories | Reads the last two days' news from Ars Technica, TechCrunch and Hacker News. The model picks up to 8 stories, without those already made. They arrive as the issue "Safe Mode topics <date>", labelled `safe-mode-topics` and assigned to the owner, so GitHub emails it |
+| 2 · Write the script | The facts and Norbert's set, for story 1. Code checks its shape, its length and every number, up to 3 tries. If no set passes, story 2 and then story 3 have their turn |
+| 3 · Record the voice, 4 · Film the video, 5 · Make the script book | The episode's files. The video is a download from the run, for 30 days |
+| 6 · Open the pull request | The script and the book to review, a comment on the issue, and an email. Its page has a table of all that was made |
 
-An evening with no story that has enough facts opens the issue and makes no episode. A failed episode says why on the issue. If the
-voice or the video fails, the script book still arrives, and the pull request says there is no video.
+Merge the pull request to keep the episode, or close it to drop it. An evening with no story that has enough facts opens the issue
+and makes no episode. When something fails, **Report what went wrong** says why on the issue. If the voice or the video fails, the
+script book still arrives, and the pull request says there is no video.
 
 ### Another story
 
@@ -32,8 +45,8 @@ that story.
 
 ### Stories already made
 
-Each episode's pull request and its report end with a hidden marker holding the story's news items, so the story isn't
-suggested again, whether you merge the pull request or close it. After an episode about AI, the next evening starts with something else.
+Each episode's pull request ends with a hidden marker holding the story's news items, so the story isn't suggested again,
+whether you merge the pull request or close it. After an episode about AI, the next evening starts with something else.
 
 ### Before you post an episode
 
@@ -55,22 +68,30 @@ In the repository's Settings → Secrets and variables → Actions:
 
 For the pull request, Settings → Actions → General must allow Actions to create pull requests. Otherwise the report links the branch.
 
+## A newer engine
+
+The show runs exactly the version of the engine whose commit id is in `.github/workflows/safe-mode.yml`, after the `@`. To take a
+newer one, change that id in a pull request: the show's tests then run with it.
+
 ## One episode by hand
 
-Python 3.12 with `pip install -r shows/tech-daily/requirements.txt`, ffmpeg and the DejaVu fonts. From the repository's top folder:
+Python 3.12, ffmpeg and the DejaVu fonts. From the repository's top folder:
 
 ```bash
-export PYTHONPATH=shows/tech-daily
-python -m safemode find --out-dir out                                              # out/topics.md
-python -m safemode pick --body-file out/topics.md --pick 1 --out out/topic.json
-python -m safemode write --pick out/topic.json --root shows/tech-daily/episodes --made out/made.json   # needs OLLAMA_API_KEY
-python -m safemode film shows/tech-daily/episodes/<episode>                        # the book, the voice and the video
-python -m safemode report --made out/made.json --out-dir out                       # what the pull request says
+bash shows/tech-daily/install.sh pip install   # the engine in .vdlc-engine, and its packages
+export PYTHONPATH=.vdlc-engine
+python -m vdlc_shows check --show shows/tech-daily
+python -m vdlc_shows find --show shows/tech-daily --out-dir out                                              # out/topics.md
+python -m vdlc_shows pick --show shows/tech-daily --body-file out/topics.md --pick 1 --out out/topic.json
+python -m vdlc_shows write --show shows/tech-daily --pick out/topic.json --root shows/tech-daily/episodes --made out/made.json   # needs OLLAMA_API_KEY
+python -m vdlc_shows voice --show shows/tech-daily --episode shows/tech-daily/episodes/<episode>
+python -m vdlc_shows film --show shows/tech-daily --episode shows/tech-daily/episodes/<episode>
+python -m vdlc_shows book --show shows/tech-daily --episode shows/tech-daily/episodes/<episode>
 ```
 
-`book <folder>` makes only the script book. `film` takes about three minutes; the first time it also fetches the voice model
-(about 350 MB) and keeps it in `~/.cache/safe-mode/kokoro`. Videos and sound files are never committed.
-Tests: `python -m pytest -q shows/tech-daily/tests` (offline). They also run on pull requests to `main` that change the show.
+The first recording also fetches the voice model (about 350 MB). Videos and sound files are never committed.
+Tests: `python -m pytest -q shows/tech-daily/tests` (offline, once `install.sh` has run), with `pytest` installed. They also
+run on pull requests to `main` that change the show or its engine.
 
 ## Rules
 
@@ -78,5 +99,5 @@ Tests: `python -m pytest -q shows/tech-daily/tests` (offline). They also run on 
   A Hacker News title is only what a reader posted.
 - No party politics, crime, deaths, war or stories about minors, nothing about anyone's private life, and no swearing.
 - Norbert is an original: no real comedian's or television character's name, look, voice or catchphrase.
-- The sounds are made by the show's own code, and the stage has no logos.
+- The sounds are made by code, and the stage has no logos.
 - Before earning money from the show, check that each feed's terms allow that use.

@@ -39,3 +39,22 @@ The show's settings, its news, its two prompts and its rules for a script, in th
 - The tests have other names than in the plan and prove the same behaviours.
 - Compared by hand with the old code, on 55 items from tonight's feeds: 300 topics issues, both prompts, fact sheets and markers are the same, and 3,000 good and bad scripts get the same verdict. All 116 English lines of the committed episodes, of both shows, are read out in the same words.
 - Meant to differ: a list made without the model stops at 8 stories and says it was made without the model; `Norbert` and words shouted in capitals are no longer among the names to read; scripts say `"lang": "en"`.
+
+## Phase 3: The stage, and the old code goes
+
+Status: built. Files changed: in `shows/tech-daily/`: `stage.py`, `look.py`, `README.md`, `tests/test_safe_mode_stage.py`, `tests/test_safe_mode_show.py`; `docs/safe-mode.md`. Deleted: `safemode/`, `requirements.in`, `requirements.txt` and nine test files.
+
+The server room and Norbert in the files the engine reads, a test of the whole folder with the pilot and its script book, and a README for the show as it runs now. The old code is gone.
+
+**Checks**
+
+- `python -m pytest shows/tech-daily/tests -v`: 173 passed
+- `sdlc_stage.py verify --phase 3`: exit 0
+
+**Deviations and notes**
+
+- `docs/safe-mode.md` also says where the show is described now.
+- The README's commands are the engine's and work from the repository's top folder; `install.sh` is shown with `pip`.
+- Compared by hand with the old code: 1,027 frames spread over all three episodes, the stills and the host sheet are the same, pixel for pixel, and so are both committed PDFs, 10 pages each. In `script.md` only the end card differs: it is one line.
+- Rehearsed by hand: the engine's whole workflow with this folder, its real scripts, `git` and `jq`, and stand-ins for GitHub, the model, the voice and `ffmpeg`. An evening, an evening whose first story and voice fail, a pick with a note, a run by hand whose script fails, and an evening without news did what they should; a stranger's pick, another comment and a pick on another issue started nothing.
+- The tests of the voice, the numbers, the mail, the book and the report are the engine's now, so they went with the old code.
