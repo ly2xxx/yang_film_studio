@@ -53,6 +53,7 @@ env:
 
 jobs:
   topics:
+    name: 1 · Find the stories
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.issue == '')
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -64,11 +65,14 @@ jobs:
       number: ${{ steps.issue.outputs.number }}
       stories: ${{ steps.find.outputs.stories }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - name: Get the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
-      - run: pip install -q markdown -c shows/tech-daily/requirements.txt
+      - name: Install what the topics need
+        run: pip install -q markdown -c shows/tech-daily/requirements.txt
       - name: List the stories already made
         env:
           GH_TOKEN: ${{ github.token }}
@@ -133,6 +137,7 @@ jobs:
           python -m safemode mail --subject "Safe Mode topics $(date -u '+%a %d %b')" --body-file out/mail.md
 
   episode:
+    name: 2 · Make the episode
     needs: topics
     # after tonight's topics (its first story), or on its own for a picked story (topics is skipped then)
     if: >-
@@ -154,8 +159,10 @@ jobs:
       ISSUE: ${{ needs.topics.outputs.number || github.event.issue.number || inputs.issue }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+      - name: Get the repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
       - name: Read the pick
@@ -173,7 +180,7 @@ jobs:
             || { cat out/errors.txt; exit 1; }
           jq -r --arg run "$RUN_URL" '"Making **\(.episode)**" + (if .note then ", with your note" else "" end) + ": \($run)"' out/topic.json > out/started.md
           gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@out/started.md > /dev/null
-      - name: Install
+      - name: Install the video tools and packages
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
@@ -209,7 +216,8 @@ jobs:
             echo "EPISODE=$(jq -r .episode out/made.json)"
             echo "BRANCH=safe-mode/$(jq -r .episode out/made.json)-$RUN"
           } >> "$GITHUB_ENV"
-      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+      - name: Get the voice model
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/safe-mode/kokoro
           key: safe-mode-kokoro-v1.0
@@ -217,7 +225,9 @@ jobs:
         env:
           SAFE_MODE_VOICE: ${{ vars.SAFE_MODE_VOICE }}
         run: python -m safemode film "$FOLDER"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - name: Keep the videos and books to download
+        id: files
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: safe-mode-${{ env.EPISODE }}
           path: |
@@ -240,12 +250,15 @@ jobs:
             || url="https://github.com/$REPO/compare/$base...$BRANCH (Actions may not open pull requests here: Settings → Actions → General)"
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "title=$title" >> "$GITHUB_OUTPUT"
-      - name: Report on the issue
+      - name: Show what was made
         env:
           PR: ${{ steps.pr.outputs.url }}
+          DOWNLOAD: ${{ steps.files.outputs.artifact-url }}
         run: |
           python -m safemode report --made out/made.json --out-dir out
-          gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@out/report.md > /dev/null
+          cat out/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Report on the issue
+        run: gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@out/report.md > /dev/null
       - name: Email the episode
         continue-on-error: true   # the pull request is already open
         env:

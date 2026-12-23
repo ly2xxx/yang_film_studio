@@ -1,8 +1,10 @@
 """The evening run and the tests' own workflow, read as text, and that the show stays apart from the others."""
 from __future__ import annotations
 
+import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import textwrap
@@ -74,7 +76,7 @@ def test_secrets_reach_only_the_steps_that_use_them():
 def test_no_outside_text_stands_inside_a_script():
     """An expression is put into the script before the shell reads it, so a comment or a title could run as code. None is needed: `env` holds them."""
     scripts = [re.split(r"\n        run: ", step, maxsplit=1)[1] for step in (steps(TOPICS) | steps(EPISODE) | steps(TESTS)).values() if "\n        run: " in step]
-    assert len(scripts) == 13 and not any("${{" in script for script in scripts)
+    assert len(scripts) == 15 and not any("${{" in script for script in scripts)
 
 
 def test_a_failure_is_reported_as_plain_text():
@@ -107,6 +109,45 @@ def test_the_topics_reach_the_summary(tmp_path):
     said = run_step(TOPICS, "Open the topics issue", tmp_path, OWNER="owner")
     assert said == "The topics issue: https://github.com/owner/repo/issues/7\n\nSTORY ONE\n"
     assert (tmp_path / "output.txt").read_text(encoding="utf-8") == "number=7\n"
+
+
+def test_both_jobs_and_every_step_have_a_plain_name():
+    topics_job, episode_job = TOPICS, EPISODE
+    assert "\n    name: 1 · Find the stories\n" in topics_job and "\n    name: 2 · Make the episode\n" in episode_job
+    assert all(part.startswith("name: ") for text in (topics_job, episode_job) for part in re.split(r"(?m)^      - ", text[text.index("\n    steps:\n"):])[1:])
+    assert {"Get the repository", "Set up Python", "Install what the topics need"} <= set(steps(topics_job))
+    assert {"Get the repository", "Set up Python", "Install the video tools and packages", "Get the voice model", "Keep the videos and books to download"} <= set(steps(episode_job))
+
+
+def show_what_was_made(tmp_path: Path, download: str) -> str:
+    """The step's summary for the committed pilot, with a stand-in video."""
+    folder = tmp_path / "pilot"
+    if not folder.exists():
+        shutil.copytree(SHOW / "episodes/2026-12-22-pilot", folder)
+        (folder / "check.json").write_text('{"problems": [], "names": [], "seconds": 180.0, "tries": 1}', encoding="utf-8")
+        (folder / "script.md").write_text("x" * 4_300, encoding="utf-8")
+        (folder / "safe-mode-pilot.mp4").write_bytes(b"x" * 9_050_000)
+    (tmp_path / "out").mkdir(exist_ok=True)
+    (tmp_path / "out/made.json").write_text(json.dumps({"folder": "pilot", "episode": "pilot", "marker": ""}), encoding="utf-8")
+    return run_step(EPISODE, "Show what was made", tmp_path, FOLDER="pilot", PR="https://example.test/pull/7", DOWNLOAD=download)
+
+
+def test_show_what_was_made_shows_the_report(tmp_path):
+    said = show_what_was_made(tmp_path, "")
+    assert said.startswith((tmp_path / "out/report.md").read_text(encoding="utf-8")) and said.startswith("### Episode ready: ")
+    assert "**Pull request to review:** https://example.test/pull/7" in said
+
+
+def test_show_what_was_made_sits_between_the_pull_request_and_the_issue():
+    found, order = steps(EPISODE), ["Open the pull request", "Show what was made", "Report on the issue"]
+    assert [name for name in found if name in order] == order
+    assert "PR: ${{ steps.pr.outputs.url }}" in found["Show what was made"] and "DOWNLOAD: ${{ steps.files.outputs.artifact-url }}" in found["Show what was made"]
+    assert "        id: files\n" in found["Keep the videos and books to download"]
+
+
+def test_report_on_the_issue_only_posts_the_report():
+    step = steps(EPISODE)["Report on the issue"]
+    assert "body=@out/report.md" in step and "safemode report" not in step
 
 
 def test_mail_never_stops_the_run():
