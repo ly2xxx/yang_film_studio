@@ -1,4 +1,4 @@
-"""Read the last two days' technology news from three public feeds: Ars Technica, TechCrunch and Hacker News.
+"""Where Safe Mode's stories come from: the last two days' technology news of three public feeds, Ars Technica, TechCrunch and Hacker News.
 
 Only the feeds are read, never an article's page: the sites ask crawlers to stay away from those.
 """
@@ -7,14 +7,18 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
-import sys
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
+from pathlib import Path
 
+from vdlc_shows import settings, topics
+from vdlc_shows.report import say, warning
+
+MIN_WORDS = settings.load(Path(__file__).parent).min_words
 ARS_URL = "https://feeds.arstechnica.com/arstechnica/index"
 TC_URL = "https://techcrunch.com/feed/"
 HN_URL = "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30"
@@ -100,7 +104,7 @@ def _rss(data: bytes, source: str, details: Callable[[ET.Element, str], tuple[st
             key, text = details(element, link)
             out.append(_item(key, source, (element.findtext("category") or "").strip(), title, when, link, text))
         except Exception as error:
-            print(f"warning: left out one {source} item ({type(error).__name__}: {error})", file=sys.stderr)
+            warning("Safe Mode news", f"left out one {source} item ({type(error).__name__}: {error})")
     return out
 
 
@@ -134,16 +138,64 @@ def _hacker_news(data: bytes) -> list[dict]:
 FEEDS = (("Ars Technica", ARS_URL, _ars), ("TechCrunch", TC_URL, _techcrunch), ("Hacker News", HN_URL, _hacker_news))
 
 
-def read(fetch=get, now: dt.datetime | None = None) -> list[dict]:
+def read(now: dt.datetime | None = None) -> list[dict]:
     """The safe items of the last 48 hours. A feed that fails is reported, and the others go on."""
     cutoff = _utc(now or dt.datetime.now(dt.timezone.utc)) - dt.timedelta(hours=HOURS)
     out = []
     for source, url, parse in FEEDS:
         try:
-            found = parse(fetch(url))
+            found = parse(get(url))
         except Exception as error:
-            print(f"warning: could not read {source}: {error}", file=sys.stderr)
+            warning("Safe Mode news", f"could not read {source}: {error}")
             continue
         out += [item for item in found if dt.datetime.fromisoformat(item["date"]) >= cutoff and item["section"].lower() not in SECTION_DROP
                 and not UNSAFE.search("\n".join([item["title"], *item["text"]]))]
     return out
+
+
+# ---------------------------------------------------------------- what the engine asks for
+
+def items(made: list[str]) -> list[dict]:
+    """Tonight's news without the stories already made. A marker says "2026-12-22 ai ars:some-story tc:301"."""
+    done = {key for marker in made for key in marker.split()[2:]}
+    return [item for item in read() if item["key"] not in done]
+
+
+def _keys(topic: dict) -> list[str]:
+    """The keys of the story's items, each once, in the pick's order."""
+    listed = topic.get("sources")
+    keys = [source.get("key") for source in (listed if isinstance(listed, list) else []) if isinstance(source, dict)]
+    return list(dict.fromkeys(key for key in keys if isinstance(key, str) and key))
+
+
+def facts(topic: dict) -> dict:
+    """One section for each of the story's items, as the feeds have it now. One that has left the feeds is named and left out."""
+    by_key = {item["key"]: item for item in read()}
+    found = [by_key[key] for key in _keys(topic) if key in by_key]
+    if gone := [key for key in _keys(topic) if key not in by_key]:
+        say(f"- No longer in the feeds: {', '.join(f'`{key}`' for key in gone)}")
+    return {"sources": [{"title": item["title"], "url": item["url"]} for item in found],
+            "sections": [{"title": f"{item['source']}: {item['title']} ({item['date'][:10]})", "lines": item["text"]} for item in found]}
+
+
+def _about_ai(story: dict) -> bool:
+    listed = story.get("sources")
+    return any(str(source.get("section")).lower() == "ai" for source in (listed if isinstance(listed, list) else []) if isinstance(source, dict))
+
+
+def arrange(stories: list[dict], items: list[dict], made: list[str]) -> list[dict]:
+    """The model's stories, or without them each Ars Technica item with enough text, newest first.
+    After an episode about AI, the first story about something else moves to the top."""
+    if not stories:
+        alone = [n for n, item in enumerate(items, 1) if item["source"] == "Ars Technica" and topics.words(item["title"], [item]) >= MIN_WORDS]
+        stories = [topics.story([n], items) for n in sorted(alone, key=lambda n: items[n - 1]["date"], reverse=True)]
+    days = [(marker.split()[0], n, marker.split()[1].lower()) for n, marker in enumerate(made) if re.match(r"\d{4}-\d\d-\d\d (ai|other)\b", marker, re.I)]
+    newest = max(days)[2] if days else ""
+    first = next((n for n, story in enumerate(stories) if not _about_ai(story)), 0) if newest == "ai" else 0
+    return stories[first:first + 1] + stories[:first] + stories[first + 1:]
+
+
+def mark(topic: dict, facts: dict, day: str) -> str:
+    """The day, what the story is about, and its items: "2026-12-22 ai ars:some-story". Empty when no item has a usable key."""
+    keys = [key for key in _keys(topic) if re.fullmatch(r"[^\s<>]+", key)]
+    return " ".join([day, "ai" if _about_ai(topic) else "other", *keys]) if keys else ""

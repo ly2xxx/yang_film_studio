@@ -3,24 +3,25 @@ from __future__ import annotations
 
 import copy
 import json
-import sys
 from pathlib import Path
 
 import pytest
 from PIL import Image, ImageChops, ImageDraw
 
-SHOW = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(SHOW))
-from safemode import look, stage, timing, write  # noqa: E402
+from vdlc_shows import scripts, settings, timing
 
-LIMITS = write.CARD_LIMITS
+FOLDER = Path(__file__).resolve().parents[1]
+SHOW = settings.load(FOLDER)
+look, stage, checks = (SHOW.module(name) for name in ("look", "stage", "checks"))
 
 
 def widest(kind: str, letter: str = "W") -> dict:
     """A card of this type with every text at its limit."""
-    side = {key: letter * limit for key, limit in write.SIDE_LIMITS.items()}
-    more = {"list": {"items": [letter * write.ITEM_LIMIT] * 4}, "versus": {"left": side, "right": side}}.get(kind, {})
-    return {"type": kind, "button": letter * write.BUTTON_LIMIT} | {key: letter * limit for key, limit in LIMITS[kind].items()} | more
+    def longest(spec):
+        if isinstance(spec, dict):
+            return {key.rstrip("?"): longest(inner) for key, inner in spec.items()}
+        return [letter * spec[2]] * spec[1] if isinstance(spec, tuple) else letter * spec
+    return {"type": kind} | longest(checks.CARDS[kind])
 
 
 def blank(value):
@@ -63,11 +64,11 @@ def test_wrapped_lines_keep_every_letter_and_stay_in_the_width(text):
 
 
 def test_every_mood_has_its_own_pose():
-    assert set(look.POSES) == write.MOODS
+    assert set(look.POSES) == set(scripts.MOODS)
     assert len(set(look.POSES.values())) == len(look.POSES)
 
 
-@pytest.mark.parametrize("mood", sorted(write.MOODS))
+@pytest.mark.parametrize("mood", sorted(scripts.MOODS))
 def test_norbert_draws_inside_the_frame(mood):
     def at(**more):
         return drawn(lambda img: look.norbert(img, 430, 262, mood, **more))
@@ -93,7 +94,7 @@ def test_rack_lights_take_the_state_they_are_given():
     assert [stage.background(state).getpixel((x + 4, y + 4)) for state in ("on", "off", "red")] == [stage.AMBER, stage.OFF, stage.RED]
 
 
-@pytest.mark.parametrize("kind", sorted(LIMITS))
+@pytest.mark.parametrize("kind", sorted(checks.CARDS))
 @pytest.mark.parametrize("letter", ["W", "W ", "g"])
 def test_card_at_limits_keeps_ink_inside_frame(kind, letter, monkeypatch):
     card = widest(kind)
@@ -132,7 +133,7 @@ def test_card_shows_its_own_texts_and_button():
     assert difference(drawn(stage.card, card), drawn(stage.card, {key: value for key, value in card.items() if key != "button"}))
 
 
-@pytest.mark.parametrize("text", ["A hook", "W" * write.HOOK_LIMIT, "WWWW " * 8])
+@pytest.mark.parametrize("text", ["A hook", "W" * checks.HOOK, "WWWW " * 8])
 def test_hook_band_draws_amber_strip(text):
     img = drawn(stage.hook_band, text)
     assert any(colour == look.AMBER for _, colour in img.crop((0, 0, 1280, 120)).getcolors(1 << 20))
@@ -142,7 +143,7 @@ def test_hook_band_draws_amber_strip(text):
 
 
 def test_host_sheet_shows_every_mood():
-    sheet = look.host_sheet()
+    sheet = stage.host_sheet()
     assert sheet.size == (1280, 520)
     quarters = [sheet.crop((x, 0, x + 312, 480)) for x in (14, 326, 638, 950)]
     assert all(difference(a, b) for i, a in enumerate(quarters) for b in quarters[:i])
@@ -150,7 +151,7 @@ def test_host_sheet_shows_every_mood():
 
 # ---------------------------------------------------------------- the show
 
-PILOT = json.loads((SHOW / "episodes" / "2026-12-22-pilot" / "script.json").read_text(encoding="utf-8"))
+PILOT = json.loads((FOLDER / "episodes" / "2026-12-22-pilot" / "script.json").read_text(encoding="utf-8"))
 
 
 def small(*moods: str, beat: str = "audience laughs") -> dict:
@@ -170,7 +171,7 @@ def host(monkeypatch) -> list[dict]:
 
 def test_frame_size_and_fps():
     show = stage.Show(small())
-    assert stage.FPS == 24
+    assert timing.FPS == 24
     assert [show.frame(t).size for t in (0, show.rows[0]["start"] + 1, show.end + 0.5, show.duration)] == [(1280, 720)] * 4
 
 
@@ -181,7 +182,7 @@ def test_the_show_starts_after_the_walk_on_and_ends_after_the_end_card():
     assert show.end == pytest.approx(plain[-1]["start"] + plain[-1]["seconds"] + 1.4) and show.duration == pytest.approx(show.end + 1.6 + 3.0)
 
 
-@pytest.mark.parametrize("mood", sorted(write.MOODS))
+@pytest.mark.parametrize("mood", sorted(scripts.MOODS))
 def test_norbert_position_mood_and_free_pose(host, mood):
     show = stage.Show(small(mood))
     show.frame(show.rows[0]["start"] + show.rows[0]["speech"] + 0.2)
@@ -210,8 +211,8 @@ def test_walk_on_standing_and_walk_off(host):
 
 def test_blinks_true_and_false(host):
     show = stage.Show(small())
-    for n in range(int(5 * stage.FPS)):
-        show.frame(n / stage.FPS)
+    for n in range(int(5 * timing.FPS)):
+        show.frame(n / timing.FPS)
     assert 0 < sum(how["blink"] for how in host) < len(host) / 5
 
 
@@ -231,7 +232,7 @@ def test_a_recorded_voice_moves_the_mouth(host):
     show = stage.Show(small())
     show.mouth = [False] * 40 + [True]
     for n in (39, 40, 41):   # past the end of the list he is quiet
-        show.frame((n + 0.5) / stage.FPS)
+        show.frame((n + 0.5) / timing.FPS)
     assert [how["talking"] for how in host] == [False, True, False]
 
 
