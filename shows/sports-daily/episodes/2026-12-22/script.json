@@ -2,16 +2,17 @@
   "show": "Bounce Back",
   "host": "Max",
   "style": "stand-up",
+  "lang": "en",
   "episode": "2026-12-22",
   "title": "Nobody Won, and Other Christmas Miracles",
   "logline": "Max, a stand-up comic who has never finished a jog in his life, takes the stage with a whole weekend of sport: an NFL game nobody won, a birthday better than yours, a goal faster than a sandwich order, a 40-39 duel and a team that only had to do nothing.",
   "facts_note": "Facts: ESPN scoreboards for 19–21 December 2026 (NFL, NBA, NHL, Premier League, LaLiga, college football), final games only; see the fact sheet. Monday night's Patriots–Chiefs, Lakers–Pacers and Nuggets–Clippers were not final when this was written and are left out.",
+  "end_card": ["Stay on the couch.", "Comment below!", "New show every day"],
   "segments": [
     {
       "name": "Walk-on",
       "hook": "I WATCHED 84 GAMES THIS WEEKEND",
-      "graphic": {"type": "title", "title": "BOUNCE BACK", "subtitle": "84 games · 6 leagues · 1 couch"},
-      "games": [],
+      "card": {"type": "title", "title": "BOUNCE BACK", "subtitle": "84 games · 6 leagues · 1 couch"},
       "lines": [
         {"direction": "Max walks on into the spotlight and takes the mic off the stand.", "text": "Thank you! Thank you, sit down, sit down. Not you, sir. You've been sitting all weekend, I can tell. I can tell because so have I.", "mood": "happy", "beat": "audience laughs"},
         {"text": "This weekend I watched eighty-four games. Eighty-four! Football, the other football, basketball, hockey. My doctor says it's a problem. My couch says it's a marriage.", "mood": "excited", "beat": "audience laughs"},
@@ -21,8 +22,7 @@
     {
       "name": "Nobody won",
       "hook": "THEY PLAYED OVERTIME… AND NOBODY WON",
-      "graphic": {"type": "score", "away": {"name": "Ravens", "score": 13}, "home": {"name": "Steelers", "score": 13}, "note": "NFL · final after overtime"},
-      "games": ["401873128"],
+      "card": {"type": "score", "away": {"name": "Ravens", "score": 13}, "home": {"name": "Steelers", "score": 13}, "note": "NFL · final after overtime"},
       "lines": [
         {"text": "Pittsburgh against Baltimore. Big rivalry. These two cities do not send each other Christmas cards. Four quarters, then overtime, and the final score… thirteen, thirteen.", "mood": "shock", "beat": "sad trombone"},
         {"direction": "Act-out: Max becomes the game itself, arms folded, disappointed.", "text": "A tie! That's the game going, 'You know what? You're both disappointing. Go to your rooms.'", "mood": "excited", "beat": "audience laughs"},
@@ -33,8 +33,7 @@
     {
       "name": "Birthday boy",
       "hook": "HIS BIRTHDAY WAS BETTER THAN YOURS",
-      "graphic": {"type": "stat", "big": "28", "label": "Kylian Mbappé's birthday: 2 goals and an assist"},
-      "games": ["401882763"],
+      "card": {"type": "stat", "big": "28", "label": "Kylian Mbappé's birthday: 2 goals and an assist"},
       "lines": [
         {"text": "Kylian Mbappé turned twenty-eight this weekend. How do you celebrate that? Two goals and an assist. Real Madrid beat Deportivo three-nil.", "mood": "excited"},
         {"direction": "Act-out: unwrapping a present, fake surprise.", "text": "For my twenty-eighth I bought myself socks. Wrapped them. Opened them. 'Oh! Socks! For me? From me? You shouldn't have!'", "mood": "shock", "beat": "audience laughs"},
@@ -44,8 +43,7 @@
     {
       "name": "Thirty-four seconds",
       "hook": "GUESS HOW FAST THEY SCORED",
-      "graphic": {"type": "stat", "big": "0:34", "label": "Raphinha's opening goal · Barcelona 3, Real Sociedad 0"},
-      "games": ["401882762"],
+      "card": {"type": "stat", "big": "0:34", "label": "Raphinha's opening goal · Barcelona 3, Real Sociedad 0"},
       "lines": [
         {"direction": "Crowd work: cups a hand to his ear.", "text": "Barcelona against Real Sociedad. Quiz! How long did Barcelona need to score? Shout it out!", "mood": "excited", "beat": "audience shouts numbers"},
         {"text": "Thirty-four seconds! Raphinha scored in thirty-four seconds!", "mood": "shock", "beat": "air horn"},
@@ -56,8 +54,7 @@
     {
       "name": "Thirty-nine and a loss",
       "hook": "HE SCORED 39… AND LOST",
-      "graphic": {"type": "score", "away": {"name": "Suns", "score": 119}, "home": {"name": "Timberwolves", "score": 113}, "note": "NBA · Booker 40 · Ball 39"},
-      "games": ["401910164"],
+      "card": {"type": "score", "away": {"name": "Suns", "score": 119}, "home": {"name": "Timberwolves", "score": 113}, "note": "NBA · Booker 40 · Ball 39"},
       "lines": [
         {"text": "Basketball. LaMelo Ball scored thirty-nine points last night. Thirty-nine! And he lost.", "mood": "shock"},
         {"text": "Because Devin Booker scored forty. ONE more! That's not basketball, that's two brothers at Christmas dinner fighting over the last roast potato.", "mood": "excited", "beat": "audience laughs"},
@@ -67,8 +64,7 @@
     {
       "name": "The saddest anagram",
       "hook": "THE SADDEST ANAGRAM IN SPORTS",
-      "graphic": {"type": "score", "away": {"name": "Bucks", "score": 103}, "home": {"name": "Spurs", "score": 118}, "note": "NBA · Spurs 25-6 · Bucks 5-26"},
-      "games": ["401910166"],
+      "card": {"type": "score", "away": {"name": "Bucks", "score": 103}, "home": {"name": "Spurs", "score": 118}, "note": "NBA · Spurs 25-6 · Bucks 5-26"},
       "lines": [
         {"text": "San Antonio rested their superstar, Victor Wembanyama. Gave him the night off. Still beat Milwaukee, one-eighteen to one-oh-three.", "mood": "happy"},
         {"direction": "Slows right down.", "text": "Now look at the records. Spurs: twenty-five and six. Bucks: five and twenty-six. Same numbers. Different order.", "mood": "deadpan"},
@@ -78,8 +74,7 @@
     {
       "name": "The comeback",
       "hook": "OUT 16 GAMES… BACK WITH 22 SECONDS LEFT",
-      "graphic": {"type": "stat", "big": "22.6", "label": "seconds left when Nathan MacKinnon tied it · Avalanche 5, Kraken 4 (OT)"},
-      "games": ["401892977"],
+      "card": {"type": "stat", "big": "22.6", "label": "seconds left when Nathan MacKinnon tied it · Avalanche 5, Kraken 4 (OT)"},
       "lines": [
         {"text": "Hockey. Nathan MacKinnon misses sixteen games, injured. First game back, Colorado are losing to Seattle, the clock is running out…", "mood": "happy"},
         {"text": "…and he ties it with twenty-two point six seconds left! Then Nazem Kadri wins it in overtime!", "mood": "excited", "beat": "crowd roars"},
@@ -89,8 +84,7 @@
     {
       "name": "All they had to do",
       "hook": "ALL THEY HAD TO DO WAS… NOTHING",
-      "graphic": {"type": "score", "away": {"name": "Falcons", "score": 22}, "home": {"name": "Commanders", "score": 21}, "note": "NFL · late touchdown + 2-point conversion"},
-      "games": ["401873127"],
+      "card": {"type": "score", "away": {"name": "Falcons", "score": 22}, "home": {"name": "Commanders", "score": 21}, "note": "NFL · late touchdown + 2-point conversion"},
       "lines": [
         {"text": "Washington against Atlanta. Atlanta had lost eight of their last nine. All Washington had to do was run out the clock. Do nothing!", "mood": "happy"},
         {"text": "And they could not do nothing! Andy Dalton leads a late touchdown, they go for two, they get it. Falcons win, twenty-two, twenty-one!", "mood": "shock", "beat": "crowd gasps"},
@@ -100,8 +94,7 @@
     {
       "name": "Speed round",
       "hook": "4 STORIES. 30 SECONDS. GO!",
-      "graphic": {"type": "list", "title": "SPEED ROUND", "items": ["Canadiens win in Minnesota (first in 15 years)", "Texas State 65, Western Michigan 17", "Man United bottom at Christmas", "Brentford: keeper sent off, lose 4-1"]},
-      "games": ["401892967", "401874408", "401879204", "401879203"],
+      "card": {"type": "list", "title": "SPEED ROUND", "items": ["Canadiens win in Minnesota (first in 15 years)", "Texas State 65, Western Michigan 17", "Man United bottom at Christmas", "Brentford: keeper sent off, lose 4-1"]},
       "lines": [
         {"direction": "Talks very fast.", "text": "Speed round! Montreal won in Minnesota for the first time in fifteen years. Fifteen years! Some of their fans have kids who've never seen it happen.", "mood": "excited", "beat": "audience laughs"},
         {"text": "Texas State beat Western Michigan sixty-five to seventeen. That's not a score, that's a phone number. Call it. Ask for Western Michigan. They're not home.", "mood": "shock", "beat": "rimshot"},
@@ -112,8 +105,7 @@
     {
       "name": "Closer",
       "hook": "STAY ON THE COUCH",
-      "graphic": {"type": "title", "title": "STAY ON THE COUCH", "subtitle": "Tomorrow: Patriots–Chiefs, Lakers–Pacers"},
-      "games": [],
+      "card": {"type": "title", "title": "STAY ON THE COUCH", "subtitle": "Tomorrow: Patriots–Chiefs, Lakers–Pacers"},
       "lines": [
         {"text": "Patriots and Chiefs were still playing when I wrote this, so that's tomorrow. If I can get up. I won't get up.", "mood": "deadpan", "beat": "audience laughs"},
         {"direction": "Puts the mic back on the stand and waves; walks off.", "text": "You've been amazing! I'm Max, this was Bounce Back. Go home, sit down, stay on the couch. And somebody buy me socks!", "mood": "excited", "beat": "cheers and applause"}

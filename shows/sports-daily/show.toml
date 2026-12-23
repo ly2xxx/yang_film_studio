@@ -1,0 +1,65 @@
+name = "Bounce Back"
+host = "Max"
+prefix = "bounce-back"
+languages = ["en", "zh"]
+seconds = [120, 188]
+[voices]
+en = "am_puck"
+zh = "zm_yunxi"
+[aloud]
+letters = ["UFC", "VAR", "ATP", "ERS", "FIA", "KO", "ODI", "IPL", "FA", "AFC", "LAFC", "USC", "NCAA", "BYU", "VIP"]
+capitals = ["AC", "AI", "BBC", "BMW", "CEO", "CF", "DJ", "DNF", "DP", "ESPN", "FC", "FIFA", "GP", "LA", "LBW", "LIV", "LPGA", "LSU", "MCG", "MLS", "MMA", "MVP", "NBA", "NFC", "NFL", "NHL", "NY", "OK", "PGA", "PK", "PSG", "RB", "TCU", "TKO", "TV", "UCLA", "UEFA", "UK", "US", "USA", "WBC", "WTA"]
+readings = {"争冠" = "zheng1 guan4", "夺冠" = "duo2 guan4", "冠亚军" = "guan4 ya4 jun1", "三冠王" = "san1 guan4 wang2", "点球" = "dian3 qiu2", "主场" = "zhu2 chang3", "客场" = "ke4 chang3"}
+
+[book.en]
+intro = [
+  "How to read this book: one comic, one stand-up set. Each segment opens with its hook (the yellow band and the first line), so it can also be cut on its own into a vertical clip. Each segment page shows a frame from the animation (Max on stage, the segment's card beside him, the captions), then every line in order. Bold is spoken. The mood says which face to use. Italic lines in brackets are stage directions and sound cues. {times}",
+]
+
+[book.en.notes]
+"Look" = "A plain cartoon comic: big round head, dark quiff, a teal suit, white shirt, red tie, a hand mic. Nothing on him belongs to one sport (no jersey, no ball, no team colours), so he can carry any story. Keep the look simple; the jokes are the show. No league or team logos, no real person's likeness."
+"Set" = "A comedy-club stage: brick wall, red curtains, one spotlight, a mic stand and a stool with a glass of water; the audience in silhouette along the bottom of the frame. Each story's card (score, number or list) slides in on the right."
+"Voice" = "A stand-up comic and the world's biggest armchair fan: he has never finished a jog and has opinions about everyone who has. An original voice, not an impression of any real comedian."
+"Toolkit" = "Observational setup, then the punchline; act-outs (he plays the game, the mirror, the sandwich counter); crowd work with the front row; the rule of three; deadpan tags; callbacks (the couch, the socks, the car park). A laugh about every ten seconds."
+"Every sport" = "Each story gets one plain line first, so a viewer who doesn't follow that sport still gets it, then the joke. The jokes are about the numbers, the situation and himself, never mean about a player."
+"Faces" = "happy: warm smile · excited: brows up, wide grin · shock: brows up, mouth wide open · deadpan: flat brows, straight mouth, dry delivery."
+
+[book.en.words]
+about = "Episode {episode} · host: {host} · about {time} · {segments} segments · English"
+recorded = "Timecodes follow the voice track (Kokoro voice {voice}), so they match the animation."
+estimated = "Timecodes are estimates at about 2.6 words a second; let the voice set the real timing."
+footer = "{show} · {episode} · script book for video production"
+span = "{start}–{end}"
+hook = "HOOK (on screen, first frame): "
+card = "SCREEN: "
+speaker = "MAX ({mood}):"
+adaptation = "Adaptation notes"
+read = "Source: {source} (fetched {fetched}). {rule}"
+
+[book.zh]
+intro = [
+  "怎么读这本脚本：一个喜剧演员，一场脱口秀。每一段都以钩子开场（黄色横幅和第一句话），所以每段也可以单独剪成竖屏短视频。每一段的页面先放一帧动画画面（麦克斯在台上，旁边是这一段的卡片，下面是字幕），然后按顺序列出每一句台词。粗体是要说的话。情绪说明用哪种表情。括号里的斜体是舞台指示和音效。{times}",
+]
+
+[book.zh.notes]
+"造型" = "一个朴素的卡通喜剧演员：大圆脑袋，深色飞机头，青绿色西装，白衬衫，红领带，手持话筒。身上没有任何一项运动的标志（没有球衣、没有球、没有球队颜色），所以什么体育故事都能讲。造型越简单越好，笑点才是节目本身。不用联赛或球队的标志，不用任何真人的长相。"
+"舞台" = "喜剧俱乐部的舞台：砖墙，红色幕布，一束追光，一个话筒架，一张放着一杯水的高脚凳；观众是画面底部的一排剪影。每个故事的卡片（比分、数字或列表）从右边滑进来。"
+"人设" = "一个脱口秀演员，也是全世界最资深的沙发球迷：他一次步都没跑完过，却对每一个跑完的人都有意见。原创的声音，不模仿任何真实的喜剧演员。"
+"技巧" = "先观察、铺垫，再抖包袱；现场表演（演比赛、演售货机、演门柱）；和前排观众互动；三段式；冷面补刀；前后呼应（沙发、健身房、躺平）。大约每十秒一个笑点。"
+"表情" = "开心：温暖的笑 · 兴奋：眉毛上扬，咧嘴大笑 · 震惊：眉毛上扬，嘴张得老大 · 冷面：眉毛放平，嘴角不动，冷冷地说。"
+
+[book.zh.words]
+about = "本期：{episode} · 主持：{host} · 约 {time} · {segments} 段 · 中文（普通话）"
+recorded = "时间码跟配音走（Kokoro 声音 {voice}），和动画对得上。"
+estimated = "时间码是估算的，按每秒约 4.2 个字算；实际节奏以配音为准。"
+footer = "{show} · {episode} · 视频制作脚本本"
+span = "{start}–{end}"
+hook = "钩子（屏幕上，第一帧）: "
+card = "屏幕: "
+speaker = "{host} ({mood}):"
+adaptation = "改编说明（中文版的笑点是怎么来的）"
+read = "来源：{source}（获取时间 {fetched}）。{rule}"
+show = "触底反弹 Bounce Back"
+host = "麦克斯"
+facts_intro = "以下是 ESPN 的英文原文，没有翻译，方便逐条核对：中文台词里的每一个数字、名字和比分都能在这里找到。"
+adaptation_intro = "这不是逐字翻译，是本地化改编：事实一个不改，笑点换成中国观众熟悉的东西（熬夜看球、外卖、催婚、办卡、平安夜送苹果、谐音梗）。数字、名字、比分都和英文版、和事实核对表一致。英文版的每个笑点在中文里都重新找了落点：同一个事实，换成中国观众一听就懂的生活经验。左边是英文原句，中间是中文版，右边是为什么这么改。"
