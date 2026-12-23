@@ -5,7 +5,7 @@ Design: [`docs/vdlc-shows.md`](../../docs/vdlc-shows.md) · Base branch: `main` 
 | Piece | Repository | Feature | Issue | Pull request | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | 0: A summary now | `yang_film_studio` | `011-vdlc-shows-piece-0-a-summary` | [118](https://github.com/ly2xxx/yang_film_studio/issues/118) | [123](https://github.com/ly2xxx/yang_film_studio/pull/123) | merged |
-| 1: The base | `.vdlc-shows` | | | | planned |
+| 1: The base | `.vdlc-shows` | `001-vdlc-shows-piece-1-the-base` | [2](https://github.com/ly2xxx/.vdlc-shows/issues/2) | [7](https://github.com/ly2xxx/.vdlc-shows/pull/7) | merged |
 | 2: Topics and scripts | `.vdlc-shows` | | | | planned |
 | 3: Voice, sound and video | `.vdlc-shows` | | | | planned |
 | 4: Script book and report | `.vdlc-shows` | | | | planned |
@@ -19,8 +19,9 @@ pipeline's pull request is open), `merged`.
 
 ## Next
 
-Piece 1, in `.vdlc-shows`. First the owner creates `ly2xxx/.vdlc-shows` and adds its `OLLAMA_API_KEY` secret, before piece 1.
+Piece 2, in `.vdlc-shows`. The engine has [its own design](https://github.com/ly2xxx/.vdlc-shows/blob/main/docs/vdlc-shows.md) and [status file](https://github.com/ly2xxx/.vdlc-shows/blob/main/sdlc/epics/001-vdlc-shows.md), which hold the detail of pieces 1 to 5.
 
 ## Deviations and follow-ups
 
 - **Piece 0:** The scripts keep `gh api`, where the plan assumed `gh issue create`. The file table is made with `find` and `numfmt`, so a small file shows as `4.3KB` and not `0.0MB`. Bounce Back's failure text now goes through `out/failure.md`. The tests run the real report command on a committed episode. The summary has not been seen on GitHub until the next run of each show.
+- **Piece 1:** `check` and `mail` work on an invented show; no real show uses the engine yet. In the engine, a mail warning gives only the kind of error, because an error's own words can repeat a mail setting. Both shows still have the older code, which prints those words, until they move in pieces 6 and 7.
