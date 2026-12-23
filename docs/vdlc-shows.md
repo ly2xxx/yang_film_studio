@@ -1,10 +1,10 @@
 # VDLC shows: one engine for both daily shows
 
-**Status: a plan for review. Nothing is built.**
+**Status: approved on 23 December 2026.** Progress: [`sdlc/epics/003-vdlc-shows.md`](../sdlc/epics/003-vdlc-shows.md).
 
 Bounce Back and Safe Mode do the same work with two separate sets of code. This plan moves the shared work into one engine, `ly2xxx/.vdlc-shows`, that both shows depend on, the way the films depend on `ly2xxx/.vdlc-films`. The `vdlc-github` plugin gets a skill for it, beside the film ones, so a third show needs a folder and a small workflow file, not a new program. The run page also gets clear stages and a summary of what was made.
 
-It is built in eight pieces, in order. Every day in between, both shows keep running as they do now.
+It is built in eight pieces, in order, after a small first fix (piece 0). Pieces 1 to 5 are built in `.vdlc-shows`, from a design document of its own that is written from the sections below. Every day in between, both shows keep running as they do now.
 
 ## What a person will see
 
@@ -104,9 +104,34 @@ The show's old code is deleted in the last phase of the piece. To go back, rever
 | 7 | `yang_film_studio` | Bounce Back runs on the engine |
 | 8 | `vdlc-plugin` | The `vdlc-github-show` skill, in the `vdlc-github` plugin |
 
+## Facts the plan must not guess
+
+For piece 0. Facts for pieces 6 and 7 are added once the engine exists.
+
+- `.github/workflows/bounce-back.yml` and `safe-mode.yml` each have two jobs, `topics` and `episode`. Other parts of the files refer to the job ids, so these stay.
+- `out/topics.md` is the issue's text: the stories, and how to pick another. `out/report.md` is the issue's comment: the links and the whole script. `episode.py report` (Bounce Back) and `python -m safemode report` (Safe Mode) write it, with `title.txt` and `pr.md`, from `out/made.json`. They read `REPO`, `BRANCH`, `ISSUE`, `RUN_URL` and `PR` from the environment.
+- Bounce Back's `out/made.json` has `books`, each with a `folder`. Safe Mode's has one `folder`, which its later steps read as `$FOLDER`.
+- `actions/upload-artifact` v4.6.2 gives the output `artifact-url`, a link to the download. It is empty if nothing was uploaded.
+- `shows/tech-daily/tests/test_safe_mode_daily.py` finds a step by its name and counts the scripts: `len(scripts) == 13`. A `run:` step counts once it has a name on its own line, so the count becomes 15. No script there may hold `${{`, and no file of Safe Mode may name the other show.
+- `shows/sports-daily/tests/test_flow.py` reads `bounce-back.yml` as text through `workflow()`. Both test files must stay green, and every other step keeps its name.
+- Committed episodes to test with: `shows/sports-daily/episodes/2026-12-22-man-united` and `shows/tech-daily/episodes/2026-12-22-pilot`. Neither has the `check.json` that the report reads: `{"tries": 1, "seconds": 150, "names_to_read": []}` for Bounce Back, `{"problems": [], "names": [], "seconds": 180.0, "tries": 1}` for Safe Mode.
+
+## Done
+
+Nothing yet.
+
 ## Piece 0: A summary now
 
-One small pull request to `bounce-back.yml` and `safe-mode.yml`, without waiting for the engine. The report already written for the issue also goes to the run's summary, with the links to the books, the videos and the pull request. Every step gets a plain name. The stories also go to the first job's summary. The jobs stay as they are.
+The run page says what was found and what was made, without waiting for the engine. Only the two workflows and their two test files change; the scripts in `tools/` and `safemode/` do not. In both workflows:
+
+- **Job names**, for display only: `1 · Find the stories` and `2 · Make the episode`.
+- **Every step has a plain name.** New names: `Get the repository`, `Set up Python`, `Install what the topics need`, `Get the voice model` (the cache), `Keep the videos and books to download` (the upload, with `id: files`). `Install` becomes `Install the video tools and packages`.
+- **The first job's summary**: `Open the topics issue` writes a line with the link to the issue, a blank line, then `out/topics.md`. It replaces today's single line.
+- **The second job's summary**: a new step, `Show what was made`, between `Open the pull request` and `Report on the issue`. Its `env` has `PR` (the pull request's address) and `DOWNLOAD` (`steps.files.outputs.artifact-url`). It runs the report command, then writes to the summary, in this order: `out/report.md`; a table `| File made | Size |` with each `.mp4`, `.pdf` and `script.md` in the episode's folders, sizes as `9.1MB`; and `**Download the videos and books** (kept for 30 days): <DOWNLOAD>`, left out when `DOWNLOAD` is empty. `Report on the issue` then only posts `out/report.md`.
+- **A failure**: `Report a failure` writes the same text to the summary, before it posts it, so it shows even if the post fails. In Safe Mode the check that the issue is a number comes after that.
+- The comment at the top of `bounce-back.yml` says there is no Chinese voice. There is one: correct it.
+
+Tests, in both files: every step of both jobs has a name; the topics reach the summary; the script of `Show what was made`, taken from the workflow and run by `bash` in a temporary folder with a copy of the committed episode and a stand-in `.mp4`, writes the report, the table and the download line, and leaves the line out when `DOWNLOAD` is empty; a failure's text reaches the summary.
 
 ## Piece 1: The base
 
