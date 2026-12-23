@@ -17,5 +17,6 @@ jobs:
     with:
       # The same test suite as sdlc.yml.
       # The packages are the shows'; there is no requirements.txt at the top level. Two commands, so the shows' versions may differ.
-      install-command: bash shows/sports-daily/install.sh uv pip install && bash shows/tech-daily/install.sh uv pip install ruff==0.17.8
+      # The fonts are what both shows draw with, as in their own tests' workflows.
+      install-command: sudo timeout -k 5 60 apt-get update -qq && sudo timeout -k 5 120 apt-get install -y -qq fonts-dejavu-core fonts-liberation fonts-wqy-zenhei && bash shows/sports-daily/install.sh uv pip install && bash shows/tech-daily/install.sh uv pip install ruff==0.17.8
       test-command: python -m pytest -q
