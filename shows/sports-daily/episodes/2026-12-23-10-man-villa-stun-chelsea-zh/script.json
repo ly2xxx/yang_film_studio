@@ -1,0 +1,226 @@
+{
+  "lang": "zh",
+  "title": "十个人，三分",
+  "logline": "一个故事，一场脱口秀：切尔西主场0比2输给只剩10人的维拉，维拉联赛12场不败，视频回放又抢戏。沙发球迷麦克斯，有话要说。",
+  "end_card": [
+    "维拉的不败会继续吗？",
+    "评论区：会 / 不会",
+    "每天一期，明天见"
+  ],
+  "segments": [
+    {
+      "name": "开场",
+      "hook": "10个人，3分",
+      "card": {
+        "type": "title",
+        "title": "十个人，三分",
+        "subtitle": "切尔西0比2维拉"
+      },
+      "lines": [
+        {
+          "text": "欢迎！今晚只聊一场：切尔西主场0比2输给维拉。维拉第55分钟少一个人，还赢了。",
+          "mood": "shock",
+          "direction": "麦克斯走进聚光灯。"
+        },
+        {
+          "text": "这就像最贵的部门，被隔壁空一个工位的组做完PPT还先下班。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "两个球",
+      "hook": "9分钟就0比1",
+      "card": {
+        "type": "score",
+        "away": {
+          "name": "维拉",
+          "score": 2
+        },
+        "home": {
+          "name": "切尔西",
+          "score": 0
+        },
+        "note": "阿利松 9'、37'；第55分钟维拉少打一人"
+      },
+      "lines": [
+        {
+          "text": "第9分钟，阿利松头球，0比1；第37分钟，他又进一个，视频回放确认，0比2。",
+          "mood": "excited"
+        },
+        {
+          "text": "视频回放裁判（VAR）像老板翻你朋友圈：不放过任何细节。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "红牌",
+      "hook": "55分钟，10打11",
+      "card": {
+        "type": "stat",
+        "big": "10",
+        "label": "维拉第55分钟起少打一人，仍2比0赢"
+      },
+      "lines": [
+        {
+          "text": "第55分钟，维拉一名中场第二张黄牌下场。10打11，切尔西机会来了？",
+          "mood": "excited"
+        },
+        {
+          "text": "第64分钟，阿利松红牌被视频回放改成黄牌。维拉还是10个人，切尔西还是0进球。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "像外卖客服：先判超时，再让上传凭证。券到了，饭凉了。",
+          "mood": "deadpan",
+          "beat": "rimshot"
+        }
+      ]
+    },
+    {
+      "name": "数据",
+      "hook": "控球68.1%，0进球",
+      "card": {
+        "type": "stat",
+        "big": "68.1%",
+        "label": "切尔西控球率 · 射门19 · 射正5 · 角球8"
+      },
+      "lines": [
+        {
+          "text": "切尔西控球68.1%，射门19次，角球8个；维拉角球0。比分0比2。",
+          "mood": "shock"
+        },
+        {
+          "text": "切尔西两个进球被吹掉；像抢红包手速第一，点开全是‘手慢了’。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "买卖",
+      "hook": "1050万，换2个进球",
+      "card": {
+        "type": "stat",
+        "big": "1050万",
+        "label": "阿利松1月1050万从格雷米奥加盟；罗杰斯夏天1.17亿去切尔西"
+      },
+      "lines": [
+        {
+          "text": "维拉1月1050万英镑从格雷米奥签下阿利松；到了夏天，才把摩根·罗杰斯1.17亿英镑卖给切尔西。",
+          "mood": "happy"
+        },
+        {
+          "text": "阿利松进2个；罗杰斯对老东家又踢得不好。闲鱼捡漏还包邮。",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "切尔西办卡，维拉练腹肌；镜头一切，切尔西在找会员卡。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "排名",
+      "hook": "12场不败，第7名",
+      "card": {
+        "type": "stat",
+        "big": "12",
+        "label": "维拉联赛不败 · 16轮25分第7；切尔西23分第10"
+      },
+      "lines": [
+        {
+          "text": "维拉联赛12场不败，16轮25分第7；切尔西23分第10。",
+          "mood": "happy"
+        },
+        {
+          "text": "切尔西这几年花18亿英镑，排第10。年会投入最大，抽到‘再接再厉’。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "互动",
+      "hook": "前排的切尔西球迷",
+      "card": {
+        "type": "title",
+        "title": "前排的切尔西球迷",
+        "subtitle": "别低头，队徽会掉"
+      },
+      "lines": [
+        {
+          "text": "前排这位穿蓝衣服的，今晚什么感觉？别低头，队徽会掉。",
+          "mood": "happy",
+          "direction": "走到台边，指前排穿蓝色球衣的观众。",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "你像点外卖：显示已送达，门口没有；视频回放检查中，进球没有。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "但你能来现场，已经比切尔西的进攻有存在感。",
+          "mood": "excited",
+          "beat": "cheers"
+        }
+      ]
+    },
+    {
+      "name": "收尾",
+      "hook": "12场不败，会继续吗？",
+      "card": {
+        "type": "title",
+        "title": "维拉的不败会继续吗？",
+        "subtitle": "评论区：会 还是 不会"
+      },
+      "lines": [
+        {
+          "text": "维拉十个人都能赢，你还好意思说人手不够？",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "我们叫《触底反弹》。切尔西触底了吗？不知道；维拉反弹，已经12场了。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "维拉不败，会继续还是不会？评论区告诉我。我是麦克斯，明天见！",
+          "mood": "excited",
+          "direction": "挥手下台。",
+          "beat": "cheers and applause"
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "en": "Chelsea",
+      "zh": "切尔西"
+    },
+    {
+      "en": "Aston Villa",
+      "zh": "维拉"
+    },
+    {
+      "en": "Alysson",
+      "zh": "阿利松"
+    },
+    {
+      "en": "Gremio",
+      "zh": "格雷米奥"
+    },
+    {
+      "en": "Morgan Rogers",
+      "zh": "摩根·罗杰斯（罗杰斯）"
+    }
+  ]
+}
