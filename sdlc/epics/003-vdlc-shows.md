@@ -9,7 +9,7 @@ Design: [`docs/vdlc-shows.md`](../../docs/vdlc-shows.md) · Base branch: `main` 
 | 2: Topics and scripts | `.vdlc-shows` | `002-vdlc-shows-piece-2-topics-and` | [15](https://github.com/ly2xxx/.vdlc-shows/issues/15) | [21](https://github.com/ly2xxx/.vdlc-shows/pull/21) | merged |
 | 3: Voice, sound and video | `.vdlc-shows` | `003-vdlc-shows-piece-3-voice-sound` | [24](https://github.com/ly2xxx/.vdlc-shows/issues/24) | [29](https://github.com/ly2xxx/.vdlc-shows/pull/29) | merged |
 | 4: Script book and report | `.vdlc-shows` | `004-vdlc-shows-piece-4-script-book` | [32](https://github.com/ly2xxx/.vdlc-shows/issues/32) | [37](https://github.com/ly2xxx/.vdlc-shows/pull/37) | merged |
-| 5: The staged workflow | `.vdlc-shows` | | | | planned |
+| 5: The staged workflow | `.vdlc-shows` | `005-vdlc-shows-piece-5-the-staged` | [42](https://github.com/ly2xxx/.vdlc-shows/issues/42) | [48](https://github.com/ly2xxx/.vdlc-shows/pull/48) | merged |
 | 6: Safe Mode moves | `yang_film_studio` | | | | planned |
 | 7: Bounce Back moves | `yang_film_studio` | | | | planned |
 | 8: The plugin skill | `vdlc-plugin` | | | | planned |
@@ -19,7 +19,7 @@ pipeline's pull request is open), `merged`.
 
 ## Next
 
-Piece 5, in `.vdlc-shows`. The engine has [its own design](https://github.com/ly2xxx/.vdlc-shows/blob/main/docs/vdlc-shows.md) and [status file](https://github.com/ly2xxx/.vdlc-shows/blob/main/sdlc/epics/001-vdlc-shows.md), which hold the detail of pieces 1 to 5.
+Piece 6, in `yang_film_studio`: its section needs its exact names first. The engine has [its own design](https://github.com/ly2xxx/.vdlc-shows/blob/main/docs/vdlc-shows.md) and [status file](https://github.com/ly2xxx/.vdlc-shows/blob/main/sdlc/epics/001-vdlc-shows.md), which hold the detail of pieces 1 to 5.
 
 ## Deviations and follow-ups
 
@@ -28,3 +28,4 @@ Piece 5, in `.vdlc-shows`. The engine has [its own design](https://github.com/ly
 - **Piece 2:** The engine gives the same verdict as the shows' own checks on the committed sets, good ones and ones with an invented number, and reads the same numbers in all 1,797 of their texts. One difference: it counts the 0.4 second pause between two segments, which Bounce Back's check leaves out. Piece 7 therefore sets Bounce Back's longest set to 188 seconds.
 - **Piece 3:** Safe Mode's pilot and both Man United sets were recorded and filmed with the engine and the shows' own drawing code. Safe Mode's sound and mouth are the same as its own code makes, to the sample. All 165 committed lines are read in the same words; in two of Bounce Back's the voice now breathes after a closing quote. Each show brings its own words for the voice when it moves: an `[aloud]` table in `show.toml`, from `SPELLED`, `SAID`, `AS_WRITTEN` and the sports words of `READINGS` in its `voice.py`. Its stage then takes its times from `vdlc_shows.timing`.
 - **Piece 4:** the engine made the books of all seven committed episodes. Safe Mode's two committed PDFs come out the same, pixel for pixel. Bounce Back's keep their text and pictures in Safe Mode's layout: the notes stand under their labels, pages have numbers, the end card is there, and a sound no longer has "SFX" before it unless its `beat` word says so. When a show moves, its book's text goes to `[book.en]` and `[book.zh]` in `show.toml` (from `NOTES`, `ORIGINAL` and `SOURCES` in Safe Mode's `book.py`, from `TEXT` in Bounce Back's), and its `describe` to `checks.py`. Bounce Back's stage must read a segment's `card`; its scripts called it `graphic`.
+- **Piece 5:** the daily run is one workflow in the engine, with a job for each stage and a page for each job. A show keeps only a short workflow, copied from `templates/show.yml`: its hour, its form, who may pick and the engine's commit. It was tried on GitHub with an invented show, and stand-ins for the model, the issue and the push, so Safe Mode's first evening is the first run with the real ones. The labels `<prefix>-topics`, the `/pick` replies, the variables and the secrets keep their names. The scripts, the PDF and the cover are in the pull request; the videos are downloads for 30 days, from the page of job 4 and the table of job 6.
