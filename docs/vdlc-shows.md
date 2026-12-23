@@ -112,13 +112,13 @@ For piece 0. Facts for pieces 6 and 7 are added once the engine exists.
 - `out/topics.md` is the issue's text: the stories, and how to pick another. `out/report.md` is the issue's comment: the links and the whole script. `episode.py report` (Bounce Back) and `python -m safemode report` (Safe Mode) write it, with `title.txt` and `pr.md`, from `out/made.json`. They read `REPO`, `BRANCH`, `ISSUE`, `RUN_URL` and `PR` from the environment.
 - Bounce Back's `out/made.json` has `books`, each with a `folder`. Safe Mode's has one `folder`, which its later steps read as `$FOLDER`.
 - `actions/upload-artifact` v4.6.2 gives the output `artifact-url`, a link to the download. It is empty if nothing was uploaded.
-- `shows/tech-daily/tests/test_safe_mode_daily.py` finds a step by its name and counts the scripts: `len(scripts) == 13`. A `run:` step counts once it has a name on its own line, so the count becomes 15. No script there may hold `${{`, and no file of Safe Mode may name the other show.
+- `shows/tech-daily/tests/test_safe_mode_daily.py` finds a step by its name and counts the scripts: `len(scripts) == 15`. A `run:` step counts once it has a name on its own line, so the count is 15 since piece 0. No script there may hold `${{`, and no file of Safe Mode may name the other show.
 - `shows/sports-daily/tests/test_flow.py` reads `bounce-back.yml` as text through `workflow()`. Both test files must stay green, and every other step keeps its name.
 - Committed episodes to test with: `shows/sports-daily/episodes/2026-12-22-man-united` and `shows/tech-daily/episodes/2026-12-22-pilot`. Neither has the `check.json` that the report reads: `{"tries": 1, "seconds": 150, "names_to_read": []}` for Bounce Back, `{"problems": [], "names": [], "seconds": 180.0, "tries": 1}` for Safe Mode.
 
 ## Done
 
-Nothing yet.
+- **Piece 0** (both workflows): jobs named `1 · Find the stories` and `2 · Make the episode`, every step named. The run's summary has the stories (`Open the topics issue`), then the report, the table `| File made | Size |` and the download link (`Show what was made`), or the reason for a failure (`Report a failure`, from `out/failure.md`). In both test files, `steps(job)`, `script_of(job, name)` and `run_step(job, name, folder, **env)` run a step's own script with a stand-in `gh`.
 
 ## Piece 0: A summary now
 
