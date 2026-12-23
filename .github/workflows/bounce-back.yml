@@ -63,7 +63,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@0327e7c7109b6de179155ee6084d97dfe882e709   # the engine's full commit: a change there reaches the show only when this changes
+    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@73fd0e1a173b6bc00d558689dd40c25d8218b98d   # the engine's full commit: a change there reaches the show only when this changes
     with:
       show: shows/sports-daily
       language: ${{ inputs.language }}

@@ -48,6 +48,10 @@ that story.
 Each episode's pull request ends with a hidden marker holding the story's news items, so the story isn't suggested again,
 whether you merge the pull request or close it. After an episode about AI, the next evening starts with something else.
 
+The same news can come back in another article. Such a story goes to the end of the list with a note, and the next one is made.
+The model decides this, for episodes of that day and the day before. Something new about the same company is not a repeat.
+`/pick` a repeat when you want it anyway.
+
 ### Before you post an episode
 
 Code checks the numbers. A person must check the rest: the names, the claims, and whether it is funny. The pull request lists the
