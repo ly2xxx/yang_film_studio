@@ -10,7 +10,7 @@ Design: [`docs/vdlc-shows.md`](../../docs/vdlc-shows.md) · Base branch: `main` 
 | 3: Voice, sound and video | `.vdlc-shows` | `003-vdlc-shows-piece-3-voice-sound` | [24](https://github.com/ly2xxx/.vdlc-shows/issues/24) | [29](https://github.com/ly2xxx/.vdlc-shows/pull/29) | merged |
 | 4: Script book and report | `.vdlc-shows` | `004-vdlc-shows-piece-4-script-book` | [32](https://github.com/ly2xxx/.vdlc-shows/issues/32) | [37](https://github.com/ly2xxx/.vdlc-shows/pull/37) | merged |
 | 5: The staged workflow | `.vdlc-shows` | `005-vdlc-shows-piece-5-the-staged` | [42](https://github.com/ly2xxx/.vdlc-shows/issues/42) | [48](https://github.com/ly2xxx/.vdlc-shows/pull/48) | merged |
-| 6: Safe Mode uses the engine | `yang_film_studio` | [134](https://github.com/ly2xxx/yang_film_studio/issues/134) | `012-vdlc-shows-piece-6-safe-mode` | [138](https://github.com/ly2xxx/yang_film_studio/pull/138) | merged |
+| 6: Safe Mode uses the engine | `yang_film_studio` | `012-vdlc-shows-piece-6-safe-mode` | [134](https://github.com/ly2xxx/yang_film_studio/issues/134) | [138](https://github.com/ly2xxx/yang_film_studio/pull/138) | merged |
 | 7: Bounce Back uses the engine | `yang_film_studio` | | | | planned |
 | 8: The plugin skill | `vdlc-plugin` | | | | planned |
 
