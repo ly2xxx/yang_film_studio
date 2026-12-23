@@ -4,7 +4,7 @@
  "rate": 24000,
  "lines": [
   {
-   "file": "voice/01-01.wav",
+   "voice_file": "voice/01-01.wav",
    "speech": 6.61,
    "parts": [
     {
@@ -15,7 +15,7 @@
    ]
   },
   {
-   "file": "voice/01-02.wav",
+   "voice_file": "voice/01-02.wav",
    "speech": 5.96,
    "parts": [
     {
@@ -26,7 +26,7 @@
    ]
   },
   {
-   "file": "voice/02-01.wav",
+   "voice_file": "voice/02-01.wav",
    "speech": 9.26,
    "parts": [
     {
@@ -47,7 +47,7 @@
    ]
   },
   {
-   "file": "voice/02-02.wav",
+   "voice_file": "voice/02-02.wav",
    "speech": 8.6,
    "parts": [
     {
@@ -73,7 +73,7 @@
    ]
   },
   {
-   "file": "voice/03-01.wav",
+   "voice_file": "voice/03-01.wav",
    "speech": 8.2,
    "parts": [
     {
@@ -89,7 +89,7 @@
    ]
   },
   {
-   "file": "voice/03-02.wav",
+   "voice_file": "voice/03-02.wav",
    "speech": 2.97,
    "parts": [
     {
@@ -100,7 +100,7 @@
    ]
   },
   {
-   "file": "voice/04-01.wav",
+   "voice_file": "voice/04-01.wav",
    "speech": 7.48,
    "parts": [
     {
@@ -116,7 +116,7 @@
    ]
   },
   {
-   "file": "voice/04-02.wav",
+   "voice_file": "voice/04-02.wav",
    "speech": 6.25,
    "parts": [
     {
@@ -132,7 +132,7 @@
    ]
   },
   {
-   "file": "voice/05-01.wav",
+   "voice_file": "voice/05-01.wav",
    "speech": 5.98,
    "parts": [
     {
@@ -158,7 +158,7 @@
    ]
   },
   {
-   "file": "voice/05-02.wav",
+   "voice_file": "voice/05-02.wav",
    "speech": 4.12,
    "parts": [
     {
@@ -179,7 +179,7 @@
    ]
   },
   {
-   "file": "voice/06-01.wav",
+   "voice_file": "voice/06-01.wav",
    "speech": 8.62,
    "parts": [
     {
@@ -205,7 +205,7 @@
    ]
   },
   {
-   "file": "voice/06-02.wav",
+   "voice_file": "voice/06-02.wav",
    "speech": 4.66,
    "parts": [
     {
@@ -221,7 +221,7 @@
    ]
   },
   {
-   "file": "voice/07-01.wav",
+   "voice_file": "voice/07-01.wav",
    "speech": 10.05,
    "parts": [
     {
@@ -242,7 +242,7 @@
    ]
   },
   {
-   "file": "voice/07-02.wav",
+   "voice_file": "voice/07-02.wav",
    "speech": 6.5,
    "parts": [
     {
@@ -263,7 +263,7 @@
    ]
   },
   {
-   "file": "voice/08-01.wav",
+   "voice_file": "voice/08-01.wav",
    "speech": 7.33,
    "parts": [
     {
@@ -279,7 +279,7 @@
    ]
   },
   {
-   "file": "voice/08-02.wav",
+   "voice_file": "voice/08-02.wav",
    "speech": 6.24,
    "parts": [
     {
