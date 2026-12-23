@@ -282,7 +282,6 @@ jobs:
       - name: Report a failure
         if: failure()
         run: |
-          case "$ISSUE" in ''|*[!0-9]*) exit 0;; esac
           mkdir -p out
           {
             echo "Safe Mode could not make this episode: $RUN_URL"
@@ -290,4 +289,6 @@ jobs:
             echo
             echo 'Reply `/pick <number>` to try again, with another story or a note.'
           } > out/failure.md
+          cat out/failure.md >> "$GITHUB_STEP_SUMMARY"
+          case "$ISSUE" in ''|*[!0-9]*) exit 0;; esac
           gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@out/failure.md > /dev/null

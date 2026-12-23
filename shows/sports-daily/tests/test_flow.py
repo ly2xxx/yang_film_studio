@@ -646,6 +646,17 @@ def test_show_what_was_made_lists_every_book_folder(tmp_path):
     assert "| bounce-back-match.mp4 | 9.1MB |" in said and "| bounce-back-match-zh.mp4 | 9.1MB |" in said and said.count("\n| script.md | ") == 2
 
 
+def test_a_failure_is_written_to_the_summary_before_it_is_posted(tmp_path):
+    step = steps(job("episode"))["Report a failure"]
+    assert step.index('cat out/failure.md >> "$GITHUB_STEP_SUMMARY"') < step.index("gh api")
+    env = {"ISSUE": "7", "RUN_URL": "https://example.test/run"}
+    assert run_step(job("episode"), "Report a failure", tmp_path, **env) == "Bounce Back episode failed: https://example.test/run\n"   # before anything is made
+    (tmp_path / "out/made.json").write_text(json.dumps({"books": [], "failed": [{"lang": "en", "problems": ["12 is not in the facts"]}]}), encoding="utf-8")
+    said = run_step(job("episode"), "Report a failure", tmp_path, **env)
+    assert "**English**\n- 12 is not in the facts\n" in said
+    assert "issues/7/comments -F body=@out/failure.md" in (tmp_path / "gh.txt").read_text(encoding="utf-8")
+
+
 # --- checks that catch what the model invents ---
 
 @pytest.mark.parametrize("text", ["Two million fans", "2.5 million", "£50m", "50m", "a hundred goals", "two hundred thousand", "3亿", "三亿五千万"])

@@ -309,4 +309,7 @@ jobs:
           fi
           body="Bounce Back episode failed: $RUN_URL"
           if [ -n "$problems" ]; then body="$body"$'\n\n'"The script did not pass the checks:"$'\n\n'"$problems"$'\n\n'"Reply /pick again, maybe with another story or a note."; fi
-          gh api "repos/$REPO/issues/$ISSUE/comments" -f body="$body" > /dev/null
+          mkdir -p out
+          printf '%s\n' "$body" > out/failure.md
+          cat out/failure.md >> "$GITHUB_STEP_SUMMARY"
+          gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@out/failure.md > /dev/null

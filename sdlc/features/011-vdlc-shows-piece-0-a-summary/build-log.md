@@ -38,3 +38,16 @@ Deviations:
 
 - The table is made with `find` and `numfmt`, not the plan's Python script inside the workflow. The design's `9.1MB` is the same; a small file shows as `4.3KB`, where the plan would show `0.0MB`.
 - Bounce Back reads its folders from `out/made.json`; Safe Mode uses `$FOLDER`, as its other steps do.
+
+## Phase 4: Failure text in the summary before posting
+
+Status: built. Files changed: `.github/workflows/bounce-back.yml`, `.github/workflows/safe-mode.yml`, `shows/sports-daily/tests/test_flow.py`, `shows/tech-daily/tests/test_safe_mode_daily.py`.
+
+`Report a failure` writes its text to the run's summary before it posts it. In Safe Mode the check that the issue is a number comes after that.
+
+Verify: `python -m pytest shows/sports-daily/tests/test_flow.py shows/tech-daily/tests/test_safe_mode_daily.py -v` → 377 passed, exit 0.
+
+Deviations:
+
+- Bounce Back kept its text in a variable; it now writes `out/failure.md`, as the plan expects, and posts that file with `gh api`.
+- That step has no `out/errors.txt` in Bounce Back, so its test uses the problems in `out/made.json`.

@@ -79,9 +79,16 @@ def test_no_outside_text_stands_inside_a_script():
     assert len(scripts) == 15 and not any("${{" in script for script in scripts)
 
 
-def test_a_failure_is_reported_as_plain_text():
+def test_a_failure_is_reported_as_plain_text(tmp_path):
     step = steps(EPISODE)["Report a failure"]
     assert "if: failure()" in step and "tail -n 20 out/errors.txt | sed 's/^/    /'" in step
+    assert step.index('cat out/failure.md >> "$GITHUB_STEP_SUMMARY"') < step.index('case "$ISSUE"') < step.index("gh api")
+    (tmp_path / "out").mkdir()
+    (tmp_path / "out/errors.txt").write_text("boom\n", encoding="utf-8")
+    said = run_step(EPISODE, "Report a failure", tmp_path, ISSUE="", RUN_URL="https://example.test/run")
+    assert "https://example.test/run" in said and "\n    boom\n" in said and not (tmp_path / "gh.txt").exists()   # shown, though there is no issue to post it on
+    assert run_step(EPISODE, "Report a failure", tmp_path, ISSUE="7", RUN_URL="https://example.test/run") == said
+    assert "issues/7/comments -F body=@out/failure.md" in (tmp_path / "gh.txt").read_text(encoding="utf-8")
 
 
 def script_of(job: str, name: str) -> str:
