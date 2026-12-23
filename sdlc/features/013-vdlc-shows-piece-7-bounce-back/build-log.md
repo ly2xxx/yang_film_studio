@@ -38,6 +38,7 @@ The show's settings, its news, its prompts in both languages and its rules for a
 - The tests have other names than in the plan and prove the same behaviours. That the four later episodes pass and the first is refused is in phase 3's `test_bounce_back_show.py`: the engine's `check` also looks for the stage.
 - The match itself is a section of the fact sheet, `The match`, so a set's score is checked against it like any other fact.
 - 200 and then 240 small faults were put into the new files, one at a time. What the tests missed and could matter got a test: a score's number that isn't drawn, a line's second page of captions, the order and the limits of the day's stories, a failed score feed, the team in the news.
+- After the pipeline's review: it saw only part of the diff and missed the limit for hooks, the names of a Chinese set, a big number of six Chinese characters and the story markers. The engine enforces the first three with `HOOK` and `CARDS`, and `test_bounce_back_script.py` proves them; `test_bounce_back_sources.py` proves the markers. `checks.py` now says which part is the engine's.
 
 ## Phase 3: The stage, and the old code goes
 

@@ -1,4 +1,7 @@
-"""What only Bounce Back asks of a script: its cards, a number that fits its card, and one jogging joke at most."""
+"""What only Bounce Back asks of a script: its cards, a number that fits its card, and one jogging joke at most.
+
+The engine's `scripts.check` reads CARDS and HOOK and does the rest: every text's length, the numbers, the language, the names of a Chinese set.
+"""
 from __future__ import annotations
 
 import re
@@ -10,8 +13,8 @@ CARDS = {"title": {"title": 44, "subtitle?": 60},   # the most letters each text
          "score": {"away": SIDE, "home": SIDE, "note?": 70},
          "stat": {"big": 10, "label": 75},
          "list": {"title": 30, "items": (1, 5, 46)}}
-HOOK = 34
-BIG = 8   # characters: ten narrow letters are too wide for the card
+HOOK = 34   # letters, counted the same way
+BIG = 8   # characters, in problems() below: ten narrow letters are too wide for the card
 GAG = re.compile(r"\bjog(?:s|ged|ging|ger)?\b|跑完|晨跑|慢跑", re.I)   # Max has never finished a jog
 WORDS = {"en": {"score": "FINAL: {away} {away_score}, {home} {home_score}", "note": " ({note})", "stat": "big number {big}: {label}", "list": "{title}: {items}", "between": "; "},
          "zh": {"score": "全场比分：{away} {away_score}，{home} {home_score}", "note": "（{note}）", "stat": "大数字 {big}：{label}", "list": "{title}：{items}", "between": "；"}}
