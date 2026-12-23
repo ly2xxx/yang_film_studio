@@ -109,7 +109,7 @@ The show's old code is deleted in the last phase of the piece. To go back, rever
 For pieces 6 and 7. The engine's commands, settings and names are in [its README](https://github.com/ly2xxx/.vdlc-shows#readme) and [its design](https://github.com/ly2xxx/.vdlc-shows/blob/main/docs/vdlc-shows.md#done).
 
 - The engine is used at commit `0327e7c7109b6de179155ee6084d97dfe882e709`, called as `ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@<commit>`. Its inputs are `show`, `language`, `issue`, `pick`, `note`; its secrets `OLLAMA_API_KEY`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_TO`, `MAIL_SERVER`. An empty `pick` is 1. It isn't a package to install: it is found through `PYTHONPATH` or `sys.path`, and its packages are in its `requirements.txt` (PyYAML too).
-- `shows/<show>/install.sh <how to install>` gets what a show's tests need. `sdlc.yml` and `sdlc-phase.yml` run `bash shows/sports-daily/install.sh uv pip install && bash shows/tech-daily/install.sh uv pip install ruff==0.17.8`. Until piece 7's first phase, Bounce Back's only installs its `requirements.txt`. Both shows' tests run in one process there and share `.vdlc-engine`, so both workflows name the same commit. `.vdlc-engine/` is already in `.gitignore`, and pytest leaves folders with a dot alone.
+- `shows/<show>/install.sh <how to install>` gets what a show's tests need. `sdlc.yml` and `sdlc-phase.yml` install the three font packages the shows draw with, then run `bash shows/sports-daily/install.sh uv pip install && bash shows/tech-daily/install.sh uv pip install ruff==0.17.8`. Both shows' tests run in one process there and share `.vdlc-engine`, so both workflows name the same commit. `.vdlc-engine/` is already in `.gitignore`, and pytest leaves folders with a dot alone.
 - `settings.load(folder)` gives the show; `show.module("stage")` a file of its folder, always the same module. Those files may import each other (`from . import look`) and `vdlc_shows`, never through `sys.path`.
 - The engine calls `sources.items(made)` with what each marker says after `<prefix>-story `, such as `2026-12-22 ai ars:some-story` or `soccer/eng.1:401879204 2026-12-22`; `arrange(stories, items, made)`; `facts(topic)`, which gives `sources` and `sections`; `mark(topic, facts, day)`; `prompts.topics(items)`, `prompts.script(facts, language, source)`; `checks.problems(script, facts, language)` only for a script whose shape is right; `checks.describe(card, language)`.
 - In `checks.CARDS` a number is a text's most letters, `(2, 4, 30)` a list of 2 to 4 texts of 30, a table an object, and a `?` after a name makes it optional.
@@ -123,6 +123,8 @@ For pieces 6 and 7. The engine's commands, settings and names are in [its README
 - **Piece 0** (both workflows): jobs named `1 · Find the stories` and `2 · Make the episode`, every step named. The run's summary has the stories (`Open the topics issue`), then the report, the table `| File made | Size |` and the download link (`Show what was made`), or the reason for a failure (`Report a failure`, from `out/failure.md`). In both test files, `steps(job)`, `script_of(job, name)` and `run_step(job, name, folder, **env)` run a step's own script with a stand-in `gh`.
 - **Pieces 1 to 5** (`.vdlc-shows`): the engine, from a show's settings to the staged workflow. Details in [its design](https://github.com/ly2xxx/.vdlc-shows/blob/main/docs/vdlc-shows.md#done).
 - **Piece 6** (Safe Mode): `.github/workflows/safe-mode.yml` calls the engine at one full commit. `shows/tech-daily/` holds `show.toml`, `sources.py`, `prompts.py`, `checks.py`, `stage.py`, `look.py` and `install.sh`, which gets the engine that the workflow names into `.vdlc-engine`, for the tests and for work by hand. `tests/conftest.py` puts it on `sys.path`. `safemode/` and the show's packages files are gone.
+- **Piece 7** (Bounce Back): `.github/workflows/bounce-back.yml` calls the engine at the same commit, with the language choice in its form. `shows/sports-daily/` holds files of the same names as Safe Mode's, and its five episodes have the engine's shape. `tools/` and the show's packages files are gone.
+- **Piece 8** (`vdlc-plugin`): the `vdlc-github` plugin at version 0.5.0 has the skill `vdlc-github-show`, which starts a run or a pick, follows its jobs and reports what was made. `vdlc-github-setup` asks whether a repository is for films, shows or both, and sets a show up from the engine's template. The plugin's README says what runs where.
 
 ## Piece 0: A summary now
 
@@ -163,28 +165,7 @@ Safe Mode stays in `shows/tech-daily` and calls the engine for the work every sh
 
 ## Piece 7: Bounce Back uses the engine
 
-Bounce Back stays in `shows/sports-daily` and calls the engine as Safe Mode does, in English and Chinese. Safe Mode's files of the same names in `shows/tech-daily/` are the pattern for all of them.
-
-- **`.github/workflows/bounce-back.yml`** becomes the short call: 06:17 UTC only, today's form (`language` a choice of All, English and Chinese with All first; `issue`, `pick`, `note`), who may pick, concurrency, one job `show` whose `with` has `show: shows/sports-daily` and the form's four values, each secret by name, the engine's full commit.
-- **`install.sh`** reads that commit from the workflow, puts the engine in `.vdlc-engine` and installs its packages with the command it is given. `bounce-back-tests.yml` uses it, installs the fonts `fonts-dejavu-core fonts-liberation fonts-wqy-zenhei` and no ffmpeg.
-- **`show.toml`** holds the values themselves: Bounce Back, Max, `bounce-back`, `["en", "zh"]`, seconds `[120, 188]`, voices `am_puck` and `zm_yunxi`, `[aloud]` from `voice.py`, `[book.en]` and `[book.zh]` from `TEXT` in `book.py`.
-- **`sources.py`**: the news, the order and the facts of `topics.py` and `episode.py`. `facts` has the match's own section, `The match`: league, date, score, status.
-- **`prompts.py`**: `INTRO`, `topics`, `script`, with today's words; `source` is the English set that the Chinese one adapts.
-- **`checks.py`**: `CARDS` (title, stat, list, score), `HOOK` 34, a stat's `big` at most 8 characters, the jogging joke once, `describe` in both languages.
-- **`stage.py`, `look.py`**: today's pictures from `book.py` and `animate.py`, the same pixel for pixel, with times from `vdlc_shows.timing`.
-- **The five episodes** in `shows/sports-daily/episodes/`: in `script.json`, `graphic` is called `card`, a segment has no `games`, and `lang` and `end_card` are there; in `timing.json`, `file` is `voice_file`. No other line changes.
-
-Meant to differ: the script book has Safe Mode's layout, with today's text and pictures; the video's sound is at about -15 LUFS; a list made without the model stops at 8 stories; a Chinese set without `names` is refused.
-
-**Compared once, by hand**, with the old code and saved ESPN answers, noted in `build-log.md`: topics issues, prompts, fact sheets, markers, 3,000 scripts' verdicts, the spoken words of every committed line, every twelfth frame of the five episodes. No test keeps the old code, a corpus or a fixture folder.
-
-Phases, each with exactly these targets:
-
-1. The call: `.github/workflows/bounce-back.yml`, `.github/workflows/bounce-back-tests.yml`, `shows/sports-daily/install.sh`, `shows/sports-daily/tests/conftest.py`, `shows/sports-daily/tests/test_bounce_back_daily.py`, `shows/sports-daily/tests/test_flow.py`. In this phase `install.sh` also installs `shows/sports-daily/requirements.txt`, and `test_flow.py` loses only its tests of the old workflow.
-2. The news and the words: `shows/sports-daily/show.toml`, `shows/sports-daily/sources.py`, `shows/sports-daily/prompts.py`, `shows/sports-daily/checks.py`, `shows/sports-daily/tests/test_bounce_back_sources.py`, `shows/sports-daily/tests/test_bounce_back_script.py`, `shows/sports-daily/episodes/**`, `shows/sports-daily/tests/test_flow.py`, which goes here: it tests the old code on the old shape of the episodes.
-3. The stage, and the old code goes: `shows/sports-daily/stage.py`, `shows/sports-daily/look.py`, `shows/sports-daily/install.sh`, `shows/sports-daily/tests/test_bounce_back_stage.py`, `shows/sports-daily/tests/test_bounce_back_show.py`, `shows/sports-daily/README.md`; deleted: `shows/sports-daily/tools/**`, `shows/sports-daily/requirements.in`, `shows/sports-daily/requirements.txt`.
-
-A file of an earlier phase may change again if a later test needs it: never freeze a file named here. The pipeline's own workflows don't change: they already call `install.sh`.
+Bounce Back stays in `shows/sports-daily` and calls the engine for the work every show needs, in English and Chinese, in three phases: the call, the news and the words, the stage. What was built is under Done; what was compared with the old code, and every deviation, is in `sdlc/features/013-vdlc-shows-piece-7-bounce-back/build-log.md`.
 
 ## Piece 8: The plugin skill
 
