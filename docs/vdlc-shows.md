@@ -119,6 +119,7 @@ For piece 0. Facts for pieces 6 and 7 are added once the engine exists.
 ## Done
 
 - **Piece 0** (both workflows): jobs named `1 · Find the stories` and `2 · Make the episode`, every step named. The run's summary has the stories (`Open the topics issue`), then the report, the table `| File made | Size |` and the download link (`Show what was made`), or the reason for a failure (`Report a failure`, from `out/failure.md`). In both test files, `steps(job)`, `script_of(job, name)` and `run_step(job, name, folder, **env)` run a step's own script with a stand-in `gh`.
+- **Piece 1** (`.vdlc-shows`): a show's settings from `show.toml`, `check`, the reports, the model client and `mail`. Details in [the engine's design](https://github.com/ly2xxx/.vdlc-shows/blob/main/docs/vdlc-shows.md#done).
 
 ## Piece 0: A summary now
 
