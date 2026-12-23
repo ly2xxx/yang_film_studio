@@ -10,11 +10,13 @@ import random
 
 from PIL import Image, ImageDraw
 
-from . import look, timing
-from .look import AMBER, BLUE, CREAM, INK, PAPER, RACK, font
+from vdlc_shows import timing
+from vdlc_shows.timing import END_CARD, LEAD, WALK_OFF
 
-W, H, FPS = 1280, 720, 24
-LEAD, WALK_OFF, END_CARD = 1.4, 1.6, 3.0   # walking on, walking off, and the last screen, in seconds
+from . import look
+from .look import AMBER, BLUE, CREAM, INK, PAPER, RACK, font, host_sheet as host_sheet   # the engine asks the stage for it
+
+W, H = 1280, 720
 HOOK_SECONDS = 3.0
 SPOT = (430, 262)                          # where the centre of his head is
 SIGN = "Comedy night (booked as maintenance window)"
@@ -324,7 +326,7 @@ class Show:
             y += 3 * math.sin(t * 9)
             if mood == "excited":
                 free = (free[0], (free[1][0] + 10 * math.sin(t * 6), free[1][1] - 6 * abs(math.sin(t * 6))))
-        n = int(t * FPS)
+        n = int(t * timing.FPS)
         talking = speaking and (int(t * 8) % 2 == 0 if self.mouth is None else n < len(self.mouth) and bool(self.mouth[n]))
         look.norbert(img, cx=x, cy=y, mood=mood, talking=talking, free=free, mic=look.MIC_TALK if speaking or not row else look.MIC_REST,
                      walk=walk, blink=t % 3.7 < 0.13)
