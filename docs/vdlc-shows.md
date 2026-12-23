@@ -2,7 +2,7 @@
 
 **Status: a plan for review. Nothing is built.**
 
-Bounce Back and Safe Mode do the same work with two separate sets of code. This plan moves the shared work into one engine, `ly2xxx/.vdlc-shows`, that both shows depend on, the way the films depend on `ly2xxx/.vdlc-films`. The plugin gets a skill for it, so a third show needs a folder and a small workflow file, not a new program. The run page also gets clear stages and a summary of what was made.
+Bounce Back and Safe Mode do the same work with two separate sets of code. This plan moves the shared work into one engine, `ly2xxx/.vdlc-shows`, that both shows depend on, the way the films depend on `ly2xxx/.vdlc-films`. The `vdlc-github` plugin gets a skill for it, beside the film ones, so a third show needs a folder and a small workflow file, not a new program. The run page also gets clear stages and a summary of what was made.
 
 It is built in eight pieces, in order. Every day in between, both shows keep running as they do now.
 
@@ -51,7 +51,7 @@ Splitting the work repeats some setup in each job, but the two languages then ru
 | :-- | :-- |
 | `.vdlc-shows` (new, public) | The Python package `vdlc_shows`, the reusable workflow `vdlc-github-show.yml`, a template for a show's workflow file, the tests |
 | `yang_film_studio` | `shows/<show>/`: the settings, sources, prompts, host, stage and episodes. A short workflow file for each show: its hour, its label and the call to the engine |
-| `vdlc-plugin` | A new skill, `vdlc-github-show`: set up a show, start or follow a run, report it |
+| `vdlc-plugin` | The same `vdlc-github` plugin, with one more skill, `vdlc-github-show`, beside `vdlc-github-book`. `vdlc-github-setup` learns to set up shows too |
 
 It has to be public because `yang_film_studio` is, and GitHub does not let a public repository call a private one's workflow.
 
@@ -102,7 +102,7 @@ The show's old code is deleted in the last phase of the piece. To go back, rever
 | 5 | `.vdlc-shows` | The staged workflow |
 | 6 | `yang_film_studio` | Safe Mode runs on the engine |
 | 7 | `yang_film_studio` | Bounce Back runs on the engine |
-| 8 | `vdlc-plugin` | The `vdlc-github-show` skill |
+| 8 | `vdlc-plugin` | The `vdlc-github-show` skill, in the `vdlc-github` plugin |
 
 ## Piece 0: A summary now
 
@@ -138,7 +138,19 @@ The same, with both languages and the match rules. `tools/` is deleted once the 
 
 ## Piece 8: The plugin skill
 
-`vdlc-github-show`: makes a new show's folder and workflow from the template, checks the secrets and settings, starts a run or a pick, follows the stages and reports the result. The plugin's README explains films and shows side by side. This repository has no SDLC pipeline, so it is an ordinary pull request with the plugin's own tests.
+In the existing `vdlc-github` plugin, following the film pattern. No second plugin: people who have it get the new skill with an update.
+
+| | Films | Shows |
+| :-- | :-- | :-- |
+| Engine | `.vdlc-films` | `.vdlc-shows` |
+| Set up a repository | `vdlc-github-setup` | `vdlc-github-setup`, extended |
+| Run and report | `vdlc-github-book` | `vdlc-github-show` (new) |
+
+- `plugins/vdlc-github/skills/vdlc-github-show/SKILL.md`: starts a run or a pick, follows the stages, reports what was made, and says plainly what failed or was skipped.
+- `vdlc-github-setup` asks whether the repository is for films, shows or both. For a show it adds the folder and the workflow from the template, then checks the secret, the label and the Actions setting. What it does for films stays the same.
+- The plugin's version goes to 0.5.0, its description and README cover films and shows, and `tests/test_manifest.py` expects three skills.
+
+This repository has no SDLC pipeline, so it is an ordinary pull request with the plugin's own tests.
 
 ## What only the owner can do
 
