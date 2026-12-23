@@ -121,6 +121,7 @@ For pieces 6 and 7. The engine's commands, settings and names are in [its README
 
 - **Piece 0** (both workflows): jobs named `1 · Find the stories` and `2 · Make the episode`, every step named. The run's summary has the stories (`Open the topics issue`), then the report, the table `| File made | Size |` and the download link (`Show what was made`), or the reason for a failure (`Report a failure`, from `out/failure.md`). In both test files, `steps(job)`, `script_of(job, name)` and `run_step(job, name, folder, **env)` run a step's own script with a stand-in `gh`.
 - **Pieces 1 to 5** (`.vdlc-shows`): the engine, from a show's settings to the staged workflow. Details in [its design](https://github.com/ly2xxx/.vdlc-shows/blob/main/docs/vdlc-shows.md#done).
+- **Piece 6** (Safe Mode): `.github/workflows/safe-mode.yml` calls the engine at one full commit. `shows/tech-daily/` holds `show.toml`, `sources.py`, `prompts.py`, `checks.py`, `stage.py`, `look.py` and `install.sh`, which gets the engine that the workflow names into `.vdlc-engine`, for the tests and for work by hand. `tests/conftest.py` puts it on `sys.path`. `safemode/` and the show's packages files are gone.
 
 ## Piece 0: A summary now
 
@@ -183,7 +184,7 @@ Two evenings are watched before piece 7.
 
 ## Piece 7: Bounce Back uses the engine
 
-The show stays in `shows/sports-daily` and calls the engine the same way, with both languages and the match rules. `seconds` is `[120, 188]`: the engine counts the short pauses between segments, about 3 seconds a set, which `write.py` leaves out today. `tools/` is deleted once the comparison passes.
+The show stays in `shows/sports-daily` and calls the engine the same way, with both languages and the match rules. `seconds` is `[120, 188]`: the engine counts the short pauses between segments, about 3 seconds a set, which `write.py` leaves out today. `tools/` is deleted once the comparison passes. Both shows' tests run in one process in the SDLC pipeline, so both shows name the same engine commit, and `.vdlc-engine` is shared.
 
 ## Piece 8: The plugin skill
 
