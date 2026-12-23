@@ -52,6 +52,14 @@ def test_the_tests_use_the_engine_that_the_workflow_names():
     assert subprocess.run(["git", "-C", str(ENGINE), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip() == CALL[2]
 
 
+def test_without_the_engines_full_commit_nothing_is_installed(tmp_path):
+    for name in (".github/workflows/safe-mode.yml", "shows/tech-daily/install.sh"):
+        (tmp_path / name).parent.mkdir(parents=True)
+        (tmp_path / name).write_text((ROOT / name).read_text(encoding="utf-8").replace(CALL[2], "main"), encoding="utf-8")
+    done = subprocess.run(["bash", str(tmp_path / "shows/tech-daily/install.sh"), "touch", "installed"], capture_output=True, text=True)
+    assert done.returncode == 1 and "full commit" in done.stderr and sorted(path.name for path in tmp_path.iterdir()) == [".github", "shows"]
+
+
 def test_each_job_has_only_the_permissions_it_needs():
     assert DAILY["permissions"] == load(TESTS)["permissions"] == {"contents": "read"}
     assert JOB["permissions"] == {"contents": "write", "issues": "write", "pull-requests": "write"} and "secrets." not in TESTS
