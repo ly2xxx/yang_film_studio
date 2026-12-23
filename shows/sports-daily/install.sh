@@ -11,5 +11,4 @@ fi
 git init -q .vdlc-engine
 git -C .vdlc-engine fetch -q --depth 1 https://github.com/ly2xxx/.vdlc-shows "$commit"
 git -C .vdlc-engine checkout -q --force --detach FETCH_HEAD
-"$@" -r shows/sports-daily/requirements.txt   # for the tools that this show still has
 "$@" -r .vdlc-engine/requirements.txt
