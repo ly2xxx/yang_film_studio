@@ -1,40 +1,34 @@
 # Safe Mode: a daily cartoon stand-up comedy short about one technology story, told by Norbert from the server room.
-# Its own flow: it shares no code, no issue, no cache and no hour of the day with the repository's other shows.
+# This file says when the show runs and who may pick a story. The show itself is in shows/tech-daily, and the stages of a run are in the
+# shows' engine, https://github.com/ly2xxx/.vdlc-shows, in vdlc-github-show.yml.
 #
-# Every evening (or Run workflow with no issue), without waiting for anyone:
-# 1. topics: the news of the last two days from three public feeds; Ollama picks the best stories for stand-up. They arrive as
-#    an issue labelled "safe-mode-topics", assigned to the repository owner, so GitHub emails it. Stories already made are left out.
-# 2. episode: the first story (or the second or the third, if no script passes the checks) becomes an episode: the facts, Norbert's
-#    set (code checks its shape, its length and every number), his voice, the video and the script book. It arrives as a pull
-#    request for a person to review; the video is in the run's artifacts.
-# To make another story: reply "/pick 2" on the issue (a note may follow: "/pick 2 focus on the price"), or Run workflow with
-# the issue and the pick. Only the owner, members and collaborators can.
+# Every evening it finds the stories, opens an issue with them (GitHub emails it to the owner) and makes the first one, or the second or
+# the third if no script passes the checks: a pull request to review. The video is a download from the run, for 30 days.
+# For another story, reply "/pick 2" on the issue (a note may follow: "/pick 2 focus on the price"), or Run workflow with the issue's number.
+# Only the owner, members and collaborators can.
 #
-# Secret: OLLAMA_API_KEY. Optional: MAIL_USERNAME, MAIL_PASSWORD (for Gmail, an app password), MAIL_TO, MAIL_SERVER (default
+# Secret: OLLAMA_API_KEY. Optional: MAIL_USERNAME, MAIL_PASSWORD (for Gmail, an app password), MAIL_TO, MAIL_SERVER (without it
 # smtp.gmail.com). Missing or wrong mail secrets never stop a run: it only skips the emails.
-# Optional variables: SAFE_MODE_MODEL (default deepseek-v4.1-flash:cloud), SAFE_MODE_VOICE (default bm_daniel), OLLAMA_HOST.
+# Optional variables: SAFE_MODE_MODEL, SAFE_MODE_VOICE, OLLAMA_HOST.
 name: Safe Mode
 
 run-name: "Safe Mode · ${{ github.event_name == 'issue_comment' && format('episode from #{0}', github.event.issue.number) || (inputs.issue && format('episode from #{0}, pick {1}', inputs.issue, inputs.pick || '1')) || 'daily' }}"
 
 on:
   schedule:
-    - cron: "17 18 * * *"
+    - cron: "17 18 * * *"   # UTC
   workflow_dispatch:
     inputs:
       issue:
         description: "Topics issue number to make an episode from (empty: find tonight's topics and make the first)"
-        required: false
         default: ""
         type: string
       pick:
         description: "Topic number on that issue (empty: 1)"
-        required: false
         default: ""
         type: string
       note:
         description: "Optional note to steer the jokes"
-        required: false
         default: ""
         type: string
   issue_comment:
@@ -43,252 +37,33 @@ on:
 permissions:
   contents: read
 
-concurrency:
+concurrency:   # one evening run at a time, and each pick its own
   group: safe-mode-${{ (github.event_name == 'issue_comment' || inputs.issue) && github.run_id || 'topics' }}
   cancel-in-progress: false
 
-env:
-  PYTHONPATH: shows/tech-daily
-  PYTHONUNBUFFERED: "1"
-
 jobs:
-  topics:
-    name: 1 · Find the stories
-    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.issue == '')
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      issues: write
-      pull-requests: read
-    outputs:
-      number: ${{ steps.issue.outputs.number }}
-      stories: ${{ steps.find.outputs.stories }}
-    steps:
-      - name: Get the repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - name: Set up Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: "3.12"
-      - name: Install what the topics need
-        run: pip install -q markdown -c shows/tech-daily/requirements.txt
-      - name: List the stories already made
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          mkdir -p out
-          gh api "repos/$REPO/pulls?state=all&sort=created&direction=desc&per_page=100" \
-            --jq '.[] | select((.head.ref | startswith("safe-mode/")) and .head.repo.full_name == .base.repo.full_name) | .body // ""' > out/done.txt \
-            || echo "::warning title=Safe Mode::could not read earlier pull requests; a story may repeat"
-          # the reports on the topics issues carry the same marker, for an episode whose pull request could not be opened
-          gh api "repos/$REPO/issues/comments?sort=created&direction=desc&per_page=100" \
-            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | contains("<!-- safe-mode-story "))) | .body' >> out/done.txt \
-            || echo "::warning title=Safe Mode::could not read earlier issue comments; a story may repeat"
-      - name: Find tonight's stories
-        id: find
-        env:
-          OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
-          OLLAMA_HOST: ${{ vars.OLLAMA_HOST }}
-          SAFE_MODE_MODEL: ${{ vars.SAFE_MODE_MODEL }}
-        run: |
-          python -m safemode find --out-dir out
-          echo "stories=$(grep -c '^### ' out/topics.md || true)" >> "$GITHUB_OUTPUT"
-      - name: Open the topics issue
-        id: issue
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          OWNER: ${{ github.repository_owner }}
-        run: |
-          gh label create safe-mode-topics --repo "$REPO" --color 2F5DA8 --description "Safe Mode: tonight's stories; reply /pick N" 2>/dev/null || true
-          number=$(gh api "repos/$REPO/issues" -f title="Safe Mode topics $(date -u +%F)" -F body=@out/topics.md \
-            -f "labels[]=safe-mode-topics" -f "assignees[]=$OWNER" --jq .number)
-          echo "number=$number" >> "$GITHUB_OUTPUT"
-          {
-            printf 'The topics issue: %s\n\n' "https://github.com/$REPO/issues/$number"
-            cat out/topics.md
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Close the older topics issues
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          NEW: ${{ steps.issue.outputs.number }}
-        run: |
-          gh issue list --repo "$REPO" --label safe-mode-topics --state open --limit 100 --json number --jq '.[].number' |
-          while read -r number; do
-            if [ "$number" != "$NEW" ]; then
-              gh issue comment "$number" --repo "$REPO" --body "Superseded by #$NEW."
-              gh api -X PATCH "repos/$REPO/issues/$number" -f state=closed -f state_reason=not_planned > /dev/null
-            fi
-          done
-      - name: Email the topics
-        continue-on-error: true   # an email never stops the episode
-        env:
-          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
-          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
-          MAIL_TO: ${{ secrets.MAIL_TO }}
-          MAIL_SERVER: ${{ secrets.MAIL_SERVER }}
-          LINK: ${{ github.server_url }}/${{ github.repository }}/issues/${{ steps.issue.outputs.number }}
-        run: |
-          { echo "The topics issue, to follow tonight's episode or pick another story: $LINK"; echo; cat out/topics.md; } > out/mail.md
-          python -m safemode mail --subject "Safe Mode topics $(date -u '+%a %d %b')" --body-file out/mail.md
-
-  episode:
-    name: 2 · Make the episode
-    needs: topics
-    # after tonight's topics (its first story), or on its own for a picked story (topics is skipped then)
+  show:
+    name: Safe Mode
+    # a comment counts only on a topics issue, as a /pick, from someone who may write here
     if: >-
-      !cancelled() && ((needs.topics.result == 'success' && needs.topics.outputs.stories != '0') ||
-      (github.event_name == 'workflow_dispatch' && inputs.issue != '') ||
-      (github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+      github.event_name != 'issue_comment' ||
+      (!github.event.issue.pull_request &&
        contains(github.event.issue.labels.*.name, 'safe-mode-topics') &&
        startsWith(github.event.comment.body, '/pick') &&
-       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)))
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
+       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
     permissions:
       contents: write
       issues: write
       pull-requests: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
-      ISSUE: ${{ needs.topics.outputs.number || github.event.issue.number || inputs.issue }}
-      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-    steps:
-      - name: Get the repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - name: Set up Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: "3.12"
-      - name: Read the pick
-        env:
-          COMMENT_ID: ${{ github.event.comment.id }}
-          COMMENT: ${{ github.event.comment.body }}
-          PICK: ${{ inputs.pick || '1' }}
-          NOTE: ${{ inputs.note }}
-        run: |
-          case "$ISSUE" in ''|*[!0-9]*) echo "the issue must be a number"; exit 1;; esac
-          if [ -n "$COMMENT_ID" ]; then gh api "repos/$REPO/issues/comments/$COMMENT_ID/reactions" -f content=eyes > /dev/null || true; fi
-          mkdir -p out
-          gh api "repos/$REPO/issues/$ISSUE" --jq .body > out/issue.md
-          python -m safemode pick --body-file out/issue.md --comment "${COMMENT:-/pick $PICK $NOTE}" --out out/topic.json 2> out/errors.txt \
-            || { cat out/errors.txt; exit 1; }
-          jq -r --arg run "$RUN_URL" '"Making **\(.episode)**" + (if .note then ", with your note" else "" end) + ": \($run)"' out/topic.json > out/started.md
-          gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@out/started.md > /dev/null
-      - name: Install the video tools and packages
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
-          pip install -q -r shows/tech-daily/requirements.txt
-      - name: Collect the facts and write the set
-        timeout-minutes: 50   # a hanging model service fails this step, so the failure is reported on the issue
-        env:
-          DAILY: ${{ needs.topics.result == 'success' }}
-          OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
-          OLLAMA_HOST: ${{ vars.OLLAMA_HOST }}
-          SAFE_MODE_MODEL: ${{ vars.SAFE_MODE_MODEL }}
-          RUN: ${{ github.run_number }}.${{ github.run_attempt }}
-        run: |
-          try() {
-            echo "$(jq -r .episode out/topic.json):" >> out/errors.txt
-            if python -m safemode write --pick out/topic.json --root shows/tech-daily/episodes --made out/made.json 2> out/try.txt; then cat out/try.txt; return 0; fi
-            cat out/try.txt
-            cat out/try.txt >> out/errors.txt
-            return 1
-          }
-          made=no
-          if try; then made=yes; elif [ "$DAILY" = true ]; then
-            for next in 2 3; do   # the evening's episode moves on to the next story; a pick stays with its own
-              python -m safemode pick --body-file out/issue.md --pick "$next" --out out/topic.json || break
-              echo "::warning title=Safe Mode::no script passed for the story before; trying story $next"
-              if try; then made=yes; break; fi
-            done
-          fi
-          [ "$made" = yes ]
-          rm -f out/errors.txt   # an earlier story's problems are not this episode's
-          {
-            echo "FOLDER=$(jq -r .folder out/made.json)"
-            echo "EPISODE=$(jq -r .episode out/made.json)"
-            echo "BRANCH=safe-mode/$(jq -r .episode out/made.json)-$RUN"
-          } >> "$GITHUB_ENV"
-      - name: Get the voice model
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: ~/.cache/safe-mode/kokoro
-          key: safe-mode-kokoro-v1.0
-      - name: Make the book, the voice and the video   # a video that fails is reported; the book still goes out
-        env:
-          SAFE_MODE_VOICE: ${{ vars.SAFE_MODE_VOICE }}
-        run: python -m safemode film "$FOLDER"
-      - name: Keep the videos and books to download
-        id: files
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: safe-mode-${{ env.EPISODE }}
-          path: |
-            ${{ env.FOLDER }}/*.mp4
-            ${{ env.FOLDER }}/*.pdf
-          retention-days: 30
-      - name: Open the pull request
-        id: pr
-        run: |
-          base=$(gh api "repos/$REPO" --jq .default_branch)   # a scheduled run's event does not name it
-          python -m safemode report --made out/made.json --out-dir out
-          title=$(cat out/title.txt)
-          git config user.name "github-actions[bot]"
-          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
-          git switch -c "$BRANCH"
-          git add "$FOLDER"
-          git commit -qm "Safe Mode episode: $title" -m "From #$ISSUE. Run: $RUN_URL"
-          git push -q origin "$BRANCH"
-          url=$(gh api "repos/$REPO/pulls" -f title="Safe Mode: $title" -f head="$BRANCH" -f base="$base" -F body=@out/pr.md --jq .html_url) \
-            || url="https://github.com/$REPO/compare/$base...$BRANCH (Actions may not open pull requests here: Settings → Actions → General)"
-          echo "url=$url" >> "$GITHUB_OUTPUT"
-          echo "title=$title" >> "$GITHUB_OUTPUT"
-      - name: Show what was made
-        env:
-          PR: ${{ steps.pr.outputs.url }}
-          DOWNLOAD: ${{ steps.files.outputs.artifact-url }}
-        run: |
-          python -m safemode report --made out/made.json --out-dir out
-          list() {
-            find "$1" -maxdepth 1 -type f \( -name '*.mp4' -o -name '*.pdf' -o -name script.md \) -printf '%f %s\n' | sort |
-            while read -r file size; do echo "| $file | $(numfmt --to=si --suffix=B "$size") |"; done
-          }
-          {
-            cat out/report.md
-            printf '\n| File made | Size |\n| :-- | --: |\n'
-            list "$FOLDER"
-            if [ -n "$DOWNLOAD" ]; then printf '\n**Download the videos and books** (kept for 30 days): %s\n' "$DOWNLOAD"; fi
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Report on the issue
-        run: gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@out/report.md > /dev/null
-      - name: Email the episode
-        continue-on-error: true   # the pull request is already open
-        env:
-          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
-          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
-          MAIL_TO: ${{ secrets.MAIL_TO }}
-          MAIL_SERVER: ${{ secrets.MAIL_SERVER }}
-          TITLE: ${{ steps.pr.outputs.title }}
-        run: |   # the book first: a video that makes the email too large is left out
-          python -m safemode mail --subject "Safe Mode episode: $TITLE" --body-file out/report.md \
-            --attach "$FOLDER/safe-mode-$EPISODE.pdf" --attach "$FOLDER/safe-mode-$EPISODE.mp4"
-      - name: Report a failure
-        if: failure()
-        run: |
-          mkdir -p out
-          {
-            echo "Safe Mode could not make this episode: $RUN_URL"
-            if [ -s out/errors.txt ]; then echo; tail -n 20 out/errors.txt | sed 's/^/    /'; fi   # indented: plain text on GitHub
-            echo
-            echo 'Reply `/pick <number>` to try again, with another story or a note.'
-          } > out/failure.md
-          cat out/failure.md >> "$GITHUB_STEP_SUMMARY"
-          case "$ISSUE" in ''|*[!0-9]*) exit 0;; esac
-          gh api "repos/$REPO/issues/$ISSUE/comments" -F body=@out/failure.md > /dev/null
+    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@0327e7c7109b6de179155ee6084d97dfe882e709   # the engine's full commit: a change there reaches the show only when this changes
+    with:
+      show: shows/tech-daily
+      issue: ${{ inputs.issue }}
+      pick: ${{ inputs.pick }}
+      note: ${{ inputs.note }}
+    secrets:
+      OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
+      MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+      MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+      MAIL_TO: ${{ secrets.MAIL_TO }}
+      MAIL_SERVER: ${{ secrets.MAIL_SERVER }}
