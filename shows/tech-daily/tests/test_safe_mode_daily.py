@@ -150,6 +150,17 @@ def test_report_on_the_issue_only_posts_the_report():
     assert "body=@out/report.md" in step and "safemode report" not in step
 
 
+def test_show_what_was_made_writes_the_report_table_and_download(tmp_path):
+    said = show_what_was_made(tmp_path, "https://example.test/files")
+    assert "\n\n| File made | Size |\n| :-- | --: |\n| safe-mode-pilot.mp4 | 9.1MB |\n| script.md | 4.3" in said and '4.3kb |' in said.lower() and "facts.json" not in said
+    assert said.endswith("\n\n**Download the videos and books** (kept for 30 days): https://example.test/files\n")
+
+
+def test_show_what_was_made_leaves_out_an_empty_download(tmp_path):
+    said = show_what_was_made(tmp_path, "")
+    assert "| File made | Size |" in said and "Download the videos" not in said
+
+
 def test_mail_never_stops_the_run():
     assert all("continue-on-error: true" in step for name, step in (steps(TOPICS) | steps(EPISODE)).items() if name.startswith("Email"))
 
