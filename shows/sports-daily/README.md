@@ -72,6 +72,9 @@ isn't suggested again, whether you merge the pull request or close it.
   `:before`, so the result can still be a story.
 - Club news that comes after its match's episode is a story of its own, listed last.
 - News about a club, a player or anything else (a `:team:`, `:athlete:` or `:news:` key) is left out for seven days.
+- News that tells the last episode's event again under another key, such as reactions to its match, goes to the end of the list
+  with a note, and the next story is made. The model decides this, for episodes of that day and the day before. Something new
+  about the same club is not a repeat. `/pick` a repeat when you want it anyway.
 
 ### Before you post an episode
 
