@@ -159,19 +159,25 @@ Tests, in both files: every step of both jobs has a name; the topics reach the s
 
 Safe Mode stays in `shows/tech-daily` and calls the engine for the work every show needs. What a person sees keeps its names; the run page gets the engine's stages.
 
-- **`.github/workflows/safe-mode.yml`** becomes the short call, from the engine's `templates/show.yml`: 18:17 UTC, the same form (`issue`, `pick`, `note`), who may pick, concurrency, one job `show` with `show: shows/tech-daily`, each secret by name, and the engine's full commit.
-- **`install.sh`** reads that commit from the workflow, puts the engine in `.vdlc-engine` and installs its packages with the command it is given. `safe-mode-tests.yml` uses it. `tests/conftest.py` puts `.vdlc-engine` on `sys.path`, or says to run `install.sh`.
-- **`show.toml`**: Safe Mode, Norbert, `safe-mode`, English, 120 to 185 seconds, `min_words` 90, voice `bm_daniel`, `[aloud]` from `SPELLED` and `SAID` in `voice.py`, `[book.en]` from `SOURCES`, `ORIGINAL` and `NOTES` in `book.py`.
-- **`sources.py`**: `feeds.py` as it is, with `read(now=None)`, and warnings through `report.warning`. `items` leaves out the stories made. `facts` is the old `collect`, naming what has left the feeds. `arrange`: without the model, the Ars Technica items with 90 words, newest first; after an episode about AI, the first other story moves to the top. `mark`: `<day> ai|other <keys>`.
+- **`.github/workflows/safe-mode.yml`** becomes the short call, from the engine's `templates/show.yml`: 18:17 UTC, the same form (`issue`, `pick`, `note`), who may pick, concurrency, one job `show` whose `with` has `show: shows/tech-daily` and the form's three values (`issue: ${{ inputs.issue }}` and so on: in a `with` they are text, never a command), each secret by name, and the engine's full commit. 18:17 is its only hour.
+- **`install.sh`** reads that commit from the workflow, puts the engine in `.vdlc-engine` and installs its packages with the command it is given. `safe-mode-tests.yml` uses it, and needs no ffmpeg any more. `shows/tech-daily/tests/conftest.py` puts `.vdlc-engine` on `sys.path`, or says to run `install.sh`.
+- **`show.toml`**, with the values themselves (it can't point to Python): Safe Mode, Norbert, `safe-mode`, English, 120 to 185 seconds, `min_words` 90, voice `bm_daniel`, `[aloud]` from `SPELLED` and `SAID` in `voice.py`, `[book.en]` from `SOURCES`, `ORIGINAL` and `NOTES` in `book.py`.
+- **`sources.py`**: the old `feeds.py`, renamed (no `feeds.py`, `voice.py` or `book.py` stays in the folder), with `read(now=None)`, and warnings through `report.warning`. `items` leaves out the stories made. `facts` is the old `collect`, naming what has left the feeds. `arrange`: without the model, the Ars Technica items with 90 words, newest first; after an episode about AI, the first other story moves to the top. `mark`: `<day> ai|other <keys>`.
 - **`prompts.py`**: both prompts and the issue's opening, word for word.
 - **`checks.py`**: the cards, `HOOK` 40, `BORROWED`, no hook in capitals, `describe`.
 - **`stage.py`, `look.py`**: the old files, with times from `vdlc_shows.timing`, and `host_sheet`.
 
 Then `safemode/`, `requirements.in` and `requirements.txt` go, with the tests of code that is now the engine's.
 
-**Compared before the old code goes**, with tonight's saved feeds and the committed episodes: 300 topics issues, prompts, fact sheets and markers the same; 3,000 good and bad scripts with the same verdict; every twelfth frame of three episodes and both committed PDFs the same, pixel for pixel. Meant to differ: a list made without the model stops at 8 stories; Norbert's name is no longer among the names to read; the end card is one line in `script.md`; scripts say `"lang": "en"`.
+**Compared once, by hand, before the old code goes**, and noted in `build-log.md`; no test keeps the old code, a corpus or a fixture folder. With tonight's saved feeds and the committed episodes: 300 topics issues, prompts, fact sheets and markers the same; 3,000 good and bad scripts with the same verdict; every twelfth frame of three episodes and both committed PDFs the same, pixel for pixel. Meant to differ: a list made without the model stops at 8 stories; Norbert's name is no longer among the names to read; the end card is one line in `script.md`; scripts say `"lang": "en"`.
 
-Phases: 1 the call (`safe-mode.yml`, `safe-mode-tests.yml`, `shows/tech-daily/install.sh`, `tests/conftest.py`, `tests/test_safe_mode_daily.py`); 2 the news and the words (`show.toml`, `sources.py`, `prompts.py`, `checks.py`, `tests/test_safe_mode_sources.py`, `tests/test_safe_mode_script.py`); 3 the stage, and the old code goes (`stage.py`, `look.py`, `tests/test_safe_mode_stage.py`, `tests/test_safe_mode_show.py`, `README.md` of the show, `docs/safe-mode.md`; deleted: `safemode/`, `requirements.in`, `requirements.txt`, `tests/test_safe_mode_{book,cli,episode,feeds,mail,numbers,topics,voice,write}.py`). Never freeze a file named here. The pipeline's own workflows don't change.
+Phases, each with exactly these targets:
+
+1. The call: `.github/workflows/safe-mode.yml`, `.github/workflows/safe-mode-tests.yml`, `shows/tech-daily/install.sh`, `shows/tech-daily/tests/conftest.py`, `shows/tech-daily/tests/test_safe_mode_daily.py`.
+2. The news and the words: `shows/tech-daily/show.toml`, `shows/tech-daily/sources.py`, `shows/tech-daily/prompts.py`, `shows/tech-daily/checks.py`, `shows/tech-daily/tests/test_safe_mode_sources.py`, `shows/tech-daily/tests/test_safe_mode_script.py`.
+3. The stage, and the old code goes: `shows/tech-daily/stage.py`, `shows/tech-daily/look.py`, `shows/tech-daily/tests/test_safe_mode_stage.py`, `shows/tech-daily/tests/test_safe_mode_show.py`, `shows/tech-daily/README.md`, `docs/safe-mode.md`; deleted: `shows/tech-daily/safemode/**`, `shows/tech-daily/requirements.in`, `shows/tech-daily/requirements.txt` and `test_safe_mode_book.py`, `_cli.py`, `_episode.py`, `_feeds.py`, `_mail.py`, `_numbers.py`, `_topics.py`, `_voice.py`, `_write.py` in `shows/tech-daily/tests/`.
+
+The files of phase 1 may change again in phase 2 or 3 if a test there needs it: never freeze a file named here. The pipeline's own workflows don't change. `docs/safe-mode.md` gets a line that says it describes the first build; its text stays.
 
 Two evenings are watched before piece 7.
 
