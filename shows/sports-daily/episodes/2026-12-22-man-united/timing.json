@@ -4,7 +4,7 @@
  "rate": 24000,
  "lines": [
   {
-   "file": "voice/01-01.wav",
+   "voice_file": "voice/01-01.wav",
    "speech": 8.34,
    "parts": [
     {
@@ -40,7 +40,7 @@
    ]
   },
   {
-   "file": "voice/01-02.wav",
+   "voice_file": "voice/01-02.wav",
    "speech": 7.91,
    "parts": [
     {
@@ -71,7 +71,7 @@
    ]
   },
   {
-   "file": "voice/02-01.wav",
+   "voice_file": "voice/02-01.wav",
    "speech": 5.71,
    "parts": [
     {
@@ -87,7 +87,7 @@
    ]
   },
   {
-   "file": "voice/02-02.wav",
+   "voice_file": "voice/02-02.wav",
    "speech": 7.19,
    "parts": [
     {
@@ -113,7 +113,7 @@
    ]
   },
   {
-   "file": "voice/03-01.wav",
+   "voice_file": "voice/03-01.wav",
    "speech": 3.13,
    "parts": [
     {
@@ -134,7 +134,7 @@
    ]
   },
   {
-   "file": "voice/03-02.wav",
+   "voice_file": "voice/03-02.wav",
    "speech": 10.03,
    "parts": [
     {
@@ -160,7 +160,7 @@
    ]
   },
   {
-   "file": "voice/03-03.wav",
+   "voice_file": "voice/03-03.wav",
    "speech": 5.03,
    "parts": [
     {
@@ -186,7 +186,7 @@
    ]
   },
   {
-   "file": "voice/04-01.wav",
+   "voice_file": "voice/04-01.wav",
    "speech": 6.63,
    "parts": [
     {
@@ -207,7 +207,7 @@
    ]
   },
   {
-   "file": "voice/04-02.wav",
+   "voice_file": "voice/04-02.wav",
    "speech": 8.45,
    "parts": [
     {
@@ -228,7 +228,7 @@
    ]
   },
   {
-   "file": "voice/04-03.wav",
+   "voice_file": "voice/04-03.wav",
    "speech": 4.44,
    "parts": [
     {
@@ -249,7 +249,7 @@
    ]
   },
   {
-   "file": "voice/05-01.wav",
+   "voice_file": "voice/05-01.wav",
    "speech": 6.24,
    "parts": [
     {
@@ -270,7 +270,7 @@
    ]
   },
   {
-   "file": "voice/05-02.wav",
+   "voice_file": "voice/05-02.wav",
    "speech": 8.82,
    "parts": [
     {
@@ -296,7 +296,7 @@
    ]
   },
   {
-   "file": "voice/06-01.wav",
+   "voice_file": "voice/06-01.wav",
    "speech": 8.35,
    "parts": [
     {
@@ -317,7 +317,7 @@
    ]
   },
   {
-   "file": "voice/06-02.wav",
+   "voice_file": "voice/06-02.wav",
    "speech": 4.52,
    "parts": [
     {
@@ -333,7 +333,7 @@
    ]
   },
   {
-   "file": "voice/06-03.wav",
+   "voice_file": "voice/06-03.wav",
    "speech": 7.0,
    "parts": [
     {
@@ -364,7 +364,7 @@
    ]
   },
   {
-   "file": "voice/07-01.wav",
+   "voice_file": "voice/07-01.wav",
    "speech": 5.37,
    "parts": [
     {
@@ -380,7 +380,7 @@
    ]
   },
   {
-   "file": "voice/07-02.wav",
+   "voice_file": "voice/07-02.wav",
    "speech": 6.73,
    "parts": [
     {
@@ -401,7 +401,7 @@
    ]
   },
   {
-   "file": "voice/08-01.wav",
+   "voice_file": "voice/08-01.wav",
    "speech": 7.68,
    "parts": [
     {
@@ -442,7 +442,7 @@
    ]
   },
   {
-   "file": "voice/08-02.wav",
+   "voice_file": "voice/08-02.wav",
    "speech": 7.13,
    "parts": [
     {
@@ -468,7 +468,7 @@
    ]
   },
   {
-   "file": "voice/08-03.wav",
+   "voice_file": "voice/08-03.wav",
    "speech": 5.05,
    "parts": [
     {
