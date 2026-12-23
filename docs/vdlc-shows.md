@@ -160,7 +160,7 @@ First, because it is smaller and has one language. The folder gets its five file
 
 ## Piece 7: Bounce Back moves
 
-The same, with both languages and the match rules. `tools/` is deleted once the comparison passes.
+The same, with both languages and the match rules. `seconds` is `[120, 188]`: the engine counts the short pauses between segments, about 3 seconds a set, which `write.py` leaves out today. `tools/` is deleted once the comparison passes.
 
 ## Piece 8: The plugin skill
 
