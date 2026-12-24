@@ -1,0 +1,203 @@
+{
+  "lang": "en",
+  "title": "Ronaldo's 1,000-Goal Countdown",
+  "logline": "Cristiano Ronaldo is on 992 career goals, eight shy of 1,000, and Max watches the countdown like a delivery app that keeps saying the driver is nearby.",
+  "end_card": [
+    "Will Ronaldo reach 1,000 goals?",
+    "Comment: YES or NO",
+    "New show every day"
+  ],
+  "segments": [
+    {
+      "name": "992",
+      "hook": "992 DOWN, 1,000 IN SIGHT",
+      "card": {
+        "type": "title",
+        "title": "THE COUNTDOWN",
+        "subtitle": "Cristiano Ronaldo · 992 career goals"
+      },
+      "lines": [
+        {
+          "text": "Cristiano Ronaldo has scored 992 career goals. He is eight away from one thousand. That is the whole story, and somehow my phone is already involved.",
+          "mood": "happy",
+          "direction": "Max walks on into the spotlight."
+        },
+        {
+          "text": "Eight goals. In football, that is a countdown. In my life, eight is the number of steps I take before I remember I hate jogging.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Delivery app",
+      "hook": "LIKE A DELIVERY APP",
+      "card": {
+        "type": "stat",
+        "big": "8",
+        "label": "goals shy of 1,000 career goals"
+      },
+      "lines": [
+        {
+          "text": "Right now, Ronaldo is the sports version of a delivery app. You keep checking: where is my order? Where is the driver? Where is one thousand?",
+          "mood": "excited",
+          "direction": "Act-out: Max checks his phone like a delivery app."
+        },
+        {
+          "text": "He has 992. The app says: driver nearby. The driver has been nearby for eight goals.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Super Cup",
+      "hook": "AL NASSR WIN SUPER CUP",
+      "card": {
+        "type": "score",
+        "away": {
+          "name": "Al Ahli",
+          "score": 1
+        },
+        "home": {
+          "name": "Al Nassr",
+          "score": 3
+        },
+        "note": "Saudi Super Cup final · Ronaldo scored a penalty"
+      },
+      "lines": [
+        {
+          "text": "This week it was the Saudi Super Cup final. Al Nassr beat Al Ahli 3-1, and Ronaldo scored a second-half penalty.",
+          "mood": "happy"
+        },
+        {
+          "text": "A penalty is the one shot where everyone stops and stares at you, like a job interview with grass.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Title",
+      "hook": "38TH CAREER TITLE",
+      "card": {
+        "type": "stat",
+        "big": "38",
+        "label": "career titles · second official trophy with Al Nassr"
+      },
+      "lines": [
+        {
+          "text": "That was his 38th career title. His second official title since joining Al Nassr in 2022.",
+          "mood": "happy"
+        },
+        {
+          "text": "I have won zero titles. But I did win a raffle once, and I still talk about it, so I respect the count.",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Zero titles for me. Two official Al Nassr trophies for him. The math is rude.",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "Loyalty card",
+      "hook": "A LOYALTY CARD TO 1,000",
+      "card": {
+        "type": "title",
+        "title": "THE REWARD",
+        "subtitle": "Eight goals away · please keep checking"
+      },
+      "lines": [
+        {
+          "text": "The countdown is like a takeaway loyalty card. You keep checking the app, and the reward is always almost there.",
+          "mood": "happy"
+        },
+        {
+          "text": "Nine hundred and ninety-two. Eight to go. The free garlic bread of history is sitting right there.",
+          "mood": "excited",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "And unlike my loyalty card, this one has actually moved. He scored seven in his last 10 Al Nassr games.",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "Stats",
+      "hook": "1,351 GAMES. 0.73 PER GAME.",
+      "card": {
+        "type": "stat",
+        "big": "0.73",
+        "label": "career goals per game · 992 goals in 1,351 games"
+      },
+      "lines": [
+        {
+          "text": "He has played 1,351 games and scored 992. That is 0.73 goals per game.",
+          "mood": "happy"
+        },
+        {
+          "text": "I don't know what 0.73 means in real life, but it sounds like my taxi ETA: very precise, not helpful.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Also, 1,351 games. My knees just sent me a concerned message.",
+          "mood": "happy"
+        }
+      ]
+    },
+    {
+      "name": "Disputed goal",
+      "hook": "ONE GOAL IS DISPUTED",
+      "card": {
+        "type": "stat",
+        "big": "982",
+        "label": "the disputed goal vs Al Faisaly in October"
+      },
+      "lines": [
+        {
+          "text": "There's a disputed goal from October. The Saudi Pro League says Ronaldo scored it. Another count says own goal.",
+          "mood": "shock"
+        },
+        {
+          "text": "An own goal is when you score for the wrong team—football's version of helping a neighbor move and then paying for the van.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "So even the countdown has a little paperwork. Very on brand for a thousand.",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "Closer",
+      "hook": "NEXT: NEW YEAR'S DAY",
+      "card": {
+        "type": "title",
+        "title": "NEXT UP",
+        "subtitle": "Al Nassr vs Al Hilal · New Year's Day"
+      },
+      "lines": [
+        {
+          "text": "Sir, you have the look of a man refreshing a goal tracker at 2 a.m. Be honest: how often?",
+          "mood": "happy",
+          "direction": "Crowd work: spots someone in the front row.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Al Nassr's next league game is New Year's Day against Al Hilal. So while we make resolutions, Ronaldo makes eight steps.",
+          "mood": "excited"
+        },
+        {
+          "text": "I'm Max, this was Bounce Back. Nine hundred ninety-two down, one thousand in sight. Will Ronaldo get there? Tell me in the comments: YES or NO.",
+          "mood": "excited",
+          "beat": "applause"
+        }
+      ]
+    }
+  ]
+}
