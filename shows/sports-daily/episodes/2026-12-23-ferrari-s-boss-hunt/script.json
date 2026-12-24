@@ -1,0 +1,191 @@
+{
+  "lang": "en",
+  "title": "Ferrari's Boss Hunt",
+  "logline": "One story, one set: Fred Vasseur has resigned, Ferrari are hunting a new team boss for 2027, and Max, an armchair fan, has thoughts on Horner, Rivola and the fastest blame absorber in sport.",
+  "end_card": [
+    "Will Ferrari get it right?",
+    "Comment: YES or NO",
+    "New show every day"
+  ],
+  "segments": [
+    {
+      "name": "Boss hunt",
+      "hook": "WHO RUNS FERRARI NOW?",
+      "card": {
+        "type": "title",
+        "title": "FERRARI'S BOSS HUNT",
+        "subtitle": "Vasseur out · 2027 season"
+      },
+      "lines": [
+        {
+          "text": "Who runs Ferrari now? Fred Vasseur has resigned, and Ferrari are hunting a new boss for 2027, with Christian Horner among the names.",
+          "mood": "happy"
+        },
+        {
+          "text": "It's an office reshuffle where the company car is quick and everyone still blames the driver.",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Difficult season",
+      "hook": "A SEASON OF CLASHES",
+      "card": {
+        "type": "stat",
+        "big": "2",
+        "label": "Ferrari drivers: Hamilton and Leclerc · repeated clashes on and off track"
+      },
+      "lines": [
+        {
+          "text": "This follows a difficult season: promise, underwhelming results, and repeated clashes between Lewis Hamilton and Charles Leclerc, on and off track.",
+          "mood": "deadpan"
+        },
+        {
+          "text": "On track, off track, in the group chat. That's not a team; that's a group project where everyone brought the same slides.",
+          "mood": "excited",
+          "direction": "Act-out: miming two drivers arguing over a shared desk.",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Rivola",
+      "hook": "RIVOLA: BOTTOM TO TOP",
+      "card": {
+        "type": "title",
+        "title": "MASSIMO RIVOLA",
+        "subtitle": "Aprilia motorbike boss · ex-Ferrari"
+      },
+      "lines": [
+        {
+          "text": "The frontrunner is Massimo Rivola, a ten-year Ferrari veteran. Not a household name, unless your household is very into motorbike racing.",
+          "mood": "happy"
+        },
+        {
+          "text": "At Aprilia he took them from the bottom of the team rankings in 2019 to the top by 2026. That's corner shop to supermarket, with more braking.",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Horner",
+      "hook": "HORNER: 124 WINS",
+      "card": {
+        "type": "stat",
+        "big": "124",
+        "label": "race wins in Christian Horner's 20 years at Red Bull"
+      },
+      "lines": [
+        {
+          "text": "Christian Horner is the big name: 20 years at Red Bull, 124 wins, eight drivers' titles, six team titles.",
+          "mood": "shock"
+        },
+        {
+          "text": "On paper, that's a trophy shop with a parking problem. But Ferrari want harmony and confident humility, so hiring Horner is like hiring a firework to keep the party calm.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Shortlist",
+      "hook": "SAFE OPTION VS BIG NAME",
+      "card": {
+        "type": "list",
+        "title": "THE SHORTLIST",
+        "items": [
+          "Massimo Rivola — current favourite",
+          "Christian Horner — proven winner",
+          "Internal or external candidates"
+        ]
+      },
+      "lines": [
+        {
+          "text": "Ferrari will consider internal and external appointments, so the job is open to everyone, like a work email marked 'reply all'.",
+          "mood": "excited",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Rivola is safer than Horner. That's not a shortlist; that's a seatbelt and a rollercoaster.",
+          "mood": "happy",
+          "beat": "big laugh"
+        },
+        {
+          "text": "I'd take the seatbelt. I'm fragile.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Leclerc",
+      "hook": "RIVOLA KNOWS LECLERC",
+      "card": {
+        "type": "title",
+        "title": "THE YOUNG-DRIVER SCHOOL",
+        "subtitle": "Rivola oversaw Leclerc's rise"
+      },
+      "lines": [
+        {
+          "text": "Rivola ran Ferrari's school for young drivers — like normal school, but the school bus has a spoiler.",
+          "mood": "happy"
+        },
+        {
+          "text": "He oversaw Charles Leclerc's rise, and Leclerc is the only driver from that school to become a full-time Ferrari F1 driver. If your old teacher becomes your boss, smile and hope they forgot the homework.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Pressure",
+      "hook": "FAST CAR, ENDLESS BLAME",
+      "card": {
+        "type": "stat",
+        "big": "2027",
+        "label": "major upgrades promised · next season hard to read"
+      },
+      "lines": [
+        {
+          "text": "The new boss inherits a team that started as Mercedes' closest challenger on track, while struggling to match rivals in the engine.",
+          "mood": "happy"
+        },
+        {
+          "text": "The engine makes the car go vroom; Ferrari's vroom needs catching up. Major upgrades in 2027 make next season hard to read. That's not a plan; it's a weather forecast with a spoiler.",
+          "mood": "deadpan",
+          "direction": "Act-out: points under an imaginary hood, then shrugs.",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Closer",
+      "hook": "WILL FERRARI GET IT RIGHT?",
+      "card": {
+        "type": "title",
+        "title": "WILL FERRARI GET IT RIGHT?",
+        "subtitle": "Comment: YES or NO"
+      },
+      "lines": [
+        {
+          "text": "Sir, red cap, front row. You look like a Ferrari fan. Blink twice if you've already been blamed this season.",
+          "mood": "happy",
+          "direction": "Crowd work: spots someone in a red cap in the front row.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Ferrari is on the cusp of glory and about to teeter into the perpetually underwhelming. The new boss decides which way the see-saw tips.",
+          "mood": "deadpan"
+        },
+        {
+          "text": "Who runs Ferrari now? Maybe Rivola, maybe Horner. But with a fast car and endless criticism, will Ferrari get it right? Tell me in the comments.",
+          "mood": "excited",
+          "direction": "Waves and walks off.",
+          "beat": "cheers"
+        }
+      ]
+    }
+  ]
+}

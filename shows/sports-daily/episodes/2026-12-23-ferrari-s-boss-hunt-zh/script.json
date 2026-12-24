@@ -1,0 +1,306 @@
+{
+  "lang": "zh",
+  "adapted_from": "2026-12-23-ferrari-s-boss-hunt",
+  "title": "法拉利找领队",
+  "logline": "一个故事，一场脱口秀：瓦塞尔突然辞职，法拉利要赶在2027赛季前找新领队，霍纳和里沃拉都在候选里。麦克斯聊聊这场车不慢、锅很大的办公室人事变动。",
+  "end_card": [
+    "法拉利会选对吗？",
+    "评论区：会 / 不会",
+    "每天一期，明天见"
+  ],
+  "segments": [
+    {
+      "name": "换领导",
+      "hook": "法拉利又要换老板",
+      "card": {
+        "type": "title",
+        "title": "FERRARI'S BOSS HUNT",
+        "subtitle": "瓦塞尔辞职 · 找2027领队"
+      },
+      "lines": [
+        {
+          "text": "谢谢！坐坐坐。今晚只聊法拉利：瓦塞尔突然辞职，他们得赶在2027赛季前找新领队。",
+          "mood": "happy",
+          "direction": "麦克斯走进聚光灯。"
+        },
+        {
+          "text": "领队就是车队大管家。这事像公司换领导：车不慢，骂声固定，最后锅都落在开车的人头上。",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "内斗",
+      "hook": "汉密尔顿和勒克莱尔内斗",
+      "card": {
+        "type": "stat",
+        "big": "2",
+        "label": "法拉利车手：汉密尔顿、勒克莱尔 · 赛场内外反复冲突"
+      },
+      "lines": [
+        {
+          "text": "这赛季开头有希望，后面成绩拉胯，两位车手汉密尔顿和勒克莱尔在赛道内外反复冲突。",
+          "mood": "deadpan"
+        },
+        {
+          "text": "赛道内吵，赛道外也吵，像小组作业俩人抢同一页PPT，最后老师只给法拉利打问号。",
+          "mood": "excited",
+          "direction": "表演：两个人抢一张纸，各拽一边。",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "里沃拉",
+      "hook": "头号热门：里沃拉",
+      "card": {
+        "type": "title",
+        "title": "马西莫·里沃拉",
+        "subtitle": "阿普利亚摩托GP老板 · 法拉利老同事"
+      },
+      "lines": [
+        {
+          "text": "领跑的是马西莫·里沃拉，阿普利亚摩托GP老板。名字不熟？正常，除非你家电视常年停在体育频道。",
+          "mood": "happy"
+        },
+        {
+          "text": "他在法拉利待过10年，2009到2019。离开后把阿普利亚从2019年车队垫底，带到2026年登顶。",
+          "mood": "excited",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "霍纳",
+      "hook": "霍纳：124胜",
+      "card": {
+        "type": "stat",
+        "big": "124",
+        "label": "霍纳在红牛20年赢下的分站胜利 · 8个车手冠军、6个车队冠军"
+      },
+      "lines": [
+        {
+          "text": "另一位大名字是克里斯蒂安·霍纳：红牛20年，124胜，8个车手冠军、6个车队冠军。",
+          "mood": "shock"
+        },
+        {
+          "text": "但法拉利要“和谐”和“谦逊的自信”。请霍纳来管和谐，好比请鞭炮当图书馆管理员。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "候选名单",
+      "hook": "里沃拉稳，霍纳猛",
+      "card": {
+        "type": "list",
+        "title": "候选名单",
+        "items": [
+          "马西莫·里沃拉——当前热门",
+          "克里斯蒂安·霍纳——冠军履历",
+          "内部或外部人选"
+        ]
+      },
+      "lines": [
+        {
+          "text": "法拉利内部外部都考虑，岗位像公司群发邮件：全员可见，回复全部。",
+          "mood": "excited",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "里沃拉比霍纳稳。这不是候选名单，这是安全带和过山车二选一。",
+          "mood": "happy",
+          "beat": "big laugh"
+        },
+        {
+          "text": "我选安全带，我胆小。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "青训",
+      "hook": "里沃拉带过勒克莱尔",
+      "card": {
+        "type": "title",
+        "title": "法拉利青训",
+        "subtitle": "里沃拉负责过勒克莱尔的成长"
+      },
+      "lines": [
+        {
+          "text": "里沃拉2016年起管法拉利车手学院，看过勒克莱尔升级。",
+          "mood": "happy"
+        },
+        {
+          "text": "勒克莱尔是学院历史上唯一转正成法拉利F1正式车手的。老班主任成你领导，第一反应：作业他忘了吧？",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "压力",
+      "hook": "2027大升级，看不透",
+      "card": {
+        "type": "stat",
+        "big": "2027",
+        "label": "法拉利承诺重大升级 · 下赛季很难判断"
+      },
+      "lines": [
+        {
+          "text": "新领队接手的车，是梅赛德斯身后最近的挑战者，但引擎还追不上对手。",
+          "mood": "happy"
+        },
+        {
+          "text": "2027有大升级，所以下赛季特别难读。不是计划书，是带尾翼的天气预报。",
+          "mood": "deadpan",
+          "direction": "表演：指着空气里的天气预报图，再比划一个尾翼。",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "收尾",
+      "hook": "法拉利会选对吗？",
+      "card": {
+        "type": "title",
+        "title": "法拉利会选对吗？",
+        "subtitle": "评论区：会 / 不会"
+      },
+      "lines": [
+        {
+          "text": "前排红帽子，别躲。眨两下眼，我当你这赛季已经背过锅了。",
+          "mood": "happy",
+          "direction": "和观众互动：看向前排戴红帽子的人。",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "选里沃拉还是霍纳，法拉利会选对？评论区：会，还是不会？",
+          "mood": "excited"
+        },
+        {
+          "text": "我是麦克斯，这里是《触底反弹》。车快，锅大，祝法拉利这次换领导，换来个能接锅的。",
+          "mood": "excited",
+          "direction": "挥手下台。",
+          "beat": "cheers"
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "en": "Ferrari",
+      "zh": "法拉利"
+    },
+    {
+      "en": "Fred Vasseur",
+      "zh": "瓦塞尔"
+    },
+    {
+      "en": "Christian Horner",
+      "zh": "克里斯蒂安·霍纳"
+    },
+    {
+      "en": "Massimo Rivola",
+      "zh": "马西莫·里沃拉"
+    },
+    {
+      "en": "Aprilia",
+      "zh": "阿普利亚"
+    },
+    {
+      "en": "MotoGP",
+      "zh": "摩托GP"
+    },
+    {
+      "en": "Red Bull",
+      "zh": "红牛"
+    },
+    {
+      "en": "Mercedes",
+      "zh": "梅赛德斯"
+    },
+    {
+      "en": "Lewis Hamilton",
+      "zh": "汉密尔顿"
+    },
+    {
+      "en": "Charles Leclerc",
+      "zh": "勒克莱尔"
+    },
+    {
+      "en": "Ferrari Driver Academy",
+      "zh": "法拉利车手学院"
+    }
+  ],
+  "adaptation": [
+    {
+      "en": "It's an office reshuffle where the company car is quick and everyone still blames the driver.",
+      "zh": "这事像公司换领导：车不慢，骂声固定，最后锅都落在开车的人头上。",
+      "why": "保留公司换领导的核心比喻，把 company car 换成更直白的车，并补上中文职场里的固定骂声和背锅。"
+    },
+    {
+      "en": "On track, off track, in the group chat. That's not a team; that's a group project where everyone brought the same slides.",
+      "zh": "赛道内吵，赛道外也吵，像小组作业俩人抢同一页PPT，最后老师只给法拉利打问号。",
+      "why": "group chat 和 slides 换成中国观众更熟的小组作业抢PPT，画面更闹，也更好懂。"
+    },
+    {
+      "en": "At Aprilia he took them from the bottom of the team rankings in 2019 to the top by 2026. That's corner shop to supermarket, with more braking.",
+      "zh": "离开后把阿普利亚从2019年车队垫底，带到2026年登顶。",
+      "why": "保留关键数字，不用 corner shop 这个中文观众不熟的比喻，把笑点留给后面的候选名单。"
+    },
+    {
+      "en": "On paper, that's a trophy shop with a parking problem. But Ferrari want harmony and confident humility, so hiring Horner is like hiring a firework to keep the party calm.",
+      "zh": "但法拉利要“和谐”和“谦逊的自信”。请霍纳来管和谐，好比请鞭炮当图书馆管理员。",
+      "why": "trophy shop 和 parking problem 不够直观，保留 firework 的反差，换成鞭炮和图书馆管理员。"
+    },
+    {
+      "en": "Ferrari will consider internal and external appointments, so the job is open to everyone, like a work email marked 'reply all'.",
+      "zh": "法拉利内部外部都考虑，岗位像公司群发邮件：全员可见，回复全部。",
+      "why": "保留 reply all 的职场梗，用中文观众熟悉的群发邮件来解释。"
+    },
+    {
+      "en": "Rivola is safer than Horner. That's not a shortlist; that's a seatbelt and a rollercoaster.",
+      "zh": "里沃拉比霍纳稳。这不是候选名单，这是安全带和过山车二选一。",
+      "why": "安全带和过山车的对比直译就成立，保留原比喻的节奏。"
+    },
+    {
+      "en": "I'd take the seatbelt. I'm fragile.",
+      "zh": "我选安全带，我胆小。",
+      "why": "fragile 换成更口语的胆小，延续麦克斯自嘲。"
+    },
+    {
+      "en": "He oversaw Charles Leclerc's rise, and Leclerc is the only driver from that school to become a full-time Ferrari F1 driver. If your old teacher becomes your boss, smile and hope they forgot the homework.",
+      "zh": "勒克莱尔是学院历史上唯一转正成法拉利F1正式车手的。老班主任成你领导，第一反应：作业他忘了吧？",
+      "why": "保留老班主任变领导的梗，用“转正”“作业”贴近中国校园和职场经验。"
+    },
+    {
+      "en": "The new boss inherits a team that started as Mercedes' closest challenger on track, while struggling to match rivals in the engine.",
+      "zh": "新领队接手的车，是梅赛德斯身后最近的挑战者，但引擎还追不上对手。",
+      "why": "按事实改清语序，避免中文里误读成梅赛德斯才是挑战者。"
+    },
+    {
+      "en": "Major upgrades in 2027 make next season hard to read. That's not a plan; it's a weather forecast with a spoiler.",
+      "zh": "2027有大升级，所以下赛季特别难读。不是计划书，是带尾翼的天气预报。",
+      "why": "保留天气预报的比喻，加尾翼贴合F1，中文观众也能秒懂。"
+    },
+    {
+      "en": "Sir, red cap, front row. You look like a Ferrari fan. Blink twice if you've already been blamed this season.",
+      "zh": "前排红帽子，别躲。眨两下眼，我当你这赛季已经背过锅了。",
+      "why": "保留红帽观众互动，把 be blamed 换成中国职场常用的背锅。"
+    },
+    {
+      "en": "Who runs Ferrari now? Maybe Rivola, maybe Horner. But with a fast car and endless criticism, will Ferrari get it right? Tell me in the comments.",
+      "zh": "选里沃拉还是霍纳，法拉利会选对？评论区：会，还是不会？",
+      "why": "保留二选一的评论引导，简化人名，适合短视频收尾。"
+    },
+    {
+      "en": "(new in Chinese)",
+      "zh": "车快，锅大，祝法拉利这次换领导，换来个能接锅的。",
+      "why": "新加收尾，呼应开头的换领导和背锅梗。"
+    }
+  ]
+}
