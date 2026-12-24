@@ -1,4 +1,4 @@
-"""The evening run, which is a call to the shows' engine, and the tests' own workflow."""
+"""The daily run, which is a call to the shows' engine, and the tests' own workflow."""
 from __future__ import annotations
 
 import re
@@ -26,7 +26,7 @@ ENGINES = load((ENGINE / CALL[1]).read_text(encoding="utf-8"))["on"]["workflow_c
 
 
 def test_it_runs_every_evening_twelve_hours_from_the_morning_show():
-    assert DAILY["on"]["schedule"] == [{"cron": "17 18 * * *"}] and set(DAILY["on"]) == {"schedule", "workflow_dispatch", "issue_comment"}
+    assert DAILY["on"]["schedule"] == [{"cron": "47 10 * * *"}] and set(DAILY["on"]) == {"schedule", "workflow_dispatch", "issue_comment"}
     assert DAILY["on"]["issue_comment"] == {"types": ["created"]}   # changing or deleting a comment must not make another episode
 
 

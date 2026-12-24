@@ -22,7 +22,7 @@ run-name: "Bounce Back · ${{ github.event_name == 'issue_comment' && format('ep
 
 on:
   schedule:
-    - cron: "17 6 * * *"   # UTC
+    - cron: "47 22 * * *"   # UTC, after the evening's football in Europe. GitHub has started it up to 7 h 36 min late: even then it is ready by 8:00 in the UK, summer and winter
   workflow_dispatch:
     inputs:
       language:
