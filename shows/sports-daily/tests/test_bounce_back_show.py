@@ -74,7 +74,7 @@ def test_the_show_names_no_other_show_and_the_old_code_is_gone():
 def test_the_readme_names_every_setting_file_and_command():
     text, flow = (FOLDER / "README.md").read_text(encoding="utf-8"), (ROOT / ".github/workflows/bounce-back.yml").read_text(encoding="utf-8")
     names = set(re.findall(r"secrets\.(\w+)", flow)) | {"OLLAMA_HOST"} | {f"BOUNCE_BACK_{name}" for name in ("LANGUAGE", "MODEL", "VOICE", "VOICE_ZH")}
-    assert len(names) == 10 and all(f"`{name}`" in text and name in flow for name in names)
+    assert len(names) == 13 and all(f"`{name}`" in text and name in flow for name in names)
     posting = (ROOT / ".github/workflows/bounce-back-youtube.yml").read_text(encoding="utf-8")
     assert all(f"`{name}`" in text for name in {*re.findall(r"secrets\.(\w+)", posting), "BOUNCE_BACK_YOUTUBE_CHANNEL", "/publish", "/publish public"})
     assert "bounce-back-topics" in text and "/pick 2 chinese" in text and all(f"`{path.name}`" in text for path in FOLDER.glob("*.*") if path.suffix in (".py", ".toml", ".sh"))

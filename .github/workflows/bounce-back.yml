@@ -10,8 +10,11 @@
 # Language: All (English, and a Chinese set that adapts it), English or Chinese. Run workflow asks for it; the morning run reads the variable
 # BOUNCE_BACK_LANGUAGE (without it, All). A /pick follows the choice made for that day's stories unless it names its own.
 #
+# The English video is then uploaded to the show's YouTube channel, private. If that fails, the pull request is still there and says why.
+#
 # Secret: OLLAMA_API_KEY. Optional: MAIL_USERNAME, MAIL_PASSWORD (for Gmail, an app password), MAIL_TO, MAIL_SERVER (without it
 # smtp.gmail.com). Missing or wrong mail secrets never stop a run: it only skips the emails.
+# For YouTube: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET and YOUTUBE_TOKEN_BOUNCE_BACK, as bounce-back-youtube.yml says.
 # Optional variables: BOUNCE_BACK_LANGUAGE, BOUNCE_BACK_MODEL, BOUNCE_BACK_VOICE, BOUNCE_BACK_VOICE_ZH, OLLAMA_HOST.
 name: Bounce Back
 
@@ -63,7 +66,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@60868d23725209b62c23f2d4d38f72bfe9328a39   # the engine's full commit: a change there reaches the show only when this changes
+    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@2e7067d9b324e4755beb563ce5d74526d6ae4f15   # the engine's full commit: a change there reaches the show only when this changes
     with:
       show: shows/sports-daily
       language: ${{ inputs.language }}
@@ -76,3 +79,24 @@ jobs:
       MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
       MAIL_TO: ${{ secrets.MAIL_TO }}
       MAIL_SERVER: ${{ secrets.MAIL_SERVER }}
+
+  youtube:   # the English video goes to the show's channel by itself, private: a person watches it, then replies "/publish public" on the pull request
+    name: Bounce Back on YouTube
+    needs: show
+    if: ${{ !cancelled() && needs.show.outputs.pull != '' }}
+    concurrency:   # the same as in bounce-back-youtube.yml, so that it is never uploaded twice
+      group: bounce-back-youtube-${{ needs.show.outputs.pull }}
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-youtube.yml@2e7067d9b324e4755beb563ce5d74526d6ae4f15
+    with:
+      show: shows/sports-daily
+      pull: ${{ needs.show.outputs.pull }}
+      public: false   # a person decides that
+    secrets:
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN_BOUNCE_BACK }}

@@ -56,7 +56,7 @@ jobs:
       actions: read
       contents: read
       pull-requests: write
-    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-youtube.yml@60868d23725209b62c23f2d4d38f72bfe9328a39   # the engine's full commit: a change there reaches the show only when this changes
+    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-youtube.yml@2e7067d9b324e4755beb563ce5d74526d6ae4f15   # the engine's full commit: a change there reaches the show only when this changes
     with:
       show: shows/tech-daily
       pull: ${{ inputs.pull }}

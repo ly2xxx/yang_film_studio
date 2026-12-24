@@ -7,8 +7,11 @@
 # For another story, reply "/pick 2" on the issue (a note may follow: "/pick 2 focus on the price"), or Run workflow with the issue's number.
 # Only the owner, members and collaborators can.
 #
+# The English video is then uploaded to the show's YouTube channel, private. If that fails, the pull request is still there and says why.
+#
 # Secret: OLLAMA_API_KEY. Optional: MAIL_USERNAME, MAIL_PASSWORD (for Gmail, an app password), MAIL_TO, MAIL_SERVER (without it
 # smtp.gmail.com). Missing or wrong mail secrets never stop a run: it only skips the emails.
+# For YouTube: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET and YOUTUBE_TOKEN_SAFE_MODE, as safe-mode-youtube.yml says.
 # Optional variables: SAFE_MODE_MODEL, SAFE_MODE_VOICE, OLLAMA_HOST.
 name: Safe Mode
 
@@ -55,7 +58,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@60868d23725209b62c23f2d4d38f72bfe9328a39   # the engine's full commit: a change there reaches the show only when this changes
+    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@2e7067d9b324e4755beb563ce5d74526d6ae4f15   # the engine's full commit: a change there reaches the show only when this changes
     with:
       show: shows/tech-daily
       issue: ${{ inputs.issue }}
@@ -67,3 +70,24 @@ jobs:
       MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
       MAIL_TO: ${{ secrets.MAIL_TO }}
       MAIL_SERVER: ${{ secrets.MAIL_SERVER }}
+
+  youtube:   # the English video goes to the show's channel by itself, private: a person watches it, then replies "/publish public" on the pull request
+    name: Safe Mode on YouTube
+    needs: show
+    if: ${{ !cancelled() && needs.show.outputs.pull != '' }}
+    concurrency:   # the same as in safe-mode-youtube.yml, so that it is never uploaded twice
+      group: safe-mode-youtube-${{ needs.show.outputs.pull }}
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-youtube.yml@2e7067d9b324e4755beb563ce5d74526d6ae4f15
+    with:
+      show: shows/tech-daily
+      pull: ${{ needs.show.outputs.pull }}
+      public: false   # a person decides that
+    secrets:
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN_SAFE_MODE }}
