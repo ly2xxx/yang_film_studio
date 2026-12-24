@@ -41,7 +41,7 @@ def test_only_trusted_people_can_pick_and_only_on_a_topics_issue():
 
 
 def test_it_calls_the_engine_with_what_the_engine_asks_for():
-    assert list(DAILY["jobs"]) == ["show"] and JOB["with"] == {"show": "shows/tech-daily"} | {name: f"${{{{ inputs.{name} }}}}" for name in ("issue", "pick", "note")}
+    assert list(DAILY["jobs"]) == ["show", "youtube"] and JOB["with"] == {"show": "shows/tech-daily"} | {name: f"${{{{ inputs.{name} }}}}" for name in ("issue", "pick", "note")}
     assert set(JOB["with"]) - {"show"} == set(DAILY["on"]["workflow_dispatch"]["inputs"]) and set(JOB["with"]) <= set(ENGINES["inputs"])
     assert JOB["secrets"] == {name: f"${{{{ secrets.{name} }}}}" for name in ENGINES["secrets"]}   # by name: the repository's other secrets stay here
     assert "MAIL_TO" in JOB["secrets"] and "language" not in JOB["with"]
@@ -96,3 +96,11 @@ def test_posting_uses_the_same_engine_and_only_this_channels_key():
     asked = load((ENGINE / file).read_text(encoding="utf-8"))["on"]["workflow_call"]
     assert commit == CALL[2] and set(job["with"]) == set(asked["inputs"]) and set(job["secrets"]) == set(asked["secrets"]) and job["with"]["show"] == "shows/tech-daily"
     assert job["secrets"]["YOUTUBE_TOKEN"] == "${{ secrets.YOUTUBE_TOKEN_SAFE_MODE }}"
+
+
+def test_each_run_uploads_its_english_video_private_after_the_pull_request():
+    job, asked = DAILY["jobs"]["youtube"], load((WORKFLOWS / "safe-mode-youtube.yml").read_text(encoding="utf-8"))["jobs"]["youtube"]
+    assert job["needs"] == "show" and job["if"] == "${{ !cancelled() && needs.show.outputs.pull != '' }}" and "pull" in ENGINES["outputs"]
+    assert job["with"] == {"show": "shows/tech-daily", "pull": "${{ needs.show.outputs.pull }}", "public": "false"}   # only a person makes it public
+    assert all(job[key] == asked[key] for key in ("uses", "permissions", "secrets"))
+    assert job["concurrency"] == {"group": "safe-mode-youtube-${{ needs.show.outputs.pull }}", "cancel-in-progress": "false"}   # with a reply on that pull request: one at a time

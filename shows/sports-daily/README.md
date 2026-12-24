@@ -83,17 +83,20 @@ names that the facts don't have, and for Chinese every name beside its English o
 
 ### Post it on YouTube
 
-`.github/workflows/bounce-back-youtube.yml` posts the English video on the show's own channel, only when someone asks on the
-episode's pull request, open or merged. Chinese videos are not posted: upload those by hand.
+`.github/workflows/bounce-back-youtube.yml` posts the English video on the show's own channel. Every run of
+`bounce-back.yml` uses it to upload its new episode, **private**, and the link comes as a comment on the pull request. Only a person makes a
+video public, with a reply on that pull request, open or merged. Chinese videos are not posted: upload those by hand.
 
 | Reply | Does |
 | :-- | :-- |
-| `/publish` | Uploads the video, private, with its title, description, source links, cover, "not made for kids" and the AI label |
+| `/publish` | Uploads the video, private, when the run did not: with its title, description, source links, cover, "not made for kids" and the AI label |
 | `/publish public` | Makes it public, and puts the source links in the first comment |
 | `/publish Man United Are Bottom of the League` | The same with a title of your own; also after `public`, and for a video that is already there |
+| `/publish refilm` | Records and films the episode again with today's code and script, and uploads that. An earlier copy stays until you delete it |
 
-Watch the private video before you make it public. The answer is a comment on the pull request, with the link. It posts the video
-that was made with the pull request, which GitHub keeps for 30 days; one made later by hand is uploaded by hand.
+Watch the private video before you make it public. The answer is a comment on the pull request, with the link. Without `refilm` it
+posts the video that was made with the pull request, which GitHub keeps for 30 days. For an episode without a pull request of its own,
+use **Run workflow** with its folder name: it is filmed on the spot.
 
 ## Settings
 

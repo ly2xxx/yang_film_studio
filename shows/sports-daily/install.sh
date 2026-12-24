@@ -3,7 +3,7 @@
 # What follows the script's name installs them: bash shows/sports-daily/install.sh pip install
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-commit=$(sed -n 's#^ *uses: ly2xxx/\.vdlc-shows/[^@]*@\([0-9a-f]\{40\}\).*#\1#p' .github/workflows/bounce-back.yml)
+commit=$(sed -n 's#^ *uses: ly2xxx/\.vdlc-shows/.*/vdlc-github-show\.yml@\([0-9a-f]\{40\}\).*#\1#p' .github/workflows/bounce-back.yml)
 if [ -z "$commit" ]; then
   echo "bounce-back.yml doesn't name the engine's full commit after the @" >&2
   exit 1
