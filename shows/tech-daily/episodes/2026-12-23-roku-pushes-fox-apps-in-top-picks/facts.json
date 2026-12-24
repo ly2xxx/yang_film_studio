@@ -1,0 +1,27 @@
+{
+  "fetched": "2026-12-23T22:54Z",
+  "rule": "Every number, name and claim in the script comes from the sections below.",
+  "story": {
+    "title": "Roku pushes Fox apps in Top Picks",
+    "why": "Roku users are seeing Fox app promotions in a home-screen section that looks like personalized recommendations after a $22 billion acquisition.",
+    "angle": "Norbert defends the sacred meaning of Top Picks for You and drafts a house rule against acquisitions sneaking into his menu.",
+    "hook": "Top picks for you, by Fox",
+    "joke": "Norbert: 'I have a house rule: Top Picks for You means picked by me, not by a $22 billion acquisition with a free trial.'"
+  },
+  "sources": [
+    {
+      "title": "Roku's home screen is recommending Fox apps following acquisition",
+      "url": "https://arstechnica.com/gadgets/2026/12/rokus-home-screen-is-recommending-fox-apps-following-acquisition/"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Ars Technica: Roku's home screen is recommending Fox apps following acquisition (2026-12-23)",
+      "lines": [
+        "Roku OS is encouraging users to start streaming some of Fox’s apps, including Fox Nation and Fox One.",
+        "Some users over the past month have reported seeing the streaming operating system recommend Fox-owned apps. This includes promotions for free trials for Fox Nation and Fox One alongside the “Top Picks for You,” section of Roku OS' home screen, Cord Cutters News reported this week.",
+        "The changes come after Fox closed its $22 billion acquisition of Fox in November. They also raise questions about whether it's appropriate to serve ads, from a parent company or otherwise, in a menu section that users might reasonably interpret as being personalized recommendations based on content they previously enjoyed."
+      ]
+    }
+  ]
+}
