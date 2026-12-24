@@ -1,0 +1,221 @@
+{
+  "lang": "en",
+  "title": "Man United's Warrior Shopping",
+  "logline": "Manchester United are bottom at Christmas, Pochettino wants 'warriors' in January, and Max tries to work out if that is a shopping plan or a group chat with swords.",
+  "end_card": [
+    "Will Man United go down?",
+    "Comment: YES or NO",
+    "New show every day"
+  ],
+  "segments": [
+    {
+      "name": "Bottom club",
+      "hook": "BOTTOM CLUB WANTS WARRIORS",
+      "card": {
+        "type": "stat",
+        "big": "20th",
+        "label": "after 16 games: 2 wins, 5 draws, 9 defeats, 11 points"
+      },
+      "lines": [
+        {
+          "text": "Manchester United are bottom of the English league at Christmas, and their manager says the fix is to buy 'warriors'.",
+          "mood": "deadpan",
+          "direction": "Max walks on into the spotlight."
+        },
+        {
+          "text": "Twentieth out of twenty. At Christmas. That's not a team; that's a carol service with a bad ending.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "1936",
+      "hook": "BOTTOM AT CHRISTMAS: 1936",
+      "card": {
+        "type": "stat",
+        "big": "1936",
+        "label": "last time United were bottom of the top division on Christmas Day"
+      },
+      "lines": [
+        {
+          "text": "They will spend Christmas at the foot of the top division for the first time since 1936.",
+          "mood": "shock",
+          "beat": "groans"
+        },
+        {
+          "text": "Nineteen thirty-six. That's not a stat; that's an antique.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Eleven points",
+      "hook": "11 POINTS FROM 16 GAMES",
+      "card": {
+        "type": "stat",
+        "big": "11",
+        "label": "points from 16 games · 21 scored, 35 let in"
+      },
+      "lines": [
+        {
+          "text": "Sixteen games: two wins, five draws, nine defeats, eleven points.",
+          "mood": "deadpan"
+        },
+        {
+          "text": "Eleven points. That's not a total; that's a phone number for a very sad takeaway.",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "They scored twenty-one and let in thirty-five. The net is not a net; it's a suggestion.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Warriors",
+      "hook": "WANTED: WARRIORS",
+      "card": {
+        "type": "list",
+        "title": "January names",
+        "items": [
+          "Warriors",
+          "Ollie Watkins",
+          "Ivan Toney",
+          "Darwin Núñez",
+          "Robert Lewandowski"
+        ]
+      },
+      "lines": [
+        {
+          "text": "Pochettino says he only wants 'warriors' in January.",
+          "mood": "excited"
+        },
+        {
+          "text": "Warriors! That's not a scouting report; that's a film genre. I want a player who arrives like a castle siege.",
+          "mood": "happy",
+          "direction": "Max grabs an imaginary sword and shield.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "And the plan is: we're rock-bottom, fetch a warrior. That's not a plan; that's a group chat where everyone says 'we need a striker' and sends a meme.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Striker menu",
+      "hook": "SHOPPING FOR A STRIKER",
+      "card": {
+        "type": "list",
+        "title": "Strikers on the radar",
+        "items": [
+          "Ollie Watkins",
+          "Ivan Toney",
+          "Darwin Núñez",
+          "Robert Lewandowski",
+          "Jean-Philippe Mateta"
+        ]
+      },
+      "lines": [
+        {
+          "text": "Linked: Ollie Watkins, Ivan Toney, Darwin Núñez, Robert Lewandowski.",
+          "mood": "happy"
+        },
+        {
+          "text": "A striker is paid to score. United have twenty-one goals, so the menu needs a chef, not a coupon.",
+          "mood": "excited",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Lewandowski is floated as the fix. That's buying a sports car to fix a leaking roof.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "YouTuber",
+      "hook": "BEAT BY A YOUTUBER",
+      "card": {
+        "type": "title",
+        "title": "FREE-KICK CHALLENGE",
+        "subtitle": "Mbeumo and Yoro vs YouTuber Chris MD"
+      },
+      "lines": [
+        {
+          "text": "Two United players, Bryan Mbeumo and Leny Yoro, failed to beat YouTuber Chris MD in a free-kick challenge.",
+          "mood": "shock",
+          "beat": "groans"
+        },
+        {
+          "text": "A free kick is a shot after a foul — the one shot with nobody in the way. They missed that.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Lost to a YouTuber. That's not a football clip; that's a recruitment video for the group chat.",
+          "mood": "excited",
+          "direction": "Max mimes filming on a phone.",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Forest",
+      "hook": "MOST IMPORTANT GAME OF OUR LIVES",
+      "card": {
+        "type": "stat",
+        "big": "30/34",
+        "label": "bottom at Christmas and relegated in 30 of 34 Premier League seasons"
+      },
+      "lines": [
+        {
+          "text": "Senne Lammens says the Forest game must be the most important game of our lives.",
+          "mood": "deadpan"
+        },
+        {
+          "text": "Forest are thirteenth and unbeaten in five. No pressure, lads.",
+          "mood": "excited",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Thirty of thirty-four seasons, the team bottom at Christmas went down. That's not a warning light; that's the whole dashboard.",
+          "mood": "deadpan",
+          "beat": "groans"
+        }
+      ]
+    },
+    {
+      "name": "Closer",
+      "hook": "WILL WARRIORS SAVE UNITED?",
+      "card": {
+        "type": "title",
+        "title": "WILL UNITED GO DOWN?",
+        "subtitle": "Comment: YES or NO"
+      },
+      "lines": [
+        {
+          "text": "Sir, in the United shirt—brave. Blink twice if you need a mince pie. You've got a Forest game to survive.",
+          "mood": "happy",
+          "direction": "Crowd work: spots someone in a United shirt in the front row.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "I'm Max. Poch wants warriors. The table says thirty of thirty-four go down. The group chat wants a striker and a free-kick rematch.",
+          "mood": "excited",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "So, will Manchester United go down? YES or NO in the comments.",
+          "mood": "excited",
+          "beat": "cheers and applause"
+        }
+      ]
+    }
+  ]
+}
