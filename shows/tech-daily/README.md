@@ -57,6 +57,20 @@ The model decides this, for episodes of that day and the day before. Something n
 Code checks the numbers. A person must check the rest: the names, the claims, and whether it is funny. The pull request lists the
 names that the facts don't have.
 
+### Post it on YouTube
+
+`.github/workflows/safe-mode-youtube.yml` posts the English video on the show's own channel, only when someone asks on the
+episode's pull request, open or merged.
+
+| Reply | Does |
+| :-- | :-- |
+| `/publish` | Uploads the video, private, with its title, description, source links, cover, "not made for kids" and the AI label |
+| `/publish public` | Makes it public, and puts the source links in the first comment |
+| `/publish SpaceX Caught a Rocket With Chopsticks` | The same with a title of your own; also after `public`, and for a video that is already there |
+
+Watch the private video before you make it public. The answer is a comment on the pull request, with the link. It posts the video
+that was made with the pull request, which GitHub keeps for 30 days; one made later by hand is uploaded by hand.
+
 ## Settings
 
 In the repository's Settings → Secrets and variables → Actions:
@@ -68,14 +82,18 @@ In the repository's Settings → Secrets and variables → Actions:
 | `MAIL_SERVER` | secret | Optional; `smtp.gmail.com` |
 | `SAFE_MODE_MODEL` | variable | Optional; `deepseek-v4.1-flash:cloud` |
 | `SAFE_MODE_VOICE` | variable | Optional; `bm_daniel`, a British voice of the Kokoro model |
+| `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` | secrets | For `/publish`: the client in the Google project |
+| `YOUTUBE_TOKEN_SAFE_MODE` | secret | For `/publish`: the refresh token made with this show's channel chosen. It manages the channel's videos, so it is never written anywhere else |
+| `SAFE_MODE_YOUTUBE_CHANNEL` | variable | Optional; the channel's ID, when the channel's name hasn't "Safe Mode" in it |
 | `OLLAMA_HOST` | variable | Optional; `https://ollama.com` |
 
 For the pull request, Settings → Actions → General must allow Actions to create pull requests. Otherwise the report links the branch.
 
 ## A newer engine
 
-The show runs exactly the version of the engine whose commit id is in `.github/workflows/safe-mode.yml`, after the `@`. To take a
-newer one, change that id in a pull request: the show's tests then run with it.
+The show runs exactly the version of the engine whose commit id is in `.github/workflows/safe-mode.yml` and
+`safe-mode-youtube.yml`, after the `@`. To take a newer one, change that id in a pull request, the same in both: the show's tests
+then run with it.
 
 ## One episode by hand
 

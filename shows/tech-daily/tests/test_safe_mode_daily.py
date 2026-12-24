@@ -78,3 +78,21 @@ def test_the_tests_run_when_the_show_changes_but_not_for_an_episode():
 @pytest.mark.parametrize("name", ["sdlc.yml", "sdlc-phase.yml"])
 def test_the_pipeline_installs_the_engine_too(name):
     assert "&& bash shows/tech-daily/install.sh uv pip install " in (WORKFLOWS / name).read_text(encoding="utf-8")
+
+
+def test_a_video_is_posted_only_when_someone_trusted_asks_on_this_shows_pull_request():
+    flow = load((WORKFLOWS / "safe-mode-youtube.yml").read_text(encoding="utf-8"))
+    job = flow["jobs"]["youtube"]
+    parts = ["github.event_name != 'issue_comment' ||", "(github.event.issue.pull_request &&", "startsWith(github.event.issue.title, 'Safe Mode: ') &&", "startsWith(github.event.comment.body, '/publish') &&",
+             """contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))"""]
+    assert " ".join(job["if"].split()) == " ".join(parts) and set(flow["on"]) == {"workflow_dispatch", "issue_comment"} and flow["on"]["issue_comment"] == {"types": ["created"]}
+    assert flow["permissions"] == {"contents": "read"} and job["permissions"] == {"actions": "read", "contents": "read", "pull-requests": "write"}
+    assert job["concurrency"]["cancel-in-progress"] == "false" and job["concurrency"]["group"].startswith("safe-mode-youtube-${{ ")
+
+
+def test_posting_uses_the_same_engine_and_only_this_channels_key():
+    job = load((WORKFLOWS / "safe-mode-youtube.yml").read_text(encoding="utf-8"))["jobs"]["youtube"]
+    file, commit = re.fullmatch(r"ly2xxx/\.vdlc-shows/(\.github/workflows/vdlc-github-youtube\.yml)@([0-9a-f]{40})", job["uses"]).groups()
+    asked = load((ENGINE / file).read_text(encoding="utf-8"))["on"]["workflow_call"]
+    assert commit == CALL[2] and set(job["with"]) == set(asked["inputs"]) and set(job["secrets"]) == set(asked["secrets"]) and job["with"]["show"] == "shows/tech-daily"
+    assert job["secrets"]["YOUTUBE_TOKEN"] == "${{ secrets.YOUTUBE_TOKEN_SAFE_MODE }}"

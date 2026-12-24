@@ -97,3 +97,21 @@ def test_the_linters_run_on_every_change():
     scripts = "\n".join(step.get("run", "") for step in found["jobs"]["lint"]["steps"])
     assert "ruff check shows" in scripts and "sha256sum -c -" in scripts and "./actionlint" in scripts
     assert tomllib.loads((ROOT / "ruff.toml").read_text(encoding="utf-8"))["lint"] == {"select": ["E4", "E7", "E9", "F"], "ignore": ["E731"]}
+
+
+def test_a_video_is_posted_only_when_someone_trusted_asks_on_this_shows_pull_request():
+    flow = load((WORKFLOWS / "bounce-back-youtube.yml").read_text(encoding="utf-8"))
+    job = flow["jobs"]["youtube"]
+    parts = ["github.event_name != 'issue_comment' ||", "(github.event.issue.pull_request &&", "startsWith(github.event.issue.title, 'Bounce Back: ') &&", "startsWith(github.event.comment.body, '/publish') &&",
+             """contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))"""]
+    assert " ".join(job["if"].split()) == " ".join(parts) and set(flow["on"]) == {"workflow_dispatch", "issue_comment"} and flow["on"]["issue_comment"] == {"types": ["created"]}
+    assert flow["permissions"] == {"contents": "read"} and job["permissions"] == {"actions": "read", "contents": "read", "pull-requests": "write"}
+    assert job["concurrency"]["cancel-in-progress"] == "false" and job["concurrency"]["group"].startswith("bounce-back-youtube-${{ ")
+
+
+def test_posting_uses_the_same_engine_and_only_this_channels_key():
+    job = load((WORKFLOWS / "bounce-back-youtube.yml").read_text(encoding="utf-8"))["jobs"]["youtube"]
+    file, commit = re.fullmatch(r"ly2xxx/\.vdlc-shows/(\.github/workflows/vdlc-github-youtube\.yml)@([0-9a-f]{40})", job["uses"]).groups()
+    asked = load((ENGINE / file).read_text(encoding="utf-8"))["on"]["workflow_call"]
+    assert commit == CALL[2] and set(job["with"]) == set(asked["inputs"]) and set(job["secrets"]) == set(asked["secrets"]) and job["with"]["show"] == "shows/sports-daily"
+    assert job["secrets"]["YOUTUBE_TOKEN"] == "${{ secrets.YOUTUBE_TOKEN_BOUNCE_BACK }}"

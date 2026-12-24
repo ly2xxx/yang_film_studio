@@ -1,0 +1,59 @@
+# Bounce Back on YouTube. The work is done by the shows' engine, ly2xxx/.vdlc-shows; this file says who may ask, and holds this channel's key.
+#
+# On an episode's pull request, open or merged, reply "/publish" to upload its English video, private. Watch it, then reply "/publish public".
+# Words after either become the title: "/publish Man United Are Bottom of the League". Or Run workflow with the pull request's number.
+#
+# Secrets: YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET, from your Google project, and YOUTUBE_TOKEN_BOUNCE_BACK, a refresh token for this show's channel.
+# Optional variable: BOUNCE_BACK_YOUTUBE_CHANNEL, the channel's ID, when the channel's name hasn't the show's name in it.
+name: Bounce Back on YouTube
+
+run-name: "Bounce Back on YouTube · #${{ github.event.issue.number || inputs.pull }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      pull:
+        description: "The number of the episode's pull request"
+        required: true
+        type: string
+      public:
+        description: "For everyone to see (off: private)"
+        default: false
+        type: boolean
+      title:
+        description: "Another title than the script's"
+        default: ""
+        type: string
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  youtube:
+    name: Bounce Back
+    # a comment counts only on this show's pull requests, as a /publish, from someone who may write here
+    if: >-
+      github.event_name != 'issue_comment' ||
+      (github.event.issue.pull_request &&
+       startsWith(github.event.issue.title, 'Bounce Back: ') &&
+       startsWith(github.event.comment.body, '/publish') &&
+       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
+    concurrency:   # one at a time for each episode, so that it is never uploaded twice
+      group: bounce-back-youtube-${{ github.event.issue.number || inputs.pull }}
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-youtube.yml@7d7c479ad951b728974e95365556e332c147f418   # the engine's full commit: a change there reaches the show only when this changes
+    with:
+      show: shows/sports-daily
+      pull: ${{ inputs.pull }}
+      public: ${{ inputs.public || false }}
+      title: ${{ inputs.title }}
+    secrets:
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN_BOUNCE_BACK }}
