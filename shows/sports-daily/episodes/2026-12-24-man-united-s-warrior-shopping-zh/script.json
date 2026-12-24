@@ -1,0 +1,348 @@
+{
+  "lang": "zh",
+  "adapted_from": "2026-12-24-man-united-s-warrior-shopping",
+  "title": "曼联：最后一名，买战士",
+  "logline": "一个故事，一场脱口秀：曼联圣诞节排在英超最后一名，波切蒂诺一月想买“战士”，两个球员还在任意球挑战里输给博主。麦克斯有话要说。",
+  "end_card": [
+    "曼联会降级吗？",
+    "评论区：会 / 不会",
+    "每天一期，明天见"
+  ],
+  "segments": [
+    {
+      "name": "垫底",
+      "hook": "曼联圣诞排最后",
+      "card": {
+        "type": "stat",
+        "big": "第20",
+        "label": "英超20队 · 16场2胜5平9负 · 11分"
+      },
+      "lines": [
+        {
+          "text": "谢谢！今晚只聊曼联。英格兰最有名球队之一，现在在英超——英格兰顶级联赛——排最后。",
+          "mood": "happy",
+          "direction": "麦克斯走进聚光灯。"
+        },
+        {
+          "text": "20个队，他们第20。圣诞节垫底，16场11分。再往下没名次，只有停车场。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "1936",
+      "hook": "上次垫底是1936年",
+      "card": {
+        "type": "stat",
+        "big": "1936",
+        "label": "曼联上一次圣诞节排顶级联赛最后一名"
+      },
+      "lines": [
+        {
+          "text": "上一次曼联圣诞节在顶级联赛垫底，是1936年。",
+          "mood": "shock",
+          "beat": "crowd gasps"
+        },
+        {
+          "text": "这数字放二手平台，得标“古董”。球迷过圣诞，收的是祖传坏消息。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "11分",
+      "hook": "16场只赢2场",
+      "card": {
+        "type": "stat",
+        "big": "2胜",
+        "label": "16场2胜5平9负 · 进21球丢35球 · 积11分"
+      },
+      "lines": [
+        {
+          "text": "这赛季16场，2胜5平9负，积11分，进21丢35。",
+          "mood": "deadpan"
+        },
+        {
+          "text": "11分像月底工资：还没到账，已经知道没了。",
+          "mood": "excited",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "防守不是门，是旋转门，谁来都能转进去。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "战士",
+      "hook": "波帅只要“战士”",
+      "card": {
+        "type": "list",
+        "title": "一月购物清单",
+        "items": [
+          "战士",
+          "奥利·沃特金斯",
+          "伊万·托尼",
+          "达尔文·努涅斯",
+          "罗伯特·莱万多夫斯基"
+        ]
+      },
+      "lines": [
+        {
+          "text": "波切蒂诺说，一月买人只要“战士”：能扛压，来了就上场，不要中长期。",
+          "mood": "excited",
+          "direction": "麦克斯掏出手机，假装看公司群。"
+        },
+        {
+          "text": "翻译：项目炸了，老板说招几个能扛事的，HR 写“抗压能力强，明天到岗”。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "这是公司群接龙：缺前锋，谁认识？",
+          "mood": "happy",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "前锋名单",
+      "hook": "前锋名单像满减",
+      "card": {
+        "type": "list",
+        "title": "被提到的前锋",
+        "items": [
+          "奥利·沃特金斯",
+          "伊万·托尼",
+          "达尔文·努涅斯",
+          "罗伯特·莱万多夫斯基",
+          "让-菲利普·马特塔"
+        ]
+      },
+      "lines": [
+        {
+          "text": "被提到的是沃特金斯、托尼、努涅斯、莱万，还有马特塔。",
+          "mood": "happy"
+        },
+        {
+          "text": "名单像外卖满减：加一个，再加一个，最后缺的是有人把饭做熟。",
+          "mood": "excited",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "莱万被建议来“改变局势”。手机没电先换壳，大概这思路。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "任意球",
+      "hook": "任意球输给博主",
+      "card": {
+        "type": "title",
+        "title": "任意球挑战",
+        "subtitle": "姆贝乌莫、约罗 vs 博主 Chris MD"
+      },
+      "lines": [
+        {
+          "text": "更扎心：姆贝乌莫和约罗在任意球挑战里，没赢过博主 Chris MD。",
+          "mood": "shock",
+          "direction": "麦克斯假装摆球，退后两步。",
+          "beat": "groans"
+        },
+        {
+          "text": "任意球就是犯规后没人挡的一脚射门，等于开卷考试。",
+          "mood": "deadpan"
+        },
+        {
+          "text": "两个职业球员开卷没及格。输给博主，这是“没人防也防不住自己”。",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "森林",
+      "hook": "森林战成“生命最重要”",
+      "card": {
+        "type": "stat",
+        "big": "30/34",
+        "label": "英超34个赛季里，圣诞节垫底的球队有30个最终降级"
+      },
+      "lines": [
+        {
+          "text": "门将拉门斯说，对诺丁汉森林是“生命中最重要的一场比赛”。",
+          "mood": "deadpan"
+        },
+        {
+          "text": "森林第13，最近5场没输。期末考，隔壁班第13名来发卷子。",
+          "mood": "excited",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "34个圣诞节垫底的队，30个最后降级。导航已经说“请掉头”。",
+          "mood": "deadpan",
+          "beat": "groans"
+        }
+      ]
+    },
+    {
+      "name": "收尾",
+      "hook": "曼联会降级吗",
+      "card": {
+        "type": "title",
+        "title": "曼联会降级吗？",
+        "subtitle": "评论区：会 / 不会"
+      },
+      "lines": [
+        {
+          "text": "前排穿曼联球衣的，勇气可嘉。先别收，万一成绝版。",
+          "mood": "happy",
+          "direction": "和观众互动：发现前排有人穿着曼联球衣。",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "波帅要战士，历史要他们降级，公司群要前锋。曼联会降级吗？会，还是不会？",
+          "mood": "excited",
+          "beat": "cheers"
+        },
+        {
+          "text": "我是麦克斯，《触底反弹》。曼联已触底，反弹看一月买谁。明天见！",
+          "mood": "excited",
+          "direction": "挥手下台。",
+          "beat": "applause"
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "en": "Manchester United",
+      "zh": "曼联"
+    },
+    {
+      "en": "Premier League",
+      "zh": "英超"
+    },
+    {
+      "en": "Mauricio Pochettino",
+      "zh": "波切蒂诺（波帅）"
+    },
+    {
+      "en": "Ollie Watkins",
+      "zh": "奥利·沃特金斯（沃特金斯）"
+    },
+    {
+      "en": "Ivan Toney",
+      "zh": "伊万·托尼（托尼）"
+    },
+    {
+      "en": "Darwin Núñez",
+      "zh": "达尔文·努涅斯（努涅斯）"
+    },
+    {
+      "en": "Robert Lewandowski",
+      "zh": "罗伯特·莱万多夫斯基（莱万）"
+    },
+    {
+      "en": "Jean-Philippe Mateta",
+      "zh": "让-菲利普·马特塔（马特塔）"
+    },
+    {
+      "en": "Bryan Mbeumo",
+      "zh": "布赖恩·姆贝乌莫（姆贝乌莫）"
+    },
+    {
+      "en": "Leny Yoro",
+      "zh": "莱尼·约罗（约罗）"
+    },
+    {
+      "en": "Chris MD",
+      "zh": "Chris MD"
+    },
+    {
+      "en": "Senne Lammens",
+      "zh": "森内·拉门斯（拉门斯）"
+    },
+    {
+      "en": "Nottingham Forest",
+      "zh": "诺丁汉森林（森林）"
+    }
+  ],
+  "adaptation": [
+    {
+      "en": "Manchester United are bottom of the English league at Christmas.",
+      "zh": "今晚只聊曼联。英格兰最有名球队之一，现在在英超——英格兰顶级联赛——排最后。",
+      "why": "先让完全不懂球的人知道曼联是谁、英超是什么、发生了什么。"
+    },
+    {
+      "en": "Twentieth out of twenty. At Christmas.",
+      "zh": "20个队，他们第20。圣诞节垫底，16场11分。再往下没名次，只有停车场。",
+      "why": "用“停车场”替代英文里的圣诞颂歌梗，中文观众一听就懂。"
+    },
+    {
+      "en": "Nineteen thirty-six. That's not a stat; that's an antique.",
+      "zh": "这数字放二手平台，得标“古董”。球迷过圣诞，收的是祖传坏消息。",
+      "why": "把 antique 换成中文生活里的二手平台和祖传，笑点更落地。"
+    },
+    {
+      "en": "Eleven points. That's not a total; that's a phone number for a very sad takeaway.",
+      "zh": "11分像月底工资：还没到账，已经知道没了。",
+      "why": "电话号笑点不共鸣；月底工资是年轻人共同痛点。"
+    },
+    {
+      "en": "The net is not a net; it's a suggestion.",
+      "zh": "防守不是门，是旋转门，谁来都能转进去。",
+      "why": "用旋转门这个画面讲丢35球，比抽象说“网是建议”更直观。"
+    },
+    {
+      "en": "Pochettino says he only wants 'warriors' in January.",
+      "zh": "波切蒂诺说，一月买人只要“战士”：能扛压，来了就上场，不要中长期。",
+      "why": "保留 warrior 核心，同时把“马上能上”的事实翻成招聘语言。"
+    },
+    {
+      "en": "That's not a plan; that's a group chat where everyone says 'we need a striker' and then sends a meme.",
+      "zh": "翻译：项目炸了，老板说招几个能扛事的，HR 写“抗压能力强，明天到岗”。",
+      "why": "换成公司招聘和项目救火，比直译 group chat 更有中国职场喜感。"
+    },
+    {
+      "en": "Linked: Ollie Watkins, Ivan Toney, Darwin Núñez, Robert Lewandowski.",
+      "zh": "被提到的是沃特金斯、托尼、努涅斯、莱万，还有马特塔。",
+      "why": "把事实里的前锋名单集中报出，并补上事实中的马特塔。"
+    },
+    {
+      "en": "A striker is paid to score. The menu needs a chef, not a coupon.",
+      "zh": "名单像外卖满减：加一个，再加一个，最后缺的是有人把饭做熟。",
+      "why": "用外卖满减替代英文菜单和优惠券，中文观众更熟。"
+    },
+    {
+      "en": "Lewandowski is floated as the fix. That's buying a sports car to fix a leaking roof.",
+      "zh": "莱万被建议来“改变局势”。手机没电先换壳，大概这思路。",
+      "why": "避开英文跑车修屋顶的比喻，换成手机没电换壳这种日常错位。"
+    },
+    {
+      "en": "A free kick is a shot after a foul — the one shot with nobody in the way.",
+      "zh": "任意球就是犯规后没人挡的一脚射门，等于开卷考试。",
+      "why": "用一句话解释任意球，再用开卷考试把术语变成笑点。"
+    },
+    {
+      "en": "Lost to a YouTuber. That's not a football clip; that's a recruitment video for the group chat.",
+      "zh": "两个职业球员开卷没及格。输给博主，这是“没人防也防不住自己”。",
+      "why": "把 recruitment video 改成冷面总结，避免照搬英文视频梗。"
+    },
+    {
+      "en": "Thirty of thirty-four seasons, the team bottom at Christmas went down.",
+      "zh": "34个圣诞节垫底的队，30个最后降级。导航已经说“请掉头”。",
+      "why": "用导航掉头替代警告灯和仪表盘，中文生活里更常见。"
+    },
+    {
+      "en": "Crowd work: spots someone in a United shirt in the front row.",
+      "zh": "前排穿曼联球衣的，勇气可嘉。先别收，万一成绝版。",
+      "why": "保留前排互动，把英文的肉馅派换成“绝版球衣”的冷话。"
+    }
+  ]
+}
