@@ -1,0 +1,30 @@
+# Temporary: one try of the engine's YouTube workflow before it is on main. Private, and removed afterwards.
+name: Try YouTube
+
+on:
+  push:
+    branches: [claude/great-pasteur-65jcq3]
+    paths: [.github/workflows/try-youtube.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  youtube:
+    concurrency:
+      group: try-youtube
+      cancel-in-progress: false
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-youtube.yml@5443a0bca5e27cc2dc9485009dbc716f6fae47a2
+    with:
+      show: shows/tech-daily
+      pull: "114"
+      public: false
+      title: SpaceX Caught a Rocket With Chopsticks
+    secrets:
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN_SAFE_MODE }}
