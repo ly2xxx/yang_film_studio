@@ -1,0 +1,26 @@
+# Temporary: does the next job start, and can it read a file of its own unfinished run? Posts nothing. Removed afterwards.
+name: Try chain
+on:
+  push:
+    branches: [claude/great-pasteur-65jcq3]
+    paths: [.github/workflows/try-chain.yml]
+permissions:
+  contents: read
+jobs:
+  show:
+    uses: ./.github/workflows/try-parts.yml
+  next:
+    needs: show
+    if: ${{ !cancelled() && needs.show.outputs.pull != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PULL: ${{ needs.show.outputs.pull }}
+      RESULT: ${{ needs.show.result }}
+    steps:
+      - run: |
+          file=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[] | select(.name == "try-film") | .id')
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$file/zip" > film.zip
+          echo "SHOW=$RESULT PULL=$PULL FILE=$(unzip -p film.zip film.txt)"

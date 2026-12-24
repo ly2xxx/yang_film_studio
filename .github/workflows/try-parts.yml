@@ -1,0 +1,29 @@
+# Temporary: stands for a show's run in which one stage fails after the pull request is open. Removed afterwards.
+name: Try parts
+on:
+  workflow_call:
+    outputs:
+      pull:
+        value: ${{ jobs.publish.outputs.pull }}
+permissions:
+  contents: read
+jobs:
+  broken:
+    runs-on: ubuntu-latest
+    steps:
+      - run: exit 1
+  publish:
+    needs: broken
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    outputs:
+      pull: ${{ steps.pr.outputs.pull }}
+    steps:
+      - run: echo film > film.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: try-film
+          path: film.txt
+          retention-days: 1
+      - id: pr
+        run: echo "pull=8" >> "$GITHUB_OUTPUT"
