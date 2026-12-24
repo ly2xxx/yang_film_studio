@@ -1,218 +1,201 @@
 {
   "lang": "zh",
-  "adapted_from": "2026-12-23-10-man-villa-stun-chelsea",
   "title": "十个人，三分",
-  "logline": "一个故事，一场脱口秀：阿斯顿维拉在切尔西主场少打一人，仍2比0赢球，联赛12场不败。一次步都没跑完过的麦克斯，有话要说。",
+  "logline": "一个故事，一场脱口秀：切尔西主场0比2输给只剩10人的维拉，维拉联赛12场不败，视频回放又抢戏。沙发球迷麦克斯，有话要说。",
   "end_card": [
-    "十个人会不会更好用？",
+    "维拉的不败会继续吗？",
     "评论区：会 / 不会",
     "每天一期，明天见"
   ],
   "segments": [
     {
-      "name": "十人三分",
-      "hook": "十个人，三分",
+      "name": "开场",
+      "hook": "10个人，3分",
+      "card": {
+        "type": "title",
+        "title": "十个人，三分",
+        "subtitle": "切尔西0比2维拉"
+      },
+      "lines": [
+        {
+          "text": "欢迎！今晚只聊一场：切尔西主场0比2输给维拉。维拉第55分钟少一个人，还赢了。",
+          "mood": "shock",
+          "direction": "麦克斯走进聚光灯。"
+        },
+        {
+          "text": "这就像最贵的部门，被隔壁空一个工位的组做完PPT还先下班。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "两个球",
+      "hook": "9分钟就0比1",
       "card": {
         "type": "score",
         "away": {
-          "name": "阿斯顿维拉",
+          "name": "维拉",
           "score": 2
         },
         "home": {
           "name": "切尔西",
           "score": 0
         },
-        "note": "阿利松 9'、37'；维拉55'少一人"
+        "note": "阿利松 9'、37'；第55分钟维拉少打一人"
       },
       "lines": [
         {
-          "text": "十个人，三分！阿斯顿维拉在切尔西主场2比0赢了。",
-          "mood": "excited",
-          "direction": "麦克斯走进聚光灯。",
-          "beat": "cheers"
+          "text": "第9分钟，阿利松头球，0比1；第37分钟，他又进一个，视频回放确认，0比2。",
+          "mood": "excited"
         },
         {
-          "text": "谢谢，坐坐坐。最离谱的是，维拉55分钟被裁判请下去一个人，少一个人，还赢了。",
-          "mood": "happy",
-          "beat": "audience laughs"
-        }
-      ]
-    },
-    {
-      "name": "阿利松两个",
-      "hook": "同一个人进两个",
-      "card": {
-        "type": "stat",
-        "big": "2",
-        "label": "阿利松进2球 · 曼赞比两次助攻"
-      },
-      "lines": [
-        {
-          "text": "维拉的阿利松进了两个：第9分钟头球，第37分钟左脚。像外卖备注“不要香菜”写了两遍。",
-          "mood": "excited",
-          "beat": "audience laughs"
-        },
-        {
-          "text": "两个球都是维拉的曼赞比传的：他点菜，阿利松吃，切尔西买单。",
+          "text": "视频回放裁判（VAR）像老板翻你朋友圈：不放过任何细节。",
           "mood": "deadpan",
           "beat": "big laugh"
         }
       ]
     },
     {
-      "name": "数据开会",
-      "hook": "控球68%，进0个",
+      "name": "红牌",
+      "hook": "55分钟，10打11",
       "card": {
         "type": "stat",
-        "big": "19",
-        "label": "切尔西射门19次 · 射正5次 · 进球0"
+        "big": "10",
+        "label": "维拉第55分钟起少打一人，仍2比0赢"
       },
       "lines": [
         {
-          "text": "切尔西控球68.1%，射门19次，射正5次，进球0。这像公司开会：发言占七成，方案一个没落地。",
+          "text": "第55分钟，维拉一名中场第二张黄牌下场。10打11，切尔西机会来了？",
+          "mood": "excited"
+        },
+        {
+          "text": "第64分钟，阿利松红牌被视频回放改成黄牌。维拉还是10个人，切尔西还是0进球。",
           "mood": "deadpan",
           "beat": "audience laughs"
         },
         {
-          "text": "维拉控球31.9%，射门8次，进2个。少开会，多干活。",
-          "mood": "happy",
-          "beat": "big laugh"
+          "text": "像外卖客服：先判超时，再让上传凭证。券到了，饭凉了。",
+          "mood": "deadpan",
+          "beat": "rimshot"
         }
       ]
     },
     {
-      "name": "贵公司",
-      "hook": "1.17亿买的人没赢",
+      "name": "数据",
+      "hook": "控球68.1%，0进球",
       "card": {
         "type": "stat",
-        "big": "1.17亿",
-        "label": "摩根·罗杰斯转会费 · 从维拉去切尔西"
+        "big": "68.1%",
+        "label": "切尔西控球率 · 射门19 · 射正5 · 角球8"
       },
       "lines": [
         {
-          "text": "切尔西花1.17亿英镑，从维拉买了摩根·罗杰斯。这场他又没踢出来。",
+          "text": "切尔西控球68.1%，射门19次，角球8个；维拉角球0。比分0比2。",
           "mood": "shock"
         },
         {
-          "text": "维拉转头花1050万英镑签了阿利松，他进两个。像老员工高价卖给大厂，新人把活全干了。",
-          "mood": "deadpan",
-          "beat": "audience laughs"
-        },
-        {
-          "text": "预算拉满，性价比拉满，尴尬拉满。",
+          "text": "切尔西两个进球被吹掉；像抢红包手速第一，点开全是‘手慢了’。",
           "mood": "deadpan",
           "beat": "big laugh"
         }
       ]
     },
     {
-      "name": "看回放",
-      "hook": "进了两个，全不算",
+      "name": "买卖",
+      "hook": "1050万，换2个进球",
       "card": {
         "type": "stat",
-        "big": "2",
-        "label": "切尔西两个进球被看回放取消 · 判罚都正确"
+        "big": "1050万",
+        "label": "阿利松1月1050万从格雷米奥加盟；罗杰斯夏天1.17亿去切尔西"
       },
       "lines": [
         {
-          "text": "切尔西下半场进了两个，全被看回放取消。两次都对。像抢到两个红包，点开都“手慢了”。",
-          "mood": "deadpan",
-          "beat": "audience laughs"
+          "text": "维拉1月1050万英镑从格雷米奥签下阿利松；到了夏天，才把摩根·罗杰斯1.17亿英镑卖给切尔西。",
+          "mood": "happy"
         },
         {
-          "text": "越位说白了，就是排队不能插队，脚尖先探出去都不行。",
+          "text": "阿利松进2个；罗杰斯对老东家又踢得不好。闲鱼捡漏还包邮。",
           "mood": "excited",
-          "beat": "groans"
-        }
-      ]
-    },
-    {
-      "name": "红牌撤回",
-      "hook": "红牌还能撤回",
-      "card": {
-        "type": "stat",
-        "big": "55'",
-        "label": "若昂·戈麦斯第二张黄牌下场 · 阿利松红牌改黄牌"
-      },
-      "lines": [
-        {
-          "text": "55分钟，维拉的若昂·戈麦斯两张黄牌换一张红牌，直接请出场。",
-          "mood": "shock",
-          "beat": "crowd gasps"
+          "beat": "big laugh"
         },
         {
-          "text": "阿利松的红牌看回放改成黄牌。像领导撤回“你被开除了”，改发“下次注意”。",
+          "text": "切尔西办卡，维拉练腹肌；镜头一切，切尔西在找会员卡。",
           "mood": "deadpan",
-          "beat": "big laugh"
+          "beat": "audience laughs"
         }
       ]
     },
     {
-      "name": "十二场",
-      "hook": "12场没输",
+      "name": "排名",
+      "hook": "12场不败，第7名",
       "card": {
         "type": "stat",
         "big": "12",
-        "label": "阿斯顿维拉联赛12场不败"
+        "label": "维拉联赛不败 · 16轮25分第7；切尔西23分第10"
       },
       "lines": [
         {
-          "text": "维拉联赛12场不败。一个季度没迟到，全勤奖该发了。",
-          "mood": "happy",
-          "beat": "audience laughs"
+          "text": "维拉联赛12场不败，16轮25分第7；切尔西23分第10。",
+          "mood": "happy"
         },
         {
-          "text": "切尔西已经丢了29个球。防线像月底钱包，刚发工资就漏。",
+          "text": "切尔西这几年花18亿英镑，排第10。年会投入最大，抽到‘再接再厉’。",
           "mood": "deadpan",
           "beat": "big laugh"
         }
       ]
     },
     {
-      "name": "咖啡馆",
-      "hook": "少一个员工，更快",
+      "name": "互动",
+      "hook": "前排的切尔西球迷",
       "card": {
         "type": "title",
-        "title": "少一个员工",
-        "subtitle": "咖啡馆出杯速度反而翻倍"
+        "title": "前排的切尔西球迷",
+        "subtitle": "别低头，队徽会掉"
       },
       "lines": [
         {
-          "text": "少一个人还赢两个，像咖啡馆走了一个店员，出杯速度反而翻倍。",
+          "text": "前排这位穿蓝衣服的，今晚什么感觉？别低头，队徽会掉。",
           "mood": "happy",
-          "direction": "表演：麦克斯系上围裙，一个店员离开，他双手飞速做咖啡，最后摊手。",
+          "direction": "走到台边，指前排穿蓝色球衣的观众。",
           "beat": "audience laughs"
         },
         {
-          "text": "为什么？少聊天，多干活。你们组走一个人项目突然顺了，那人以前就是会议本身。",
-          "mood": "deadpan",
-          "beat": "big laugh"
-        }
-      ]
-    },
-    {
-      "name": "收尾互动",
-      "hook": "十个人会更好用吗？",
-      "card": {
-        "type": "title",
-        "title": "十个人会更好用吗？",
-        "subtitle": "评论区：会 / 不会"
-      },
-      "lines": [
-        {
-          "text": "前排这位，你们组少一个人，会变快，还是直接崩？",
-          "mood": "happy",
-          "direction": "和前排观众互动：麦克斯指向前排。",
-          "beat": "audience laughs"
-        },
-        {
-          "text": "维拉少一人拿三分；你们少一人，老板说“降本增效”。足球还能赢。",
+          "text": "你像点外卖：显示已送达，门口没有；视频回放检查中，进球没有。",
           "mood": "deadpan",
           "beat": "big laugh"
         },
         {
-          "text": "我是麦克斯，《触底反弹》。十个人会不会更好用？评论区：会，还是不会？",
+          "text": "但你能来现场，已经比切尔西的进攻有存在感。",
           "mood": "excited",
+          "beat": "cheers"
+        }
+      ]
+    },
+    {
+      "name": "收尾",
+      "hook": "12场不败，会继续吗？",
+      "card": {
+        "type": "title",
+        "title": "维拉的不败会继续吗？",
+        "subtitle": "评论区：会 还是 不会"
+      },
+      "lines": [
+        {
+          "text": "维拉十个人都能赢，你还好意思说人手不够？",
+          "mood": "excited",
+          "beat": "big laugh"
+        },
+        {
+          "text": "我们叫《触底反弹》。切尔西触底了吗？不知道；维拉反弹，已经12场了。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "维拉不败，会继续还是不会？评论区告诉我。我是麦克斯，明天见！",
+          "mood": "excited",
+          "direction": "挥手下台。",
           "beat": "cheers and applause"
         }
       ]
@@ -225,90 +208,19 @@
     },
     {
       "en": "Aston Villa",
-      "zh": "阿斯顿维拉（维拉）"
+      "zh": "维拉"
     },
     {
       "en": "Alysson",
-      "zh": "阿利松（维拉）"
+      "zh": "阿利松"
     },
     {
-      "en": "Johan Manzambi",
-      "zh": "曼赞比"
-    },
-    {
-      "en": "João Gomes",
-      "zh": "若昂·戈麦斯"
+      "en": "Gremio",
+      "zh": "格雷米奥"
     },
     {
       "en": "Morgan Rogers",
-      "zh": "摩根·罗杰斯"
-    }
-  ],
-  "adaptation": [
-    {
-      "en": "Ten men. Three points. Aston Villa beat Chelsea two-nil at Stamford Bridge.",
-      "zh": "十个人，三分！阿斯顿维拉在切尔西主场2比0赢了。",
-      "why": "开场第一句直接抛钩子，把“少一人还赢”的冲击力放在最前面。"
-    },
-    {
-      "en": "Chelsea had the money, the home crowd, and the extra man. Villa had two goals.",
-      "zh": "最离谱的是，维拉55分钟被裁判请下去一个人，少一个人，还赢了。",
-      "why": "英文版靠“钱、主场、多一人”三件套；中文版先解释红牌处境，让外行立刻听懂离谱在哪。"
-    },
-    {
-      "en": "Alysson scored both. A header after nine minutes, then a left-foot shot after thirty-seven.",
-      "zh": "维拉的阿利松进了两个：第9分钟头球，第37分钟左脚。像外卖备注“不要香菜”写了两遍。",
-      "why": "保留时间和进球方式，把“名字出现两次”换成中国人熟悉的外卖备注梗。"
-    },
-    {
-      "en": "Johan Manzambi set up both. Two passes, two finishes.",
-      "zh": "两个球都是维拉的曼赞比传的：他点菜，阿利松吃，切尔西买单。",
-      "why": "用点菜、吃、买单的链条解释助攻，比“两次助攻”更有画面。"
-    },
-    {
-      "en": "Chelsea had the ball 68.1 percent of the time. Nineteen shots. Zero goals.",
-      "zh": "切尔西控球68.1%，射门19次，射正5次，进球0。这像公司开会：发言占七成，方案一个没落地。",
-      "why": "把数据翻成办公室开会，中国观众一听就懂“说了很多，没干成”。"
-    },
-    {
-      "en": "This is an expensive office team losing to a rival with one fewer employee on the floor.",
-      "zh": "维拉转头花1050万英镑签了阿利松，他进两个。像老员工高价卖给大厂，新人把活全干了。",
-      "why": "英文版是“昂贵办公室队输给少一个员工的公司”；中文版用大厂跳槽和新人干活，落点更本地。"
-    },
-    {
-      "en": "Chelsea scored twice in the second half. Both goals were disallowed. Both calls were correct.",
-      "zh": "切尔西下半场进了两个，全被看回放取消。两次都对。像抢到两个红包，点开都“手慢了”。",
-      "why": "把“正确判罚但球迷痛苦”换成抢红包的落空感，不用VAR术语也能懂。"
-    },
-    {
-      "en": "Offside is simple: you cannot stand closer to the boss's desk than the boss.",
-      "zh": "越位说白了，就是排队不能插队，脚尖先探出去都不行。",
-      "why": "老板桌子的比喻中文不够日常；排队不能插队是全国通用的解释，顺便把越位讲清楚。"
-    },
-    {
-      "en": "Villa had ten men, a hostile crowd, and a screen saying, 'Actually, never mind.'",
-      "zh": "阿利松的红牌看回放改成黄牌。像领导撤回“你被开除了”，改发“下次注意”。",
-      "why": "把“屏幕上说算了”换成微信群撤回消息，中文观众秒懂那种尴尬和庆幸。"
-    },
-    {
-      "en": "Villa's unbeaten league run is now twelve games. That's a whole school term without a sick day.",
-      "zh": "维拉联赛12场不败。一个季度没迟到，全勤奖该发了。",
-      "why": "学校学期换成上班全勤奖，更贴近中国年轻人的职场经验。"
-    },
-    {
-      "en": "Ten men winning two-nil is like a café losing a barista and somehow getting faster.",
-      "zh": "少一个人还赢两个，像咖啡馆走了一个店员，出杯速度反而翻倍。为什么？少聊天，多干活。你们组走一个人项目突然顺了，那人以前就是会议本身。",
-      "why": "保留咖啡馆画面，但把笑点后半段改成“会议本身”，让办公室观众有共鸣。"
-    },
-    {
-      "en": "Sir, front row, you look like you've managed a team with ten people. When someone leaves, do you get faster, or do you just panic?",
-      "zh": "前排这位，你们组少一个人，会变快，还是直接崩？维拉少一人拿三分；你们少一人，老板说“降本增效”。",
-      "why": "互动问题保留，但把“慌不慌”换成中国职场高频词“降本增效”，完成结尾呼应。"
-    },
-    {
-      "en": "(new in Chinese)",
-      "zh": "预算拉满，性价比拉满，尴尬拉满。",
-      "why": "中文版新加的三段式补刀，用网络化排比收束“1.17亿对1050万”的对比。"
+      "zh": "摩根·罗杰斯（罗杰斯）"
     }
   ]
 }
