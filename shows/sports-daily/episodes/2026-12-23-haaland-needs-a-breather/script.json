@@ -1,0 +1,167 @@
+{
+  "lang": "en",
+  "title": "Haaland Needs a Breather",
+  "logline": "One story, one set: Manchester City's manager says Erling Haaland cannot play every game over the festive period, and Max compares the goal machine to a phone running every app at once.",
+  "end_card": [
+    "Should Haaland sit it out?",
+    "Comment: YES or NO",
+    "New show every day"
+  ],
+  "segments": [
+    {
+      "name": "The plan",
+      "hook": "REST THE GOAL MACHINE",
+      "card": {
+        "type": "title",
+        "title": "THE PLAN",
+        "subtitle": "Maresca: Haaland can't play every game"
+      },
+      "lines": [
+        {
+          "text": "Rest the goal machine: Manchester City's manager Enzo Maresca says it is impossible for Erling Haaland to play every game over the festive period, which is surprising because he is their goal machine.",
+          "mood": "shock"
+        },
+        {
+          "text": "City are second, six points behind Arsenal. That is not a crisis. It is a warning light with a very expensive battery.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Battery",
+      "hook": "BATTERY-LOW WARNING",
+      "card": {
+        "type": "stat",
+        "big": "31",
+        "label": "points from 16 games · 9 wins, 4 draws, 3 defeats"
+      },
+      "lines": [
+        {
+          "text": "Thirty-one points from sixteen games. That is a phone on battery-low: still working, but every app is eyeing the charger and judging you.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Maresca says Haaland cannot play every game. Even the goal machine is getting a battery-low warning.",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Impossible",
+      "hook": "IMPOSSIBLE, NOT DIFFICULT",
+      "card": {
+        "type": "title",
+        "title": "THE WORD",
+        "subtitle": "Maresca: 'impossible' for Haaland"
+      },
+      "lines": [
+        {
+          "text": "The word is impossible. Not difficult. Not maybe. Impossible. That is the word my gym app uses when I ask for a run.",
+          "mood": "excited",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "In football, the festive period means games come thick and fast. In normal life, relatives come thick and fast. Either way, somebody is getting rested.",
+          "mood": "happy",
+          "beat": "groans"
+        }
+      ]
+    },
+    {
+      "name": "Boxing Day",
+      "hook": "BOXING DAY AT NEWCASTLE",
+      "card": {
+        "type": "title",
+        "title": "NEXT UP",
+        "subtitle": "Newcastle away on Boxing Day"
+      },
+      "lines": [
+        {
+          "text": "City's next league game is Newcastle away on Boxing Day. Away. On Boxing Day. That is not a match; that is a group project due on a holiday.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Play Haaland every game and by January he is not a goal scorer, he is a phone on battery-low trying to load a map.",
+          "mood": "excited",
+          "direction": "Act-out: Max holds a phone at low battery, frantically looking for a map.",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Rest list",
+      "hook": "HAALAND CAN'T PLAY ALL",
+      "card": {
+        "type": "list",
+        "title": "REST LIST",
+        "items": [
+          "The goal machine",
+          "Your phone battery",
+          "Max's phone charger"
+        ]
+      },
+      "lines": [
+        {
+          "text": "You, sir. You look tired. Are you Erling Haaland? No? Then you are playing.",
+          "mood": "happy",
+          "direction": "Crowd work: points at someone in the front row.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Maresca says it is impossible for Haaland to play every game. I tried running every app at once. My phone got so hot it showed me a picture of a pizza and I called it dinner.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Rest the goal scorer. Rest the phone. Rest the guy who calls a picture of pizza dinner.",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "Stakes",
+      "hook": "6 POINTS BEHIND ARSENAL",
+      "card": {
+        "type": "stat",
+        "big": "6",
+        "label": "points between Man City and leaders Arsenal"
+      },
+      "lines": [
+        {
+          "text": "Arsenal are top. City are second. Six points. That is a bad week and a very smug group chat with no mute button.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "City have scored thirty-two league goals and let in twenty-one. You do not switch off the goal machine in December for fun.",
+          "mood": "excited"
+        }
+      ]
+    },
+    {
+      "name": "Closer",
+      "hook": "REST HIM OR RISK HIM?",
+      "card": {
+        "type": "title",
+        "title": "REST HIM OR RISK HIM?",
+        "subtitle": "Comment: YES or NO"
+      },
+      "lines": [
+        {
+          "text": "So what do you do? Rest the goal machine and trust the others, or play him every game until the battery warning turns into a black screen?",
+          "mood": "excited"
+        },
+        {
+          "text": "I'm Max, this was Bounce Back. Rest the goal machine, or at least put it on low power mode. Should Haaland sit it out? Tell me in the comments.",
+          "mood": "excited",
+          "direction": "Waves and walks off.",
+          "beat": "cheers"
+        }
+      ]
+    }
+  ]
+}

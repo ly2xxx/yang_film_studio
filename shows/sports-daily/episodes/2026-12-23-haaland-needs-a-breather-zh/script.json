@@ -1,0 +1,271 @@
+{
+  "lang": "zh",
+  "adapted_from": "2026-12-23-haaland-needs-a-breather",
+  "title": "哈兰德也得喘口气",
+  "logline": "一个故事，一场脱口秀：曼城主帅马雷斯卡说节日期间不可能让哈兰德每场都上，麦克斯把进球机器比作一台快没电的手机。",
+  "end_card": [
+    "哈兰德该轮休吗？",
+    "评论区：该 / 不该",
+    "每天一期，明天见"
+  ],
+  "segments": [
+    {
+      "name": "轮休通知",
+      "hook": "哈兰德也要轮休",
+      "card": {
+        "type": "title",
+        "title": "轮休通知",
+        "subtitle": "马雷斯卡：哈兰德不可能每场都上"
+      },
+      "lines": [
+        {
+          "text": "谢谢，坐。今晚只聊一件事：哈兰德要轮休。曼城主教练马雷斯卡说，节日期间让哈兰德每场都上，不可能。",
+          "mood": "shock"
+        },
+        {
+          "text": "他可是曼城的进球机器。球队英超第二，就差阿森纳6分，这时候机器要歇？",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "31分",
+      "hook": "31分，像手机31%",
+      "card": {
+        "type": "stat",
+        "big": "31",
+        "label": "曼城16场9胜4平3负，积31分"
+      },
+      "lines": [
+        {
+          "text": "曼城16场联赛，9胜4平3负，31分。像手机电量31%：还能用，但打开应用，心里咯噔一下。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "马雷斯卡说哈兰德不能每场都上，翻译成手机话：系统提示，低电量模式。",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "不可能",
+      "hook": "不是难，是不可能",
+      "card": {
+        "type": "title",
+        "title": "原话",
+        "subtitle": "马雷斯卡：不是难，是不可能"
+      },
+      "lines": [
+        {
+          "text": "他说的是“不可能”，不是“有点难”，也不是“看情况”。这词我熟，年底打开工作总结，脑子里就蹦出“不可能”。",
+          "mood": "excited",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "区别是，我拖到元旦前；曼城拖不起，节礼日还有比赛。",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "节礼日",
+      "hook": "节礼日客场打纽卡",
+      "card": {
+        "type": "title",
+        "title": "下一场",
+        "subtitle": "节礼日客场对纽卡斯尔"
+      },
+      "lines": [
+        {
+          "text": "曼城下一场联赛，节礼日，圣诞节刚过，客场打纽卡斯尔。别人过节抢红包，他们过节去客场加班。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "哈兰德节日期间总得歇。就像过年聚餐，全家等你表演，你说：我先充会儿电。",
+          "mood": "happy",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "观众互动",
+      "hook": "你像哈兰德吗",
+      "card": {
+        "type": "list",
+        "title": "轮休名单",
+        "items": [
+          "哈兰德",
+          "你的手机",
+          "前排这位大哥"
+        ]
+      },
+      "lines": [
+        {
+          "text": "这位大哥，你看着也挺累。你是哈兰德吗？不是？那你今晚没轮休，明天继续上班。",
+          "mood": "happy",
+          "direction": "互动：指向前排一位观众。",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "哈兰德轮休，你加班。足球的公平，有时候就体现在这儿。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "争冠差6分",
+      "hook": "32进21，还差6分",
+      "card": {
+        "type": "stat",
+        "big": "6",
+        "label": "曼城落后阿森纳6分，排名英超第二"
+      },
+      "lines": [
+        {
+          "text": "曼城联赛进了32个球，丢了21个，还落后阿森纳6分。进攻像年底冲业绩，全组就靠他做PPT。",
+          "mood": "excited",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "你让他休年假可以，但得有人接U盘。马雷斯卡敢说轮休，说明他相信替补；球迷不敢听，因为球迷只信比分。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "低电量",
+      "hook": "歇还是不休",
+      "card": {
+        "type": "title",
+        "title": "低电量模式",
+        "subtitle": "歇怕丢分，不歇怕没电"
+      },
+      "lines": [
+        {
+          "text": "所以很尴尬：歇哈兰德，怕丢分；不歇，怕他电量见底。",
+          "mood": "excited"
+        },
+        {
+          "text": "这就像手机快没电，群里突然发红包。点，可能关机；不点，亏。你说点不点？",
+          "mood": "deadpan",
+          "direction": "表演：掏出手机，盯着快没电的屏幕，手指悬在红包上。",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "收尾",
+      "hook": "哈兰德该歇吗",
+      "card": {
+        "type": "title",
+        "title": "哈兰德该轮休吗？",
+        "subtitle": "评论区：该 / 不该"
+      },
+      "lines": [
+        {
+          "text": "所以问题来了：让哈兰德歇一场，还是每场都上，直到屏幕一黑？",
+          "mood": "excited"
+        },
+        {
+          "text": "我是麦克斯，这里是《触底反弹》。建议：人可以轮休，手机记得开低电量模式。哈兰德该不该轮休？评论区告诉我：该，还是不该？",
+          "mood": "excited",
+          "beat": "cheers"
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "en": "Erling Haaland",
+      "zh": "哈兰德"
+    },
+    {
+      "en": "Enzo Maresca",
+      "zh": "马雷斯卡"
+    },
+    {
+      "en": "Manchester City",
+      "zh": "曼城"
+    },
+    {
+      "en": "Arsenal",
+      "zh": "阿森纳"
+    },
+    {
+      "en": "Newcastle United",
+      "zh": "纽卡斯尔"
+    },
+    {
+      "en": "Premier League",
+      "zh": "英超"
+    }
+  ],
+  "adaptation": [
+    {
+      "en": "Rest the goal machine: Manchester City's manager Enzo Maresca says it is impossible for Erling Haaland to play every game over the festive period.",
+      "zh": "今晚只聊一件事：哈兰德要轮休。曼城主教练马雷斯卡说，节日期间让哈兰德每场都上，不可能。",
+      "why": "开场用中文现场口吻，把英文的“rest the goal machine”直接落成“轮休”，事实核心不变。"
+    },
+    {
+      "en": "City are second, six points behind Arsenal.",
+      "zh": "球队英超第二，就差阿森纳6分，这时候机器要歇？",
+      "why": "把积分关系改成质问，让不看球的人也马上感到紧迫。"
+    },
+    {
+      "en": "Thirty-one points from sixteen games. That is a phone on battery-low.",
+      "zh": "曼城16场联赛，9胜4平3负，31分。像手机电量31%：还能用，但打开应用，心里咯噔一下。",
+      "why": "用同一个31做手机电量比喻，数字不编，生活化。"
+    },
+    {
+      "en": "The word is impossible. Not difficult. Not maybe. Impossible.",
+      "zh": "他说的是“不可能”，不是“有点难”，也不是“看情况”。这词我熟，年底打开工作总结，脑子里就蹦出“不可能”。",
+      "why": "把“impossible”换成中国打工人年底写总结的共鸣。"
+    },
+    {
+      "en": "In football, the festive period means games come thick and fast. In normal life, relatives come thick and fast.",
+      "zh": "别人过节抢红包，他们过节去客场加班。",
+      "why": "英式亲戚梗换成抢红包和加班，节礼日赛程立刻有画面。"
+    },
+    {
+      "en": "You, sir. You look tired. Are you Erling Haaland? No? Then you are playing.",
+      "zh": "这位大哥，你看着也挺累。你是哈兰德吗？不是？那你今晚没轮休，明天继续上班。",
+      "why": "保留前排互动，把“playing”改成“明天上班”，现场更好接。"
+    },
+    {
+      "en": "Maresca says it is impossible for Haaland to play every game. I tried running every app at once.",
+      "zh": "进攻像年底冲业绩，全组就靠他做PPT。你让他休年假可以，但得有人接U盘。",
+      "why": "英文的“所有app”换成职场PPT/U盘，避免和后面手机梗重复。"
+    },
+    {
+      "en": "City have scored thirty-two league goals and let in twenty-one.",
+      "zh": "曼城联赛进了32个球，丢了21个，还落后阿森纳6分。",
+      "why": "数据照事实，接职场比喻做落差。"
+    },
+    {
+      "en": "Play Haaland every game and by January he is not a goal scorer, he is a phone on battery-low trying to load a map.",
+      "zh": "这就像手机快没电，群里突然发红包。点，可能关机；不点，亏。你说点不点？",
+      "why": "电池低电量保留，但换成抢红包的两难，比加载地图更中国。"
+    },
+    {
+      "en": "Rest the goal machine and trust the others, or play him every game until the battery warning turns into a black screen?",
+      "zh": "让哈兰德歇一场，还是每场都上，直到屏幕一黑？",
+      "why": "结尾二选一保留，用“屏幕一黑”呼应手机。"
+    },
+    {
+      "en": "(new in Chinese)",
+      "zh": "人可以轮休，手机记得开低电量模式。",
+      "why": "新增品牌式收尾，把轮休和低电量模式扣在一起。"
+    },
+    {
+      "en": "Should Haaland sit it out? Tell me in the comments.",
+      "zh": "哈兰德该不该轮休？评论区告诉我：该，还是不该？",
+      "why": "互动问题口语化，直接引导评论。"
+    }
+  ]
+}

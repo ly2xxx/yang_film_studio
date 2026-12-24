@@ -1,0 +1,124 @@
+{
+  "fetched": "2026-12-23T13:41Z",
+  "rule": "Every number, name and claim in the script comes from the sections below.",
+  "story": {
+    "title": "HAALAND NEEDS A BREATHER",
+    "why": "Maresca says it is impossible for Erling Haaland to play every Manchester City game over the festive period.",
+    "angle": "A world-class striker being told to sit one out is like a phone being told to stop running every app at once.",
+    "hook": "REST THE GOAL MACHINE",
+    "joke": "Max: Maresca says it's impossible for Haaland to play every game over the festive period. Even the goal machine is getting a battery-low warning."
+  },
+  "source": "https://site.api.espn.com/apis/…/soccer/eng.1/(summary, news, standings, team schedule)",
+  "games": [],
+  "sources": [
+    {
+      "title": "News",
+      "url": ""
+    },
+    {
+      "title": "Article: January transfer needs for all 20 Premier League teams (2026-12-22)",
+      "url": "https://www.espn.com/soccer/story/_/id/50816749/january-transfer-needs-premier-league-teams"
+    },
+    {
+      "title": "Article: Report: Nico O'Reilly set to sign new Manchester City deal (2026-12-22)",
+      "url": "https://www.espn.com/soccer/story/_/id/50860513/nico-oreilly-sign-new-manchester-city-deal-report"
+    },
+    {
+      "title": "Standings",
+      "url": ""
+    },
+    {
+      "title": "Manchester City: results this season",
+      "url": ""
+    }
+  ],
+  "sections": [
+    {
+      "title": "News",
+      "lines": [
+        "2026-12-23 Maresca admits Man City need to rest Haaland: Enzo Maresca says it's \"impossible\" for Erling Haaland to play every game for Man City over the festive period.",
+        "2026-12-22 January transfer needs for all 20 Premier League teams: The Premier League season is nearing its midway point, but what should your team be focusing on ahead of the January transfer window?",
+        "2026-12-22 Report: Nico O'Reilly set to sign new Manchester City deal: Nico O'Reilly is set to sign a new and improved deal with Manchester City, the Press Association understands."
+      ]
+    },
+    {
+      "title": "Article: January transfer needs for all 20 Premier League teams (2026-12-22)",
+      "lines": [
+        "Arsenal sit atop the league with some incredible depth, but issues up front; Chelsea need some stability, despite spending over £2 billion in recent years; Tottenham Hotspur are struggling, but not as much as Manchester United, who are now battling against relegation; while there are several teams (usually beginning with 'B') that just need to keep things the same.",
+        "So, what should your team be focusing on ahead of the January transfer window?",
+        "Arsenal\n\n\nNeed: An attacking upgrade on the left",
+        "Arsenal came out of the summer window with some unfinished business. They wanted to sign a new X factor attacker, but refused to pay the transfer fee that Aston Villa wanted for Morgan Rogers (Chelsea eventually paid £117 million) and failed to convince Vinícius Junior to depart Real Madrid before he signed a new contract. That means they'll still be seeking the right deal to upgrade their attacking line, most likely at left wing.",
+        "Summer signing Christos Tzolis has been solid enough, but they need more depth and a player such as RB Leipzig's Antonio Nusa -- though his club has ruled out a midseason exit -- would shine.",
+        "Aston Villa\n\n\nNeed: A ball-playing central midfielder",
+        "Despite last summer's massive overhaul, Villa are not yet out of their UEFA financial settlement, which strictly limits what they can spend. But if there's room in the margins for one more signing this winter, the money should be spent on a central midfielder who can pass. Youri Tielemans' £35 million move to Manchester United in the summer left a creative chasm that his replacements, João Gomes and Leon Goretzka, haven't filled.",
+        "Villa have a solid midfield, but they lack a player who can really dictate proceedings.",
+        "AFC Bournemouth\n\n\nNeed: Fend off interest in their star players",
+        "The narrative around Bournemouth's window will be dominated by talk of outgoings, not incomings. They're enjoying a tremendous season in the Premier League and the Europa League, but it won't stop other clubs from pursuing midfielder Alex Scott and forward Junior Kroupi.",
+        "It should be noted that the Cherries' recent 11-game win streak was achieved without one or both of them in stretches, due to injury, so they aren't reliant on them. But if you're a Bournemouth fan starting to dream about what this season might have in store, the last thing you want to see is Kroupi join Arsenal or Barcelona and Scott join Chelsea or Liverpool -- both of which could be in the offing.",
+        "Brighton & Hove Albion\n\n\nNeed: Don't change a thing",
+        "Brighton have assembled the greatest squad in the club's history, in terms of quality and depth, and it has paved the path for an amazing season so far, in which they're firmly in the race for Champions League football and the bookies' favorite to win the UEFA Conference League. It means this window arrives at an inconvenient juncture for the Seagulls, as they'd be best off not changing anything. Yet questions remain over the futures of Yasin Ayari, Kaoru Mitoma and Yankuba Minteh, who have all either been linked to moves away from the club or are hitting decision points in their contracts.",
+        "Brentford\n\n\nNeed: Don't change a thing either",
+        "Similar to Brighton, Brentford have such a well-put-together squad. It's packed with quality, has enough depth for a campaign outside of European competition, and boasts various players who can cover multiple positions. The Bees are sixth in the table and have every right to be dreaming of a continental adventure next season -- perhaps even in the Champions League. All they need to do is continue riding this momentum, with this squad of players, to be successful.",
+        "Chelsea\n\n\nNeed: A central midfielder"
+      ]
+    },
+    {
+      "title": "Article: Report: Nico O'Reilly set to sign new Manchester City deal (2026-12-22)",
+      "lines": [
+        "Nico O'Reilly is set to sign a new and improved deal with Manchester City, the Press Association understands.",
+        "The 21-year-old made his senior debut in the Community Shield in 2024 and impressed at left-back under Pep Guardiola in his first full season, earning a fresh contract until 2030.",
+        "O'Reilly was named City's Player of the Season and the Premier League Young Player of the Season for an impressive 2025-26 campaign that brought FA Cup and Carabao Cup glory.",
+        "The academy product, who sees himself as a midfielder long-term, won World Cup bronze with England in the summer and has now agreed a new deal at the Etihad Stadium.",
+        "O'Reilly has made 21 appearances in all competitions this season for City, whose appeal against a ruling finding them guilty of serious financial misconduct concluded on Monday.",
+        "The club face the threat of points deductions or even expulsion from the Premier League if the verdict imposed by an independent commission is not overturned on appeal.",
+        "Enzo Maresca's City are second in the Premier League, six points behind reigning champions Arsenal, ahead of the Boxing Day trip to Newcastle United."
+      ]
+    },
+    {
+      "title": "Standings",
+      "lines": [
+        "1. Arsenal: played 16, won 11, drawn 4, lost 1, goals 28-14, 37 points",
+        "2. Manchester City: played 16, won 9, drawn 4, lost 3, goals 32-21, 31 points",
+        "3. Brighton & Hove Albion: played 16, won 9, drawn 3, lost 4, goals 32-11, 30 points",
+        "4. Liverpool: played 16, won 8, drawn 5, lost 3, goals 23-16, 29 points",
+        "5. Leeds United: played 16, won 7, drawn 6, lost 3, goals 22-12, 27 points",
+        "6. Brentford: played 16, won 6, drawn 7, lost 3, goals 29-17, 25 points",
+        "7. Aston Villa: played 16, won 6, drawn 7, lost 3, goals 29-23, 25 points",
+        "8. Newcastle United: played 16, won 7, drawn 4, lost 5, goals 25-21, 25 points",
+        "9. Hull City: played 16, won 6, drawn 6, lost 4, goals 22-16, 24 points",
+        "10. Chelsea: played 16, won 7, drawn 2, lost 7, goals 30-29, 23 points",
+        "11. AFC Bournemouth: played 16, won 6, drawn 5, lost 5, goals 22-22, 23 points",
+        "12. Tottenham Hotspur: played 16, won 5, drawn 5, lost 6, goals 17-17, 20 points",
+        "13. Nottingham Forest: played 16, won 4, drawn 6, lost 6, goals 17-21, 18 points",
+        "14. Everton: played 16, won 4, drawn 6, lost 6, goals 18-23, 18 points",
+        "15. Coventry City: played 16, won 5, drawn 1, lost 10, goals 17-34, 16 points",
+        "16. Sunderland: played 16, won 3, drawn 5, lost 8, goals 14-25, 14 points",
+        "17. Fulham: played 16, won 2, drawn 7, lost 7, goals 15-23, 13 points",
+        "18. Crystal Palace: played 16, won 3, drawn 3, lost 10, goals 22-38, 12 points",
+        "19. Ipswich Town: played 16, won 3, drawn 3, lost 10, goals 18-35, 12 points",
+        "20. Manchester United: played 16, won 2, drawn 5, lost 9, goals 21-35, 11 points"
+      ]
+    },
+    {
+      "title": "Manchester City: results this season",
+      "lines": [
+        "2026-12-19: Manchester City 2, Hull City 1",
+        "2026-12-12: Manchester City 3, Chelsea 3",
+        "2026-12-05: Brentford 1, Manchester City 1",
+        "2026-12-02: Manchester City 2, Leeds United 0",
+        "2026-11-29: Arsenal 2, Manchester City 2",
+        "2026-11-21: Manchester City 1, Fulham 1",
+        "2026-11-07: Nottingham Forest 3, Manchester City 1",
+        "2026-10-31: Manchester City 0, Brighton & Hove Albion 1",
+        "2026-10-24: Aston Villa 2, Manchester City 1",
+        "2026-10-17: Manchester City 3, Ipswich Town 2",
+        "2026-10-11: Liverpool 0, Manchester City 3",
+        "2026-09-20: Manchester City 5, Sunderland 3",
+        "2026-09-13: Manchester United 0, Manchester City 1",
+        "2026-09-05: Manchester City 1, Coventry City 0",
+        "2026-08-28: Crystal Palace 1, Manchester City 4",
+        "2026-08-23: Manchester City 2, AFC Bournemouth 1"
+      ]
+    }
+  ]
+}
