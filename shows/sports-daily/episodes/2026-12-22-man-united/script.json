@@ -43,7 +43,7 @@
       "card": {"type": "score", "away": {"name": "Man United", "score": 2}, "home": {"name": "Arsenal", "score": 3}, "note": "Tzolis 7' · Hincapié · Havertz · Fernandes 2"},
       "lines": [
         {"text": "Sunday, they went to Arsenal, and Arsenal scored after seven minutes. Seven! I take longer than that to find the remote.", "mood": "excited", "beat": "audience laughs"},
-        {"text": "Two-nil. Three-one. Then Bruno Fernandes scored twice, United were the better team in the second half, and Diogo Dalot hit the post.", "mood": "happy"},
+        {"text": "They were two-nil down. Bruno Fernandes scored twice, it finished three-two, United were the better team in the second half, and Diogo Dalot hit the post.", "mood": "happy"},
         {"direction": "Mimes the ball pinging off the post.", "text": "The post! That's football's way of saying, 'Lovely effort. Now go home.'", "mood": "deadpan", "beat": "rimshot"}
       ]
     },
