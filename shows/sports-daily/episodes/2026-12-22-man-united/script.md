@@ -1,6 +1,6 @@
 # Bounce Back: Bottom at Christmas
 
-One story, one set: Manchester United are bottom of the Premier League at Christmas for the first time since 1936, and Max, a comic who has never finished a jog, has thoughts.
+Manchester United are bottom of the Premier League at Christmas for the first time since 1936, and Max, a comic who has never finished a jog, has thoughts.
 
 Episode 2026-12-22-man-united · host: Max · about 2:47 · 8 segments · English
 
