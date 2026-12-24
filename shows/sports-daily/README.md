@@ -24,8 +24,7 @@ pull request, is done by the shows' engine, [`ly2xxx/.vdlc-shows`](https://githu
 
 ## The morning run (GitHub Actions)
 
-`.github/workflows/bounce-back.yml` runs the show every day at 22:47 UTC, to be ready by 8:00 the next morning in the UK. GitHub starts a
-scheduled run late, often by hours: it was up to 7 hours 36 minutes in December 2026. A run is dated by the day it starts, in UTC.
+`.github/workflows/bounce-back.yml` runs the show every day at 06:17 UTC. GitHub can start a scheduled run late, sometimes by hours.
 Each stage is a job with its own page, which says what it made.
 
 | Job | Does |

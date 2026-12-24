@@ -26,7 +26,7 @@ ENGINES = load((ENGINE / CALL[1]).read_text(encoding="utf-8"))["on"]["workflow_c
 
 
 def test_it_runs_every_morning():
-    assert DAILY["on"]["schedule"] == [{"cron": "47 22 * * *"}] and set(DAILY["on"]) == {"schedule", "workflow_dispatch", "issue_comment"}
+    assert DAILY["on"]["schedule"] == [{"cron": "17 6 * * *"}] and set(DAILY["on"]) == {"schedule", "workflow_dispatch", "issue_comment"}
     assert DAILY["on"]["issue_comment"] == {"types": ["created"]}   # changing or deleting a comment must not make another episode
 
 

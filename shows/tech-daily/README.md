@@ -23,8 +23,7 @@ pull request, is done by the shows' engine, [`ly2xxx/.vdlc-shows`](https://githu
 
 ## The daily run (GitHub Actions)
 
-`.github/workflows/safe-mode.yml` runs the show every day at 10:47 UTC, to be ready well before 8:00 the next morning in the UK. GitHub starts
-a scheduled run late, often by hours.
+`.github/workflows/safe-mode.yml` runs the show every day at 07:17 UTC. GitHub can start a scheduled run late, sometimes by hours.
 Each stage is a job with its own page, which says what it made.
 
 | Job | Does |
