@@ -1,0 +1,184 @@
+{
+  "lang": "en",
+  "title": "Ten Men, Three Points",
+  "logline": "One story, one set: Aston Villa go to Chelsea, lose João Gomes to a sending-off, survive VAR drama, and still win 2-0 to extend their unbeaten league run to 12, and Max has thoughts.",
+  "end_card": [
+    "Are ten men better than eleven?",
+    "Comment: YES or NO",
+    "New show every day"
+  ],
+  "segments": [
+    {
+      "name": "Ten men",
+      "hook": "TEN MEN, THREE POINTS",
+      "card": {
+        "type": "score",
+        "away": {
+          "name": "Aston Villa",
+          "score": 2
+        },
+        "home": {
+          "name": "Chelsea",
+          "score": 0
+        },
+        "note": "Alysson 9', 37' · Villa down to 10 from 55'"
+      },
+      "lines": [
+        {
+          "text": "Ten men. Three points. Aston Villa beat Chelsea two-nil at Stamford Bridge, and that is the whole story: a team lost a player and still won.",
+          "mood": "happy",
+          "direction": "Max walks on into the spotlight."
+        },
+        {
+          "text": "Chelsea had the money, the home crowd, and the extra man. Villa had two goals. Football is rude like that.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Alysson",
+      "hook": "ALYSSON SCORED BOTH",
+      "card": {
+        "type": "stat",
+        "big": "2",
+        "label": "Alysson goals · both set up by Johan Manzambi"
+      },
+      "lines": [
+        {
+          "text": "Alysson scored both. A header after nine minutes, then a left-foot shot after thirty-seven. Same name on the scoresheet twice.",
+          "mood": "excited"
+        },
+        {
+          "text": "Johan Manzambi set up both. Two passes, two finishes. Chelsea spent the night marking shadows with wallets.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Expensive office",
+      "hook": "CHELSEA: 19 SHOTS, 0 GOALS",
+      "card": {
+        "type": "stat",
+        "big": "19",
+        "label": "Chelsea shots · 5 on target · 0 goals"
+      },
+      "lines": [
+        {
+          "text": "Chelsea had the ball 68.1 percent of the time. Nineteen shots. Five made the goalkeeper work. Zero goals.",
+          "mood": "shock"
+        },
+        {
+          "text": "Villa had it 31.9 percent and scored twice. This is an expensive office team losing to a rival with one fewer employee on the floor.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "VAR",
+      "hook": "TWO CHELSEA GOALS DISALLOWED",
+      "card": {
+        "type": "stat",
+        "big": "2",
+        "label": "Chelsea goals disallowed by VAR · both correct calls"
+      },
+      "lines": [
+        {
+          "text": "Chelsea scored twice in the second half. Both goals were disallowed. Both calls were correct. That is not bad luck; that is a receipt with your own name on it.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "VAR is the office manager who checks the CCTV after you've already been blamed. And offside is simple: you cannot stand closer to the boss's desk than the boss. Chelsea were a fraction ahead.",
+          "mood": "excited",
+          "beat": "groans"
+        }
+      ]
+    },
+    {
+      "name": "Red cards",
+      "hook": "GOMES OFF. ALYSSON BACK ON.",
+      "card": {
+        "type": "stat",
+        "big": "55'",
+        "label": "João Gomes sent off · Alysson red card overturned to yellow"
+      },
+      "lines": [
+        {
+          "text": "Villa went down to ten men when João Gomes was sent off at fifty-five. Then Alysson got a red card, and the referee looked at the screen and changed it to yellow.",
+          "mood": "shock"
+        },
+        {
+          "text": "So Villa had ten men, a hostile crowd, and a screen saying, 'Actually, never mind.' That is the first time I've seen a football team get a refund mid-match.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Unbeaten",
+      "hook": "VILLA UNBEATEN IN 12",
+      "card": {
+        "type": "stat",
+        "big": "12",
+        "label": "Premier League games unbeaten for Aston Villa"
+      },
+      "lines": [
+        {
+          "text": "Villa's unbeaten league run is now twelve games. Twelve. That's a whole school term without a sick day.",
+          "mood": "excited"
+        },
+        {
+          "text": "Chelsea have twenty-three points and have conceded twenty-nine goals. Only Coventry and the bottom three have conceded more. The bottom three include Manchester United. Sorry, that was free.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Café",
+      "hook": "LIKE A CAFÉ LOSING A BARISTA",
+      "card": {
+        "type": "title",
+        "title": "THE CAFÉ TEST",
+        "subtitle": "Ten staff, one fewer, somehow faster"
+      },
+      "lines": [
+        {
+          "text": "Ten men winning two-nil is like a café losing a barista and somehow getting faster.",
+          "mood": "happy",
+          "direction": "Act-out: Max mimes a barista leaving, then serves coffee at double speed."
+        },
+        {
+          "text": "I don't know how. Less chatting, more coffee. If your office loses one person and gets faster, that person was the problem.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Closer",
+      "hook": "ARE TEN MEN BETTER THAN ELEVEN?",
+      "card": {
+        "type": "title",
+        "title": "TEN OR ELEVEN?",
+        "subtitle": "Comment: YES or NO"
+      },
+      "lines": [
+        {
+          "text": "Sir, front row, you look like you've managed a team with ten people. When someone leaves, do you get faster, or do you just panic?",
+          "mood": "happy",
+          "direction": "Crowd work: Max spots someone in the front row.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Villa lost a man and got three points. The café lost a barista and got faster. I'm Max, this was Bounce Back. Tell me in the comments: are ten men better than eleven?",
+          "mood": "excited",
+          "beat": "cheers and applause"
+        }
+      ]
+    }
+  ]
+}
