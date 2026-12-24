@@ -56,6 +56,8 @@ def test_the_readmes_name_every_setting_and_command():
     text, flow = (FOLDER / "README.md").read_text(encoding="utf-8"), (ROOT / ".github/workflows/safe-mode.yml").read_text(encoding="utf-8")
     names = set(re.findall(r"secrets\.(\w+)", flow)) | {"SAFE_MODE_MODEL", "SAFE_MODE_VOICE", "OLLAMA_HOST"}
     assert len(names) == 8 and all(f"`{name}`" in text for name in names) and all(name in flow for name in names)
+    posting = (ROOT / ".github/workflows/safe-mode-youtube.yml").read_text(encoding="utf-8")
+    assert all(f"`{name}`" in text for name in {*re.findall(r"secrets\.(\w+)", posting), "SAFE_MODE_YOUTUBE_CHANNEL", "/publish", "/publish public"})
     assert "safe-mode-topics" in text and "/pick 2" in text and all(f"`{path.name}`" in text for path in FOLDER.glob("*.*") if path.suffix in (".py", ".toml", ".sh"))
     assert all(f"python -m vdlc_shows {command} --show shows/tech-daily" in text for command in ("check", "find", "pick", "write", "voice", "film", "book"))
     assert (ROOT / "README.md").read_text(encoding="utf-8").count("Safe Mode") == 1

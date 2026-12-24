@@ -81,6 +81,20 @@ isn't suggested again, whether you merge the pull request or close it.
 Code checks the numbers. A person must check the rest: the names, the claims, and whether it is funny. The pull request lists the
 names that the facts don't have, and for Chinese every name beside its English original.
 
+### Post it on YouTube
+
+`.github/workflows/bounce-back-youtube.yml` posts the English video on the show's own channel, only when someone asks on the
+episode's pull request, open or merged. Chinese videos are not posted: upload those by hand.
+
+| Reply | Does |
+| :-- | :-- |
+| `/publish` | Uploads the video, private, with its title, description, source links, cover, "not made for kids" and the AI label |
+| `/publish public` | Makes it public, and puts the source links in the first comment |
+| `/publish Man United Are Bottom of the League` | The same with a title of your own; also after `public`, and for a video that is already there |
+
+Watch the private video before you make it public. The answer is a comment on the pull request, with the link. It posts the video
+that was made with the pull request, which GitHub keeps for 30 days; one made later by hand is uploaded by hand.
+
 ## Settings
 
 In the repository's Settings → Secrets and variables → Actions:
@@ -93,14 +107,17 @@ In the repository's Settings → Secrets and variables → Actions:
 | `BOUNCE_BACK_LANGUAGE` | variable | Optional; `All` |
 | `BOUNCE_BACK_MODEL` | variable | Optional; `deepseek-v4.1-flash:cloud` |
 | `BOUNCE_BACK_VOICE`, `BOUNCE_BACK_VOICE_ZH` | variables | Optional; `am_puck` and `zm_yunxi`, voices of the Kokoro model |
+| `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` | secrets | For `/publish`: the client in the Google project |
+| `YOUTUBE_TOKEN_BOUNCE_BACK` | secret | For `/publish`: the refresh token made with this show's channel chosen. It manages the channel's videos, so it is never written anywhere else |
+| `BOUNCE_BACK_YOUTUBE_CHANNEL` | variable | Optional; the channel's ID, when the channel's name hasn't "Bounce Back" in it |
 | `OLLAMA_HOST` | variable | Optional; `https://ollama.com` |
 
 For the pull request, Settings → Actions → General must allow Actions to create pull requests. Otherwise the report links the branch.
 
 ## A newer engine
 
-The show runs exactly the version of the engine whose commit id is in `.github/workflows/bounce-back.yml`, after the `@`. To take a
-newer one, change that id in a pull request, for every show in this repository at once: their tests share one copy of the engine.
+The show runs exactly the version of the engine whose commit id is in `.github/workflows/bounce-back.yml` and
+`bounce-back-youtube.yml`, after the `@`. To take a newer one, change that id in a pull request, in both and for every show in this repository at once: their tests share one copy of the engine.
 
 ## One episode by hand
 
