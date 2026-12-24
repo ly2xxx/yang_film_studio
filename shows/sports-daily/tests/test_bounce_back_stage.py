@@ -86,7 +86,9 @@ def test_max_draws_whole_and_moves(mood):
     left, top, right, bottom = difference(still, picture(lambda img: None))
     assert left > 100 and top > 120 and right < stage.AROUND[0] and bottom < stage.CAPTIONS[1] + 5   # clear of the hook, the card and the captions
     assert difference(still, at(blink=True)) and difference(still, at(walk=1.5)) and difference(still, at(mic=look.MIC_REST))
-    assert (difference(still, at(talking=True)) is None) == (mood in ("deadpan", "shock"))   # his mouth stays flat, or wide open
+    moved = difference(still, at(talking=True))   # in every mood the mouth opens and shuts with the voice, and nothing else changes
+    x, y = stage.SPOT
+    assert moved and x - 60 < moved[0] and moved[2] < x + 60 and y < moved[1] and moved[3] < y + look.HEAD
 
 
 def test_the_host_sheet_has_four_moods_in_the_language_of_the_last_show():
