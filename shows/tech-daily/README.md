@@ -21,9 +21,9 @@ pull request, is done by the shows' engine, [`ly2xxx/.vdlc-shows`](https://githu
 | `install.sh` | Gets the engine, for the tests and for work by hand |
 | `episodes/` | The finished episodes. The pilot is the example the model is shown |
 
-## The evening run (GitHub Actions)
+## The daily run (GitHub Actions)
 
-`.github/workflows/safe-mode.yml` runs the show every day at 18:17 UTC. GitHub can start a scheduled run late, sometimes by hours.
+`.github/workflows/safe-mode.yml` runs the show every day at 07:17 UTC. GitHub can start a scheduled run late, sometimes by hours.
 Each stage is a job with its own page, which says what it made.
 
 | Job | Does |
@@ -40,7 +40,7 @@ script book still arrives, and the pull request says there is no video.
 ### Another story
 
 Reply `/pick 2` on the topics issue, with a note to steer the jokes if you like: `/pick 2 focus on the price`. Only the owner,
-members and collaborators can. **Run workflow** with no issue does what the evening run does; with an issue and a pick it makes
+members and collaborators can. **Run workflow** with no issue does what the daily run does; with an issue and a pick it makes
 that story.
 
 ### Stories already made
