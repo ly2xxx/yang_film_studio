@@ -1,0 +1,314 @@
+{
+  "lang": "zh",
+  "adapted_from": "2026-12-24-ronaldo-s-1-000-goal-countdown",
+  "title": "C罗的1000球倒计时",
+  "logline": "C罗职业生涯已经992球，还差8球到1000；利雅得胜利刚拿沙特超级杯。麦克斯把这个倒计时看成快递物流：一直派送中。",
+  "end_card": [
+    "C罗会到1000球吗？",
+    "评论区：会 / 不会",
+    "每天一期，明天见"
+  ],
+  "segments": [
+    {
+      "name": "992",
+      "hook": "C罗：992球，差8球",
+      "card": {
+        "type": "title",
+        "title": "倒计时",
+        "subtitle": "C罗 · 职业生涯992球"
+      },
+      "lines": [
+        {
+          "text": "谢谢！今晚只聊一个人：C罗。他职业生涯已经进了992个球，还差8个到1000。",
+          "mood": "happy",
+          "direction": "麦克斯走进聚光灯。"
+        },
+        {
+          "text": "正式比赛里，还没有人官方做到过1000球。所以现在全世界都在等这8个，像等一部大结局。",
+          "mood": "excited"
+        }
+      ]
+    },
+    {
+      "name": "快递",
+      "hook": "还差8球，像快递派送中",
+      "card": {
+        "type": "stat",
+        "big": "8",
+        "label": "距1000球还差8球"
+      },
+      "lines": [
+        {
+          "text": "这8个球什么感觉？就像你查快递：显示“派送中”，一直派送中。",
+          "mood": "happy"
+        },
+        {
+          "text": "你一天点开八次，骑手没到，C罗也还没到1000。区别是，骑手至少会给你打电话。",
+          "mood": "deadpan",
+          "direction": "表演：掏出手机疯狂刷新物流。",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "超级杯",
+      "hook": "3比1，C罗点球破门",
+      "card": {
+        "type": "score",
+        "away": {
+          "name": "阿赫利",
+          "score": 1
+        },
+        "home": {
+          "name": "利雅得胜利",
+          "score": 3
+        },
+        "note": "沙特超级杯决赛 · C罗下半场点球"
+      },
+      "lines": [
+        {
+          "text": "刚结束的沙特超级杯决赛，利雅得胜利3比1赢了阿赫利，C罗罚进一个下半场点球。",
+          "mood": "happy"
+        },
+        {
+          "text": "点球就是全队停下来，看你一个人当众做述职报告——门将还坐你对面，表情像HR。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "38冠",
+      "hook": "第38个冠军，还在加",
+      "card": {
+        "type": "stat",
+        "big": "38",
+        "label": "职业生涯第38冠 · 加盟利雅得胜利后第2个官方冠军"
+      },
+      "lines": [
+        {
+          "text": "这个冠军是他职业生涯第38个，也是加盟利雅得胜利后的第2个官方冠军。",
+          "mood": "happy"
+        },
+        {
+          "text": "我抽到“再来一瓶”都能发朋友圈，他38个冠军还在更新简历。",
+          "mood": "excited",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "人和人的差距，有时候不是努力，是奖杯柜得定制。",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "集点卡",
+      "hook": "像奶茶集点卡，就差几个章",
+      "card": {
+        "type": "title",
+        "title": "倒计时",
+        "subtitle": "还差8球 · 最近10场进7球"
+      },
+      "lines": [
+        {
+          "text": "这个倒计时特别像奶茶集点卡：你天天看，还差几个章，店员永远说“快了快了”。",
+          "mood": "happy"
+        },
+        {
+          "text": "而且这卡真在动：他最近10场为利雅得胜利进了7个球。",
+          "mood": "excited"
+        },
+        {
+          "text": "我的集点卡，通常集到第5个章，店就倒闭了。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "数据",
+      "hook": "1351场，场均0.73球",
+      "card": {
+        "type": "stat",
+        "big": "0.73",
+        "label": "职业生涯场均进球 · 992球 / 1351场"
+      },
+      "lines": [
+        {
+          "text": "他职业生涯踢了1351场，进了992个，场均0.73球。",
+          "mood": "happy"
+        },
+        {
+          "text": "0.73这数像我的体检报告：每个指标都差一点，医生最后写四个字——注意观察。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "争议球",
+      "hook": "第982球，有争议",
+      "card": {
+        "type": "stat",
+        "big": "982",
+        "label": "10月争议球：联赛算C罗，数据商算乌龙"
+      },
+      "lines": [
+        {
+          "text": "10月有一个球也有争议：沙特联赛算C罗进的，数据公司算乌龙球。",
+          "mood": "shock"
+        },
+        {
+          "text": "乌龙球就是你想解围，结果帮对面把球送进门——足球界的“帮同事改PPT，最后署了他的名”。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "所以1000球也带售后：平台算成交，商家说没发货。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "下一场",
+      "hook": "元旦打领头羊利雅得新月",
+      "card": {
+        "type": "title",
+        "title": "下一场",
+        "subtitle": "元旦 · 利雅得胜利 vs 利雅得新月"
+      },
+      "lines": [
+        {
+          "text": "利雅得胜利下一场联赛是元旦，打联赛领头羊利雅得新月。",
+          "mood": "happy"
+        },
+        {
+          "text": "前排这位，手机是不是正开着进球追踪？别藏，你锁屏都是进度条吧？",
+          "mood": "excited",
+          "direction": "和前排观众互动：指向一位低头看手机的观众。",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "我们元旦立flag：早睡、减肥、少刷手机；C罗元旦上班，还差8个球。",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "收尾",
+      "hook": "会到1000吗？会还是不会",
+      "card": {
+        "type": "title",
+        "title": "会到1000球吗？",
+        "subtitle": "评论区：会 还是 不会"
+      },
+      "lines": [
+        {
+          "text": "我是麦克斯，这里是《触底反弹》。992到了，1000还差8个。",
+          "mood": "excited"
+        },
+        {
+          "text": "C罗会到1000球吗？评论区告诉我：会，还是不会。",
+          "mood": "excited"
+        },
+        {
+          "text": "我先把快递刷新一下，说不定它比C罗先到。",
+          "mood": "deadpan",
+          "direction": "挥手下台。",
+          "beat": "applause"
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "en": "Cristiano Ronaldo",
+      "zh": "C罗"
+    },
+    {
+      "en": "Al Nassr",
+      "zh": "利雅得胜利"
+    },
+    {
+      "en": "Al Ahli",
+      "zh": "阿赫利"
+    },
+    {
+      "en": "Al Hilal",
+      "zh": "利雅得新月"
+    }
+  ],
+  "adaptation": [
+    {
+      "en": "Cristiano Ronaldo has scored 992 career goals. He is eight away from one thousand.",
+      "zh": "C罗。他职业生涯已经进了992个球，还差8个到1000。",
+      "why": "开场直接给数字和悬念，让不看球的观众也一秒听懂。"
+    },
+    {
+      "en": "That is the whole story, and somehow my phone is already involved.",
+      "zh": "正式比赛里，还没有人官方做到过1000球。所以现在全世界都在等这8个，像等一部大结局。",
+      "why": "补一句“为什么值得等”，把英文里手机梗挪到下一段快递。"
+    },
+    {
+      "en": "Ronaldo is the sports version of a delivery app. You keep checking: where is my order?",
+      "zh": "这8个球什么感觉？就像你查快递：显示“派送中”，一直派送中。",
+      "why": "外卖App换成快递物流，中国观众每天查，状态卡住更贴切。"
+    },
+    {
+      "en": "A penalty is the one shot where everyone stops and stares at you, like a job interview with grass.",
+      "zh": "点球就是全队停下来，看你一个人当众做述职报告——门将还坐你对面，表情像HR。",
+      "why": "草地面试换成职场述职，解释点球同时戳上班族。"
+    },
+    {
+      "en": "That was his 38th career title. His second official title since joining Al Nassr in 2022.",
+      "zh": "这个冠军是他职业生涯第38个，也是加盟利雅得胜利后的第2个官方冠军。",
+      "why": "事实保留，数字准确。"
+    },
+    {
+      "en": "I have won zero titles. But I did win a raffle once, and I still talk about it, so I respect the count.",
+      "zh": "我抽到“再来一瓶”都能发朋友圈，他38个冠军还在更新简历。",
+      "why": "抽奖梗本地化为“再来一瓶”，用简历对比拉近。"
+    },
+    {
+      "en": "The countdown is like a takeaway loyalty card. You keep checking the app, and the reward is always almost there.",
+      "zh": "这个倒计时特别像奶茶集点卡：你天天看，还差几个章，店员永远说“快了快了”。",
+      "why": "外卖会员卡换成奶茶集点卡，集章是年轻人熟悉的倒计时。"
+    },
+    {
+      "en": "He scored seven in his last 10 Al Nassr games.",
+      "zh": "而且这卡真在动：他最近10场为利雅得胜利进了7个球。",
+      "why": "保留事实，用“卡真在动”承接集点卡。"
+    },
+    {
+      "en": "(new in Chinese)",
+      "zh": "我的集点卡，通常集到第5个章，店就倒闭了。",
+      "why": "新加自嘲，强化集点卡梗，不碰球员。"
+    },
+    {
+      "en": "I don't know what 0.73 means in real life, but it sounds like my taxi ETA: very precise, not helpful.",
+      "zh": "0.73这数像我的体检报告：每个指标都差一点，医生最后写四个字——注意观察。",
+      "why": "出租车ETA不常用，体检报告“注意观察”是全民共鸣。"
+    },
+    {
+      "en": "An own goal is when you score for the wrong team—football's version of helping a neighbor move and then paying for the van.",
+      "zh": "乌龙球就是你想解围，结果帮对面把球送进门——足球界的“帮同事改PPT，最后署了他的名”。",
+      "why": "邻居搬家换成职场改PPT署名，解释乌龙球且更本地。"
+    },
+    {
+      "en": "So even the countdown has a little paperwork. Very on brand for a thousand.",
+      "zh": "所以1000球也带售后：平台算成交，商家说没发货。",
+      "why": "paperwork换成电商售后，对应统计争议。"
+    },
+    {
+      "en": "Al Nassr's next league game is New Year's Day against Al Hilal. So while we make resolutions, Ronaldo makes eight steps.",
+      "zh": "我们元旦立flag：早睡、减肥、少刷手机；C罗元旦上班，还差8个球。",
+      "why": "新年决心换成立flag，中国年轻人常用。"
+    },
+    {
+      "en": "Will Ronaldo get there? Tell me in the comments: YES or NO.",
+      "zh": "C罗会到1000球吗？评论区告诉我：会，还是不会。我先把快递刷新一下，说不定它比C罗先到。",
+      "why": "结尾二选一，并回扣快递梗。"
+    }
+  ]
+}
