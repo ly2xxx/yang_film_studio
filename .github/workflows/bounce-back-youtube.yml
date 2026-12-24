@@ -1,21 +1,30 @@
 # Bounce Back on YouTube. The work is done by the shows' engine, ly2xxx/.vdlc-shows; this file says who may ask, and holds this channel's key.
 #
 # On an episode's pull request, open or merged, reply "/publish" to upload its English video, private. Watch it, then reply "/publish public".
-# Words after either become the title: "/publish Man United Are Bottom of the League". Or Run workflow with the pull request's number.
+# Words after either become the title: "/publish Man United Are Bottom of the League". "/publish refilm" films the episode again with today's code first.
+# For an episode without a pull request of its own, Run workflow with its folder name: it is filmed on the spot.
 #
 # Secrets: YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET, from your Google project, and YOUTUBE_TOKEN_BOUNCE_BACK, a refresh token for this show's channel.
 # Optional variable: BOUNCE_BACK_YOUTUBE_CHANNEL, the channel's ID, when the channel's name hasn't the show's name in it.
 name: Bounce Back on YouTube
 
-run-name: "Bounce Back on YouTube · #${{ github.event.issue.number || inputs.pull }}"
+run-name: "Bounce Back on YouTube · ${{ github.event.issue.number || inputs.pull || inputs.episode }}"
 
 on:
   workflow_dispatch:
     inputs:
       pull:
         description: "The number of the episode's pull request"
-        required: true
+        default: ""
         type: string
+      episode:
+        description: "Or the episode's folder name, such as 2026-12-22-a-story, to film and post it"
+        default: ""
+        type: string
+      refilm:
+        description: "Film it again, even when it is already on YouTube"
+        default: false
+        type: boolean
       public:
         description: "For everyone to see (off: private)"
         default: false
@@ -41,16 +50,18 @@ jobs:
        startsWith(github.event.comment.body, '/publish') &&
        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
     concurrency:   # one at a time for each episode, so that it is never uploaded twice
-      group: bounce-back-youtube-${{ github.event.issue.number || inputs.pull }}
+      group: bounce-back-youtube-${{ github.event.issue.number || inputs.pull || inputs.episode }}
       cancel-in-progress: false
     permissions:
       actions: read
       contents: read
       pull-requests: write
-    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-youtube.yml@7d7c479ad951b728974e95365556e332c147f418   # the engine's full commit: a change there reaches the show only when this changes
+    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-youtube.yml@60868d23725209b62c23f2d4d38f72bfe9328a39   # the engine's full commit: a change there reaches the show only when this changes
     with:
       show: shows/sports-daily
       pull: ${{ inputs.pull }}
+      episode: ${{ inputs.episode }}
+      refilm: ${{ inputs.refilm || false }}
       public: ${{ inputs.public || false }}
       title: ${{ inputs.title }}
     secrets:

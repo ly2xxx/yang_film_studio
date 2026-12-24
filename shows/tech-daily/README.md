@@ -67,9 +67,11 @@ episode's pull request, open or merged.
 | `/publish` | Uploads the video, private, with its title, description, source links, cover, "not made for kids" and the AI label |
 | `/publish public` | Makes it public, and puts the source links in the first comment |
 | `/publish SpaceX Caught a Rocket With Chopsticks` | The same with a title of your own; also after `public`, and for a video that is already there |
+| `/publish refilm` | Records and films the episode again with today's code and script, and uploads that. An earlier copy stays until you delete it |
 
-Watch the private video before you make it public. The answer is a comment on the pull request, with the link. It posts the video
-that was made with the pull request, which GitHub keeps for 30 days; one made later by hand is uploaded by hand.
+Watch the private video before you make it public. The answer is a comment on the pull request, with the link. Without `refilm` it
+posts the video that was made with the pull request, which GitHub keeps for 30 days. For an episode without a pull request of its own,
+use **Run workflow** with its folder name: it is filmed on the spot.
 
 ## Settings
 

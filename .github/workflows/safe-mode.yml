@@ -55,7 +55,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@7d7c479ad951b728974e95365556e332c147f418   # the engine's full commit: a change there reaches the show only when this changes
+    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@60868d23725209b62c23f2d4d38f72bfe9328a39   # the engine's full commit: a change there reaches the show only when this changes
     with:
       show: shows/tech-daily
       issue: ${{ inputs.issue }}
