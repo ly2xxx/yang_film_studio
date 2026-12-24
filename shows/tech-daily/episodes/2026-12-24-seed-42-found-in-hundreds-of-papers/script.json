@@ -1,0 +1,193 @@
+{
+  "lang": "en",
+  "title": "The Famous Seed",
+  "logline": "Two science sleuths find hundreds of papers whose results look computer-made, so Norbert declares a simple seed a celebrity and demands a house rule for experiments.",
+  "end_card": [
+    "Would you trust a paper with the famous seed?",
+    "Comment: yes or no",
+    "Safe Mode, with Norbert"
+  ],
+  "segments": [
+    {
+      "name": "The finding",
+      "hook": "Hundreds of papers looked made up",
+      "card": {
+        "type": "stat",
+        "title": "Suspected seed",
+        "big": "42",
+        "label": "in hundreds of papers claiming real experiments",
+        "button": "Oh no"
+      },
+      "lines": [
+        {
+          "text": "Good evening, users. Two science sleuths checked hundreds of papers. The papers claimed real experiments, but the results looked made up by a computer.",
+          "mood": "happy"
+        },
+        {
+          "text": "The clue was a simple seed. A seed is the little number a computer uses to invent numbers. Like soup where every bowl tastes of 42.",
+          "mood": "excited",
+          "direction": "Act-out: stirring a very serious imaginary soup.",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The suspects",
+      "hook": "The usual suspects",
+      "card": {
+        "type": "list",
+        "title": "Simple seeds",
+        "items": [
+          "42",
+          "0",
+          "123"
+        ],
+        "button": "Suspicious"
+      },
+      "lines": [
+        {
+          "text": "One seed was 42. Others were 0 and 123. In my house, 42 is the least mysterious seed in the universe.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "House rule: if your experiment has a seed, write it down. If it is the famous one, write it down again and look ashamed.",
+          "mood": "happy",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The weekend",
+      "hook": "A Nobel winner lost a weekend",
+      "card": {
+        "type": "title",
+        "title": "Weekend re-run",
+        "subtitle": "A Nobel-winning scientist re-analysed data after a seed was found",
+        "button": "Oh no"
+      },
+      "lines": [
+        {
+          "text": "One finding made a Nobel-winning scientist spend a weekend re-analysing numbers. A whole weekend. On purpose.",
+          "mood": "shock",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "That is a person who finds out the office coffee machine is slightly off, and rebuilds it from sand.",
+          "mood": "excited",
+          "direction": "Act-out: repairing a tiny coffee machine with a teaspoon.",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The mix-up",
+      "hook": "Some were simple mix-ups",
+      "card": {
+        "type": "versus",
+        "title": "Some findings",
+        "left": {
+          "name": "Mix-up",
+          "value": "Fixed"
+        },
+        "right": {
+          "name": "Conclusions",
+          "value": "Same"
+        },
+        "button": "Phew"
+      },
+      "lines": [
+        {
+          "text": "Not every paper was a scandal. Some were simple mix-ups. The authors fixed them, and the conclusions stayed the same.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "That is the difference between a mix-up and a scandal. A mix-up is when I forget my password. A scandal is when I write it on the monitor.",
+          "mood": "deadpan",
+          "direction": "Act-out: writing on an imaginary monitor, then wiping it with a sleeve.",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Norbert's experiment",
+      "hook": "My experiment had a famous seed",
+      "card": {
+        "type": "stat",
+        "title": "Norbert's experiment",
+        "big": "42",
+        "label": "my only seed, and I do not trust it",
+        "button": "Re-run"
+      },
+      "lines": [
+        {
+          "text": "House rule: every experiment gets a seed, written in the notebook, not on the monitor.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "I ran an experiment. I planted a chair and waited for it to become a table. It did not. I recorded the seed. It was the famous one.",
+          "mood": "excited",
+          "direction": "Act-out: planting a chair, waiting, then checking a notebook.",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The front row",
+      "hook": "Sir, did you read the seed?",
+      "card": {
+        "type": "list",
+        "title": "Front row audit",
+        "items": [
+          "Read the seed?",
+          "Wrote it down?",
+          "Not a table?"
+        ],
+        "button": "Audit me"
+      },
+      "lines": [
+        {
+          "text": "You, sir, in the front. Did you read the seed? He is laughing. He does not know if it is a number or a small plant.",
+          "mood": "happy",
+          "direction": "Leans down to a man in the front row.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "I read every seed. Aloud. At dinner. That is how I learned the library has a quiet room. I was asked to leave it.",
+          "mood": "deadpan",
+          "direction": "Act-out: reading aloud from a tiny notebook at a dinner table.",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The question",
+      "hook": "Would you trust the famous seed?",
+      "card": {
+        "type": "title",
+        "title": "Would you trust it?",
+        "subtitle": "Comment: yes or no",
+        "button": "Ask me later"
+      },
+      "lines": [
+        {
+          "text": "So. Hundreds of papers. A simple seed. A Nobel-winning scientist lost a weekend. And I still fear chairs.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "House rule: keep the recipe, and label the soup.",
+          "mood": "happy",
+          "beat": "rimshot"
+        },
+        {
+          "text": "Thank you, users! Please leave before the chairs start. Would you trust a paper with the famous seed? Yes or no, in the comments?",
+          "mood": "excited",
+          "beat": "applause"
+        }
+      ]
+    }
+  ]
+}
