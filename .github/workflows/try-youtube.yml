@@ -1,0 +1,50 @@
+# Temporary: signs in with each channel's key and reads which channel it is. Posts nothing. Removed afterwards.
+name: Try YouTube
+
+on:
+  push:
+    branches: [claude/great-pasteur-65jcq3]
+    paths: [.github/workflows/try-youtube.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  keys:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: ly2xxx/.vdlc-shows
+          ref: 5443a0bca5e27cc2dc9485009dbc716f6fae47a2
+          path: .vdlc-engine
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Whose keys are they
+        env:
+          PYTHONPATH: .vdlc-engine
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          SAFE: ${{ secrets.YOUTUBE_TOKEN_SAFE_MODE }}
+          BOUNCE: ${{ secrets.YOUTUBE_TOKEN_BOUNCE_BACK }}
+        run: |
+          python - <<'E'
+          import os
+          from vdlc_shows import settings, youtube
+          for name, folder in (("SAFE", "shows/tech-daily"), ("BOUNCE", "shows/sports-daily")):
+              os.environ["YOUTUBE_TOKEN"] = os.environ[name]
+              show = settings.load(folder)
+              try:
+                  channel, uploads = youtube.YouTube.sign_in().channel(show)
+                  print(f"{show.name}: the key is right")
+              except ValueError as error:
+                  print(f"{show.name}: {error}")
+          same = os.environ["SAFE"].strip() == os.environ["BOUNCE"].strip()
+          print("the two tokens are", "the same" if same else "different")
+          E
