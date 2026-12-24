@@ -106,10 +106,14 @@ def _face(d: ImageDraw.ImageDraw, x: float, y: float, k: float, mood: str, talki
         d.ellipse(at((eye - 5, -36), (eye + 13, -14)), fill=INK)
     d.line(at((-66, -70 + lift), (-22, -76 + lift - raised)), fill=INK, width=brow)
     d.line(at((22, -76 + lift - raised), (66, -70 + lift)), fill=INK, width=brow)
-    if mood == "shock" or (talking and mood == "excited"):
+    if talking and mood in ("excited", "shock"):
         tall = 46 if mood == "shock" else 34
         d.ellipse(at((-34, 18), (34, 18 + tall)), fill=MOUTH, outline=INK, width=thick)
         d.ellipse(at((-16, 10 + tall), (16, 18 + tall)), fill=TONGUE)
+    elif mood == "shock":   # a small round mouth until he speaks
+        d.ellipse(at((-15, 24), (15, 54)), fill=MOUTH, outline=INK, width=thick)
+    elif talking and mood == "deadpan":
+        d.chord(at((-26, 20), (26, 58)), start=0, end=180, fill=MOUTH, outline=INK, width=thick)
     elif mood == "deadpan":
         d.line(at((-30, 40), (30, 40)), fill=INK, width=max(4, int(7 * k)))
     elif talking:
@@ -171,6 +175,6 @@ def host_sheet(language: str) -> Image.Image:
     d = ImageDraw.Draw(sheet)
     for i, mood in enumerate(POSES):
         x, label = 220 + i * 390, WORDS[language][mood]
-        draw_max(sheet, x, 160, mood, mic=MIC_REST if mood == "deadpan" else MIC_TALK)
+        draw_max(sheet, x, 160, mood, talking=mood == "shock", mic=MIC_REST if mood == "deadpan" else MIC_TALK)
         d.text((x - d.textlength(label, font=font(40, language)) / 2, 560), label, font=font(40, language), fill=INK)
     return sheet

@@ -116,6 +116,41 @@ def test_a_card_in_words_for_the_script_book(value, english, chinese):
 
 # ---------------------------------------------------------------- the prompts
 
+@pytest.mark.parametrize("text, turns", [
+    ("That's not a stat; that's an antique.", 1), ("That's not a run of form. That's a cry for help.", 1), ("The net is not a net; it's a suggestion.", 1),
+    ("This isn’t a plan, it’s a group chat.", 1), ("He is not a striker, he is a phone.", 1), ("It's not over. The post saved them.", 0), ("They are not safe yet, but it's close.", 0),
+    ("That's not a total; that's a phone number. That's not a plan; that's a meme.", 2)])
+def test_a_not_this_but_that_joke_is_counted(text, turns):
+    assert len(checks.TURN["en"].findall(text)) == turns
+
+
+@pytest.mark.parametrize("text, turns", [("这不是球票，是迟到的年终奖。", 1), ("这不是计划书，这是天气预报。", 1), ("不是努力，而是奖杯柜得定制。", 1), ("你是不是在追球，是不是没睡？", 0), ("他不是不想赢。", 0)])
+def test_a_not_this_but_that_joke_is_counted_in_chinese(text, turns):
+    assert len(checks.TURN["zh"].findall(text)) == turns
+
+
+def test_the_not_this_but_that_joke_is_used_twice_at_most():
+    def turns(count, facts=None):
+        script = load("en")
+        for segment in script["segments"]:
+            segment["lines"][0]["text"] = "Hello."
+            segment["lines"][1:] = []
+        for segment in script["segments"][:count]:
+            segment["lines"][0]["text"] = "That's not a team; that's a carol service."
+        return checks.problems(script, facts or {}, "en")
+    assert turns(8, {"fetched": "2026-12-24T13:46Z"}) == [] and turns(3, {"fetched": "2026-12-25T06:17Z"})   # a set from before the rule is left alone
+    assert turns(2) == [] and len(turns(3)) == 1 and "3 times" in turns(3)[0] and "segment 3 line 1" in turns(3)[0]
+
+
+def test_the_writer_reads_what_the_show_already_told_about_the_club():
+    united, other = {"games": [], "sections": [{"title": "Manchester United: results this season", "lines": ["x"]}]}, {"games": [], "sections": [{"title": "Real Sociedad: results this season", "lines": ["x"]}]}
+    for language, words in (("en", "ALREADY TOLD"), ("zh", "【已经讲过】")):
+        story, told = sheet()["story"], load(language)["segments"][2]["lines"][1]["text"]
+        prompt = prompts.script({"story": story} | united, language, None)
+        assert words in prompt and told in prompt.split(words)[1].split(json.dumps(load(language)["title"], ensure_ascii=False))[0]
+        assert words not in prompts.script({"story": story} | other, language, None)
+
+
 def sheet(**story):
     return {"story": {"title": "Bottom at Christmas", "why": "", "angle": "a giant brought low", "hook": "", "joke": ""} | story, "games": [],
             "sections": [{"title": "The match", "lines": ["Arsenal 3, Manchester United 2 (FT)"]}, {"title": "News", "lines": ["one", "two"]}]}
@@ -156,9 +191,10 @@ def test_the_prompts_say_the_lengths_that_the_checks_use():
 
 
 def test_the_prompts_keep_the_shows_rules():
-    for words in ("never finished a jog", "not any real comedian", "never mean about a", "Never exaggerate with numbers", "Never cite a source on stage", "yes/no question"):
+    for words in ("never finished a jog", "not any real comedian", "never mean about a", "Never exaggerate with numbers", "Never cite a source on stage", "yes/no question", "Max's own life",
+                  f"at most {checks.TURNS} times"):
         assert words in prompts.ENGLISH, words
-    for words in ("一次步都没跑完过", "不是任何真实的喜剧演员", "不许编造", "不要用数字夸张", "不涉及政治", "先核对时间"):
+    for words in ("一次步都没跑完过", "不是任何真实的喜剧演员", "不许编造", "不要用数字夸张", "不涉及政治", "先核对时间", "麦克斯自己的生活", f"最多 {checks.TURNS} 次"):
         assert words in prompts.CHINESE, words
     assert "not cricket" in prompts.TOPICS and "never with jogging" in prompts.TOPICS and "/pick 2 chinese" in prompts.INTRO
 

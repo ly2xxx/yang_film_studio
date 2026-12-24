@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from vdlc_shows.topics import STORIES
 
 EPISODES = Path(__file__).resolve().parent / "episodes"
+TOLD = 2   # how many earlier sets about a club the writer reads
 EXAMPLES = {"en": "2026-12-22-man-united", "zh": "2026-12-22-man-united-zh"}   # the finished sets the model is shown
 
 INTRO = """Today's stories for a **Bounce Back** stand-up episode, best first.
@@ -38,7 +40,8 @@ is a new event (a manager sacked, a star sold), never for more talk about the sa
 Use ONLY the facts in the candidates; never add a number, name or claim that is not there.
 Jokes may be about the situation, the numbers and the host himself, never mean about a player.
 Give each story its own kind of joke, about that story: compare it with everyday life anywhere
-(work, trains, takeaway, families, phones), never with jogging or running.
+(work, trains, takeaway, families, phones), never with jogging or running. The sample joke never has the
+shape "That's not X, that's Y".
 
 Answer JSON: {{"stories": [{{"items": [<the candidate's "n", only one>], "title": "<short punchy topic title>",
 "why": "<one sentence: why people care today>", "angle": "<the comedy premise, one sentence>",
@@ -66,7 +69,7 @@ THE STORY
 
 THE FACTS (the only source of truth)
 {facts}
-
+{told}
 RULES
 - Every number, name, date, score, quote and claim comes from THE FACTS. Never invent or round a
   number, never add a player, a record or a history the facts do not state. If a fact is not there,
@@ -78,6 +81,13 @@ RULES
 - Stand-up craft: the first line states the hook. A laugh about every ten seconds. Use act-outs
   (a "direction" telling Max what to mime), one bit of crowd work (talking to someone in the front
   row), the rule of three, a deadpan tag after a big laugh, and a callback in the closer.
+- Max's own life is where the big laughs are. In at least four segments the punchline is something that
+  happened to him (at work, in his kitchen, with his family, on his phone, on the bus): a tiny story with one
+  odd detail, set against the fact. "I've had more wins against the vending machine at work" beats any clever
+  name for the club. Invent new ones for this story.
+- Change the kind of joke from line to line: a tiny story, an act-out, a confession, a wrong conclusion, a bad
+  plan, a question he answers himself. The shape "That's not X, that's Y" (or "X is not X; it's Y") may be used
+  at most 2 times in the whole set, better once; code counts it.
 - The viewer may live anywhere and may never have watched this sport. Open with one plain sentence that
   says who, what and why it is surprising; never just read out the hook. No play-by-play: tell only the
   two or three moments that matter. Never cite a source on stage ("the report says", "according to"). At most two technical terms in the whole set, each explained by a joke.
@@ -110,7 +120,7 @@ CHINESE = """你是中文脱口秀节目《触底反弹》（Bounce Back）的�
 
 【事实】（唯一的依据，ESPN 英文原文）
 {facts}
-{source}
+{told}{source}
 【规则】
 - 每一个数字、名字、日期、比分、引语、说法都必须来自【事实】。不许编造或四舍五入，不许加事实里没有的球员、纪录、历史。没有的事实就别用，换一个笑点。
   数字用阿拉伯数字或中文数字都行，但必须和事实一致；不要用“十分精彩”“一百个不愿意”这类带数字的夸张说法。
@@ -123,6 +133,9 @@ CHINESE = """你是中文脱口秀节目《触底反弹》（Bounce Back）的�
 - 麦克斯“从没跑完步”这个梗全场最多用一次，最好不用。
 - 脱口秀的手艺：第一句就把钩子抛出来；先铺垫、再抖包袱，包袱放在句子最后；大约每十秒一个笑点；有现场表演（"direction" 写麦克斯演什么）；
   有一次和前排观众互动；用三段式；大笑之后冷面补一刀；结尾呼应前面的梗。
+- 最大的笑点来自麦克斯自己的生活：至少四段的包袱是他自己身上发生的事（上班、厨房、家人、手机、挤地铁），一个很短的小故事，带一个奇怪的细节，和事实对着来。
+  不要只给球队起外号。每一期都要写新的，不要重复。
+- 每句换一种笑法：小故事、现场表演、自我坦白、错误的结论、馊主意、自问自答。“这不是X，这是Y”这种句式全场最多 2 次，最好一次，程序会数。
 - 结构：7 到 9 段，每段 2 到 3 句，台词总共 400 到 600 个汉字（2 到 3 分钟）。
   第一段交代故事，让外行也听懂；最后一段收尾，用一个“会还是不会”这样的二选一问题引导评论（end_card 里再写一遍）。
 - 每段有一个钩子 "hook"：屏幕上的一行字，最多 17 个汉字，写最惊人的事实。
@@ -151,8 +164,38 @@ ADAPT_NOTES = """- "adaptation"：8 到 14 条改编说明，每条 {"en": "英�
 """
 
 
+RESULTS = re.compile(r": (?:league )?results")
+ALREADY = {"en": """
+ALREADY TOLD (what Max said in his last sets about this club; the viewers have heard it)
+Lead with what is new. Use at most two facts from here, only where the story needs them, and none of these jokes or comparisons.
+""", "zh": """
+【已经讲过】（麦克斯前几期讲这支球队时说过的话，观众都听过了）
+先讲新的事。这里的事实最多再用两个，而且只在故事需要时才用；这里的笑点和比喻一个都不要再用。
+"""}
+
+
 def _facts(facts: dict) -> str:
     return "\n\n".join(section["title"].upper() + "\n" + "\n".join(f"- {line}" for line in section["lines"]) for section in facts["sections"])
+
+
+def _clubs(facts: dict) -> set[str]:
+    """The clubs a fact sheet is about: the two sides of its match, and the club whose results it lists."""
+    games = facts.get("games") or []
+    sides = {side.get("name") for side in (games[0].get("home"), games[0].get("away")) if isinstance(side, dict)} if len(games) == 1 else set()   # more is a round-up
+    return {name for name in sides if name} | {section["title"].split(":")[0] for section in facts.get("sections") or [] if RESULTS.search(section["title"])}
+
+
+def _told(facts: dict, language: str) -> str:
+    """What Max said in the last sets about the same club, so that he doesn't say it again."""
+    clubs, said = _clubs(facts), []
+    for path in sorted(EPISODES.glob("*/facts.json"), reverse=True):
+        file = path.with_name("script.json")
+        if len(said) == TOLD or not file.is_file() or path.parent.name.endswith("-zh") != (language == "zh"):
+            continue
+        if clubs & _clubs(json.loads(path.read_text(encoding="utf-8"))):
+            script = json.loads(file.read_text(encoding="utf-8"))
+            said.append("\n".join(f"- {line['text']}" for segment in script["segments"] for line in segment["lines"]))
+    return ALREADY[language] + "\n\n".join(said) + "\n" if said else ""
 
 
 def _set(script: dict, *more: str) -> str:
@@ -167,7 +210,8 @@ def script(facts: dict, language: str, source: dict | None) -> str:
     story, chinese = facts["story"], language == "zh"
     note = story.get("note")
     example = json.loads((EPISODES / EXAMPLES[language] / "script.json").read_text(encoding="utf-8"))
-    fields = {"story": "\n".join(f"{key}: {value}" for key, value in story.items() if value and key != "note"), "facts": _facts(facts)}
+    fields = {"story": "\n".join(f"{key}: {value}" for key, value in story.items() if value and key != "note"), "facts": _facts(facts),
+              "told": _told(facts, language)}
     if not chinese:
         return ENGLISH.format(**fields, note=f"- The producer asks: {note}\n" if note else "", example=_set(example))
     return CHINESE.format(

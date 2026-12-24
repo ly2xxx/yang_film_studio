@@ -17,7 +17,7 @@ pull request, is done by the shows' engine, [`ly2xxx/.vdlc-shows`](https://githu
 | `show.toml` | The settings: names, languages, voices, length, the words the voice gets wrong, what the script books say about Max |
 | `sources.py` | ESPN's scores and news, what a comedy show leaves alone, the order of the stories, and the facts of a match |
 | `prompts.py` | Max's character, and what the model is asked, in English and in Chinese |
-| `checks.py` | The cards and their lengths, and the jogging joke, which a set may use once |
+| `checks.py` | The cards and their lengths, and the jokes that wear out: the jogging joke, once in a set, and "That's not X, that's Y", twice |
 | `stage.py`, `look.py` | The comedy club, the pictures of a set, and Max himself |
 | `install.sh` | Gets the engine, for the tests and for work by hand |
 | `episodes/` | The finished episodes. The two about Manchester United are the examples the model is shown |
