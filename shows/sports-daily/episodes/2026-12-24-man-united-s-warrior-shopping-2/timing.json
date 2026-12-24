@@ -1,0 +1,338 @@
+{
+ "voice": "am_puck",
+ "lines": [
+  {
+   "speech": 7.052,
+   "voice_file": "voice/01-01.wav",
+   "parts": [
+    {
+     "words": 16,
+     "start": 0.0,
+     "end": 5.742
+    },
+    {
+     "words": 2,
+     "start": 6.022,
+     "end": 7.052
+    }
+   ]
+  },
+  {
+   "speech": 7.641,
+   "voice_file": "voice/01-02.wav",
+   "parts": [
+    {
+     "words": 13,
+     "start": 0.0,
+     "end": 3.832
+    },
+    {
+     "words": 15,
+     "start": 4.112,
+     "end": 7.641
+    }
+   ]
+  },
+  {
+   "speech": 6.237,
+   "voice_file": "voice/02-01.wav",
+   "parts": [
+    {
+     "words": 21,
+     "start": 0.0,
+     "end": 6.237
+    }
+   ]
+  },
+  {
+   "speech": 6.203,
+   "voice_file": "voice/02-02.wav",
+   "parts": [
+    {
+     "words": 3,
+     "start": 0.0,
+     "end": 1.21
+    },
+    {
+     "words": 6,
+     "start": 1.49,
+     "end": 2.893
+    },
+    {
+     "words": 7,
+     "start": 3.173,
+     "end": 6.203
+    }
+   ]
+  },
+  {
+   "speech": 2.122,
+   "voice_file": "voice/02-03.wav",
+   "parts": [
+    {
+     "words": 1,
+     "start": 0.0,
+     "end": 0.597
+    },
+    {
+     "words": 4,
+     "start": 0.877,
+     "end": 2.122
+    }
+   ]
+  },
+  {
+   "speech": 10.12,
+   "voice_file": "voice/03-01.wav",
+   "parts": [
+    {
+     "words": 20,
+     "start": 0.0,
+     "end": 5.893
+    },
+    {
+     "words": 11,
+     "start": 6.173,
+     "end": 10.12
+    }
+   ]
+  },
+  {
+   "speech": 7.717,
+   "voice_file": "voice/03-02.wav",
+   "parts": [
+    {
+     "words": 15,
+     "start": 0.0,
+     "end": 4.947
+    },
+    {
+     "words": 4,
+     "start": 5.227,
+     "end": 6.356
+    },
+    {
+     "words": 5,
+     "start": 6.636,
+     "end": 7.717
+    }
+   ]
+  },
+  {
+   "speech": 7.011,
+   "voice_file": "voice/04-01.wav",
+   "parts": [
+    {
+     "words": 9,
+     "start": 0.0,
+     "end": 2.859
+    },
+    {
+     "words": 13,
+     "start": 3.139,
+     "end": 7.011
+    }
+   ]
+  },
+  {
+   "speech": 5.96,
+   "voice_file": "voice/04-02.wav",
+   "parts": [
+    {
+     "words": 7,
+     "start": 0.0,
+     "end": 1.634
+    },
+    {
+     "words": 7,
+     "start": 1.914,
+     "end": 3.55
+    },
+    {
+     "words": 8,
+     "start": 3.83,
+     "end": 5.96
+    }
+   ]
+  },
+  {
+   "speech": 8.899,
+   "voice_file": "voice/05-01.wav",
+   "parts": [
+    {
+     "words": 24,
+     "start": 0.0,
+     "end": 7.525
+    },
+    {
+     "words": 3,
+     "start": 7.805,
+     "end": 8.899
+    }
+   ]
+  },
+  {
+   "speech": 5.561,
+   "voice_file": "voice/05-02.wav",
+   "parts": [
+    {
+     "words": 10,
+     "start": 0.0,
+     "end": 2.792
+    },
+    {
+     "words": 5,
+     "start": 3.072,
+     "end": 4.311
+    },
+    {
+     "words": 4,
+     "start": 4.591,
+     "end": 5.561
+    }
+   ]
+  },
+  {
+   "speech": 8.456,
+   "voice_file": "voice/06-01.wav",
+   "parts": [
+    {
+     "words": 12,
+     "start": 0.0,
+     "end": 5.045
+    },
+    {
+     "words": 10,
+     "start": 5.325,
+     "end": 8.456
+    }
+   ]
+  },
+  {
+   "speech": 12.069,
+   "voice_file": "voice/06-02.wav",
+   "parts": [
+    {
+     "words": 8,
+     "start": 0.0,
+     "end": 3.139
+    },
+    {
+     "words": 14,
+     "start": 3.419,
+     "end": 7.883
+    },
+    {
+     "words": 12,
+     "start": 8.163,
+     "end": 12.069
+    }
+   ]
+  },
+  {
+   "speech": 5.044,
+   "voice_file": "voice/07-01.wav",
+   "parts": [
+    {
+     "words": 8,
+     "start": 0.0,
+     "end": 2.935
+    },
+    {
+     "words": 7,
+     "start": 3.215,
+     "end": 5.044
+    }
+   ]
+  },
+  {
+   "speech": 6.178,
+   "voice_file": "voice/07-02.wav",
+   "parts": [
+    {
+     "words": 6,
+     "start": 0.0,
+     "end": 1.806
+    },
+    {
+     "words": 7,
+     "start": 2.086,
+     "end": 4.18
+    },
+    {
+     "words": 7,
+     "start": 4.46,
+     "end": 6.178
+    }
+   ]
+  },
+  {
+   "speech": 5.604,
+   "voice_file": "voice/08-01.wav",
+   "parts": [
+    {
+     "words": 9,
+     "start": 0.0,
+     "end": 1.918
+    },
+    {
+     "words": 4,
+     "start": 2.198,
+     "end": 3.392
+    },
+    {
+     "words": 1,
+     "start": 3.712,
+     "end": 4.248
+    },
+    {
+     "words": 5,
+     "start": 4.568,
+     "end": 5.604
+    }
+   ]
+  },
+  {
+   "speech": 9.774,
+   "voice_file": "voice/08-02.wav",
+   "parts": [
+    {
+     "words": 18,
+     "start": 0.0,
+     "end": 6.093
+    },
+    {
+     "words": 6,
+     "start": 6.373,
+     "end": 8.251
+    },
+    {
+     "words": 6,
+     "start": 8.571,
+     "end": 9.774
+    }
+   ]
+  },
+  {
+   "speech": 5.479,
+   "voice_file": "voice/08-03.wav",
+   "parts": [
+    {
+     "words": 2,
+     "start": 0.0,
+     "end": 0.691
+    },
+    {
+     "words": 4,
+     "start": 0.971,
+     "end": 1.989
+    },
+    {
+     "words": 16,
+     "start": 2.269,
+     "end": 5.479
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,184 @@
+{
+  "lang": "en",
+  "title": "Warrior Shopping",
+  "logline": "One story, one set: Manchester United are bottom and Pochettino wants January warriors, while Max, an armchair fan, tries to work out if a centre-back is a defender or a wasp.",
+  "end_card": [
+    "Will Man United go down?",
+    "Comment: YES or NO",
+    "New show every day"
+  ],
+  "segments": [
+    {
+      "name": "Warriors",
+      "hook": "WARRIORS IN JANUARY",
+      "card": {
+        "type": "title",
+        "title": "WARRIOR SHOPPING",
+        "subtitle": "Pochettino's January plan"
+      },
+      "lines": [
+        {
+          "text": "Manchester United are bottom of the league, and the manager says the January fix is warriors. Actual warriors.",
+          "mood": "deadpan"
+        },
+        {
+          "text": "Pochettino wants players who can put on the shirt and play without training. I can't put on a shirt without checking the label like it owes me money.",
+          "mood": "happy",
+          "direction": "Max acts out checking a shirt label suspiciously.",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Nunez",
+      "hook": "DARWIN NUNEZ ON LIST",
+      "card": {
+        "type": "stat",
+        "big": "7 in 14",
+        "label": "Darwin Núñez's league goals on loan at Al Diriyah"
+      },
+      "lines": [
+        {
+          "text": "Darwin Núñez is on loan at Al Diriyah, scored seven in fourteen, and Al Hilal are open to letting him go.",
+          "mood": "excited"
+        },
+        {
+          "text": "Seven in fourteen. I once aced a bus quiz. The driver took the microphone away mid-celebration.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Fair. It was his microphone.",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "Centre-back",
+      "hook": "CENTRE-BACK PRIORITY",
+      "card": {
+        "type": "stat",
+        "big": "3rd",
+        "label": "possible United January addition if they stretch the budget"
+      },
+      "lines": [
+        {
+          "text": "A centre-back is another priority — a defender who stands in the middle and pretends the ball is a wasp. A third January addition is possible if United stretch the budget.",
+          "mood": "happy"
+        },
+        {
+          "text": "My budget stretches to buying a spare phone charger and hiding it from my family. They still found it. It was in the toaster.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Allardyce",
+      "hook": "ALLARDYCE: I'D KEEP THEM UP",
+      "card": {
+        "type": "title",
+        "title": "ALLARDYCE SPEAKS",
+        "subtitle": "\"I would keep Man United up\""
+      },
+      "lines": [
+        {
+          "text": "Sam Allardyce says he would keep Manchester United up. He also hit back at Jamie Carragher saying United would never hire him.",
+          "mood": "excited"
+        },
+        {
+          "text": "I said I'd fix the office printer. I stood next to it with confidence. It printed a blank page, and everyone clapped.",
+          "mood": "happy",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Penalty",
+      "hook": "PENALTY PANEL SAYS YES",
+      "card": {
+        "type": "stat",
+        "big": "KMI",
+        "label": "panel ruled United should have had a penalty at Crystal Palace"
+      },
+      "lines": [
+        {
+          "text": "An expert panel ruled United should have had a second-half penalty at Crystal Palace — a free shot where everyone watches you mess up. They lost 2-1.",
+          "mood": "shock"
+        },
+        {
+          "text": "I once appealed a parking ticket to an expert panel. The panel was my mum. She said, 'Pay it.'",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Gibbs-White",
+      "hook": "GIBBS-WHITE WATCH",
+      "card": {
+        "type": "title",
+        "title": "SUMMER TARGET?",
+        "subtitle": "Forest won't sell in January"
+      },
+      "lines": [
+        {
+          "text": "United are monitoring Morgan Gibbs-White as a long-term successor to Bruno Fernandes. Forest won't sell in January, so summer is more likely.",
+          "mood": "happy"
+        },
+        {
+          "text": "Pochettino says he needs players now, not long-term. So the club is shopping for a warrior and also bookmarking a summer project. That's like ordering a pizza and preheating the oven for next Tuesday.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Now",
+      "hook": "WARRIORS, NOT PROJECTS",
+      "card": {
+        "type": "stat",
+        "big": "NOW",
+        "label": "Pochettino wants signings who perform immediately"
+      },
+      "lines": [
+        {
+          "text": "Pochettino says he doesn't need medium or long-term. He needs players active from the beginning.",
+          "mood": "excited"
+        },
+        {
+          "text": "My kitchen has a long-term plan. It's called 'the cupboard door stays broken'. My warrior is a chair against it.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Closer",
+      "hook": "WILL WARRIORS SAVE THEM?",
+      "card": {
+        "type": "title",
+        "title": "WILL THEY STAY UP?",
+        "subtitle": "Comment: YES or NO"
+      },
+      "lines": [
+        {
+          "text": "You in the front row with the United shirt. Can you play centre-back? No? You're still on the list.",
+          "mood": "happy",
+          "direction": "Crowd work: spots a fan in a United shirt.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Pochettino wants warriors, Al Hilal are open to letting Núñez go, and Allardyce says he'd keep them up. So, will Manchester United go down? Yes or no in the comments.",
+          "mood": "excited"
+        },
+        {
+          "text": "I'm Max. This was Bounce Back. Stay on the couch — and if you're a warrior, bring a chair for my cupboard.",
+          "mood": "excited",
+          "direction": "Waves and walks off.",
+          "beat": "cheers"
+        }
+      ]
+    }
+  ]
+}

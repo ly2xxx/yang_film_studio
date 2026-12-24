@@ -1,0 +1,285 @@
+{
+  "lang": "zh",
+  "adapted_from": "2026-12-24-man-united-s-warrior-shopping-2",
+  "title": "战士采购",
+  "logline": "一个故事，一场脱口秀：曼联英超垫底，波切蒂诺一月只想要“战士”，麦克斯想弄清这是买球员还是招保洁。",
+  "end_card": [
+    "曼联会降级吗？",
+    "评论区：会 / 不会",
+    "每天一期，明天见"
+  ],
+  "segments": [
+    {
+      "name": "战士",
+      "hook": "曼联一月买战士",
+      "card": {
+        "type": "stat",
+        "big": "战士",
+        "label": "波切蒂诺给曼联一月转会窗定的标准"
+      },
+      "lines": [
+        {
+          "text": "谢谢！今晚只聊曼联：英格兰最有名球队之一，现在英超垫底，教练波切蒂诺一月点名要“战士”。",
+          "mood": "happy"
+        },
+        {
+          "text": "我理解战士，就是被生活按在地上，还能顺手把地擦干净的人。曼联现在缺的，可能是保洁。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "即插即用",
+      "hook": "穿球衣就上",
+      "card": {
+        "type": "title",
+        "title": "穿上就上",
+        "subtitle": "波切蒂诺要即插即用"
+      },
+      "lines": [
+        {
+          "text": "波切蒂诺说，新援最好不用训练，穿上球衣就上场，还得“享受压力”。",
+          "mood": "excited"
+        },
+        {
+          "text": "我上次享受压力，是第一天入职就主持年会。我拿着话筒，先感谢保洁阿姨——全场我只认识她。",
+          "mood": "deadpan",
+          "direction": "表演：拿起话筒，又指指角落的保洁阿姨。",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "中卫",
+      "hook": "中卫优先",
+      "card": {
+        "type": "stat",
+        "big": "中卫",
+        "label": "曼联一月另一个优先位置；预算够还会有第三签"
+      },
+      "lines": [
+        {
+          "text": "曼联的另一个优先是中卫。中卫就是后防中间把球踢走的人；像小区保安，谁进都得先被问找谁。",
+          "mood": "happy",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "他们还想第三签，前提是预算能撑开。我的预算撑到第三签：手机壳、钢化膜，再一个手机壳。",
+          "mood": "deadpan",
+          "direction": "表演：掰手指数手机壳。",
+          "beat": "rimshot"
+        }
+      ]
+    },
+    {
+      "name": "努涅斯",
+      "hook": "14场7球",
+      "card": {
+        "type": "stat",
+        "big": "7/14",
+        "label": "努涅斯租借沙特联赛的联赛进球"
+      },
+      "lines": [
+        {
+          "text": "前锋目标有努涅斯：乌拉圭前锋，以前在利物浦，现在租借在沙特联赛，14场进7个。",
+          "mood": "excited"
+        },
+        {
+          "text": "14场7个，听着还行。我14个群抢红包，抢到7分钱，群主还夸我活跃气氛。",
+          "mood": "deadpan",
+          "direction": "表演：掏手机看群红包。",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "夏天",
+      "hook": "现在要人，夏天再看",
+      "card": {
+        "type": "title",
+        "title": "现在还是夏天？",
+        "subtitle": "森林一月不卖吉布斯-怀特"
+      },
+      "lines": [
+        {
+          "text": "目标名单里还有吉布斯-怀特，诺丁汉森林的英格兰球员，曼联把他当B费的长期接班人；可森林一月不卖，夏天更可能。",
+          "mood": "happy"
+        },
+        {
+          "text": "波帅嘴上只要现在能打的，俱乐部又给夏天收藏一个。像我妈说必须吃完剩菜，转头又炖一锅排骨。",
+          "mood": "deadpan",
+          "direction": "表演：指指厨房，又指指冰箱。",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "售后",
+      "hook": "售后式两条消息",
+      "card": {
+        "type": "list",
+        "title": "两条售后消息",
+        "items": [
+          "阿勒代斯：我能保级",
+          "专家：对水晶宫该判点球"
+        ]
+      },
+      "lines": [
+        {
+          "text": "老教练阿勒代斯说“我能带曼联保级”，回应卡拉格说曼联不会请他。",
+          "mood": "happy"
+        },
+        {
+          "text": "专家小组又说，曼联打水晶宫该判点球，可比赛已经1比2输了。",
+          "mood": "shock"
+        },
+        {
+          "text": "这像售后：一个说能修，一个说该赔，最后都让你等通知。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "收尾",
+      "hook": "曼联会降级吗？",
+      "card": {
+        "type": "title",
+        "title": "会降级吗？",
+        "subtitle": "评论区：会 / 不会"
+      },
+      "lines": [
+        {
+          "text": "所以曼联一边找战士，一边等夏天，一边等售后通知。",
+          "mood": "deadpan"
+        },
+        {
+          "text": "前排这位，你愿意一月去曼联吗？不愿意？正常，你至少知道自己需要培训。",
+          "mood": "happy",
+          "direction": "看向前排穿深色外套的观众。",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "会降级吗？评论区打“会”或“不会”。我是麦克斯，《触底反弹》，明天看购物车结不结账。",
+          "mood": "excited",
+          "beat": "cheers"
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "en": "Manchester United",
+      "zh": "曼联"
+    },
+    {
+      "en": "Mauricio Pochettino",
+      "zh": "波切蒂诺"
+    },
+    {
+      "en": "Darwin Núñez",
+      "zh": "努涅斯"
+    },
+    {
+      "en": "Liverpool",
+      "zh": "利物浦"
+    },
+    {
+      "en": "Bruno Fernandes",
+      "zh": "B费"
+    },
+    {
+      "en": "Morgan Gibbs-White",
+      "zh": "吉布斯-怀特"
+    },
+    {
+      "en": "Nottingham Forest",
+      "zh": "诺丁汉森林"
+    },
+    {
+      "en": "Sam Allardyce",
+      "zh": "阿勒代斯"
+    },
+    {
+      "en": "Jamie Carragher",
+      "zh": "卡拉格"
+    },
+    {
+      "en": "Crystal Palace",
+      "zh": "水晶宫"
+    }
+  ],
+  "adaptation": [
+    {
+      "en": "Manchester United are bottom of the league, and the manager says the January fix is warriors.",
+      "zh": "谢谢！今晚只聊曼联：英格兰最有名球队之一，现在英超垫底，教练波切蒂诺一月点名要“战士”。",
+      "why": "第一段先让外行听懂谁、多惨、要买什么人。"
+    },
+    {
+      "en": "Pochettino wants players who can put on the shirt and play without training.",
+      "zh": "波切蒂诺说，新援最好不用训练，穿上球衣就上场，还得“享受压力”。",
+      "why": "保留不用训练就上场的荒诞感，但把英文衬衫标签梗换掉。"
+    },
+    {
+      "en": "(new in Chinese)",
+      "zh": "我上次享受压力，是第一天入职就主持年会。我拿着话筒，先感谢保洁阿姨——全场我只认识她。",
+      "why": "用中国上班族熟悉的入职和年会场景，接住“享受压力”。"
+    },
+    {
+      "en": "A centre-back is another priority... A third January addition is possible if United stretch the budget.",
+      "zh": "曼联的另一个优先是中卫。中卫就是后防中间把球踢走的人；像小区保安，谁进都得先被问找谁。",
+      "why": "用保安解释中卫，外行一听就懂，也避开英文版黄蜂比喻。"
+    },
+    {
+      "en": "My budget stretches to buying a spare phone charger and hiding it from my family.",
+      "zh": "他们还想第三签，前提是预算能撑开。我的预算撑到第三签：手机壳、钢化膜，再一个手机壳。",
+      "why": "把预算梗换成一口气买手机配件，更贴中国年轻人日常。"
+    },
+    {
+      "en": "Darwin Núñez is on loan at Al Diriyah, scored seven in fourteen, and Al Hilal are open to letting him go.",
+      "zh": "前锋目标有努涅斯：乌拉圭前锋，以前在利物浦，现在租借在沙特联赛，14场进7个。",
+      "why": "保留7/14这个数字，不引入不确定的俱乐部译名。"
+    },
+    {
+      "en": "Seven in fourteen. I once aced a bus quiz.",
+      "zh": "14场7个，听着还行。我14个群抢红包，抢到7分钱，群主还夸我活跃气氛。",
+      "why": "英文公交测验换成中国群红包，数字仍贴着14和7。"
+    },
+    {
+      "en": "United are monitoring Morgan Gibbs-White as a long-term successor to Bruno Fernandes. Forest won't sell in January, so summer is more likely.",
+      "zh": "目标名单里还有吉布斯-怀特，诺丁汉森林的英格兰球员，曼联把他当B费的长期接班人；可森林一月不卖，夏天更可能。",
+      "why": "把“现在要人”和“夏天更可能”的矛盾摆出来。"
+    },
+    {
+      "en": "(new in Chinese)",
+      "zh": "波帅嘴上只要现在能打的，俱乐部又给夏天收藏一个。像我妈说必须吃完剩菜，转头又炖一锅排骨。",
+      "why": "用家庭饭桌的“现在吃完”和“又做一锅”来演这个矛盾。"
+    },
+    {
+      "en": "Sam Allardyce says he would keep Manchester United up. He also hit back at Jamie Carragher.",
+      "zh": "老教练阿勒代斯说“我能带曼联保级”，回应卡拉格说曼联不会请他。",
+      "why": "保留事实关系，用短句快速交代人物和说法。"
+    },
+    {
+      "en": "An expert panel ruled United should have had a penalty at Crystal Palace. They lost 2-1.",
+      "zh": "专家小组又说，曼联打水晶宫该判点球，可比赛已经1比2输了。",
+      "why": "保留比分和裁定，后面用售后解释“事后判对也没用”。"
+    },
+    {
+      "en": "(new in Chinese)",
+      "zh": "这像售后：一个说能修，一个说该赔，最后都让你等通知。",
+      "why": "把保级喊话和点球裁定合并成一个“售后通知”的包袱。"
+    },
+    {
+      "en": "(new in Chinese)",
+      "zh": "前排这位，你愿意一月去曼联吗？不愿意？正常，你至少知道自己需要培训。",
+      "why": "完成一次不冒犯的前排互动，也回扣“不用训练就上场”。"
+    },
+    {
+      "en": "(new in Chinese)",
+      "zh": "会降级吗？评论区打“会”或“不会”。我是麦克斯，《触底反弹》，明天看购物车结不结账。",
+      "why": "用购物车呼应战士采购和一月转会窗，再用二选一问题收尾。"
+    }
+  ]
+}
