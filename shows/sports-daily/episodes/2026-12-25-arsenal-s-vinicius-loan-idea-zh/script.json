@@ -1,0 +1,286 @@
+{
+  "lang": "zh",
+  "adapted_from": "2026-12-25-arsenal-s-vinicius-loan-idea",
+  "title": "借来的旗舰机",
+  "logline": "阿森纳英超第一，还想在一月份从皇马租维尼修斯；麦克斯觉得这就像借朋友旗舰手机——先别谈球，先谈膜。",
+  "end_card": [
+    "阿森纳该不该租维尼修斯？",
+    "评论区：借 / 不借",
+    "每天一期，明天见"
+  ],
+  "segments": [
+    {
+      "name": "租借",
+      "hook": "阿森纳想租维尼修斯",
+      "card": {
+        "type": "title",
+        "title": "借个球星",
+        "subtitle": "阿森纳英超第一 · 皇马愿先租"
+      },
+      "lines": [
+        {
+          "text": "谢谢！坐坐坐。今晚只聊一件事：阿森纳，英超第一，37分，想在一月份从皇马租借维尼修斯。",
+          "mood": "happy",
+          "direction": "麦克斯走进聚光灯。"
+        },
+        {
+          "text": "维尼修斯是皇马那个巴西球员，顶级球星。租借就是先借来用，不用马上买断——听着像借车，其实更像借手机。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "旗舰机",
+      "hook": "借旗舰机，先谈膜",
+      "card": {
+        "type": "title",
+        "title": "借来的旗舰机",
+        "subtitle": "兴奋、大胆、先谈膜"
+      },
+      "lines": [
+        {
+          "text": "一个联赛第一的队，还想租个超级球星，这就像学霸还来借你的错题本。",
+          "mood": "excited"
+        },
+        {
+          "text": "不对，借错题本不要紧；借旗舰手机才要命。你刚掏出来，对面先问：壳能摘吗？膜谁贴的？",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "夏天",
+      "hook": "夏天追过，他签六年",
+      "card": {
+        "type": "stat",
+        "big": "6年",
+        "label": "阿森纳夏窗有意后，他与皇马续约六年"
+      },
+      "lines": [
+        {
+          "text": "阿森纳夏天就想签他，结果维尼修斯跟皇马签了六年新合同。六年！",
+          "mood": "shock",
+          "beat": "crowd gasps"
+        },
+        {
+          "text": "这就像我相亲对象说“我再考虑考虑”，转头朋友圈官宣，还把我设为“仅聊天”。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "努萨",
+      "hook": "备选太贵，直接劝退",
+      "card": {
+        "type": "stat",
+        "big": "1亿欧",
+        "label": "莱比锡边锋努萨的估值劝退阿森纳"
+      },
+      "lines": [
+        {
+          "text": "阿森纳本来优先追莱比锡的边锋努萨，想加强左路，但1亿欧元的估值把他们劝退了。",
+          "mood": "happy"
+        },
+        {
+          "text": "边锋就是足球里的外卖骑手，沿边路跑，负责把球送到门口。1亿欧元？我点外卖看到配送费涨了，立刻退出软件。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "出场时间",
+      "hook": "球星也愁没班上",
+      "card": {
+        "type": "title",
+        "title": "为什么想走？",
+        "subtitle": "出场时间少 · 团队鼓励看选项"
+      },
+      "lines": [
+        {
+          "text": "那维尼修斯为什么可能走？他在皇马出场时间不多，身边团队开始鼓励他看看别的选项。",
+          "mood": "happy"
+        },
+        {
+          "text": "我的团队是我家家庭群，天天鼓励我看拼多多砍一刀。区别是人家团队谈租借，我团队只会发“帮我点一下”。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "贴膜",
+      "hook": "还手机，先还膜",
+      "card": {
+        "type": "list",
+        "title": "借手机规矩",
+        "items": [
+          "壳别摘",
+          "膜别撕",
+          "电量别空",
+          "划痕别新增"
+        ]
+      },
+      "lines": [
+        {
+          "text": "所以租维尼修斯，关键不是他进球，是还的时候膜还在不在。",
+          "mood": "deadpan"
+        },
+        {
+          "text": "我上次帮朋友贴膜，贴出气泡，我说这是防伪标识。朋友说：那你把手机也防伪一下吧，别还了。",
+          "mood": "deadpan",
+          "direction": "表演：捏着手机，像捏鸡蛋一样贴膜。",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "前排",
+      "hook": "大哥，手机借到一月？",
+      "card": {
+        "type": "title",
+        "title": "前排评理",
+        "subtitle": "你舍得借旗舰机吗？"
+      },
+      "lines": [
+        {
+          "text": "这位大哥，阿森纳要借你旗舰手机到一月份结束，你借吗？",
+          "mood": "happy",
+          "direction": "麦克斯看向前排。",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "你这表情我懂：手机可以借，微信步数不能。上回我表弟借我手机，还回来相册全是他的自拍，电量比我的人生规划还空。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "收尾",
+      "hook": "借不借维尼修斯？",
+      "card": {
+        "type": "title",
+        "title": "借不借？",
+        "subtitle": "评论区：借 / 不借"
+      },
+      "lines": [
+        {
+          "text": "阿森纳英超第一，夏天追过，现在又想租。租球星可以，先把膜谈好。",
+          "mood": "excited"
+        },
+        {
+          "text": "我是麦克斯，这里是《触底反弹》。阿森纳该不该租维尼修斯？评论区告诉我：借，还是不借？",
+          "mood": "excited"
+        },
+        {
+          "text": "借可以，膜得先贴好。",
+          "mood": "happy",
+          "direction": "挥手下台。",
+          "beat": "cheers and applause"
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "en": "Arsenal",
+      "zh": "阿森纳"
+    },
+    {
+      "en": "Premier League",
+      "zh": "英超"
+    },
+    {
+      "en": "Real Madrid",
+      "zh": "皇马"
+    },
+    {
+      "en": "Vinícius Júnior",
+      "zh": "维尼修斯"
+    },
+    {
+      "en": "RB Leipzig",
+      "zh": "莱比锡"
+    },
+    {
+      "en": "Antonio Nusa",
+      "zh": "努萨"
+    }
+  ],
+  "adaptation": [
+    {
+      "en": "Arsenal are top of the league and interested in a January loan for Real Madrid’s Vinícius Júnior.",
+      "zh": "今晚只聊一件事：阿森纳，英超第一，37分，想在一月份从皇马租借维尼修斯。",
+      "why": "开场用排名和租借一句话交代，让外行知道谁、发生了什么、为什么反常。"
+    },
+    {
+      "en": "A loan means you borrow a player for a while.",
+      "zh": "租借就是先借来用，不用马上买断——听着像借车，其实更像借手机。",
+      "why": "把租借规则用大白话解释，并把英文的手机比喻本土化。"
+    },
+    {
+      "en": "It’s like borrowing a friend’s flagship phone for January: exciting, bold, and suddenly you’re negotiating screen protectors.",
+      "zh": "一个联赛第一的队，还想租个超级球星，这就像学霸还来借你的错题本。不对，借错题本不要紧；借旗舰手机才要命。",
+      "why": "先用错题本制造预期，再拐回手机，换成中国观众熟悉的校园梗。"
+    },
+    {
+      "en": "Arsenal are top: thirty-seven points from sixteen games.",
+      "zh": "阿森纳，英超第一，37分。",
+      "why": "数字按事实保留，不额外加比赛数据。"
+    },
+    {
+      "en": "Arsenal tried to land him in the summer, and he signed a new six-year deal instead.",
+      "zh": "阿森纳夏天就想签他，结果维尼修斯跟皇马签了六年新合同。",
+      "why": "保留事实，用相亲官宣替换英文邻居借糖。"
+    },
+    {
+      "en": "(new in Chinese)",
+      "zh": "这就像我相亲对象说“我再考虑考虑”，转头朋友圈官宣，还把我设为“仅聊天”。",
+      "why": "用中国相亲和微信设置，让“被拒绝”有具体生活画面。"
+    },
+    {
+      "en": "Plan A was RB Leipzig’s Antonio Nusa, but his €100 million valuation put Arsenal off.",
+      "zh": "阿森纳本来优先追莱比锡的边锋努萨，想加强左路，但1亿欧元的估值把他们劝退了。",
+      "why": "保留事实，并顺带用外卖骑手解释“边锋”。"
+    },
+    {
+      "en": "(new in Chinese)",
+      "zh": "1亿欧元？我点外卖看到配送费涨了，立刻退出软件。",
+      "why": "用外卖配送费把天价转会费拉到日常经验。"
+    },
+    {
+      "en": "He’s a Brazil international who has struggled for game time, and his entourage are encouraging other options.",
+      "zh": "他在皇马出场时间不多，身边团队开始鼓励他看看别的选项。",
+      "why": "把 entourage 译成“团队”，再用家庭群制造反差。"
+    },
+    {
+      "en": "My entourage is a group chat that ignores me and one cousin who sends a thumbs-up.",
+      "zh": "我的团队是我家家庭群，天天鼓励我看拼多多砍一刀。区别是人家团队谈租借，我团队只会发“帮我点一下”。",
+      "why": "英文群聊表情换成拼多多砍一刀，中国观众更熟。"
+    },
+    {
+      "en": "Rules for a borrowed phone: keep the case on, return it with battery, and no pocket lint.",
+      "zh": "借手机规矩：壳别摘、膜别撕、电量别空、划痕别新增。",
+      "why": "保留规则式笑点，把 pocket lint 换成中国更在意的贴膜和划痕。"
+    },
+    {
+      "en": "Can I take the case off? 'No.' Can I put it in my pocket? 'No.' Can I look at it? 'Only over Wi-Fi.'",
+      "zh": "我上次帮朋友贴膜，贴出气泡，我说这是防伪标识。朋友说：那你把手机也防伪一下吧，别还了。",
+      "why": "英文现场 negotiate 改成贴膜小故事，最后一句反打。"
+    },
+    {
+      "en": "Sir, would you lend your flagship phone for January?",
+      "zh": "这位大哥，阿森纳要借你旗舰手机到一月份结束，你借吗？",
+      "why": "保留前排互动，但把“一月”明确成租借期。"
+    },
+    {
+      "en": "Should Arsenal borrow Vinícius, or just lose the screen protector?",
+      "zh": "阿森纳该不该租维尼修斯？评论区告诉我：借，还是不借？",
+      "why": "结尾二选一引导评论，并回扣手机膜。"
+    }
+  ]
+}
