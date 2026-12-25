@@ -2,7 +2,7 @@
 # This file says when the show runs and who may pick a story. The show itself is in shows/sports-daily, and the stages of a run are in the
 # shows' engine, https://github.com/ly2xxx/.vdlc-shows, in vdlc-github-show.yml.
 #
-# Every night it finds the stories, opens an issue with them (GitHub emails it to the owner) and makes the first one, or the second or
+# Every evening it finds the stories, opens an issue with them (GitHub emails it to the owner) and makes the first one, or the second or
 # the third if no script passes the checks: a pull request to review. The videos are downloads from the run, for 30 days.
 # For another story, reply "/pick 2" on the issue (a language or a note may follow: "/pick 2 chinese focus on the manager"), or Run workflow
 # with the issue's number. Only the owner, members and collaborators can.
@@ -22,7 +22,7 @@ run-name: "Bounce Back · ${{ github.event_name == 'issue_comment' && format('ep
 
 on:
   schedule:
-    - cron: "17 1 * * *"   # UTC; at night, because GitHub often starts it hours late and it is read in the morning
+    - cron: "17 20 * * *"   # UTC; the evening before, because GitHub often starts it hours late and it is read in the morning
   workflow_dispatch:
     inputs:
       language:
