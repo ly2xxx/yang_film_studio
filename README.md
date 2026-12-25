@@ -5,8 +5,9 @@ sketches, story canvases and picture books. Open this folder as a vault in Obsid
 
 The code that turns a storyboard into a picture book lives in the engine
 repository, [`ly2xxx/.vdlc-films`](https://github.com/ly2xxx/.vdlc-films). This
-repository holds only content plus one short caller workflow,
-`.github/workflows/vdlc-book.yml`, that runs the engine on the films here.
+repository holds only content plus short caller workflows that run the engine on the
+films here: `.github/workflows/vdlc-book.yml` for picture books and
+`.github/workflows/vdlc-cartoon.yml` for cartoons made from finished books.
 
 ## What's in here
 
@@ -20,6 +21,8 @@ repository holds only content plus one short caller workflow,
   - `sketches/*.jpg`: the notebook sketch crops; `sources/*.jpg`: the original
     notebook photos.
   - `book/`: script, pictures, `book.pdf` and `book.json`, once a run has finished.
+  - `cartoon/`: who speaks, the lines, the acting and a still of each picture, once a
+    cartoon has been started. The video is never committed; the pull request links it.
 - `shows/tech-daily/`: Safe Mode, a daily cartoon stand-up show about technology. Its [README](shows/tech-daily/README.md) says how it runs.
 
 Film `001-walter-dad` is here, with its canvas, six scenes and sketches.
@@ -47,7 +50,8 @@ links to the right page.
    → Workflow permissions → tick **Allow GitHub Actions to create and approve pull
    requests** → Save. The last step opens a pull request with the book.
 5. **Label `vdlc`**: [Issues → Labels](https://github.com/ly2xxx/yang_film_studio/labels)
-   → New label `vdlc`. Needed only to start runs from issues.
+   → New label `vdlc`, and `vdlc-cartoon` for cartoons. Needed only to start runs from
+   issues.
 6. **Optional variables** (Secrets and variables → Actions → Variables). Each falls
    back to its default when unset:
 
@@ -92,6 +96,25 @@ At each ✋ step, look at the files on the branch `vdlc/<film>`, then approve or
 reject the step on the run page. Every stage writes its report into the run's
 summary. The last step opens a pull request from `vdlc/<film>` into `main` and
 attaches the PDF as the `book-pdf` artifact. Merge it to keep the book.
+
+## Make a cartoon from a finished book
+
+When a film's `book/` is on `main`: Actions → **VDLC Cartoon** → Run workflow with the
+film's folder name, or an issue labelled `vdlc-cartoon` with a line `film: 002-field-snail`.
+With Claude Code, ask `vdlc-github-cartoon`.
+
+The run adds a few spoken lines to the book's words, plans the acting, and opens a pull
+request with the numbered lines and a still of each picture. Reply there:
+
+| Reply | What happens |
+| :-- | :-- |
+| `/line 3 New words.` or `/line 3 drop` | changes or removes line 3; several rows in one reply are fine |
+| `/lines make Mum funnier` | writes all the added lines again |
+| `/acting` | plans the camera and the movements again |
+| `/film` | records the voices, makes the video and links it, to download for 30 days |
+
+Nothing is recorded or filmed before `/film`. Only an owner, a member or a collaborator is
+heard. It uses the secret `OLLAMA_API_KEY` and nothing that is paid for.
 
 ## Add a new film
 
