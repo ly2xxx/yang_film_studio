@@ -1,0 +1,188 @@
+{
+  "lang": "en",
+  "title": "Borrowing Vinícius",
+  "logline": "Arsenal are top of the Premier League and interested in a January loan for Real Madrid’s Vinícius Júnior, and Max compares it to borrowing a friend’s flagship phone.",
+  "end_card": [
+    "Should Arsenal borrow Vinícius?",
+    "Comment: YES or NO",
+    "New show every day"
+  ],
+  "segments": [
+    {
+      "name": "Loan idea",
+      "hook": "ARSENAL EYE VINÍCIUS LOAN",
+      "card": {
+        "type": "title",
+        "title": "THE LOAN IDEA",
+        "subtitle": "Arsenal top · Real Madrid star · January"
+      },
+      "lines": [
+        {
+          "text": "Arsenal are top of the league and interested in a January loan for Real Madrid’s Vinícius Júnior. Real Madrid are open to an initial loan, which is wild for a superstar.",
+          "mood": "excited"
+        },
+        {
+          "text": "A loan means you borrow a player for a while. It’s like borrowing a friend’s flagship phone for January: exciting, bold, and suddenly you’re negotiating screen protectors.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Top of table",
+      "hook": "TOP OF THE LEAGUE, STILL SHOPPING",
+      "card": {
+        "type": "stat",
+        "big": "1st",
+        "label": "Arsenal: 37 points from 16 games, top of the Premier League"
+      },
+      "lines": [
+        {
+          "text": "Arsenal are top: thirty-seven points from sixteen games. And they still want to borrow a superstar.",
+          "mood": "deadpan"
+        },
+        {
+          "text": "Me? I once went back for thirds at a wedding buffet and the caterer said, 'Sir, we’re closing.' Top of the table and still hungry.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Summer attempt",
+      "hook": "SUMMER: HE SIGNED 6 YEARS",
+      "card": {
+        "type": "stat",
+        "big": "6 yrs",
+        "label": "Vinícius signed a six-year Real Madrid deal after Arsenal’s summer interest"
+      },
+      "lines": [
+        {
+          "text": "Arsenal tried to land him in the summer, and he signed a new six-year deal instead. Six years!",
+          "mood": "shock"
+        },
+        {
+          "text": "That’s like asking your neighbour for sugar and he installs a security camera on the jar. I asked my neighbour for a ladder once; he bought a taller ladder and a padlock. I waved from the ground.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Nusa price",
+      "hook": "€100M PUT ARSENAL OFF",
+      "card": {
+        "type": "stat",
+        "big": "€100m",
+        "label": "valuation of RB Leipzig winger Antonio Nusa that put Arsenal off"
+      },
+      "lines": [
+        {
+          "text": "Plan A was RB Leipzig’s Antonio Nusa, but his €100 million valuation put Arsenal off. A winger hugs the touchline. I tried that once; a steward told me to sit down.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "€100 million! I once spent nine euros on a phone case that turned yellow by Tuesday. My financial advice is to avoid both.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Game time",
+      "hook": "VINÍCIUS: LIMITED GAME TIME",
+      "card": {
+        "type": "title",
+        "title": "WHY LEAVE?",
+        "subtitle": "Entourage encouraging other options"
+      },
+      "lines": [
+        {
+          "text": "Why might he leave? He’s a Brazil international who has struggled for game time, and his entourage are encouraging other options.",
+          "mood": "happy"
+        },
+        {
+          "text": "My entourage is a group chat that ignores me and one cousin who sends a thumbs-up. I once sent a photo of my dinner. My cousin replied with a thumbs-up. The dinner was soup.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Phone rules",
+      "hook": "VINÍCIUS LOAN: PHONE RULES",
+      "card": {
+        "type": "list",
+        "title": "BORROWED-PHONE RULES",
+        "items": [
+          "Keep the case on",
+          "Return it with battery",
+          "No pocket lint",
+          "Screen protector stays"
+        ]
+      },
+      "lines": [
+        {
+          "text": "Rules for a borrowed phone: keep the case on, return it with battery, and no pocket lint. I’ve broken all three before lunch.",
+          "mood": "happy"
+        },
+        {
+          "text": "Can I take the case off? 'No.' Can I put it in my pocket? 'No.' Can I look at it? 'Only over Wi-Fi.'",
+          "mood": "deadpan",
+          "direction": "Act-out: holding the phone like a delicate egg and negotiating with an invisible friend.",
+          "beat": "big laugh"
+        },
+        {
+          "text": "The screen protector stays.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Crowd work",
+      "hook": "VINÍCIUS LOAN: FRONT ROW",
+      "card": {
+        "type": "title",
+        "title": "FRONT ROW",
+        "subtitle": "Would you lend your flagship phone?"
+      },
+      "lines": [
+        {
+          "text": "Sir, would you lend your flagship phone for January? You have the face of a man who lost a charger.",
+          "mood": "happy",
+          "direction": "Crowd work: spots someone in the front row.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Madam, would you lend yours? You’d write down the battery percentage and take a photo of the charger. That’s the energy of this loan.",
+          "mood": "excited",
+          "direction": "Turns to another person.",
+          "beat": "groans"
+        }
+      ]
+    },
+    {
+      "name": "Closer",
+      "hook": "SHOULD ARSENAL BORROW HIM?",
+      "card": {
+        "type": "title",
+        "title": "SHOULD ARSENAL BORROW HIM?",
+        "subtitle": "Comment: YES or NO"
+      },
+      "lines": [
+        {
+          "text": "Arsenal are top, they tried in summer, he signed for six years, and now there’s loan talk. Should Arsenal borrow Vinícius, or just lose the screen protector?",
+          "mood": "excited"
+        },
+        {
+          "text": "I’m Max, this was Bounce Back. Stay on the couch—and if you lend me your phone, I’ll keep the case on. Should Arsenal borrow Vinícius? Comment: YES or NO.",
+          "mood": "happy",
+          "direction": "Waves and walks off.",
+          "beat": "cheers and applause"
+        }
+      ]
+    }
+  ]
+}
