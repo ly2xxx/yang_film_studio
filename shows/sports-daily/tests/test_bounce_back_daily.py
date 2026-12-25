@@ -25,8 +25,8 @@ CALL = re.fullmatch(r"ly2xxx/\.vdlc-shows/(\.github/workflows/vdlc-github-show\.
 ENGINES = load((ENGINE / CALL[1]).read_text(encoding="utf-8"))["on"]["workflow_call"]
 
 
-def test_it_runs_every_morning():
-    assert DAILY["on"]["schedule"] == [{"cron": "17 6 * * *"}] and set(DAILY["on"]) == {"schedule", "workflow_dispatch", "issue_comment"}
+def test_it_runs_every_night():
+    assert DAILY["on"]["schedule"] == [{"cron": "17 1 * * *"}] and set(DAILY["on"]) == {"schedule", "workflow_dispatch", "issue_comment"}
     assert DAILY["on"]["issue_comment"] == {"types": ["created"]}   # changing or deleting a comment must not make another episode
 
 
