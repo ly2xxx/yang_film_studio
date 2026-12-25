@@ -1,0 +1,608 @@
+{
+  "film": "002-field-snail",
+  "source": "ollama",
+  "panels": {
+    "1-p1": {
+      "camera": {
+        "move": "pan-right",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "1-p1-1",
+          "at": "start",
+          "who": "room",
+          "do": "sound",
+          "to": "engine"
+        },
+        {
+          "line": "1-p1-1",
+          "at": "end",
+          "who": "parents",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "1-p1-2",
+          "at": "start",
+          "who": "brother",
+          "do": "point",
+          "to": "left"
+        },
+        {
+          "line": "1-p1-3",
+          "at": "start",
+          "who": "sister",
+          "do": "face",
+          "to": "calm"
+        },
+        {
+          "line": "1-p1-3",
+          "at": "end",
+          "who": "sister",
+          "do": "point",
+          "to": "right"
+        }
+      ]
+    },
+    "1-p2": {
+      "camera": {
+        "move": "pan-right",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "1-p2-1",
+          "at": "start",
+          "who": "room",
+          "do": "sound",
+          "to": "birds"
+        },
+        {
+          "line": "1-p2-1",
+          "at": "start",
+          "who": "sister",
+          "do": "walk-in",
+          "to": "right"
+        },
+        {
+          "line": "1-p2-1",
+          "at": "end",
+          "who": "brother",
+          "do": "walk-in",
+          "to": "right"
+        },
+        {
+          "line": "1-p2-2",
+          "at": "start",
+          "who": "brother",
+          "do": "look",
+          "to": "down"
+        },
+        {
+          "line": "1-p2-3",
+          "at": "start",
+          "who": "sister",
+          "do": "face",
+          "to": "sly"
+        },
+        {
+          "line": "1-p2-3",
+          "at": "end",
+          "who": "sister",
+          "do": "look",
+          "to": "down"
+        }
+      ]
+    },
+    "1-p3": {
+      "camera": {
+        "move": "close-up",
+        "on": "prop-1"
+      },
+      "cues": [
+        {
+          "line": "1-p3-1",
+          "at": "start",
+          "who": "sister",
+          "do": "look",
+          "to": "down"
+        },
+        {
+          "line": "1-p3-1",
+          "at": "end",
+          "who": "prop-1",
+          "do": "rise",
+          "to": ""
+        },
+        {
+          "line": "1-p3-2",
+          "at": "start",
+          "who": "sister",
+          "do": "reach",
+          "to": "prop-1"
+        },
+        {
+          "line": "1-p3-2",
+          "at": "end",
+          "who": "sister",
+          "do": "face",
+          "to": "smile"
+        }
+      ]
+    },
+    "1-p4": {
+      "camera": {
+        "move": "close-up",
+        "on": "prop-1"
+      },
+      "cues": [
+        {
+          "line": "1-p4-1",
+          "at": "start",
+          "who": "prop-1",
+          "do": "rise",
+          "to": ""
+        },
+        {
+          "line": "1-p4-1",
+          "at": "end",
+          "who": "prop-1",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "1-p4-2",
+          "at": "start",
+          "who": "prop-1",
+          "do": "shake",
+          "to": ""
+        }
+      ]
+    },
+    "2-p1": {
+      "camera": {
+        "move": "hold",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "2-p1-1",
+          "at": "start",
+          "who": "room",
+          "do": "sound",
+          "to": "door"
+        },
+        {
+          "line": "2-p1-1",
+          "at": "end",
+          "who": "sister",
+          "do": "look",
+          "to": "brother"
+        },
+        {
+          "line": "2-p1-2",
+          "at": "start",
+          "who": "brother",
+          "do": "look",
+          "to": "up"
+        },
+        {
+          "line": "2-p1-2",
+          "at": "end",
+          "who": "brother",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "2-p1-3",
+          "at": "start",
+          "who": "sister",
+          "do": "face",
+          "to": "sly"
+        },
+        {
+          "line": "2-p1-3",
+          "at": "end",
+          "who": "sister",
+          "do": "look",
+          "to": "brother"
+        }
+      ]
+    },
+    "2-p2": {
+      "camera": {
+        "move": "push-in",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "2-p2-1",
+          "at": "start",
+          "who": "sister",
+          "do": "reach",
+          "to": "down"
+        },
+        {
+          "line": "2-p2-1",
+          "at": "end",
+          "who": "brother",
+          "do": "look",
+          "to": "down"
+        },
+        {
+          "line": "2-p2-2",
+          "at": "start",
+          "who": "sister",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "2-p2-2",
+          "at": "end",
+          "who": "sister",
+          "do": "look",
+          "to": "down"
+        },
+        {
+          "line": "2-p2-3",
+          "at": "start",
+          "who": "brother",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "2-p2-3",
+          "at": "end",
+          "who": "brother",
+          "do": "shake",
+          "to": ""
+        }
+      ]
+    },
+    "2-p3": {
+      "camera": {
+        "move": "close-up",
+        "on": "prop-1"
+      },
+      "cues": [
+        {
+          "line": "2-p3-1",
+          "at": "start",
+          "who": "prop-1",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "2-p3-1",
+          "at": "end",
+          "who": "prop-1",
+          "do": "slide",
+          "to": "camera"
+        }
+      ]
+    },
+    "2-p4": {
+      "camera": {
+        "move": "pull-back",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "2-p4-1",
+          "at": "start",
+          "who": "brother",
+          "do": "face",
+          "to": "scared"
+        },
+        {
+          "line": "2-p4-1",
+          "at": "start",
+          "who": "sister",
+          "do": "face",
+          "to": "scared"
+        },
+        {
+          "line": "2-p4-1",
+          "at": "end",
+          "who": "brother",
+          "do": "look",
+          "to": "sister"
+        },
+        {
+          "line": "2-p4-2",
+          "at": "start",
+          "who": "brother",
+          "do": "point",
+          "to": "down"
+        },
+        {
+          "line": "2-p4-3",
+          "at": "start",
+          "who": "sister",
+          "do": "face",
+          "to": "calm"
+        },
+        {
+          "line": "2-p4-3",
+          "at": "end",
+          "who": "sister",
+          "do": "look",
+          "to": "camera"
+        }
+      ]
+    },
+    "3-p1": {
+      "camera": {
+        "move": "close-up",
+        "on": "sister"
+      },
+      "cues": [
+        {
+          "line": "3-p1-1",
+          "at": "start",
+          "who": "sister",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "3-p1-1",
+          "at": "end",
+          "who": "sister",
+          "do": "face",
+          "to": "scared"
+        },
+        {
+          "line": "3-p1-3",
+          "at": "start",
+          "who": "sister",
+          "do": "reach",
+          "to": "left"
+        },
+        {
+          "line": "3-p1-3",
+          "at": "end",
+          "who": "sister",
+          "do": "shake",
+          "to": ""
+        }
+      ]
+    },
+    "3-p2": {
+      "camera": {
+        "move": "push-in",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "3-p2-1",
+          "at": "start",
+          "who": "room",
+          "do": "sound",
+          "to": "slither"
+        },
+        {
+          "line": "3-p2-2",
+          "at": "start",
+          "who": "room",
+          "do": "sound",
+          "to": "whoosh"
+        }
+      ]
+    },
+    "3-p3": {
+      "camera": {
+        "move": "close-up",
+        "on": "prop-1"
+      },
+      "cues": [
+        {
+          "line": "3-p3-1",
+          "at": "start",
+          "who": "brother",
+          "do": "walk-out",
+          "to": "left"
+        },
+        {
+          "line": "3-p3-1",
+          "at": "end",
+          "who": "prop-1",
+          "do": "appear",
+          "to": ""
+        },
+        {
+          "line": "3-p3-2",
+          "at": "start",
+          "who": "prop-1",
+          "do": "hop",
+          "to": "brother"
+        },
+        {
+          "line": "3-p3-3",
+          "at": "start",
+          "who": "prop-1",
+          "do": "slide",
+          "to": "sister"
+        },
+        {
+          "line": "3-p3-4",
+          "at": "start",
+          "who": "brother",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "3-p3-4",
+          "at": "end",
+          "who": "brother",
+          "do": "look",
+          "to": "down"
+        }
+      ]
+    },
+    "4-p1": {
+      "camera": {
+        "move": "pan-left",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "4-p1-1",
+          "at": "start",
+          "who": "room",
+          "do": "sound",
+          "to": "footsteps"
+        },
+        {
+          "line": "4-p1-2",
+          "at": "start",
+          "who": "sister",
+          "do": "look",
+          "to": "left"
+        },
+        {
+          "line": "4-p1-2",
+          "at": "start",
+          "who": "brother",
+          "do": "look",
+          "to": "left"
+        },
+        {
+          "line": "4-p1-4",
+          "at": "start",
+          "who": "sister",
+          "do": "face",
+          "to": "smile"
+        },
+        {
+          "line": "4-p1-4",
+          "at": "end",
+          "who": "sister",
+          "do": "point",
+          "to": "down"
+        },
+        {
+          "line": "4-p1-5",
+          "at": "start",
+          "who": "brother",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "4-p1-5",
+          "at": "end",
+          "who": "brother",
+          "do": "shake",
+          "to": ""
+        }
+      ]
+    },
+    "4-p2": {
+      "camera": {
+        "move": "close-up",
+        "on": "prop-1"
+      },
+      "cues": [
+        {
+          "line": "4-p2-1",
+          "at": "start",
+          "who": "prop-1",
+          "do": "slide",
+          "to": "down"
+        },
+        {
+          "line": "4-p2-2",
+          "at": "start",
+          "who": "prop-1",
+          "do": "hop",
+          "to": "down"
+        },
+        {
+          "line": "4-p2-3",
+          "at": "start",
+          "who": "prop-1",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "4-p2-4",
+          "at": "start",
+          "who": "brother",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "4-p2-4",
+          "at": "end",
+          "who": "brother",
+          "do": "look",
+          "to": "prop-1"
+        }
+      ]
+    },
+    "4-p3": {
+      "camera": {
+        "move": "pull-back",
+        "on": ""
+      },
+      "cues": [
+        {
+          "line": "4-p3-1",
+          "at": "start",
+          "who": "room",
+          "do": "sound",
+          "to": "clunk"
+        },
+        {
+          "line": "4-p3-1",
+          "at": "end",
+          "who": "prop-1",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "4-p3-2",
+          "at": "start",
+          "who": "brother",
+          "do": "point",
+          "to": "prop-1"
+        },
+        {
+          "line": "4-p3-2",
+          "at": "end",
+          "who": "brother",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "4-p3-3",
+          "at": "start",
+          "who": "sister",
+          "do": "face",
+          "to": "worried"
+        },
+        {
+          "line": "4-p3-3",
+          "at": "end",
+          "who": "sister",
+          "do": "shake",
+          "to": ""
+        },
+        {
+          "line": "4-p3-4",
+          "at": "start",
+          "who": "brother",
+          "do": "look",
+          "to": "left"
+        },
+        {
+          "line": "4-p3-4",
+          "at": "start",
+          "who": "sister",
+          "do": "look",
+          "to": "left"
+        }
+      ]
+    }
+  }
+}
