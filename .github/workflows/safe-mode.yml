@@ -2,7 +2,7 @@
 # This file says when the show runs and who may pick a story. The show itself is in shows/tech-daily, and the stages of a run are in the
 # shows' engine, https://github.com/ly2xxx/.vdlc-shows, in vdlc-github-show.yml.
 #
-# Every evening it finds the stories, opens an issue with them (GitHub emails it to the owner) and makes the first one, or the second or
+# Every night it finds the stories, opens an issue with them (GitHub emails it to the owner) and makes the first one, or the second or
 # the third if no script passes the checks: a pull request to review. The video is a download from the run, for 30 days.
 # For another story, reply "/pick 2" on the issue (a note may follow: "/pick 2 focus on the price"), or Run workflow with the issue's number.
 # Only the owner, members and collaborators can.
@@ -19,7 +19,7 @@ run-name: "Safe Mode · ${{ github.event_name == 'issue_comment' && format('epis
 
 on:
   schedule:
-    - cron: "17 7 * * *"   # UTC
+    - cron: "17 2 * * *"   # UTC; at night, because GitHub often starts it hours late and it is read in the morning
   workflow_dispatch:
     inputs:
       issue:
