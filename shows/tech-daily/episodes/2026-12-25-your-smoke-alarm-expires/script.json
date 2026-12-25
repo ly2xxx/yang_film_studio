@@ -1,0 +1,216 @@
+{
+  "lang": "en",
+  "title": "Best Before Beeping",
+  "logline": "A smoke alarm announces it is about to expire, and Google recommends a $120 replacement, so Norbert holds a small retirement ceremony for one tired part and a stern lecture for the ceiling.",
+  "end_card": [
+    "Would you replace the whole alarm because one sensor expired?",
+    "Comment: yes or no",
+    "Safe Mode, with Norbert"
+  ],
+  "segments": [
+    {
+      "name": "The announcement",
+      "hook": "It said it was expiring",
+      "card": {
+        "type": "stat",
+        "title": "Nest Protect",
+        "big": "$120",
+        "label": "Google's recommended replacement, whole device",
+        "button": "Oh no"
+      },
+      "lines": [
+        {
+          "text": "Good evening, users. In September, my smoke alarm announced through its speaker that it was about to expire.",
+          "mood": "happy",
+          "direction": "Points at the ceiling, then bows to it."
+        },
+        {
+          "text": "I have heard milk expire. I have never heard a ceiling expire. The ceiling is supposed to be the calm one.",
+          "mood": "shock",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "The autopsy",
+      "hook": "I took it apart",
+      "card": {
+        "type": "list",
+        "title": "Inside the alarm",
+        "items": [
+          "Speaker",
+          "Plastic shell",
+          "Battery",
+          "The insides"
+        ],
+        "button": "Unscrew"
+      },
+      "lines": [
+        {
+          "text": "I took it apart and put the screws in a small bowl.",
+          "mood": "excited",
+          "direction": "Unscrews an imaginary alarm, very carefully.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Inside, the speaker, the shell, the battery and the insides were all working. Only the sensor had expired. A sensor is a tiny employee who sniffs the air and files a report. This one had retired.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The price",
+      "hook": "Google says replace it all",
+      "card": {
+        "type": "stat",
+        "title": "Google's advice",
+        "big": "$120",
+        "label": "for a whole new alarm, not one part",
+        "button": "Oh no"
+      },
+      "lines": [
+        {
+          "text": "Google recommends a replacement. US$120. For a whole new device, because one small part has retired.",
+          "mood": "deadpan",
+          "beat": "groans"
+        },
+        {
+          "text": "The safety rules say the whole device goes after ten years. Ten years! I have kept a printed receipt for longer.",
+          "mood": "shock",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "That is like replacing the whole car because the fuel light is on. The light is being dramatic.",
+          "mood": "happy",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The house rule",
+      "hook": "My appliances get a plaque",
+      "card": {
+        "type": "list",
+        "title": "Retirement ceremony",
+        "items": [
+          "Small plaque",
+          "Polite thank you",
+          "No small talk"
+        ],
+        "button": "Mute"
+      },
+      "lines": [
+        {
+          "text": "I treat appliances like staff. Staff have rules, and I like rules.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "House rule: if only the sniffer has retired, we keep the speaker and give the sniffer a plaque.",
+          "mood": "excited",
+          "direction": "Presents an imaginary tiny plaque to the ceiling.",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Thank you for your service, tiny sniffer. Please stop telling me about milk.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Crowd work",
+      "hook": "Front row, read the terms",
+      "card": {
+        "type": "list",
+        "title": "Terms and conditions",
+        "items": [
+          "Alarm has expired",
+          "You have not",
+          "Please clap"
+        ],
+        "button": "Accept"
+      },
+      "lines": [
+        {
+          "text": "You, in the front. Did you know your smoke alarm has a best-before date? He is now thinking about it. Good.",
+          "mood": "happy",
+          "direction": "Leans down to a person in the front row.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "I read the terms and conditions. They are mostly beeps. Some mean smoke. Some mean battery. Some mean please stop reading the terms.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Small talk is worse than an alarm. Updates are worse than both.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "The lesson",
+      "hook": "The whole device goes",
+      "card": {
+        "type": "versus",
+        "title": "Google says",
+        "left": {
+          "name": "Replace all",
+          "value": "Yes"
+        },
+        "right": {
+          "name": "Replace part",
+          "value": "No"
+        },
+        "button": "Ask later"
+      },
+      "lines": [
+        {
+          "text": "The safety rules say the whole device goes after ten years. Not the tired sniffer. The whole device.",
+          "mood": "shock",
+          "beat": "crowd gasps"
+        },
+        {
+          "text": "That is like replacing a restaurant because one waiter forgot an order. I would give the waiter a plaque.",
+          "mood": "happy",
+          "beat": "big laugh"
+        },
+        {
+          "text": "I am not comfortable with chairs. I am very comfortable with plaques.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "The question",
+      "hook": "Would you replace it?",
+      "card": {
+        "type": "title",
+        "title": "Would you replace it?",
+        "subtitle": "Comment: yes or no",
+        "button": "Check ceiling"
+      },
+      "lines": [
+        {
+          "text": "Google says US$120 for a new alarm. I say the speaker still works and the insides are minding their own business.",
+          "mood": "deadpan"
+        },
+        {
+          "text": "Milk expires. You do not replace the fridge. You give the milk a plaque.",
+          "mood": "happy",
+          "direction": "Points at an imaginary fridge, then at an imaginary milk carton.",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Thank you, users. Please check your ceilings. Would you replace the whole alarm because one sensor expired? Yes or no?",
+          "mood": "excited",
+          "beat": "applause"
+        }
+      ]
+    }
+  ]
+}
