@@ -1,0 +1,351 @@
+{
+  "film": "002-field-snail",
+  "title": "The Field Snail",
+  "source": "ollama",
+  "lines": [
+    {
+      "panel": "1-p1",
+      "who": "narrator",
+      "text": "A family leaves the city behind for a day in the countryside.",
+      "mood": "",
+      "added": false,
+      "id": "1-p1-1"
+    },
+    {
+      "panel": "1-p1",
+      "who": "brother",
+      "text": "I call the window seat!",
+      "mood": "excited",
+      "added": true,
+      "id": "1-p1-2"
+    },
+    {
+      "panel": "1-p1",
+      "who": "sister",
+      "text": "We're walking.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p1-3"
+    },
+    {
+      "panel": "1-p2",
+      "who": "narrator",
+      "text": "Sunlight glitters across the paddy water as they walk the narrow bank.",
+      "mood": "",
+      "added": false,
+      "id": "1-p2-1"
+    },
+    {
+      "panel": "1-p2",
+      "who": "brother",
+      "text": "You're walking too close.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p2-2"
+    },
+    {
+      "panel": "1-p2",
+      "who": "sister",
+      "text": "I'm looking for treasure.",
+      "mood": "excited",
+      "added": true,
+      "id": "1-p2-3"
+    },
+    {
+      "panel": "1-p3",
+      "who": "narrator",
+      "text": "At the water’s edge, the sister spots a small brown shell, wet and half hidden.",
+      "mood": "",
+      "added": false,
+      "id": "1-p3-1"
+    },
+    {
+      "panel": "1-p3",
+      "who": "sister",
+      "text": "A tiny house!",
+      "mood": "excited",
+      "added": true,
+      "id": "1-p3-2"
+    },
+    {
+      "panel": "1-p4",
+      "who": "narrator",
+      "text": "She lifts it from the shallows and cups it carefully in her palm.",
+      "mood": "",
+      "added": false,
+      "id": "1-p4-1"
+    },
+    {
+      "panel": "1-p4",
+      "who": "sister",
+      "text": "Nobody will notice.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "1-p4-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "narrator",
+      "text": "Back home, they slip into the kitchen and set a small lidded pot on the stove.",
+      "mood": "",
+      "added": false,
+      "id": "2-p1-1"
+    },
+    {
+      "panel": "2-p1",
+      "who": "brother",
+      "text": "Mum's upstairs.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p1-2"
+    },
+    {
+      "panel": "2-p1",
+      "who": "sister",
+      "text": "Then be quiet.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p1-3"
+    },
+    {
+      "panel": "2-p2",
+      "who": "narrator",
+      "text": "They lift the lid and spoon the stew into one bowl, keeping quiet.",
+      "mood": "",
+      "added": false,
+      "id": "2-p2-1"
+    },
+    {
+      "panel": "2-p2",
+      "who": "sister",
+      "text": "Smells like the sea.",
+      "mood": "happy",
+      "added": true,
+      "id": "2-p2-2"
+    },
+    {
+      "panel": "2-p2",
+      "who": "brother",
+      "text": "Smells like trouble.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p2-3"
+    },
+    {
+      "panel": "2-p3",
+      "who": "narrator",
+      "text": "Halfway through, the stew in the bowl begins to turn, pulling into a tight spiral.",
+      "mood": "",
+      "added": false,
+      "id": "2-p3-1"
+    },
+    {
+      "panel": "2-p4",
+      "who": "narrator",
+      "text": "The spiral shrinks to a point and vanishes, as if drained away. The two look at each other, frozen.",
+      "mood": "",
+      "added": false,
+      "id": "2-p4-1"
+    },
+    {
+      "panel": "2-p4",
+      "who": "brother",
+      "text": "Did you see that?",
+      "mood": "shock",
+      "added": true,
+      "id": "2-p4-2"
+    },
+    {
+      "panel": "2-p4",
+      "who": "sister",
+      "text": "See what?",
+      "mood": "deadpan",
+      "added": true,
+      "id": "2-p4-3"
+    },
+    {
+      "panel": "3-p1",
+      "who": "narrator",
+      "text": "The sister doubles over, stomach twisting. Then her arms and legs begin to twitch.",
+      "mood": "",
+      "added": false,
+      "id": "3-p1-1"
+    },
+    {
+      "panel": "3-p1",
+      "who": "brother",
+      "text": "I'll get Mum!",
+      "mood": "shock",
+      "added": true,
+      "id": "3-p1-2"
+    },
+    {
+      "panel": "3-p1",
+      "who": "sister",
+      "text": "No!",
+      "mood": "shock",
+      "added": true,
+      "id": "3-p1-3"
+    },
+    {
+      "panel": "3-p2",
+      "who": "narrator",
+      "text": "She straightens, eyes too wide, and grins with jagged fangs. Something else speaks through her.",
+      "mood": "",
+      "added": false,
+      "id": "3-p2-1"
+    },
+    {
+      "panel": "3-p2",
+      "who": "sister",
+      "text": "Gotcha!",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p2-2"
+    },
+    {
+      "panel": "3-p2",
+      "who": "brother",
+      "text": "I'm not laughing.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p2-3"
+    },
+    {
+      "panel": "3-p3",
+      "who": "narrator",
+      "text": "The brother backs away. A small pale creature peeks out beside her, taunts him, then slips back inside.",
+      "mood": "",
+      "added": false,
+      "id": "3-p3-1"
+    },
+    {
+      "panel": "3-p3",
+      "who": "field-snail",
+      "text": "What will you tell Mum and Dad?",
+      "mood": "excited",
+      "added": false,
+      "id": "3-p3-2"
+    },
+    {
+      "panel": "3-p3",
+      "who": "field-snail",
+      "text": "You ate half.",
+      "mood": "happy",
+      "added": true,
+      "id": "3-p3-3"
+    },
+    {
+      "panel": "3-p3",
+      "who": "brother",
+      "text": "We are so grounded.",
+      "mood": "deadpan",
+      "added": true,
+      "id": "3-p3-4"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "Footsteps grow in the hall.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-1"
+    },
+    {
+      "panel": "4-p1",
+      "who": "parents",
+      "text": "Why does it smell like fish?",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p1-2"
+    },
+    {
+      "panel": "4-p1",
+      "who": "narrator",
+      "text": "The siblings shove the empty bowl aside and set a warm, salty dish on the floor, pretending to clean.",
+      "mood": "",
+      "added": false,
+      "id": "4-p1-3"
+    },
+    {
+      "panel": "4-p1",
+      "who": "sister",
+      "text": "We're cleaning!",
+      "mood": "shock",
+      "added": true,
+      "id": "4-p1-4"
+    },
+    {
+      "panel": "4-p1",
+      "who": "brother",
+      "text": "It's new soap!",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p1-5"
+    },
+    {
+      "panel": "4-p2",
+      "who": "narrator",
+      "text": "The small pale creature slides from her mouth and stretches toward the bait, thin antennae twitching.",
+      "mood": "",
+      "added": false,
+      "id": "4-p2-1"
+    },
+    {
+      "panel": "4-p2",
+      "who": "field-snail",
+      "text": "Just a nibble?",
+      "mood": "happy",
+      "added": true,
+      "id": "4-p2-2"
+    },
+    {
+      "panel": "4-p2",
+      "who": "sister",
+      "text": "It tickles!",
+      "mood": "shock",
+      "added": true,
+      "id": "4-p2-3"
+    },
+    {
+      "panel": "4-p2",
+      "who": "brother",
+      "text": "Keep still.",
+      "mood": "shock",
+      "added": true,
+      "id": "4-p2-4"
+    },
+    {
+      "panel": "4-p3",
+      "who": "narrator",
+      "text": "The lid clicks shut. The creature curls inside the glass. They sit together, shaking, and vow never to take what they do not understand.",
+      "mood": "",
+      "added": false,
+      "id": "4-p3-1"
+    },
+    {
+      "panel": "4-p3",
+      "who": "brother",
+      "text": "Seal it in!",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p3-2"
+    },
+    {
+      "panel": "4-p3",
+      "who": "sister",
+      "text": "Never harm anyone again!",
+      "mood": "excited",
+      "added": false,
+      "id": "4-p3-3"
+    },
+    {
+      "panel": "4-p3",
+      "who": "parents-2",
+      "text": "Who wants dinner?",
+      "mood": "deadpan",
+      "added": true,
+      "id": "4-p3-4"
+    }
+  ]
+}
