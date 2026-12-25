@@ -35,7 +35,7 @@ US_MAX = 2
 NEVER_FIRST = {"Cricket"}   # huge in some countries, unknown in China: worth a pick, wrong for the daily episode in both languages
 CANDIDATES, US_CANDIDATES = 26, 5   # what the model chooses from
 BEFORE = ":before"   # after the key of a match whose episode was made before it was played
-GATHERED = "T07:00"   # the day's list is ready by then (the run starts at 06:17 UTC): later news was not in it
+GATHERED = "T07:00"   # a run set for 20:17 UTC often starts after midnight: news after this hour was not in that day's list (after a run on time, the check for the same news catches a repeat)
 NEWS_DAYS = 7   # a club or a player can be news again; a match cannot
 FIELDS = ("key", "league", "path", "event", "team", "teams", "score", "title", "summary", "news", "made_before")   # what the issue keeps of a story
 # A comedy show leaves these alone: they never reach the topics, the facts or the model.
