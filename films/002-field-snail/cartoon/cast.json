@@ -1,0 +1,148 @@
+{
+  "people": {
+    "sister": {
+      "name": "Sister"
+    },
+    "brother": {
+      "name": "Brother"
+    },
+    "parents": {
+      "name": "Parents"
+    },
+    "parents-2": {
+      "name": "Parents 2"
+    }
+  },
+  "voices": {
+    "narrator": {
+      "name": "Narrator",
+      "speakers": []
+    },
+    "sister": {
+      "name": "Sister",
+      "speakers": [
+        "Sister, possessed",
+        "Sister"
+      ]
+    },
+    "field-snail": {
+      "name": "Field snail",
+      "speakers": [
+        "The creature (field-snail), beside her"
+      ]
+    },
+    "brother": {
+      "name": "Brother",
+      "speakers": [
+        "Brother"
+      ]
+    }
+  },
+  "panels": {
+    "1-p1": {
+      "people": [
+        "sister",
+        "brother",
+        "parents",
+        "parents-2"
+      ],
+      "props": [
+        "",
+        ""
+      ]
+    },
+    "1-p2": {
+      "people": [
+        "sister",
+        "brother"
+      ],
+      "props": [
+        ""
+      ]
+    },
+    "1-p3": {
+      "people": [
+        "sister"
+      ],
+      "props": [
+        ""
+      ]
+    },
+    "1-p4": {
+      "people": [],
+      "props": [
+        ""
+      ]
+    },
+    "2-p1": {
+      "people": [
+        "brother",
+        "sister"
+      ],
+      "props": []
+    },
+    "2-p2": {
+      "people": [
+        "brother",
+        "sister"
+      ],
+      "props": []
+    },
+    "2-p3": {
+      "people": [],
+      "props": [
+        ""
+      ]
+    },
+    "2-p4": {
+      "people": [
+        "brother",
+        "sister"
+      ],
+      "props": []
+    },
+    "3-p1": {
+      "people": [
+        "sister"
+      ],
+      "props": []
+    },
+    "3-p2": {
+      "people": [],
+      "props": []
+    },
+    "3-p3": {
+      "people": [
+        "sister",
+        "brother"
+      ],
+      "props": [
+        ""
+      ]
+    },
+    "4-p1": {
+      "people": [
+        "brother",
+        "sister"
+      ],
+      "props": []
+    },
+    "4-p2": {
+      "people": [
+        "brother"
+      ],
+      "props": [
+        ""
+      ]
+    },
+    "4-p3": {
+      "people": [
+        "sister",
+        "brother"
+      ],
+      "props": [
+        ""
+      ]
+    }
+  }
+}
