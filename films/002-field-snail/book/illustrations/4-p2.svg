@@ -16,8 +16,8 @@
 <path d="M-8 -18 L8 -18" fill="none" stroke="#1f1f24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
 </g>
 <path d="M240 470 Q200 440 160 460" fill="none" stroke="#e9e3cf" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
-<rect x="520" y="410" width="80" height="90" fill="#bcd4cc" stroke="#1f1f24" stroke-width="5" rx="10" />
-<rect x="514" y="370" width="92" height="18" fill="#6b5a3a" stroke="#1f1f24" stroke-width="5" rx="4" />
+<g id="prop:jar"><rect x="520" y="410" width="80" height="90" fill="#bcd4cc" stroke="#1f1f24" stroke-width="5" rx="10" />
+<rect x="514" y="370" width="92" height="18" fill="#6b5a3a" stroke="#1f1f24" stroke-width="5" rx="4" /></g>
 <path d="M640 330 L590 380 L610 396 L660 352" fill="#e8c4a0" stroke="#1f1f24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M470 330 L520 380 L500 396 L450 352" fill="#e8c4a0" stroke="#1f1f24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
 <g transform="translate(400 330) rotate(0) scale(0.9 0.9)">
