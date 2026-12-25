@@ -5,8 +5,8 @@ Numbered lines are new. Everything else is the book, word for word.
 **1-p1**
 
 - A family leaves the city behind for a day in the countryside.
-- **1. Brother:** I call the window seat!
-- **2. Sister:** We're walking.
+- **1. Brother:** Are we there yet?
+- **2. Sister:** We've been here an hour.
 
 **1-p2**
 
@@ -76,13 +76,12 @@ Numbered lines are new. Everything else is the book, word for word.
 **4-p2**
 
 - The small pale creature slides from her mouth and stretches toward the bait, thin antennae twitching.
-- **21. Field snail:** Just a nibble?
-- **22. Sister:** It tickles!
-- **23. Brother:** Keep still.
+- **21. Field snail:** Ooh. Is that free?
+- **22. Brother:** Completely free.
 
 **4-p3**
 
 - The lid clicks shut. The creature curls inside the glass. They sit together, shaking, and vow never to take what they do not understand.
 - Brother: Seal it in!
 - Sister: Never harm anyone again!
-- **24. Parents 2:** Who wants dinner?
+- **23. Parents 2:** Who's hungry? I found some snails!

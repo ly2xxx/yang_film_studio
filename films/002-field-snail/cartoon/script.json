@@ -1,7 +1,7 @@
 {
   "film": "002-field-snail",
   "title": "The Field Snail",
-  "source": "ollama",
+  "source": "edited",
   "lines": [
     {
       "panel": "1-p1",
@@ -14,7 +14,7 @@
     {
       "panel": "1-p1",
       "who": "brother",
-      "text": "I call the window seat!",
+      "text": "Are we there yet?",
       "mood": "excited",
       "added": true,
       "id": "1-p1-2"
@@ -22,7 +22,7 @@
     {
       "panel": "1-p1",
       "who": "sister",
-      "text": "We're walking.",
+      "text": "We've been here an hour.",
       "mood": "deadpan",
       "added": true,
       "id": "1-p1-3"
@@ -294,26 +294,18 @@
     {
       "panel": "4-p2",
       "who": "field-snail",
-      "text": "Just a nibble?",
+      "text": "Ooh. Is that free?",
       "mood": "happy",
       "added": true,
       "id": "4-p2-2"
     },
     {
       "panel": "4-p2",
-      "who": "sister",
-      "text": "It tickles!",
+      "who": "brother",
+      "text": "Completely free.",
       "mood": "shock",
       "added": true,
       "id": "4-p2-3"
-    },
-    {
-      "panel": "4-p2",
-      "who": "brother",
-      "text": "Keep still.",
-      "mood": "shock",
-      "added": true,
-      "id": "4-p2-4"
     },
     {
       "panel": "4-p3",
@@ -342,7 +334,7 @@
     {
       "panel": "4-p3",
       "who": "parents-2",
-      "text": "Who wants dinner?",
+      "text": "Who's hungry? I found some snails!",
       "mood": "deadpan",
       "added": true,
       "id": "4-p3-4"
