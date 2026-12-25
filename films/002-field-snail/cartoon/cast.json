@@ -7,10 +7,10 @@
       "name": "Brother"
     },
     "parents": {
-      "name": "Parents"
+      "name": "Dad"
     },
     "parents-2": {
-      "name": "Parents 2"
+      "name": "Mum"
     }
   },
   "voices": {
@@ -36,6 +36,19 @@
       "speakers": [
         "Brother"
       ]
+    },
+    "parents": {
+      "name": "Dad",
+      "speakers": [],
+      "voice": "am_eric",
+      "pace": 0.95,
+      "change": "muffled"
+    },
+    "parents-2": {
+      "name": "Mum",
+      "speakers": [],
+      "voice": "af_nova",
+      "change": "muffled"
     }
   },
   "panels": {
@@ -132,7 +145,8 @@
         "brother"
       ],
       "props": [
-        ""
+        "",
+        "jar"
       ]
     },
     "4-p3": {

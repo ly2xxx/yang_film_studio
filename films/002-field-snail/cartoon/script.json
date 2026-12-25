@@ -39,7 +39,7 @@
       "panel": "1-p2",
       "who": "brother",
       "text": "You're walking too close.",
-      "mood": "deadpan",
+      "mood": "",
       "added": true,
       "id": "1-p2-2"
     },
@@ -95,7 +95,7 @@
       "panel": "2-p1",
       "who": "brother",
       "text": "Mum's upstairs.",
-      "mood": "deadpan",
+      "mood": "",
       "added": true,
       "id": "2-p1-2"
     },
@@ -303,7 +303,7 @@
       "panel": "4-p2",
       "who": "brother",
       "text": "Completely free.",
-      "mood": "shock",
+      "mood": "deadpan",
       "added": true,
       "id": "4-p2-3"
     },
@@ -335,7 +335,7 @@
       "panel": "4-p3",
       "who": "parents-2",
       "text": "Who's hungry? I found some snails!",
-      "mood": "deadpan",
+      "mood": "happy",
       "added": true,
       "id": "4-p3-4"
     }
