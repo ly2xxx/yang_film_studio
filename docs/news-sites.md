@@ -20,7 +20,6 @@ Read from the code and the real feeds on 2026-12-26. Use these exactly.
 
 - The engine loads a show's folder as a package: `from . import sites` works in `sources.py`, `checks.py`, `prompts.py` and `look.py`. Tests get a module with `SHOW.module("sites")`, where `SHOW = settings.load(FOLDER)`. `settings.SettingsError(problems: list[str])` keeps the list in `.problems`.
 - `report.say(text)` prints and adds to the run's page; `report.warning(title, text)` makes a warning. Safe Mode's title is `"Safe Mode news"`, Bounce Back's `"Bounce Back news"`.
-- **Safe Mode**: `ARS_URL`, `TC_URL`, `HN_URL` and `FEEDS` in `sources.py`, and `SOURCES` in `checks.py`, name the sites. `test_safe_mode_sources.py` uses the three addresses in `FakeFetch`, `test_feed_failure_warns_and_continues` and `test_all_feeds_failure_returns_empty`. `test_safe_mode_script.py::test_banner_sources_match_feeds` uses `FEEDS`.
 - An item is `{"key", "source", "section", "title", "date", "url", "text", "points", "comments"}`; `source` is the site's name, and a key is `ars:<last part of the link>`, `tc:<number>` or `hn:<objectID>`.
 - Ars Technica's feed has the article in `content:encoded` and ends it with the lines "Read full article" and "Comments". TechCrunch's has only a `description` of one paragraph, and its `guid` is `https://techcrunch.com/?p=3203703`: the key's number is that `p`, or without it the link's last part. So for both sites, the paragraphs of `content:encoded`, or else of `description`, are today's text.
 - `prompts.RULES` in Safe Mode is a plain string that is never formatted. `TOPICS` is formatted, so its braces are doubled.
@@ -33,6 +32,13 @@ Read from the code and the real feeds on 2026-12-26. Use these exactly.
 - The engine never saves an item's `text`; what must reach `facts` is in the item's other fields (`FIELDS`).
 
 ## Done
+
+**Piece 1, Safe Mode** (`shows/tech-daily/`). `sources.json` holds its three sites. `sites.py` has the frozen dataclass `Site` (`name`, `key`, `type`, `url`, `id="link"`, `skip_sections=[]`, `skip_lines=[]`, `talk=False`, `active=True`) and `load(path)`.
+
+- A refused file gives problems such as `sources.json: Site TechCrunch has a bad key: it must be small letters and digits`, `… is missing url`, `… has unknown field colour`, `sources.json: Site key tc is repeated`, `sources.json: The file has no active site`. Bounce Back's `sites.py` uses the same sentences.
+- `sources.py`: `SITES`; `_feed(data, site)` reads RSS 2.0 and Atom, `_rss_item` and `_atom_entry` one entry each, `_id(site, guid, link)` gives the id, and an odd item is left out alone with a warning. `read` asks the active sites, in the file's order, and one failing site is a warning.
+- `prompts.TALK` names the `talk` sites; `checks.SOURCES` names all, a paused one too.
+- `tests/test_safe_mode_sites.py`: its fixture `show` copies the show's `.py` files and `show.toml` into `tmp_path` with a `sources.json` of its own.
 
 ## Piece 1: Safe Mode's sites
 
