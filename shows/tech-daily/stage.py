@@ -29,6 +29,8 @@ STORY_BAND = (170, 14, 1110, 96)
 MONITOR = (680, 130, 1120, 612)            # the monitor and its trolley
 CAPTIONS = (130, 610, 1150, 700)
 CAPTION_SIZE = 30
+FACE, ZOOM = (300, 300), 2                 # on the cover: the centre of his head, and how much larger he is
+PITCH = (600, 60, 1235, 610)               # the cover's words, clear of the video's length in the corner
 
 
 def ease(x: float) -> float:
@@ -279,6 +281,27 @@ def _caption_state(row: dict, t: float) -> tuple[list[list[tuple[str, bool]]], s
     return [[(row["words"][i], row["times"][i][1] <= t) for i in range(first, last)] for first, last in page], None
 
 
+def draw_cover(number: str, hook: str, mood: str) -> Image.Image:
+    """The picture that has to work on a phone, no larger than a stamp: his face, the number, and the hook in a few large words."""
+    img = Image.blend(_room(), Image.new("RGB", (W, H), DARK), 0.35)
+    look.norbert(img, *FACE, mood, talking=True, zoom=ZOOM)
+    d = ImageDraw.Draw(img)
+    left, top, right, bottom = PITCH
+    if number:
+        face = look.fit(d, number, right - left - 20, 250)
+        box = d.textbbox((0, 0), number, font=face, stroke_width=10)
+        d.text(((left + right - box[2] - box[0]) / 2, top - box[1]), number, font=face, fill=AMBER, stroke_width=10, stroke_fill=INK)
+        top += box[3] - box[1] + 30
+    widest = look.fit(d, max(hook.split(), key=len, default=""), right - left - 60, 120)   # no word is broken
+    face, lines, step = look.fit_lines(d, hook, right - left - 60, bottom - top - 40, widest.size, bold=True)
+    high = step * len(lines) + 40
+    top += (bottom - top - high) / 2 if not number else 0
+    d.rounded_rectangle([left, top, right, top + high], 16, fill=CREAM, outline=INK, width=8)
+    for i, line in enumerate(lines):
+        d.text(((left + right) / 2, top + 20 + step * (i + 0.5)), line, font=face, fill=INK, anchor="mm")
+    return img
+
+
 class Show:
     """The whole set. frame(t) is the picture at t seconds; `mouth`, one bool a frame, opens his mouth with the recorded voice."""
 
@@ -381,3 +404,9 @@ class Show:
     def stills(self) -> list[Image.Image]:
         """One frame a segment, for the script book: the hook up, the card in, and Norbert talking."""
         return [self.frame(segment["start"] + 1.25) for segment in self.segments]
+
+    def cover(self) -> Image.Image:
+        """What stands for the episode in a list of videos: the first segment's number and hook, and the liveliest face of its lines."""
+        first = self.script["segments"][0]
+        moods = [line["mood"] for line in first["lines"]]
+        return draw_cover(first["card"].get("big", ""), first["hook"], next((mood for mood in ("shock", "excited", "deadpan") if mood in moods), "happy"))

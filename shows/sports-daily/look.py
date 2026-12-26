@@ -95,7 +95,30 @@ def fit(draw: ImageDraw.ImageDraw, text: str, width: float, start: int, language
     return font(size, language)
 
 
+def largest(draw: ImageDraw.ImageDraw, text: str, width: float, height: float, start: int, language: str, least: int = 30):
+    """(font, lines, step): the largest bold font from start down whose wrapped lines stay inside the width and the height."""
+    for size in range(start, least - 1, -2):
+        face, step = font(size, language), round(size * 1.15)
+        lines = wrap(lambda words, face=face: draw.textlength(words, font=face), text, width)
+        if len(lines) * step <= height and max(draw.textlength(line, font=face) for line in lines) <= width:
+            break
+    return face, lines, step
+
+
 # ---------------------------------------------------------------- Max
+
+class Larger:
+    """An ImageDraw that draws everything larger: the positions, the lines' widths and the round corners."""
+
+    def __init__(self, img: Image.Image, zoom: int):
+        self.draw, self.zoom = ImageDraw.Draw(img), zoom
+
+    def _scaled(self, value):
+        return [self._scaled(one) for one in value] if isinstance(value, list) else tuple(self._scaled(one) for one in value) if isinstance(value, tuple) else value * self.zoom
+
+    def __getattr__(self, shape: str):
+        return lambda where, **more: getattr(self.draw, shape)(self._scaled(where), **{key: value * self.zoom if key in ("width", "radius") else value for key, value in more.items()})
+
 
 def _face(d: ImageDraw.ImageDraw, x: float, y: float, k: float, mood: str, talking: bool) -> None:
     def at(*points): return [(x + px * k, y + py * k) for px, py in points]
@@ -146,9 +169,9 @@ def _arm(d: ImageDraw.ImageDraw, *points: tuple[float, float]) -> None:
     d.ellipse([x - 14, y - 14, x + 14, y + 14], fill=SKIN, outline=INK, width=3)
 
 
-def draw_max(img: Image.Image, x: float, y: float, mood: str = "happy", talking: bool = False, free=None, mic=MIC_TALK, walk: float = 0.0, blink: bool = False) -> None:
-    """Draw him with the centre of his head at (x, y). free and mic are (elbow, hand) from there; walk moves his legs."""
-    d, k = ImageDraw.Draw(img), HEAD / 128
+def draw_max(img: Image.Image, x: float, y: float, mood: str = "happy", talking: bool = False, free=None, mic=MIC_TALK, walk: float = 0.0, blink: bool = False, zoom: int = 1) -> None:
+    """Draw him with the centre of his head at (x, y). free and mic are (elbow, hand) from there; walk moves his legs. On a cover all of it is larger."""
+    d, k = ImageDraw.Draw(img) if zoom == 1 else Larger(img, zoom), HEAD / 128
     def at(point): return x + point[0], y + point[1]
     free, step = free or POSES[mood], 14 * math.sin(walk)
     for side, move in ((-1, step), (1, -step)):

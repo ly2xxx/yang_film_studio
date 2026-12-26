@@ -21,8 +21,8 @@ pull request, is done by the shows' engine, [`ly2xxx/.vdlc-shows`](https://githu
 | `sites.py` | Reads that file, and says what is wrong in it |
 | `sources.py` | Reads the sites, what a comedy show leaves alone, and the order of the stories |
 | `prompts.py` | Norbert's character, and what the model is asked |
-| `checks.py` | The cards and their lengths, the banner's sentence, and the phrases that belong to other shows |
-| `stage.py`, `look.py` | The server room, the pictures of a set, and Norbert himself |
+| `checks.py` | The cards and their lengths, the banner's sentence, a title that says what happened, and the phrases that belong to other shows |
+| `stage.py`, `look.py` | The server room, the pictures of a set, its cover, and Norbert himself |
 | `install.sh` | Gets the engine, for the tests and for work by hand |
 | `episodes/` | The finished episodes. The pilot is the example the model is shown |
 
@@ -74,7 +74,7 @@ video public, with a reply on that pull request, open or merged.
 
 | Reply | Does |
 | :-- | :-- |
-| `/publish` | Uploads the video, private, when the run did not: with its title, description, source links, cover, "not made for kids" and the AI label |
+| `/publish` | Uploads the video, private, when the run did not: with its title, description, source links, hashtags, cover, "not made for kids" and the AI label |
 | `/publish public` | Makes it public, and puts the source links in the first comment |
 | `/publish SpaceX Caught a Rocket With Chopsticks` | The same with a title of your own; also after `public`, and for a video that is already there |
 | `/publish refilm` | Records and films the episode again with today's code and script, and uploads that. An earlier copy stays until you delete it |
@@ -82,6 +82,11 @@ video public, with a reply on that pull request, open or merged.
 Watch the private video before you make it public. The answer is a comment on the pull request, with the link. Without `refilm` it
 posts the video that was made with the pull request, which GitHub keeps for 30 days. For an episode without a pull request of its own,
 use **Run workflow** with its folder name: it is filmed on the spot.
+
+**How people find it.** The title says what the story is, with a name from the facts, in at most 60 letters; a title that is only a joke is
+sent back to the model. The description ends with two hashtags of the story, which must be in the facts, and the show's own from
+`hashtags` in `show.toml`. The cover is a picture of its own: Norbert's face, the first segment's number and its hook, large enough for a
+phone. Episodes made before 27 December 2026 keep theirs, but `refilm` gives them the new cover, and a title after `/publish` a clearer one.
 
 ## News sites
 

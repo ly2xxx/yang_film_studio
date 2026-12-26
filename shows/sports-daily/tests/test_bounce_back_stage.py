@@ -298,3 +298,39 @@ def test_there_is_a_still_for_each_segment():
     stills = show.stills()
     assert [img.size for img in stills] == [(1280, 720)] * 2 and difference(*stills) and difference(stills[0], show.frame(show.segments[0]["start"] + 1.2)) is None
     assert stage.Show({"segments": [], "end_card": []}).stills() == []
+
+
+# ---------------------------------------------------------------- the cover
+
+def test_a_card_gives_the_cover_its_number():
+    score = {"type": "score", "away": {"name": "A", "score": 0}, "home": {"name": "B", "score": 2}}
+    assert [stage.cover_number(card) for card in ({"type": "stat", "big": "1 in 9", "label": "L"}, score, {"type": "title", "title": "T"}, {"type": "list", "title": "T", "items": ["a"]})] == ["1 in 9", "2–0", "", ""]
+
+
+def test_the_cover_has_the_first_segments_words_and_the_liveliest_face(monkeypatch):
+    drawn, real = [], stage.draw_cover
+    monkeypatch.setattr(stage, "draw_cover", lambda *how: (drawn.append(how), real(*how))[1])
+    script = small("deadpan")
+    script["segments"][0]["lines"] += [{"text": "Oh.", "mood": "happy"}, {"text": "No!", "mood": "shock"}]
+    picture = stage.Show(script).cover()
+    assert picture.size == (stage.W, stage.H) and picture.mode == "RGB" and drawn == [("1", "HOOK 1", "shock", "en")]
+    stage.Show(small("deadpan", language="zh")).cover()
+    assert drawn[1] == ("1", "HOOK 1", "deadpan", "zh")
+
+
+@pytest.mark.parametrize("language", ["en", "zh"])
+@pytest.mark.parametrize("number", ["", "2–0", "W" * checks.BIG])
+def test_the_covers_words_stay_clear_of_the_corner_and_of_max(language, number):
+    left, top, right, bottom = stage.PITCH
+    hook = "十个人的球队赢了切尔西三分到手" if language == "zh" else "TEN MEN BEAT ELEVEN AT CHELSEA NOW"
+    empty, full = (stage.draw_cover(*words, "happy", language) for words in (("", "."), (number, hook)))
+    box = difference(empty, full)
+    assert box[0] >= left - 12 and box[1] >= top - 12 and box[2] <= right + 12 and box[3] <= bottom + 12
+
+
+def test_max_is_the_same_only_larger_on_a_cover():
+    one, two = Image.new("RGB", (400, 400), look.CREAM), Image.new("RGB", (800, 800), look.CREAM)
+    look.draw_max(one, 200, 150)
+    look.draw_max(two, 200, 150, zoom=2)
+    small_box, large_box = difference(one, Image.new("RGB", one.size, look.CREAM)), difference(two, Image.new("RGB", two.size, look.CREAM))
+    assert all(abs(2 * a - b) <= 4 for a, b in zip(small_box, large_box))

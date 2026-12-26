@@ -161,7 +161,7 @@ def test_a_prompt_has_the_story_the_facts_the_note_and_the_example(language, not
     prompt = prompts.script(sheet(note="focus on the manager"), language, None)
     assert "title: Bottom at Christmas\nangle: a giant brought low\n" in prompt and "why:" not in prompt and note in prompt
     assert "THE MATCH\n- Arsenal 3, Manchester United 2 (FT)\n\nNEWS\n- one\n- two" in prompt
-    assert load(language)["title"] in prompt and '"card"' in prompt and "graphic" not in prompt and '"games"' not in prompt
+    assert json.dumps(load(language)["logline"], ensure_ascii=False) in prompt and f'"title": "{prompts.CLEAR[language]["title"]}"' in prompt and '"card"' in prompt and "graphic" not in prompt and '"games"' not in prompt
     assert note[:6] not in prompts.script(sheet(), language, None)
 
 
@@ -248,3 +248,37 @@ def test_a_second_try_is_told_what_was_wrong(desk):
     bad["segments"][0]["hook"] = "H" * 40
     code, asked, _, _ = desk(bad, load("en"), languages=("en",))
     assert code == 0 and asked[1].startswith(asked[0]) and "segment 1 hook" in asked[1]
+
+
+# ---------------------------------------------------------------- the title and the hashtags
+
+def loan(title, language="en", fetched="2026-12-27T00:00Z", pitch="ARSENAL'S VINICIUS LOAN IDEA"):
+    """What the show says of this title, for a story about a loan."""
+    script = {"title": title, "logline": "L", "end_card": ["E"], "segments": []}
+    facts = {"fetched": fetched, "story": {"title": pitch}, "sections": [{"title": "News", "lines": ["A loan for Vinícius Júnior tempts Arsenal’s board in January."]}]}
+    return checks.problems(script, facts, language)
+
+
+@pytest.mark.parametrize("title", ["Arsenal Want to Borrow Vinicius", "Vinícius: One Careful Owner", "Arsenal's January Sale", "x" * 52 + " Arsenal"])
+def test_a_title_that_names_the_story_is_fine(title):
+    assert loan(title) == []
+
+
+def test_a_title_must_tell_the_story_to_people_who_have_not_heard_of_it():
+    (found,) = loan("The Borrowed Flagship")
+    assert found.endswith("""what happened, such as "Arsenal's Vinicius Loan Idea\"""") and loan("Sale of the January") != []   # a month is nobody's name
+    assert loan("The Borrowed Flagship", pitch="A loan idea") == loan("The Borrowed Flagship", pitch="") == [found.split(", such as")[0]]   # never one that is no better
+    assert loan("ARSENAL WANT VINICIUS") == ["title must not be in capitals"] and loan("x" * 53 + " Arsenal") == ["title has 61 letters; at most 60"]
+
+
+def test_older_and_chinese_titles_stay():
+    assert loan("The Borrowed Flagship", fetched="2026-12-26T23:59Z") == loan("借来的旗舰机", "zh") == []
+
+
+def test_the_prompts_ask_for_a_clear_title_and_the_example_follows_the_rules():
+    english, facts = prompts.script(sheet(), "en", None), load("en", "facts") | {"fetched": "2026-12-27T00:00Z"}
+    assert f"most {checks.TITLE} letters" in english and "video's cover" in english and '"hashtags": [' in english
+    assert "视频封面" in prompts.script(sheet(), "zh", None) and "hashtags" not in prompts.script(sheet(), "zh", None)
+    today = prompts.CLEAR["en"]
+    assert problems(lambda script: script.update(title=today["title"]), facts=facts) == []
+    assert scripts.hashtags(SHOW, today["hashtags"], facts) == ["ManchesterUnited", "PremierLeague", "Comedy"]

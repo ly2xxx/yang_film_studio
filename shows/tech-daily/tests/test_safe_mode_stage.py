@@ -423,3 +423,31 @@ def test_a_script_is_not_changed_and_loses_its_emoji_on_screen():
     script["segments"][0]["lines"][0]["text"] = "One 🎉 two 中 three"
     before = copy.deepcopy(script)
     assert stage.Show(script).rows[0]["words"] == ["One", "two", "three"] and script == before
+
+
+def test_the_cover_has_the_first_segments_words_and_the_liveliest_face(monkeypatch):
+    shown, real = [], stage.draw_cover
+    monkeypatch.setattr(stage, "draw_cover", lambda *how: (shown.append(how), real(*how))[1])
+    script = small("happy", "shock")
+    script["segments"][0] |= {"hook": "It costs a lot", "card": {"type": "stat", "title": "T", "big": "$80", "label": "L"}}
+    picture = stage.Show(script).cover()
+    assert picture.size == (stage.W, stage.H) and picture.mode == "RGB" and shown[0][:2] == ("$80", "It costs a lot")
+    script["segments"][0] |= {"card": {"type": "title", "title": "T", "subtitle": "S"}, "lines": [{"text": "a", "mood": mood} for mood in ("happy", "deadpan", "excited")]}
+    stage.Show(script).cover()
+    assert shown[1] == ("", "It costs a lot", "excited")
+
+
+@pytest.mark.parametrize("number", ["", "$4,300", "W" * checks.CARDS["stat"]["big"]])
+@pytest.mark.parametrize("hook", ["Hundreds of papers looked made up today", "Unbelievable!", "W" * checks.HOOK])
+def test_the_covers_words_stay_clear_of_the_corner_and_of_norbert(number, hook):
+    left, top, right, bottom = stage.PITCH
+    box = difference(stage.draw_cover("", " ", "happy"), stage.draw_cover(number, hook, "happy"))
+    assert box[0] >= left - 12 and box[1] >= top - 12 and box[2] <= right + 12 and box[3] <= bottom + 12
+
+
+def test_no_word_is_broken_on_a_cover(monkeypatch):
+    lines, real = [], look.fit_lines
+    monkeypatch.setattr(look, "fit_lines", lambda *how, **more: (found := real(*how, **more), lines.append(found[1]))[0])
+    stage.draw_cover("$120", "Chopsticks caught it", "happy")
+    stage.draw_cover("", "Unbelievable!", "happy")
+    assert " ".join(lines[0]) == "Chopsticks caught it" and lines[1] == ["Unbelievable!"]

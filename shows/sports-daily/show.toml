@@ -3,6 +3,7 @@ host = "Max"
 prefix = "bounce-back"
 languages = ["en", "zh"]
 seconds = [120, 188]
+hashtags = ["Comedy"]   # under every video, after two of the story
 [voices]
 en = "am_puck"
 zh = "zm_yunxi"

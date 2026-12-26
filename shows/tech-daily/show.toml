@@ -4,6 +4,7 @@ prefix = "safe-mode"
 languages = ["en"]
 seconds = [120, 185]
 min_words = 90   # with fewer there is no set in the story
+hashtags = ["Comedy"]   # under every video, after two of the story
 
 [voices]
 en = "bm_daniel"   # British
