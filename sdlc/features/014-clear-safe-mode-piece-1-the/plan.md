@@ -1,6 +1,6 @@
-<!-- sdlc stage=plan model=deepseek-v4.1-flash:cloud from=intent.md,spec.md,docs/safe-mode-clear.md#rules-for-every-piece,docs/safe-mode-clear.md#facts-the-plan-must-not-guess,docs/safe-mode-clear.md#piece-1@0581290 -->
+<!-- sdlc stage=plan model=deepseek-v4.1-flash:cloud from=intent.md,spec.md,docs/safe-mode-clear.md#rules-for-every-piece,docs/safe-mode-clear.md#facts-the-plan-must-not-guess,docs/safe-mode-clear.md#piece-1@cfd6967 -->
 ## Approach
-Add banner parsing and three refusals in `checks.py`, draw and select a story band in `stage.py`, then update the pilot, prompt and README. Keep the engine, workflows, other shows and all old episodes untouched; old or missing loglines still fall back to the Safe Mode plate.
+Add a small, pure `logline` parser and three corrective `problems` messages, update the prompt, README, and pilot logline, then draw a story band at `STORY_BAND` from the existing stage colours and `look.fit_lines`, leaving the Safe Mode plate as the fallback for every rejected or missing logline.
 
 ## Coverage
 
@@ -10,234 +10,124 @@ Add banner parsing and three refusals in `checks.py`, draw and select a story ba
 | `checks.problems` gives one corrective sentence for each new refusal: a logline not starting with an allowed source from the facts plus a colon and space, a sentence over 120 letters with its length, and any logline containing the word “Norbert”. | 5, 6, 7 | Phase 1 |
 | During playback, the story band appears at the top after the hook in every segment, with a cream strip, an amber block containing “The story” and the source, and the sentence in ink; an old long/Norbert logline or no logline still shows the Safe Mode plate, and the hook band and end card are unchanged. | 8, 9, 10, 12, 13 | Phase 2 |
 | A 120-letter sentence of “W”s and an ordinary 120-letter sentence stay inside the strip and off the amber block. | 11 | Phase 2 |
-| The pilot script in both copies changes only its logline to `Ars Technica: Strava shows your yearly recap only if you pay $80 a year, so a man in Mumbai built another way.` and shows the banner; the prompt rule and README describe the banner as the logline; `ruff check shows` is clean; no other committed episode changes. | 14, 15, 16, 17, 18, 19 | Phase 3 |
-| The existing tests still pass. | 20 | Phase 3 |
+| The pilot script in both copies changes only its logline to `Ars Technica: Strava shows your yearly recap only if you pay $80 a year, so a man in Mumbai built another way.` and shows the banner; the prompt rule and README describe the banner as the logline; `ruff check shows` is clean; no other committed episode changes. | 14, 15, 16, 17, 18, 19 | Phase 1, Phase 2 |
+| The existing tests still pass. | 20 | Phase 1, Phase 2 |
 
-## Phase 1: Banner parsing and refusals
+## Phase 1: Logline checks, prompt, pilot
 <!-- phase: 1 -->
-<!-- targets: shows/tech-daily/checks.py, shows/tech-daily/tests/test_safe_mode_script.py -->
-<!-- frozen: shows/tech-daily/stage.py, shows/tech-daily/prompts.py, shows/tech-daily/README.md, shows/tech-daily/episodes/2026-12-22-pilot/script.json, docs/safe-mode/pilot/script.json, shows/tech-daily/tests/test_safe_mode_daily.py, shows/tech-daily/tests/test_safe_mode_show.py, shows/tech-daily/tests/test_safe_mode_sources.py, shows/tech-daily/tests/test_safe_mode_stage.py -->
+<!-- targets: shows/tech-daily/checks.py, shows/tech-daily/prompts.py, shows/tech-daily/README.md, shows/tech-daily/episodes/2026-12-22-pilot/script.json, docs/safe-mode/pilot/script.json, shows/tech-daily/tests/test_safe_mode_script.py -->
+<!-- frozen: shows/tech-daily/tests/test_safe_mode_show.py, shows/tech-daily/tests/test_safe_mode_daily.py, shows/tech-daily/tests/test_safe_mode_sources.py, shows/tech-daily/tests/test_safe_mode_stage.py, shows/tech-daily/tests/conftest.py, shows/tech-daily/stage.py, shows/tech-daily/sources.py, shows/tech-daily/look.py, shows/tech-daily/show.toml, shows/tech-daily/install.sh -->
 
-**Goal:** A reviewer can call `checks.banner` and `checks.problems` and see the new acceptance and refusal rules working, with existing script tests still passing.
+**Goal:** A valid `logline` produces `(source, sentence)`, invalid loglines produce no banner plus one corrective `problems` sentence per new refusal, and the prompt, README, and both pilot copies describe and use the approved pilot logline.
 
 **Changes:**
-- `shows/tech-daily/checks.py`: add the two constants and `banner` exactly as follows, after the existing `CARDS` constant and before `HOOK`:
-
-  ```python
-  BANNER = 120
-  SOURCES = ("Ars Technica", "TechCrunch", "Hacker News")
-
-
-  def banner(logline: str) -> tuple[str, str] | None:
-      for source in SOURCES:
-          prefix = f"{source}: "
-          if logline.startswith(prefix):
-              sentence = logline[len(prefix):]
-              return (source, sentence) if 1 <= len(sentence) <= BANNER else None
-      return None
-  ```
-
-- `shows/tech-daily/checks.py`: keep the existing hook and `BORROWED` checks. After the existing `found` hook list is built and before the `everything`/`BORROWED` computation, append the new logline problems in this order:
-
-  ```python
-  allowed = []
-  for section in facts["sections"]:
-      title = section["title"]
-      if ": " in title:
-          name = title.split(": ", 1)[0]
-          if name not in allowed:
-              allowed.append(name)
-
-  logline = script["logline"]
-  if not any(logline.startswith(f"{name}: ") for name in allowed):
-      found.append("Start the logline with one of these source names, a colon and a space: " + ", ".join(allowed) + ".")
-  else:
-      source = next(name for name in allowed if logline.startswith(f"{name}: "))
-      sentence = logline[len(source) + 2:]
-      if len(sentence) > BANNER:
-          found.append(f"The logline sentence is {len(sentence)} letters; write a sentence of {BANNER} letters or fewer.")
-
-  if "Norbert" in logline:
-      found.append("The logline must be only the news and must not contain Norbert.")
-  ```
-
-- `shows/tech-daily/tests/test_safe_mode_script.py`: change only `valid_script()`’s `"logline"` value from `"A short set."` to `"Ars Technica: A short set."`. Leave every other key, value and assertion unchanged.
-- `shows/tech-daily/tests/test_safe_mode_script.py`: add `sources` to the imports in the same import style the file already uses for `checks`.
-- `shows/tech-daily/tests/test_safe_mode_script.py`: add a helper:
-
-  ```python
-  def _script_with_logline(logline: str) -> dict:
-      script = valid_script()
-      script["logline"] = logline
-      return script
-
-
-  def _feed_name(feed):
-      return feed[0] if isinstance(feed, (list, tuple)) else feed["name"]
-  ```
-
-- Add these tests at the end of `shows/tech-daily/tests/test_safe_mode_script.py`:
-  - `test_banner_accepts_all_sources_at_120_letters`
-  - `test_banner_accepts_one_letter_sentence`
-  - `test_banner_rejects_missing_source`
-  - `test_banner_rejects_unknown_source`
-  - `test_banner_rejects_empty_sentence`
-  - `test_banner_rejects_121_letters`
-  - `test_sources_match_first_feeds`
-  - `test_problems_requires_allowed_source_prefix`
-  - `test_problems_reports_121_letter_sentence`
-  - `test_problems_rejects_norbert`
-  - `test_valid_script_still_has_no_problems`
+- `shows/tech-daily/checks.py`: add `BANNER = 120` and `SOURCES = ("Ars Technica", "TechCrunch", "Hacker News")` next to the existing constants. Add:
+  - `def _allowed_sources(facts: dict) -> list[str]` returning the ordered, de-duplicated source names from `section["title"].split(": ", 1)[0]` for each `facts["sections"]` entry whose title contains `": "`.
+  - `def banner(logline: str) -> tuple[str, str] | None`: loop `for source in SOURCES:`, set `prefix = f"{source}: "`, and if `logline.startswith(prefix)` then set `sentence = logline[len(prefix):]`; return `(source, sentence)` only when `1 <= len(sentence) <= BANNER`, otherwise return `None`. After the loop return `None`. Length is `len(sentence)` characters, including spaces and punctuation.
+  - In `problems(script, facts, language) -> list[str]`, after the existing `found` and `everything` assignments and before the final `return found + [BORROWED...]`, read `logline = script["logline"]` and append exactly these messages:
+    - `f"logline must start with one of the sources in the facts, then a colon and a space: {', '.join(_allowed_sources(facts))}"` when `not any(logline.startswith(f"{name}: ") for name in _allowed_sources(facts))`.
+    - Else take `sentence = logline.split(": ", 1)[1]`; if `len(sentence) > BANNER`, append `f"logline sentence is too long: {len(sentence)} letters, but the banner allows at most {BANNER}"`.
+    - If `re.search(r"\bNorbert\b", logline)` is truthy, append exactly `"logline must be only the news and must not contain Norbert"`.
+- `shows/tech-daily/prompts.py`: append this paragraph to `RULES` without removing existing text: `THE LOGLINE IS THE ON-SCREEN STORY BANNER: start it with the source's name exactly as the facts section title has it, then a colon and a space, then one plain sentence of at most 120 letters. Say who did what, with the company's or product's name and the number that matters; no joke, no Norbert, and understandable without the article or its headline.`
+- `shows/tech-daily/README.md`: add one sentence: `The script's \`logline\` is the on-screen story banner: the source, a colon, and one plain sentence of at most 120 letters.`
+- `shows/tech-daily/episodes/2026-12-22-pilot/script.json` and `docs/safe-mode/pilot/script.json`: replace only the existing `logline` string value with `Ars Technica: Strava shows your yearly recap only if you pay $80 a year, so a man in Mumbai built another way.` Preserve every other byte and keep the two files byte-identical.
+- `shows/tech-daily/tests/test_safe_mode_script.py`: change `valid_script()`'s `logline` to `Ars Technica: Strava now costs $80 a year.` so the existing otherwise-valid tests pass the new source rule. Add the tests listed below. If `test_the_pilot_is_the_approved_one_and_passes` hard-codes the old pilot logline, update that expectation to the new exact pilot logline; keep its byte comparison and `scripts.check` assertions.
 
 **Definition of done:**
-- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_banner_accepts_all_sources_at_120_letters`: parametrize over `checks.SOURCES`; assert `checks.banner(f"{source}: " + "W" * checks.BANNER) == (source, "W" * checks.BANNER)`. Proves spec behaviour 1.
-- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_banner_accepts_one_letter_sentence`: assert `checks.banner("Ars Technica: W") == ("Ars Technica", "W")`. Proves spec behaviour 1 lower bound.
-- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_banner_rejects_missing_source`: assert `checks.banner("A short set.") is None` and `checks.banner("Ars Technica without a colon") is None`. Proves spec behaviour 2.
-- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_banner_rejects_unknown_source`: assert `checks.banner("The Verge: A short set.") is None`. Proves spec behaviour 2.
-- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_banner_rejects_empty_sentence`: assert `checks.banner("Ars Technica: ") is None`. Proves spec behaviour 3.
-- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_banner_rejects_121_letters`: assert `checks.banner("TechCrunch: " + "W" * 121) is None`. Proves spec behaviour 3.
-- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_sources_match_first_feeds`: assert `checks.SOURCES == tuple(_feed_name(feed) for feed in sources.FEEDS[:3])`. Proves spec behaviour 4.
-- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_problems_requires_allowed_source_prefix`: use `_script_with_logline("A short set.")`; assert `checks.problems(script, valid_facts(), "en") == ["Start the logline with one of these source names, a colon and a space: Ars Technica."]`. Proves spec behaviour 5.
-- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_problems_reports_121_letter_sentence`: use `_script_with_logline("Ars Technica: " + "W" * 121)`; assert `checks.problems(script, valid_facts(), "en") == ["The logline sentence is 121 letters; write a sentence of 120 letters or fewer."]`. Proves spec behaviour 6.
-- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_problems_rejects_norbert`: use `_script_with_logline("Ars Technica: Norbert says the recap costs $80.")`; assert `checks.problems(script, valid_facts(), "en") == ["The logline must be only the news and must not contain Norbert."]`. Proves spec behaviour 7.
-- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_valid_script_still_has_no_problems`: assert `checks.problems(valid_script(), valid_facts(), "en") == []` after the helper logline update.
+- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_banner_accepts_120_letters_for_every_source`: proves behaviours 1 and 4. Loop over `checks.SOURCES` and assert `checks.banner(f"{source}: {'W' * 120}") == (source, "W" * 120)`.
+- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_banner_rejects_missing_source`: proves behaviour 2. Assert `checks.banner("W" * 120) is None` and `checks.banner("A short set.") is None`.
+- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_banner_rejects_unknown_source`: proves behaviour 2. Assert `checks.banner("The Verge: A short set.") is None`.
+- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_banner_rejects_121_letters`: proves behaviour 3. Assert `checks.banner(f"Ars Technica: {'W' * 121}") is None`.
+- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_banner_rejects_empty_sentence`: proves behaviour 3. Assert `checks.banner("Ars Technica: ") is None`.
+- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_banner_sources_match_feeds`: proves behaviour 4. Assert `checks.SOURCES == tuple(feed[0] for feed in sources.FEEDS[:3])` using the existing `sources` import in the file; do not modify `sources.py`.
+- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_problems_names_allowed_sources_for_a_missing_source`: proves behaviour 5. Take `script = valid_script()`, set `script["logline"] = "A short set."`, and assert `checks.problems(script, valid_facts(), "en") == ["logline must start with one of the sources in the facts, then a colon and a space: Ars Technica"]`.
+- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_problems_names_allowed_sources_for_an_unknown_source`: proves behaviour 5. Set `script["logline"] = "The Verge: A short set."` and assert the same one-message list.
+- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_problems_reports_a_121_letter_sentence_with_its_length`: proves behaviour 6. Set `script["logline"] = "Ars Technica: " + "W" * 121` and assert `checks.problems(script, valid_facts(), "en") == ["logline sentence is too long: 121 letters, but the banner allows at most 120"]`.
+- [ ] `shows/tech-daily/tests/test_safe_mode_script.py`, `test_problems_rejects_norbert_in_the_logline`: proves behaviour 7. Set `script["logline"] = "Ars Technica: Norbert tries the Strava recap."` and assert `checks.problems(script, valid_facts(), "en") == ["logline must be only the news and must not contain Norbert"]`.
+- [ ] Existing `test_the_pilot_is_the_approved_one_and_passes` proves behaviours 14 and 16 for the pilot pair and `scripts.check`; it must pass with the new logline, byte-identical pilot copies, and no `problems`.
+- [ ] Any other observable check: `ruff check shows` exits 0.
+- [ ] Any other observable check: the inline git check in Verify proves only the two named pilot `script.json` files changed under `shows/tech-daily/episodes` and `docs/safe-mode/pilot`, and that only their `logline` key differs from the approved tag.
 
 **Verify:**
 ```bash
 python -m pytest shows/tech-daily/tests/test_safe_mode_script.py -v
-```
-
-**Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
-
-## Phase 2: Story band on stage
-<!-- phase: 2 -->
-<!-- targets: shows/tech-daily/stage.py, shows/tech-daily/tests/test_safe_mode_story_band.py -->
-<!-- frozen: shows/tech-daily/checks.py, shows/tech-daily/prompts.py, shows/tech-daily/README.md, shows/tech-daily/episodes/2026-12-22-pilot/script.json, docs/safe-mode/pilot/script.json, shows/tech-daily/tests/test_safe_mode_script.py, shows/tech-daily/tests/test_safe_mode_daily.py, shows/tech-daily/tests/test_safe_mode_sources.py, shows/tech-daily/tests/test_safe_mode_stage.py, shows/tech-daily/tests/test_safe_mode_show.py -->
-
-**Goal:** After the hook, a valid logline draws the approved story band instead of the Safe Mode plate; invalid or missing loglines still draw the plate, and the hook and end card tests stay unchanged.
-
-**Changes:**
-- `shows/tech-daily/stage.py`: change the neighbour import to `from . import checks, look`.
-- `shows/tech-daily/stage.py`: add `STORY_BAND = (170, 14, 1110, 96)` near the existing stage constants.
-- `shows/tech-daily/stage.py`: add this helper and drawing function; use the existing `Image` and `ImageDraw` imports:
-
-  ```python
-  def _centre_text(d: ImageDraw.ImageDraw, text: str, font, box: tuple[int, int, int, int]) -> None:
-      left, top, right, bottom = d.textbbox((0, 0), text, font=font)
-      width, height = right - left, bottom - top
-      x = box[0] + (box[2] - box[0] - width) // 2 - left
-      y = box[1] + (box[3] - box[1] - height) // 2 - top
-      d.text((x, y), text, font=font, fill=look.INK)
-
-
-  def story_band(img: Image.Image, source: str, sentence: str) -> None:
-      x, y, w, h = STORY_BAND
-      d = ImageDraw.Draw(img)
-      d.rounded_rectangle((x, y, x + w, y + h), radius=8, fill=look.CREAM, outline=look.INK, width=4)
-      d.rounded_rectangle((x, y, x + 150, y + h), radius=8, fill=look.AMBER, outline=look.INK, width=4)
-      _centre_text(d, "The story", look.font(22, bold=True), (x, y + 8, x + 150, y + 48))
-      _centre_text(d, source, look.font(16, bold=False), (x, y + 48, x + 150, y + h - 8))
-      font, lines, step = look.fit_lines(d, sentence, w - 150 - 40, 70, 25, least=14, bold=True)
-      top = y + (h - step * len(lines)) // 2
-      for i, line in enumerate(lines):
-          d.text((x + 150 + 20, top + i * step), line, font=font, fill=look.INK)
-  ```
-
-- `shows/tech-daily/stage.py`, `Show.__init__`: add exactly:
-
-  ```python
-  self.banner = checks.banner(script.get("logline", ""))
-  ```
-
-- `shows/tech-daily/stage.py`, `Show.frame`: change only the `elif t > LEAD:` branch from `_plate(img)` to:
-
-  ```python
-  elif t > LEAD:
-      if self.banner is not None:
-          story_band(img, *self.banner)
-      else:
-          _plate(img)
-  ```
-
-  Leave the hook branch, caption logic and end card untouched.
-
-- Create `shows/tech-daily/tests/test_safe_mode_story_band.py`. Use the same import style as `shows/tech-daily/tests/test_safe_mode_stage.py` for `stage`, `look`, `checks` and `Image`/`ImageDraw`. Add a `FakeDraw` recorder with `rounded_rectangle`, `text` and `textbbox` methods that return `(0, 0, 10, 10)` from `textbbox`.
-
-**Definition of done:**
-- [ ] `shows/tech-daily/tests/test_safe_mode_story_band.py`, `test_story_band_draws_cream_strip_amber_block_and_text`: monkeypatch `stage.look` to a `SimpleNamespace(CREAM="cream", AMBER="amber", INK="ink", font=lambda size, bold=True: f"{size}-{bold}", fit_lines=lambda *args, **kwargs: ("fit", ["one", "two"], 20))` and `stage.ImageDraw.Draw` to return `FakeDraw`; call `stage.story_band(fake_img, "Ars Technica", "A short set.")`. Assert the first `rounded_rectangle` uses `STORY_BAND`, radius 8, fill `"cream"`, outline `"ink"`, width 4; the second uses `(x, y, x + 150, y + h)`, fill `"amber"`, outline `"ink"`, width 4. Assert recorded texts include `"The story"` with font `"22-True"`, `"Ars Technica"` with font `"16-False"`, and fitted lines with font `"fit"`, fill `"ink"`. Assert `fit_lines` was called with width `920`, height `70`, start `25`, `least=14`, `bold=True`. Proves spec behaviour 9.
-- [ ] `shows/tech-daily/tests/test_safe_mode_story_band.py`, `test_story_band_fits_120_letter_sentences_inside_strip_and_right_of_amber`: parametrize over `"W" * 120` and `("The quick brown fox jumps over the lazy dog. " * 3)[:120]`. Create `Image.new("RGB", (1400, 200), (0, 0, 0))`, call `stage.story_band`, then recompute `look.fit_lines(d, sentence, 920, 70, 25, least=14, bold=True)`. For every returned line, assert `d.textbbox((x + 150 + 20, 0), line, font=font)[0] >= x + 150` and `[2] <= x + STORY_BAND[2] - 20`. Proves spec behaviour 11.
-- [ ] `shows/tech-daily/tests/test_safe_mode_story_band.py`, `test_show_draws_story_band_after_hook_for_valid_logline`: load the pilot script with `json.loads(Path("shows/tech-daily/episodes/2026-12-22-pilot/script.json").read_text())`, set `script["logline"] = "Ars Technica: A short set."`, monkeypatch `stage.story_band` and `stage._plate` to record calls. Call `stage.Show(script).frame(stage.LEAD + 1.0)`. Assert `story_band` was called once with `("Ars Technica", "A short set.")` and `_plate` was not called. Proves spec behaviours 8 and 9 integration.
-- [ ] `shows/tech-daily/tests/test_safe_mode_story_band.py`, `test_show_draws_plate_after_hook_for_old_logline`: same pilot script but set `"logline"` to `"A long old logline with Norbert."`; call `frame(stage.LEAD + 1.0)`; assert `_plate` called and `story_band` not called. Proves spec behaviour 10.
-- [ ] `shows/tech-daily/tests/test_safe_mode_story_band.py`, `test_show_draws_plate_after_hook_without_logline`: remove `"logline"` with `script.pop("logline", None)`; call `frame(stage.LEAD + 1.0)`; assert `_plate` called and `story_band` not called. Proves spec behaviour 10.
-- [ ] `shows/tech-daily/tests/test_safe_mode_story_band.py`, `test_hook_band_is_unchanged`: with a valid logline, monkeypatch `stage.hook_band`, `stage.story_band` and `stage._plate`; call `show.frame(0.0)`. Assert `hook_band` was called and the other two were not. Existing frozen `shows/tech-daily/tests/test_safe_mode_show.py` continues to cover the end card unchanged; it is run by Verify. Proves spec behaviours 12 and 13 together with the frozen tests.
-
-**Verify:**
-```bash
-python -m pytest shows/tech-daily/tests/test_safe_mode_story_band.py shows/tech-daily/tests/test_safe_mode_stage.py shows/tech-daily/tests/test_safe_mode_show.py -v
-```
-
-**Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
-
-## Phase 3: Pilot, prompt and README
-<!-- phase: 3 -->
-<!-- targets: shows/tech-daily/prompts.py, shows/tech-daily/README.md, shows/tech-daily/episodes/2026-12-22-pilot/script.json, docs/safe-mode/pilot/script.json, shows/tech-daily/tests/test_safe_mode_banner_content.py -->
-<!-- frozen: shows/tech-daily/checks.py, shows/tech-daily/stage.py, shows/tech-daily/tests/test_safe_mode_script.py, shows/tech-daily/tests/test_safe_mode_daily.py, shows/tech-daily/tests/test_safe_mode_sources.py, shows/tech-daily/tests/test_safe_mode_stage.py, shows/tech-daily/tests/test_safe_mode_show.py, shows/tech-daily/tests/test_safe_mode_story_band.py -->
-
-**Goal:** The pilot carries the exact banner logline in both copies, the prompt and README describe it, no other episode changes, and all tech-daily tests plus lint pass.
-
-**Changes:**
-- `shows/tech-daily/prompts.py`: append this paragraph to the existing `RULES` text, immediately before its final newline:
-
-  ```text
-  The logline is the banner on screen: write the source's name exactly as the section's title has it, then a colon and a space, then one plain sentence of at most 120 letters. Say who did what, with the company's or product's name and the number that matters. No joke, no Norbert, and understandable without the article or its headline.
-  ```
-
-- `shows/tech-daily/README.md`: add this sentence as its own paragraph after the existing show description:
-
-  ```text
-  The story banner at the top is the script's `logline`: the source, a colon, and one plain sentence of the news.
-  ```
-
-- `shows/tech-daily/episodes/2026-12-22-pilot/script.json`: change only the top-level `"logline"` value to:
-
-  ```text
-  Ars Technica: Strava shows your yearly recap only if you pay $80 a year, so a man in Mumbai built another way.
-  ```
-
-  Keep every other key, value, indentation and trailing newline exactly as it is.
-
-- `docs/safe-mode/pilot/script.json`: after editing the shows copy, copy the exact bytes of `shows/tech-daily/episodes/2026-12-22-pilot/script.json` over this file so the two files remain byte-identical.
-
-- Create `shows/tech-daily/tests/test_safe_mode_banner_content.py`. Use `from __future__ import annotations`, `json`, `subprocess`, `Path`, and the same import style as the adjacent tests for `checks`, `prompts` and `stage`. Define `TAG = "sdlc/014-clear-safe-mode-piece-1-the/approved"`, `SHOW_PILOT = Path("shows/tech-daily/episodes/2026-12-22-pilot/script.json")`, `DOCS_PILOT = Path("docs/safe-mode/pilot/script.json")`, `FACTS = Path("shows/tech-daily/episodes/2026-12-22-pilot/facts.json")`, and the exact logline constant. Add helper `_git_show(path: str) -> str` using `subprocess.run(["git", "show", f"{TAG}:{path}"], check=True, capture_output=True, text=True).stdout`.
-
-**Definition of done:**
-- [ ] `shows/tech-daily/tests/test_safe_mode_banner_content.py`, `test_pilot_copies_are_byte_identical_and_have_exact_logline`: assert `SHOW_PILOT.read_bytes() == DOCS_PILOT.read_bytes()` and `json.loads(SHOW_PILOT.read_text())["logline"] == "Ars Technica: Strava shows your yearly recap only if you pay $80 a year, so a man in Mumbai built another way."`. Proves spec behaviour 14.
-- [ ] `shows/tech-daily/tests/test_safe_mode_banner_content.py`, `test_pilot_logline_makes_banner_and_passes_problems`: load the pilot script and facts; assert `checks.banner(script["logline"]) == ("Ars Technica", "Strava shows your yearly recap only if you pay $80 a year, so a man in Mumbai built another way.")` and `checks.problems(script, facts, "en") == []`. Proves spec behaviours 14 and 15.
-- [ ] `shows/tech-daily/tests/test_safe_mode_banner_content.py`, `test_pilot_show_draws_story_band_after_hook`: monkeypatch `stage.story_band` and `stage._plate`; construct `stage.Show(script)` from the pilot script and call `show.frame(stage.LEAD + 1.0)`. Assert `story_band` was called once with `("Ars Technica", "Strava shows your yearly recap only if you pay $80 a year, so a man in Mumbai built another way.")` and `_plate` was not called. Proves spec behaviour 15.
-- [ ] `shows/tech-daily/tests/test_safe_mode_banner_content.py`, `test_pilot_only_logline_changed_from_approved_tag`: for both pilot paths, load `json.loads(_git_show(str(path)))` and `json.loads(path.read_text())`; pop `"logline"` from each and assert the remaining dictionaries are equal. Proves spec behaviour 16 for the pilot.
-- [ ] `shows/tech-daily/tests/test_safe_mode_banner_content.py`, `test_no_other_episode_changed_from_approved_tag`: run `subprocess.run(["git", "diff", "--name-only", TAG, "--", "shows/tech-daily/episodes", "docs/safe-mode/pilot"], check=True, capture_output=True, text=True)`; assert `set(output.splitlines()) <= {str(SHOW_PILOT), str(DOCS_PILOT)}`. Proves spec behaviour 16 for other episodes.
-- [ ] `shows/tech-daily/tests/test_safe_mode_banner_content.py`, `test_prompt_rule_describes_banner`: assert `prompts.RULES` contains `"The logline is the banner on screen"`, `"at most 120 letters"`, `"No joke, no Norbert"`, and `"understandable without the article or its headline"`. Proves spec behaviour 17.
-- [ ] `shows/tech-daily/tests/test_safe_mode_banner_content.py`, `test_readme_describes_banner`: read `shows/tech-daily/README.md`; assert it contains `"The story banner at the top is the script's `logline`"`. Proves spec behaviour 18.
-- [ ] Observable check: `ruff check shows` exits 0. Proves spec behaviour 19.
-- [ ] Observable check: `python -m pytest shows/tech-daily/tests -q` passes, including the existing frozen tests, so the existing tests still pass and the pilot’s existing `scripts.check` coverage runs. Proves spec behaviour 20.
-
-**Verify:**
-```bash
-python -m pytest shows/tech-daily/tests -q
 ruff check shows
-test -z "$(git diff --name-only sdlc/014-clear-safe-mode-piece-1-the/approved -- shows/tech-daily/episodes docs/safe-mode/pilot | grep -v -E '^(shows/tech-daily/episodes/2026-12-22-pilot/script.json|docs/safe-mode/pilot/script.json)$' || true)"
+python - <<'PY'
+import json
+import subprocess
+from pathlib import Path
+
+base = "sdlc/014-clear-safe-mode-piece-1-the/approved"
+changed = subprocess.check_output(
+    ["git", "diff", "--name-only", base, "--", "shows/tech-daily/episodes", "docs/safe-mode/pilot"],
+    text=True,
+).splitlines()
+allowed = {
+    "shows/tech-daily/episodes/2026-12-22-pilot/script.json",
+    "docs/safe-mode/pilot/script.json",
+}
+assert set(changed) <= allowed, changed
+for path in sorted(allowed):
+    old = json.loads(subprocess.check_output(["git", "show", f"{base}:{path}"], text=True))
+    new = json.loads(Path(path).read_text(encoding="utf-8"))
+    old_without = {key: value for key, value in old.items() if key != "logline"}
+    new_without = {key: value for key, value in new.items() if key != "logline"}
+    assert old_without == new_without, path
+PY
+```
+
+**Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
+
+## Phase 2: Story band on the stage
+<!-- phase: 2 -->
+<!-- targets: shows/tech-daily/stage.py, shows/tech-daily/tests/test_safe_mode_stage.py -->
+<!-- frozen: shows/tech-daily/checks.py, shows/tech-daily/prompts.py, shows/tech-daily/README.md, shows/tech-daily/episodes/2026-12-22-pilot/script.json, docs/safe-mode/pilot/script.json, shows/tech-daily/tests/test_safe_mode_script.py, shows/tech-daily/tests/test_safe_mode_show.py, shows/tech-daily/tests/test_safe_mode_daily.py, shows/tech-daily/tests/test_safe_mode_sources.py, shows/tech-daily/tests/conftest.py, shows/tech-daily/sources.py, shows/tech-daily/look.py -->
+
+**Goal:** `Show.frame` draws the approved story band after the hook whenever `checks.banner` accepts the script’s logline, and otherwise keeps drawing the existing Safe Mode plate, with the 120-character layout staying inside the cream strip and off the amber block.
+
+**Changes:**
+- `shows/tech-daily/stage.py`: add `from . import checks` beside the existing `from . import look` import if it is not already present. Add `STORY_BAND = (170, 14, 1110, 96)`.
+- Add `def story_band(img: Image.Image, source: str, sentence: str) -> None:` using `d = ImageDraw.Draw(img)` and `left, top, right, bottom = STORY_BAND`. Draw, in this order:
+  - `d.rounded_rectangle(STORY_BAND, radius=8, fill=CREAM, outline=INK, width=4)`
+  - `d.rounded_rectangle((left, top, left + 150, bottom), radius=8, fill=AMBER)`
+  - `d.rounded_rectangle(STORY_BAND, radius=8, outline=INK, width=4)`
+  - `d.text((left + 75, top + 28), "The story", font=look.font(22, bold=True), fill=INK, anchor="mm")`
+  - `d.text((left + 75, top + 57), source, font=look.font(16, bold=False), fill=INK, anchor="mm")`
+  - `text_left = left + 150 + 20`, `text_right = right - 20`, `text_width = text_right - text_left`, `text_top = top + (bottom - top - 70) // 2`.
+  - `font, lines, step = look.fit_lines(d, sentence, text_width, 70, 25, least=14, bold=True)`.
+  - `y = text_top + (70 - step * len(lines)) // 2`; for each `line` in `lines`, call `d.text((text_left, y), line, font=font, fill=INK)` and then `y += step`.
+- `Show.__init__`: after the existing script assignment, store `self.banner = checks.banner(script["logline"]) if "logline" in script else None`.
+- `Show.frame`: replace the existing `elif t > LEAD: _plate(img)` body with `elif t > LEAD:` followed by `story_band(img, *self.banner) if self.banner else _plate(img)`. Do not change hook-band timing, end-card timing, or any other branch.
+- `shows/tech-daily/tests/test_safe_mode_stage.py`: add the tests listed below. Use the file’s existing `small()`, `drawn()`, and `monkeypatch` patterns; every monkeypatch is automatically undone by pytest.
+
+**Definition of done:**
+- [ ] `shows/tech-daily/tests/test_safe_mode_stage.py`, `test_story_band_draws_cream_strip_amber_block_and_text`: proves behaviour 9. Build `img = drawn(stage.story_band, "Ars Technica", "Strava asks $80.")`; assert `img.getpixel((stage.STORY_BAND[0] + 10, stage.STORY_BAND[1] + 40)) == stage.AMBER` and `img.getpixel((stage.STORY_BAND[0] + 300, stage.STORY_BAND[1] + 10)) == stage.CREAM`. Monkeypatch `stage.ImageDraw.ImageDraw.text` to append `(xy, text, kwargs.get("font"), kwargs.get("fill"))` while calling the real method; assert there is a call with text `"The story"`, fill `stage.INK`, and font size 22; a call with `"Ars Technica"`, fill `stage.INK`, font size 16, and a larger `y` than `"The story"`; and at least one sentence call with fill `stage.INK`, font size `<= 25`, and `x == stage.STORY_BAND[0] + 150 + 20`. Monkeypatch `stage.look.font` to record `(size, bold)` while returning the real font; assert `(22, True)` and `(16, False)` are recorded and some recorded `(size, True)` has `size <= 25`.
+- [ ] `shows/tech-daily/tests/test_safe_mode_stage.py`, `test_frame_draws_story_band_after_hook_in_every_segment`: proves behaviour 8. Use `script = small("happy", "sad")`; set `script["logline"] = "Ars Technica: Strava now costs $80 a year."`; monkeypatch `stage.story_band` to append `(source, sentence)` and `stage._plate` to append `"plate"`; call `images = stage.Show(script).stills()`; assert `len(images) == len(script["segments"])`, `len(bands) == len(script["segments"])`, each band equals `("Ars Technica", "Strava now costs $80 a year.")`, and `plates == []`.
+- [ ] `shows/tech-daily/tests/test_safe_mode_stage.py`, `test_old_or_missing_logline_draws_the_plate`: proves behaviour 10. Parametrize over `"A long old logline that names Norbert and has no source."` and `None`; for `None`, `script = small("happy")` and `script.pop("logline")`; otherwise set `script["logline"] = value`. Monkeypatch `stage.story_band` and `stage._plate` to record calls; call `stage.Show(script).frame(stage.LEAD + 1)`; assert exactly one `_plate` call and no `story_band` call.
+- [ ] `shows/tech-daily/tests/test_safe_mode_stage.py`, `test_120_letter_sentences_stay_inside_the_story_strip`: proves behaviour 11. Parametrize over `"W" * 120` and `ordinary = ("Strava users in Mumbai can share their yearly recap without paying the eighty dollar fee. " * 2)[:120]` while asserting `len(ordinary) == 120`. Monkeypatch `stage.look.fit_lines` to call the real function, record `(width, height, start, least, bold, font, lines, step)`, and return it. Call `drawn(stage.story_band, "Ars Technica", sentence)`. Assert `height == 70`, `start == 25`, `least == 14`, `bold is True`, every line satisfies `stage.STORY_BAND[0] + 150 + 20 + font.getlength(line) <= stage.STORY_BAND[2] - 20`, and `step * len(lines) <= 70`.
+- [ ] `shows/tech-daily/tests/test_safe_mode_stage.py`, `test_pilot_draws_the_story_band_after_the_hook`: proves behaviour 15. Load `Path(__file__).parents[1] / "episodes/2026-12-22-pilot/script.json"` as UTF-8 JSON; monkeypatch `stage.story_band` and `stage._plate` to record calls; call `stage.Show(pilot).frame(stage.LEAD + 1)`; assert `bands == [("Ars Technica", "Strava shows your yearly recap only if you pay $80 a year, so a man in Mumbai built another way.")]` and `plates == []`.
+- [ ] Existing `test_hook_band_draws_amber_strip` and `test_the_end_card_shows_the_question` in the same file remain unchanged and pass, proving behaviours 12 and 13.
+- [ ] Any other observable check: `ruff check shows` exits 0.
+
+**Verify:**
+```bash
+python -m pytest shows/tech-daily/tests/test_safe_mode_stage.py -v
+ruff check shows
 ```
 
 **Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
 
 ## Risks
-- Phase 1 changes `valid_script()`’s logline. If another existing test asserted the old literal, Phase 1’s Verify fails immediately; update only that helper and keep all assertions.
-- Phase 2 assumes the existing `look` cream, amber and ink constants are named `look.CREAM`, `look.AMBER` and `look.INK`. The Phase 2 fake-draw test catches a wrong name; if `look.py` uses different names for the same colours, use those names and keep the fake object in sync.
-- Phase 2 changes the `Show.frame` branch. The frozen stage/show tests run in Phase 2 Verify and catch hook, plate or end-card regressions.
-- Phase 3 copies one pilot script over the other. The byte-identity test catches any formatting drift, and the approved-tag diff test catches changes to any other episode.
+- `look.fit_lines` may not break the unbroken 120-`W` sentence as expected; the phase 2 `test_120_letter_sentences_stay_inside_the_story_strip` catches that immediately.
+- Pixel checks can be brittle around anti-aliased text and outlines; the phase 2 test samples only interior fill points and uses the declared `STORY_BAND`, `CREAM`, and `AMBER` values.
+- `Show.stills()` must frame each segment after the hook for the “every segment” test; existing stage tests already pin one still per segment, and the phase 2 test fails loudly if stills frames before the hook.
+- `sources.FEEDS` shape is taken from the facts as “first entries”; the phase 1 `test_banner_sources_match_feeds` and the Open questions note catch any mismatch without changing `sources.py`.
+- Updating `valid_script()`’s logline could hide an old expectation; the full `test_safe_mode_script.py` run and the final whole suite catch that.
+- The pilot must remain byte-identical between its two copies and change only `logline`; phase 1’s existing pilot test and inline approved-tag check catch both.
 
 ## Open questions
-The provided facts do not list the exact colour constant names in `shows/tech-daily/look.py`. The plan uses `look.CREAM`, `look.AMBER` and `look.INK` for the approved cream, amber and ink colours; if that file uses different names for those same colours, use those names and keep the Phase 2 fake `look` object in sync. No new colour values are introduced.
+- Assumption: `sources.FEEDS` entries expose the source name as their first element, because the facts call these the “first entries” of `sources.FEEDS`. The phase 1 test uses `tuple(feed[0] for feed in sources.FEEDS[:3])`; if the actual file uses mappings, use its existing source-name accessor without editing `sources.py`.
+- Assumption: `Show.stills()` frames each segment after its hook, as the existing one-image-per-segment test implies. If it does not, the phase 2 “every segment” test must use the same segment-time helper that the existing stage tests use and add `stage.LEAD + 1` to that time.
 
 ## Hand back
 When every phase is built and its Verify block passes:
