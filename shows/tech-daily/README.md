@@ -17,6 +17,8 @@ pull request, is done by the shows' engine, [`ly2xxx/.vdlc-shows`](https://githu
 | File | Holds |
 | :-- | :-- |
 | `show.toml` | The settings: names, voice, length, the words the voice gets wrong, what the script book says about Norbert |
+| `sources.json` | The news sites: name, key, kind and address of each |
+| `sites.py` | Reads that file, and says what is wrong in it |
 | `sources.py` | The three news feeds, what a comedy show leaves alone, and the order of the stories |
 | `prompts.py` | Norbert's character, and what the model is asked |
 | `checks.py` | The cards and their lengths, the banner's sentence, and the phrases that belong to other shows |
