@@ -18,6 +18,7 @@ SHOW = settings.load(FOLDER)
 feeds = SHOW.module("sources")
 GET = feeds.get
 NOW = dt.datetime(2026, 12, 22, 18, 0, tzinfo=dt.timezone.utc)
+URLS = {site.key: site.url for site in feeds.SITES}
 FIELDS = {"key", "source", "section", "title", "date", "url", "text", "points", "comments"}
 
 
@@ -40,7 +41,7 @@ def hacker_news(*hits):
 
 class FakeFetch:
     def __init__(self, ars=rss(), techcrunch=rss(), hn=hacker_news(), fail=()):
-        self.pages, self.fail = {feeds.ARS_URL: ars, feeds.TC_URL: techcrunch, feeds.HN_URL: hn}, set(fail)
+        self.pages, self.fail = {URLS["ars"]: ars, URLS["tc"]: techcrunch, URLS["hn"]: hn}, set(fail)
 
     def __call__(self, url):
         if url in self.fail:
@@ -102,7 +103,7 @@ def test_techcrunch_and_hacker_news_text():
 
 
 def test_feed_failure_warns_and_continues(capsys):
-    found = read(rss(entry("Ars")), rss(entry("TC")), hacker_news({}), fail=[feeds.TC_URL])
+    found = read(rss(entry("Ars")), rss(entry("TC")), hacker_news({}), fail=[URLS["tc"]])
     assert [item["source"] for item in found] == ["Ars Technica", "Hacker News"]
     assert "::warning title=Safe Mode news::could not read TechCrunch" in capsys.readouterr().out
 
@@ -114,7 +115,7 @@ def test_an_unreadable_feed_or_item_does_not_stop_the_others(capsys):
 
 
 def test_all_feeds_failure_returns_empty(capsys):
-    assert read(fail=[feeds.ARS_URL, feeds.TC_URL, feeds.HN_URL]) == []
+    assert read(fail=URLS.values()) == []
     assert capsys.readouterr().out.count("::warning ") == 3
 
 
@@ -195,11 +196,11 @@ def test_a_damaged_pick_has_no_facts_and_no_marker(news, sources):
     assert feeds.facts({"sources": sources})["sections"] == [] and feeds.mark({"sources": sources}, {}, "2026-12-22") == ""
 
 
-def test_without_the_model_the_newest_long_stories_of_ars_technica_are_listed():
-    listed = [item("ars:old", "Old", date="2026-12-20T10:00:00+00:00"), item("ars:short", "Short", words=88), item("tc:1", "Launch", "TechCrunch"),
-              item("ars:new", "New", words=89)]
+def test_without_the_model_the_newest_long_stories_of_non_talk_sites_are_listed():
+    listed = [item("ars:old", "Old", date="2026-12-20T10:00:00+00:00"), item("ars:short", "Short", words=88), item("tc:1", "Launch", "TechCrunch", date="2026-12-21T09:00:00+00:00"),
+              item("hn:1", "Posted", "Hacker News"), item("ars:new", "New", words=89)]
     assert SHOW.min_words == feeds.MIN_WORDS == 90
-    assert [(story["title"], story["items"], story["joke"]) for story in feeds.arrange([], listed, [])] == [("New", [4], ""), ("Old", [1], "")]
+    assert [(story["title"], story["items"], story["joke"]) for story in feeds.arrange([], listed, [])] == [("New", [5], ""), ("Launch", [3], ""), ("Old", [1], "")]
 
 
 @pytest.mark.parametrize("made, first", [([], "Robots"), (["2026-12-22 ai ars:x"], "Rockets"), (["2026-12-22 AI ars:x", "2026-12-21 other ars:y"], "Rockets"),
