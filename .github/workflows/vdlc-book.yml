@@ -39,7 +39,7 @@ jobs:
   book:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.issue.labels.*.name, 'vdlc')
     # Keep engine_ref equal to the @ref here, so the workflow and the Python package match.
-    uses: ly2xxx/.vdlc-films/.github/workflows/vdlc-github-book.yml@feature/038-usage-tracking-piece-1-every-run
+    uses: ly2xxx/.vdlc-films/.github/workflows/vdlc-github-book.yml@main
     with:
       film: ${{ inputs.film }}
       start: ${{ inputs.start || 'auto' }}
