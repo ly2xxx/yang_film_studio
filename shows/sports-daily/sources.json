@@ -1,0 +1,30 @@
+{
+  "sites": [
+    {
+      "name": "ESPN",
+      "key": "espn",
+      "type": "espn",
+      "api": "https://site.api.espn.com/apis",
+      "articles": "https://content.core.api.espn.com/v1/sports/news",
+      "leagues": [
+        {"name": "Premier League", "path": "soccer/eng.1"},
+        {"name": "LaLiga", "path": "soccer/esp.1"},
+        {"name": "Serie A", "path": "soccer/ita.1"},
+        {"name": "Bundesliga", "path": "soccer/ger.1"},
+        {"name": "Ligue 1", "path": "soccer/fra.1"},
+        {"name": "Champions League", "path": "soccer/uefa.champions"},
+        {"name": "Formula 1", "path": "racing/f1"},
+        {"name": "Cricket", "path": "cricket/8039", "never_first": true, "table": false},
+        {"name": "Tennis (men)", "path": "tennis/atp"},
+        {"name": "Tennis (women)", "path": "tennis/wta"},
+        {"name": "World football", "path": "soccer/all", "scores": false},
+        {"name": "Golf", "path": "golf/pga"},
+        {"name": "UFC", "path": "mma/ufc"},
+        {"name": "NBA", "path": "basketball/nba", "american": true},
+        {"name": "NFL", "path": "football/nfl", "american": true},
+        {"name": "NHL", "path": "hockey/nhl", "american": true},
+        {"name": "College football", "path": "football/college-football", "american": true}
+      ]
+    }
+  ]
+}
