@@ -1,0 +1,270 @@
+{
+  "film": "developer",
+  "lines": [
+    {
+      "id": 19,
+      "scene": "door",
+      "who": "narrator",
+      "text": "Your first day. This studio turns notebook sketches into picture books and cartoons.",
+      "mood": "",
+      "from": [
+        "purpose",
+        "traveller"
+      ],
+      "joke": false
+    },
+    {
+      "id": 20,
+      "scene": "door",
+      "who": "traveller",
+      "text": "I am the sketch. Be gentle.",
+      "mood": "happy",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 21,
+      "scene": "belt:1",
+      "who": "narrator",
+      "text": "Each film is one folder: sketches, story board, scene cards.",
+      "mood": "",
+      "from": [
+        "part:films",
+        "link:films>book"
+      ],
+      "joke": false
+    },
+    {
+      "id": 22,
+      "scene": "belt:1",
+      "who": "narrator",
+      "text": "The book workflow reads it and works in stages.",
+      "mood": "",
+      "from": [
+        "part:book"
+      ],
+      "joke": false
+    },
+    {
+      "id": 23,
+      "scene": "belt:1",
+      "who": "traveller",
+      "text": "I went in flat and came out bound.",
+      "mood": "excited",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 24,
+      "scene": "gate:1",
+      "who": "narrator",
+      "text": "Each stage waits for a review. Nothing moves until a person approves.",
+      "mood": "",
+      "from": [
+        "decision:1"
+      ],
+      "joke": false
+    },
+    {
+      "id": 25,
+      "scene": "gate:1",
+      "who": "traveller",
+      "text": "I'll wait. I'm on paper.",
+      "mood": "deadpan",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 26,
+      "scene": "belt:2",
+      "who": "narrator",
+      "text": "When the book is merged, the cartoon workflow can start.",
+      "mood": "",
+      "from": [
+        "part:cartoon",
+        "link:book>cartoon"
+      ],
+      "joke": false
+    },
+    {
+      "id": 27,
+      "scene": "belt:2",
+      "who": "traveller",
+      "text": "Now I move. Slightly.",
+      "mood": "excited",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 28,
+      "scene": "gate:2",
+      "who": "narrator",
+      "text": "It opens a pull request with every spoken line. A person says film, or changes a line.",
+      "mood": "",
+      "from": [
+        "decision:2"
+      ],
+      "joke": false
+    },
+    {
+      "id": 29,
+      "scene": "gate:2",
+      "who": "traveller",
+      "text": "My best line was cut.",
+      "mood": "shock",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 30,
+      "scene": "talk:1",
+      "who": "narrator",
+      "text": "Look for the code here and you won't find it. The film engine has it.",
+      "mood": "",
+      "from": [
+        "part:film-engine",
+        "link:cartoon>film-engine"
+      ],
+      "joke": false
+    },
+    {
+      "id": 31,
+      "scene": "talk:1",
+      "who": "traveller",
+      "text": "I did look.",
+      "mood": "deadpan",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 32,
+      "scene": "talk:2",
+      "who": "narrator",
+      "text": "The daily shows call another engine, fixed to one exact version.",
+      "mood": "",
+      "from": [
+        "part:show-engine",
+        "link:bounce-back>show-engine"
+      ],
+      "joke": false
+    },
+    {
+      "id": 33,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "So this is where things live. Films here, one folder each.",
+      "mood": "",
+      "from": [
+        "part:films"
+      ],
+      "joke": false
+    },
+    {
+      "id": 34,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "Two workflows for films. One makes books, one makes cartoons.",
+      "mood": "",
+      "from": [
+        "part:book",
+        "part:cartoon"
+      ],
+      "joke": false
+    },
+    {
+      "id": 35,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "Bounce Back is sport, with Max. Safe Mode is technology, with Norbert.",
+      "mood": "",
+      "from": [
+        "part:bounce-back",
+        "part:safe-mode"
+      ],
+      "joke": false
+    },
+    {
+      "id": 36,
+      "scene": "rooms",
+      "who": "traveller",
+      "text": "They have a server room. I have a drawer.",
+      "mood": "deadpan",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 37,
+      "scene": "desk",
+      "who": "narrator",
+      "text": "This starts a book, and this command tests a show.",
+      "mood": "",
+      "from": [
+        "start:run",
+        "start:test"
+      ],
+      "joke": false
+    },
+    {
+      "id": 38,
+      "scene": "desk",
+      "who": "narrator",
+      "text": "Read these files first.",
+      "mood": "",
+      "from": [
+        "start:read_first"
+      ],
+      "joke": false
+    },
+    {
+      "id": 39,
+      "scene": "desk",
+      "who": "narrator",
+      "text": "A new film goes in here.",
+      "mood": "",
+      "from": [
+        "start:change_here"
+      ],
+      "joke": false
+    },
+    {
+      "id": 40,
+      "scene": "desk",
+      "who": "narrator",
+      "text": "And one rule: no video, no sound in the repository.",
+      "mood": "",
+      "from": [
+        "start:rule"
+      ],
+      "joke": false
+    },
+    {
+      "id": 41,
+      "scene": "desk",
+      "who": "traveller",
+      "text": "I'm allowed. I'm a drawing.",
+      "mood": "deadpan",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 42,
+      "scene": "end",
+      "who": "narrator",
+      "text": "Sketch in, picture book out, then a cartoon. Now you know your way.",
+      "mood": "",
+      "from": [
+        "purpose"
+      ],
+      "joke": false
+    },
+    {
+      "id": 43,
+      "scene": "end",
+      "who": "traveller",
+      "text": "Shall we make another?",
+      "mood": "happy",
+      "from": [],
+      "joke": true
+    }
+  ]
+}

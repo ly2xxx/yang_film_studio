@@ -1,0 +1,193 @@
+{
+  "film": "everyone",
+  "lines": [
+    {
+      "id": 1,
+      "scene": "door",
+      "who": "narrator",
+      "text": "This is a film studio, and in goes a notebook sketch.",
+      "mood": "",
+      "from": [
+        "purpose",
+        "traveller"
+      ],
+      "joke": false
+    },
+    {
+      "id": 2,
+      "scene": "door",
+      "who": "traveller",
+      "text": "I was drawn on a bus.",
+      "mood": "happy",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 3,
+      "scene": "belt:1",
+      "who": "narrator",
+      "text": "First it gets a folder of its own.",
+      "mood": "",
+      "from": [
+        "part:films",
+        "link:films>book"
+      ],
+      "joke": false
+    },
+    {
+      "id": 4,
+      "scene": "belt:1",
+      "who": "narrator",
+      "text": "Then the book maker writes the story and makes the pictures.",
+      "mood": "",
+      "from": [
+        "part:book"
+      ],
+      "joke": false
+    },
+    {
+      "id": 5,
+      "scene": "belt:1",
+      "who": "traveller",
+      "text": "I look so much better.",
+      "mood": "excited",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 6,
+      "scene": "gate:1",
+      "who": "narrator",
+      "text": "After each step it stops. Only a person can say: go on.",
+      "mood": "",
+      "from": [
+        "decision:1"
+      ],
+      "joke": false
+    },
+    {
+      "id": 7,
+      "scene": "gate:1",
+      "who": "traveller",
+      "text": "Please be in a good mood.",
+      "mood": "shock",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 8,
+      "scene": "belt:2",
+      "who": "narrator",
+      "text": "The cartoon maker gives the finished book voices.",
+      "mood": "",
+      "from": [
+        "part:cartoon",
+        "link:book>cartoon"
+      ],
+      "joke": false
+    },
+    {
+      "id": 9,
+      "scene": "belt:2",
+      "who": "traveller",
+      "text": "I can talk! Oh dear.",
+      "mood": "excited",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 10,
+      "scene": "gate:2",
+      "who": "narrator",
+      "text": "Again a person decides. Are the lines right? Then it films.",
+      "mood": "",
+      "from": [
+        "decision:2"
+      ],
+      "joke": false
+    },
+    {
+      "id": 11,
+      "scene": "gate:2",
+      "who": "traveller",
+      "text": "I would like more lines.",
+      "mood": "deadpan",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 12,
+      "scene": "talk:1",
+      "who": "narrator",
+      "text": "The hard work is done somewhere else, by the film engine.",
+      "mood": "",
+      "from": [
+        "part:film-engine",
+        "link:cartoon>film-engine"
+      ],
+      "joke": false
+    },
+    {
+      "id": 13,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "The studio has two more stages. Max jokes about sport, daily.",
+      "mood": "",
+      "from": [
+        "part:bounce-back"
+      ],
+      "joke": false
+    },
+    {
+      "id": 14,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "Norbert does it for technology.",
+      "mood": "",
+      "from": [
+        "part:safe-mode"
+      ],
+      "joke": false
+    },
+    {
+      "id": 15,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "And the shared cards say how everybody has to look.",
+      "mood": "",
+      "from": [
+        "part:cards"
+      ],
+      "joke": false
+    },
+    {
+      "id": 16,
+      "scene": "rooms",
+      "who": "traveller",
+      "text": "Nobody asked me how I want to look.",
+      "mood": "deadpan",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 17,
+      "scene": "end",
+      "who": "narrator",
+      "text": "Sketch in, picture book out, then a cartoon. That is the studio.",
+      "mood": "",
+      "from": [
+        "purpose"
+      ],
+      "joke": false
+    },
+    {
+      "id": 18,
+      "scene": "end",
+      "who": "traveller",
+      "text": "I made it!",
+      "mood": "happy",
+      "from": [],
+      "joke": true
+    }
+  ]
+}

@@ -1,0 +1,355 @@
+{
+  "repo": "ly2xxx/yang_film_studio",
+  "commit": "3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e",
+  "focus": "",
+  "kind": "pipeline",
+  "purpose": {
+    "text": "It turns notebook sketches into picture books and cartoons, and makes two daily comedy shows.",
+    "for_whom": "Yang and anybody who draws a story",
+    "evidence": [
+      {
+        "path": "README.md",
+        "quote": "`.github/workflows/vdlc-cartoon.yml` for cartoons made from finished books, and",
+        "line": 10
+      }
+    ],
+    "support": "yes"
+  },
+  "traveller": {
+    "name": "a notebook sketch",
+    "look": "page",
+    "evidence": [
+      {
+        "path": "README.md",
+        "quote": "- `sketches/*.jpg`: the notebook sketch crops; `sources/*.jpg`: the original",
+        "line": 22
+      }
+    ],
+    "support": "yes"
+  },
+  "parts": [
+    {
+      "id": "films",
+      "label": "Film folders",
+      "plain": "Every film has a folder for its sketches, scenes and finished book.",
+      "dev": "films/nnn-name/ holds sources, story.canvas, scene cards, then book/ and cartoon/.",
+      "look": "shelf",
+      "path": "films",
+      "outside": false,
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "- `films/<nnn-name>/`: one folder per film.",
+          "line": 19
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "id": "book",
+      "label": "Book maker",
+      "plain": "It writes the script, makes the pictures and binds the book.",
+      "dev": "vdlc-book.yml calls the engine's workflow: canvas, script, sheets, pictures, PDF, pull request.",
+      "look": "machine",
+      "path": ".github/workflows/vdlc-book.yml",
+      "outside": false,
+      "evidence": [
+        {
+          "path": ".github/workflows/vdlc-book.yml",
+          "quote": "uses: ly2xxx/.vdlc-films/.github/workflows/vdlc-github-book.yml@main",
+          "line": 42
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "id": "cartoon",
+      "label": "Cartoon maker",
+      "plain": "It gives a finished book voices and makes its pictures move.",
+      "dev": "vdlc-cartoon.yml starts from an issue labelled vdlc-cartoon and answers replies on its pull request.",
+      "look": "screen",
+      "path": ".github/workflows/vdlc-cartoon.yml",
+      "outside": false,
+      "evidence": [
+        {
+          "path": ".github/workflows/vdlc-cartoon.yml",
+          "quote": "# Start a cartoon: Run workflow with the film's folder name, or an issue labelled",
+          "line": 4
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "id": "bounce-back",
+      "label": "Bounce Back",
+      "plain": "A daily comedy show about one sports story, told by Max.",
+      "dev": "show.toml, sources, prompts and stage; bounce-back.yml runs it on the shows' engine.",
+      "look": "person",
+      "path": "shows/sports-daily",
+      "outside": false,
+      "evidence": [
+        {
+          "path": ".github/workflows/bounce-back.yml",
+          "quote": "# Bounce Back: a daily cartoon stand-up comedy short about one sports story, told by Max in English and in Chinese.",
+          "line": 1
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "id": "safe-mode",
+      "label": "Safe Mode",
+      "plain": "A daily comedy show about one technology story, told by Norbert.",
+      "dev": "show.toml, sources, prompts and stage; safe-mode.yml runs it on the shows' engine.",
+      "look": "person",
+      "path": "shows/tech-daily",
+      "outside": false,
+      "evidence": [
+        {
+          "path": ".github/workflows/safe-mode.yml",
+          "quote": "# Safe Mode: a daily cartoon stand-up comedy short about one technology story, told by Norbert from the server room.",
+          "line": 1
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "id": "cards",
+      "label": "Shared cards",
+      "plain": "They say who and what appears, and how it should look.",
+      "dev": "Characters, props, styles and the IP blocklist, shared by every film.",
+      "look": "shelf",
+      "path": "cards",
+      "outside": false,
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "- `cards/`: reusable cards shared by every film.",
+          "line": 15
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "id": "film-engine",
+      "label": "Film engine",
+      "plain": "Another repository that does the work for books and cartoons.",
+      "dev": "ly2xxx/.vdlc-films, called at main by both film workflows.",
+      "look": "cloud",
+      "path": "",
+      "outside": true,
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "The code that turns a storyboard into a picture book lives in the engine",
+          "line": 6
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "id": "show-engine",
+      "label": "Show engine",
+      "plain": "Another repository that records and films both shows.",
+      "dev": "ly2xxx/.vdlc-shows, pinned to one commit in each show's workflow.",
+      "look": "cloud",
+      "path": "",
+      "outside": true,
+      "evidence": [
+        {
+          "path": ".github/workflows/safe-mode.yml",
+          "quote": "# shows' engine, https://github.com/ly2xxx/.vdlc-shows, in vdlc-github-show.yml.",
+          "line": 3
+        }
+      ],
+      "support": "yes"
+    }
+  ],
+  "links": [
+    {
+      "from": "films",
+      "to": "book",
+      "what": "the film's sketches and scene cards",
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "3. Run the workflow with `film: <nnn-name>`. Stage 1 builds the canvas, scene cards",
+          "line": 127
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "from": "book",
+      "to": "cartoon",
+      "what": "the finished picture book",
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "When a film's `book/` is on `main`: Actions → **VDLC Cartoon** → Run workflow with the",
+          "line": 105
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "from": "cards",
+      "to": "book",
+      "what": "who appears and the look",
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "- `characters/`, `props/`, `styles/`: who and what appears, and the look.",
+          "line": 16
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "from": "cartoon",
+      "to": "film-engine",
+      "what": "the film's name and the next step",
+      "evidence": [
+        {
+          "path": ".github/workflows/vdlc-cartoon.yml",
+          "quote": "uses: ly2xxx/.vdlc-films/.github/workflows/vdlc-github-cartoon.yml@main",
+          "line": 59
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "from": "bounce-back",
+      "to": "show-engine",
+      "what": "the show's folder",
+      "evidence": [
+        {
+          "path": ".github/workflows/bounce-back.yml",
+          "quote": "show: shows/sports-daily",
+          "line": 71
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "from": "safe-mode",
+      "to": "show-engine",
+      "what": "the show's folder",
+      "evidence": [
+        {
+          "path": ".github/workflows/safe-mode.yml",
+          "quote": "show: shows/tech-daily",
+          "line": 63
+        }
+      ],
+      "support": "yes"
+    }
+  ],
+  "journey": [
+    "films",
+    "book",
+    "cartoon"
+  ],
+  "decisions": [
+    {
+      "at": "book",
+      "who": "person",
+      "question": "Is this step of the book good enough?",
+      "yes": "The next step starts.",
+      "no": "It is made again or stopped.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "At each ✋ step, look at the files on the branch `vdlc/<film>`, then approve or",
+          "line": 98
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "at": "cartoon",
+      "who": "person",
+      "question": "Are the spoken lines right?",
+      "yes": "Voices are recorded and the film is made.",
+      "no": "A person changes the lines first.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "Nothing is recorded or filmed before `/film`. Only an owner, a member or a collaborator is",
+          "line": 119
+        }
+      ],
+      "support": "yes"
+    }
+  ],
+  "start": {
+    "run": {
+      "text": "Actions → VDLC Picture Book → Run workflow",
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "**From the Actions tab**: Actions → **VDLC Picture Book** → Run workflow, then fill in:",
+          "line": 76
+        }
+      ],
+      "support": "yes"
+    },
+    "test": {
+      "text": "python -m pytest -q shows/tech-daily/tests",
+      "evidence": [
+        {
+          "path": "shows/tech-daily/README.md",
+          "quote": "Tests: `python -m pytest -q shows/tech-daily/tests` (offline, once `install.sh` has run), with `pytest` installed. They also",
+          "line": 118
+        }
+      ],
+      "support": "yes"
+    },
+    "change_here": {
+      "text": "A new film starts as photos in films/nnn-name/sources/.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "1. Create `films/<nnn-name>/sources/` and put the notebook photos there, or draw the",
+          "line": 124
+        }
+      ],
+      "support": "yes"
+    },
+    "rule": {
+      "text": "Video and audio never go into this repository.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "of git, so video and audio never go in this repository.",
+          "line": 133
+        }
+      ],
+      "support": "yes"
+    },
+    "read_first": [
+      "README.md",
+      "shows/tech-daily/README.md",
+      ".github/workflows/safe-mode.yml"
+    ]
+  },
+  "words": [
+    {
+      "term": "canvas",
+      "plain": "the story board, with one card for each scene"
+    },
+    {
+      "term": "engine",
+      "plain": "the repository whose code does the work for this one"
+    },
+    {
+      "term": "pull request",
+      "plain": "a page where a person looks at new work before it is kept"
+    },
+    {
+      "term": "episode",
+      "plain": "one finished set of a daily show"
+    }
+  ],
+  "left_out": []
+}
