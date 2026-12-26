@@ -77,7 +77,8 @@ def _problems(listed: list) -> list[str]:
             continue
         where = f"Site {one['name']}" if _is_text(one.get("name")) else f"Site #{n}"
         if not isinstance(one.get("type"), str) or one["type"] not in TYPES:
-            out.append(f"{where} has a bad type: it must be {' or '.join(TYPES)}")
+            out += [f"{where} is missing {name}" for name in ("name", "key", "type") if name not in one]   # the type decides which others it needs
+            out += [f"{where} has a bad type: it must be {' or '.join(TYPES)}"] if "type" in one else []
             continue
         out += _fields(where, one, TYPES[one["type"]]) + _twice("Site", one, ("name", "key"), seen)
         found: set = set()

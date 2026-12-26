@@ -96,6 +96,11 @@ def test_missing_fields_are_each_named(tmp_path):
     assert refused(tmp_path, ESPN | {"leagues": [{}]}) == ["sources.json: Site ESPN league #1 is missing name", "sources.json: Site ESPN league #1 is missing path"]
 
 
+def test_a_site_without_a_type_or_with_another_one_names_what_every_site_needs(tmp_path):
+    assert refused(tmp_path, ESPN, {}) == [f"sources.json: Site #2 is missing {field}" for field in ("name", "key", "type")]
+    assert refused(tmp_path, ESPN, {"name": "Rugby", "type": "rss"}) == ["sources.json: Site Rugby is missing key", "sources.json: Site Rugby has a bad type: it must be espn"]
+
+
 def test_omitted_league_flags_use_defaults(tmp_path):
     (site,) = load(tmp_path, ESPN)
     assert site.leagues == (sites.League("The Cup", "soccer/cup", american=False, never_first=False, scores=True, table=True),) and site.active is True
