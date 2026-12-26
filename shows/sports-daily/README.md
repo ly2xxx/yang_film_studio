@@ -15,6 +15,8 @@ pull request, is done by the shows' engine, [`ly2xxx/.vdlc-shows`](https://githu
 | File | Holds |
 | :-- | :-- |
 | `show.toml` | The settings: names, languages, voices, length, the words the voice gets wrong, what the script books say about Max |
+| `sources.json` | The news site and its leagues: see [Which sports](#which-sports) |
+| `sites.py` | Reads that file, and says what is wrong in it |
 | `sources.py` | ESPN's scores and news, what a comedy show leaves alone, the order of the stories, and the facts of a match |
 | `prompts.py` | Max's character, and what the model is asked, in English and in Chinese |
 | `checks.py` | The cards and their lengths, and the jokes that wear out: the jogging joke, once in a set, and "That's not X, that's Y", twice |
@@ -58,10 +60,26 @@ why it changed. Chinese alone is written straight from the facts. The fact sheet
 
 ### Which sports
 
-The show is for the whole world. `SPORTS` in `sources.py` lists what it follows: the five big European football leagues, the
-Champions League, world football, Formula 1, cricket, tennis, golf and UFC, then the American leagues (NBA, NFL, NHL, college
-football). At most 2 of the 8 stories are American, always after the others, so the daily episode is American only when there is
-nothing else. Cricket is never the first story either, because China does not follow it; `/pick` it when you want it.
+The show is for the whole world. `sources.json` lists what it follows, under ESPN's `leagues`: the five big European football
+leagues, the Champions League, world football, Formula 1, cricket, tennis, golf and UFC, then the American leagues (NBA, NFL, NHL,
+college football). To add, move or take out a league, change that list in a pull request: the tests say what is wrong in the file.
+
+```json
+{"name": "Premier League", "path": "soccer/eng.1"}
+```
+
+| Field of a league | Holds |
+| :-- | :-- |
+| `name` | Its name in the list and in the facts |
+| `path` | ESPN's name for it, sport and league, as in the addresses of its data. It starts the key of each story |
+| `american` | Optional: `true` gives it few places. At most 2 of the 8 stories are American, always after the others, so the daily episode is American only when there is nothing else |
+| `never_first` | Optional: `true` keeps it from being the first story. Cricket has it, because China does not follow it; `/pick` it when you want it |
+| `scores` | Optional: `false` for a feed that has only news about other leagues' matches, such as world football |
+| `table` | Optional: `false` when ESPN's table isn't this season's, as for cricket |
+
+The order counts: an article that two leagues carry belongs to the first one. The site itself has a `name`, a `key`, its `type`
+(`espn`), and `api` and `articles`, the two addresses that ESPN's data comes from. `"active": false` pauses a site, but one must stay
+active. A mistake in the file stops the run, which says what to change. A league that doesn't answer is only a warning.
 
 ### Stories already made
 
