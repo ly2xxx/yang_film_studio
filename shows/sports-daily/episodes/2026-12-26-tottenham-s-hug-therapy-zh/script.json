@@ -1,0 +1,277 @@
+{
+  "lang": "zh",
+  "adapted_from": "2026-12-26-tottenham-s-hug-therapy",
+  "title": "热刺的拥抱疗法",
+  "logline": "一个故事，一场脱口秀：热刺前锋索兰克最近9场只进1球，主教练德泽尔比的应对是反复抱他。麦克斯觉得，这像年终谈话，只是少了年终奖。",
+  "end_card": [
+    "抱一下能治好索兰克吗？",
+    "评论区：能 / 不能",
+    "每天一期，明天见"
+  ],
+  "segments": [
+    {
+      "name": "一个进球",
+      "hook": "一个进球，一堆拥抱",
+      "card": {
+        "type": "stat",
+        "big": "1/9",
+        "label": "索兰克最近9场进1球 · 德泽尔比的办法：多抱抱"
+      },
+      "lines": [
+        {
+          "text": "谢谢！今晚只聊一个英超故事：热刺前锋索兰克，最近9场只进1个球。",
+          "mood": "happy"
+        },
+        {
+          "text": "主教练德泽尔比没让他加练射门，而是——抱他。很多次。",
+          "mood": "happy",
+          "direction": "麦克斯张开双臂，像要抱人，又突然收回。"
+        },
+        {
+          "text": "一个进球，一堆拥抱。这不像足球，像幼儿园发小红花。",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "原话",
+      "hook": "德泽尔比：我抱了他很多次",
+      "card": {
+        "type": "title",
+        "title": "拥抱计划",
+        "subtitle": "德泽尔比：我想把信心传给他"
+      },
+      "lines": [
+        {
+          "text": "德泽尔比说：‘我抱过他很多次。我想把信心传给他，但你改变不了一个人。’",
+          "mood": "deadpan"
+        },
+        {
+          "text": "这不像战术布置，像年终谈话最后一句：‘来，抱一下，明年继续努力。’",
+          "mood": "deadpan"
+        },
+        {
+          "text": "区别是，我们老板抱完，年终奖还是没发。",
+          "mood": "happy",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "数据",
+      "hook": "英超2球，近30场5球",
+      "card": {
+        "type": "stat",
+        "big": "2",
+        "label": "索兰克本赛季英超进球 · 近30场联赛5球"
+      },
+      "lines": [
+        {
+          "text": "索兰克这赛季英超进了2个球。最近30场联赛，一共5个。",
+          "mood": "shock"
+        },
+        {
+          "text": "我办了健身卡，去得还没他进球多。教练也抱我，抱的是我的钱包。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "钱包说：别抱了，我瘦了。",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "利物浦",
+      "hook": "对利物浦，两次好机会没进",
+      "card": {
+        "type": "score",
+        "away": {
+          "name": "热刺",
+          "score": 1
+        },
+        "home": {
+          "name": "利物浦",
+          "score": 2
+        },
+        "note": "索兰克错失两次良机"
+      },
+      "lines": [
+        {
+          "text": "打利物浦那场，他两次好机会没进，热刺1比2输了。",
+          "mood": "shock"
+        },
+        {
+          "text": "这就像外卖到楼下，你两次没接住电话，最后汤洒了，还得给五星。",
+          "mood": "deadpan",
+          "direction": "表演：手机响了两次，他都没接住，最后看着一袋洒了的汤。",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "节礼日",
+      "hook": "4场不胜，下一场打老东家",
+      "card": {
+        "type": "stat",
+        "big": "第12",
+        "label": "热刺16轮20分 · 4场不胜 · 节礼日对伯恩茅斯"
+      },
+      "lines": [
+        {
+          "text": "热刺现在第12，20分，4场不胜。节礼日下一场，对伯恩茅斯——索兰克的老东家。",
+          "mood": "happy"
+        },
+        {
+          "text": "这安排像过年相亲，对面坐的正好是你前任，全桌人还等你表现。",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "我妈还会补一句：人家现在过得挺好。",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "身价和计划",
+      "hook": "6500万英镑，钱不是糖果",
+      "card": {
+        "type": "list",
+        "title": "索兰克的数据",
+        "items": [
+          "最近9场1球",
+          "本赛季英超2球",
+          "近30场联赛5球",
+          "热刺4场不胜"
+        ]
+      },
+      "lines": [
+        {
+          "text": "索兰克身价6500万英镑。德泽尔比说钱重要，但不够，别的冠军队都花钱，‘不是糖果’。",
+          "mood": "shock"
+        },
+        {
+          "text": "我买过榨汁机，说能榨冰。冰没事，机器先哭了。我抱它，它也没进球。",
+          "mood": "happy",
+          "beat": "big laugh"
+        },
+        {
+          "text": "计划是：9场1球，英超2球，近30场5球，教练说表现很好。",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "收尾",
+      "hook": "抱一下，能进球吗？",
+      "card": {
+        "type": "title",
+        "title": "抱一下能进球吗？",
+        "subtitle": "评论区：能 / 不能"
+      },
+      "lines": [
+        {
+          "text": "前排这位穿热刺球衣的，别躲。你9场进1个，老板天天抱你，你进不进？",
+          "mood": "happy",
+          "direction": "和观众互动：指向前排穿热刺球衣的观众。",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "德泽尔比要传信心，我觉得先传个进球更实在。抱一下能治好索兰克吗？评论区：能，还是不能。",
+          "mood": "excited"
+        },
+        {
+          "text": "我是麦克斯，这里是《触底反弹》。",
+          "mood": "excited",
+          "beat": "cheers"
+        }
+      ]
+    }
+  ],
+  "names": [
+    {
+      "en": "Tottenham Hotspur",
+      "zh": "热刺"
+    },
+    {
+      "en": "Roberto De Zerbi",
+      "zh": "德泽尔比"
+    },
+    {
+      "en": "Dominic Solanke",
+      "zh": "索兰克"
+    },
+    {
+      "en": "Liverpool",
+      "zh": "利物浦"
+    },
+    {
+      "en": "Bournemouth",
+      "zh": "伯恩茅斯"
+    }
+  ],
+  "adaptation": [
+    {
+      "en": "One goal in nine matches, many hugs: Tottenham boss Roberto De Zerbi is responding to Dominic Solanke's goal drought by hugging him.",
+      "zh": "今晚只聊一个英超故事：热刺前锋索兰克，最近9场只进1个球。主教练德泽尔比没让他加练射门，而是——抱他。很多次。",
+      "why": "开场先把人物、数字、反差说清，外行也能立刻听懂。"
+    },
+    {
+      "en": "The tactical masterplan is a performance review that ends with 'Come here, you.'",
+      "zh": "这不像战术布置，像年终谈话最后一句：‘来，抱一下，明年继续努力。’",
+      "why": "把英式‘come here, you’换成年终谈话，中国职场人一听就懂。"
+    },
+    {
+      "en": "At my work, after one good email, my manager did not hug me.",
+      "zh": "区别是，我们老板抱完，年终奖还是没发。",
+      "why": "原文是邮件夸奖，中文改成更扎心的年终奖，落点更短。"
+    },
+    {
+      "en": "The striker has two Premier League goals this season. Across his last thirty appearances in this league, he has five.",
+      "zh": "索兰克这赛季英超进了2个球。最近30场联赛，一共5个。",
+      "why": "数字全部按事实保留，用短句制造‘越听越冷’的节奏。"
+    },
+    {
+      "en": "I once missed two buses in a row.",
+      "zh": "打利物浦那场，他两次好机会没进，热刺1比2输了。这就像外卖到楼下，你两次没接住电话，最后汤洒了，还得给五星。",
+      "why": "错过公交换成错过外卖电话，国内年轻人更熟，也能演出‘两次没接住’。"
+    },
+    {
+      "en": "My old office had a Boxing Day party.",
+      "zh": "节礼日下一场，对伯恩茅斯——索兰克的老东家。这安排像过年相亲，对面坐的正好是你前任。",
+      "why": "节礼日聚会中国人不熟；换成过年相亲遇前任，尴尬和‘老东家’对得上。"
+    },
+    {
+      "en": "I once spent sixty-five pounds on a blender that could not crush ice.",
+      "zh": "我买过榨汁机，说能榨冰。冰没事，机器先哭了。我抱它，它也没进球。",
+      "why": "保留厨房失败电器，但去掉具体金额避免编数字，用‘冰没事机器哭’制造画面。"
+    },
+    {
+      "en": "The blender is still in my kitchen. It has not scored either.",
+      "zh": "我抱它，它也没进球。",
+      "why": "冷面补刀压缩成一句，和索兰克的进球荒对照。"
+    },
+    {
+      "en": "So the masterplan: one goal in nine, two Premier League goals this season, five in thirty league games.",
+      "zh": "计划是：9场1球，英超2球，近30场5球，教练说表现很好。",
+      "why": "把英文长排比压成中文节奏，数字全部按事实保留。"
+    },
+    {
+      "en": "Sir, front row, in the Tottenham shirt. Would you hug your striker after one goal in nine?",
+      "zh": "前排这位穿热刺球衣的，别躲。你9场进1个，老板天天抱你，你进不进？",
+      "why": "保留前排互动，改成更直接的中文挑衅式关心。"
+    },
+    {
+      "en": "Will a hug fix Solanke? Comment yes or no.",
+      "zh": "抱一下能治好索兰克吗？评论区：能，还是不能。",
+      "why": "结尾二选一，引导评论，和 end_card 呼应。"
+    },
+    {
+      "en": "(new in Chinese)",
+      "zh": "一个进球，一堆拥抱。这不像足球，像幼儿园发小红花。",
+      "why": "新加的中文比喻，把‘many hugs’变成更具体的画面。"
+    }
+  ]
+}
