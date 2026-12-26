@@ -33,7 +33,7 @@ Each stage is a job with its own page, which says what it made.
 
 | Job | Does |
 | :-- | :-- |
-| 1 · Find the stories | Reads the last four days' news from the sites in `sources.json`: Ars Technica, TechCrunch and Hacker News. The model picks up to 8 stories, without those already made. They arrive as the issue "Safe Mode topics <date>", labelled `safe-mode-topics` and assigned to the owner, so GitHub emails it |
+| 1 · Find the stories | Reads the last four days' news from the sites in `sources.json`: Ars Technica, TechCrunch with its AI feed, and Hacker News. The model picks up to 8 stories, without those already made. They arrive as the issue "Safe Mode topics <date>", labelled `safe-mode-topics` and assigned to the owner, so GitHub emails it |
 | 2 · Write the script | The facts and Norbert's set, for story 1. Code checks its shape, its length and every number, up to 3 tries. If no set passes, story 2 and then story 3 have their turn |
 | 3 · Record the voice, 4 · Film the video, 5 · Make the script book | The episode's files. The video is a download from the run, for 30 days |
 | 6 · Open the pull request | The script and the book to review, a comment on the issue, and an email. Its page has a table of all that was made |
@@ -95,7 +95,7 @@ request: the tests say what is wrong in the file.
 | Field | Holds |
 | :-- | :-- |
 | `name` | Its name on the banner, at most 24 letters and without a colon |
-| `key` | A short name in small letters and digits, which starts the key of each of its items. **Never change it**: the hidden markers of old episodes hold it |
+| `key` | A short name in small letters and digits, which starts the key of each of its items. **Never change it**: the hidden markers of old episodes hold it. Two feeds of one website, such as TechCrunch's, share it, so an article in both counts once |
 | `type` | `feed` for an RSS or Atom feed, `hacker-news` for Hacker News' search |
 | `url` | The address of the feed, with `https://`. An article's own page is never read |
 | `id` | Optional: what tells its items apart. `link`, the last part of the link, or `guid`, the number in a guid like `https://site.com/?p=123` |

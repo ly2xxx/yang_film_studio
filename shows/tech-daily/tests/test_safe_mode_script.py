@@ -123,7 +123,7 @@ def test_banner_rejects_empty_sentence():
 
 
 def test_banner_sources_match_feeds():
-    assert checks.SOURCES == tuple(site.name for site in sources.SITES) == ("Ars Technica", "TechCrunch", "Hacker News")
+    assert checks.SOURCES == tuple(site.name for site in sources.SITES) == ("Ars Technica", "TechCrunch", "TechCrunch AI", "Hacker News")
 
 
 def _logline_problems(logline, known=None):

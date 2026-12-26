@@ -22,6 +22,17 @@
       "active": true
     },
     {
+      "name": "TechCrunch AI",
+      "key": "tc",
+      "type": "feed",
+      "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+      "id": "guid",
+      "skip_sections": ["Culture", "Health", "Cars"],
+      "skip_lines": [],
+      "talk": false,
+      "active": true
+    },
+    {
       "name": "Hacker News",
       "key": "hn",
       "type": "hacker-news",
