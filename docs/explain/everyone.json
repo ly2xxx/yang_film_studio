@@ -5,7 +5,7 @@
       "id": 1,
       "scene": "door",
       "who": "narrator",
-      "text": "This place turns notebook sketches into books and cartoons.",
+      "text": "Film folders become books and cartoons. Daily shows run too.",
       "mood": "deadpan",
       "from": [
         "purpose"
@@ -16,8 +16,8 @@
       "id": 2,
       "scene": "door",
       "who": "traveller",
-      "text": "I am a notebook photo.",
-      "mood": "deadpan",
+      "text": "I go in as a film folder.",
+      "mood": "shock",
       "from": [
         "traveller"
       ],
@@ -27,7 +27,7 @@
       "id": 3,
       "scene": "door",
       "who": "traveller",
-      "text": "I hope I am flattering.",
+      "text": "Finally, room for my face.",
       "mood": "happy",
       "from": [],
       "joke": true
@@ -36,7 +36,7 @@
       "id": 4,
       "scene": "belt:1",
       "who": "narrator",
-      "text": "One film box holds its story and pictures.",
+      "text": "First you hold story, scenes, pictures.",
       "mood": "deadpan",
       "from": [
         "part:film"
@@ -47,9 +47,10 @@
       "id": 5,
       "scene": "belt:1",
       "who": "narrator",
-      "text": "A short set of steps asks an outside helper to make a picture book.",
+      "text": "Then your name asks outside for a book.",
       "mood": "deadpan",
       "from": [
+        "link:film>bookflow",
         "part:bookflow"
       ],
       "joke": false
@@ -57,39 +58,17 @@
     {
       "id": 6,
       "scene": "belt:1",
-      "who": "narrator",
-      "text": "Outside work makes the picture book.",
-      "mood": "deadpan",
-      "from": [
-        "part:engine"
-      ],
-      "joke": false
-    },
-    {
-      "id": 7,
-      "scene": "belt:1",
-      "who": "narrator",
-      "text": "A person checks each step and can stop it.",
-      "mood": "deadpan",
-      "from": [
-        "part:review"
-      ],
-      "joke": false
-    },
-    {
-      "id": 8,
-      "scene": "belt:1",
       "who": "traveller",
-      "text": "I hope the belt is gentle.",
+      "text": "Not me, surely.",
       "mood": "shock",
       "from": [],
       "joke": true
     },
     {
-      "id": 9,
+      "id": 7,
       "scene": "gate:1",
       "who": "narrator",
-      "text": "A person decides. Yes runs the next step and no rejects this step.",
+      "text": "A person approves book files. Yes runs next, no rejects.",
       "mood": "deadpan",
       "from": [
         "decision:1"
@@ -97,11 +76,32 @@
       "joke": false
     },
     {
-      "id": 10,
+      "id": 8,
       "scene": "gate:1",
       "who": "traveller",
-      "text": "I hope they say yes.",
-      "mood": "happy",
+      "text": "Shorter line, please.",
+      "mood": "deadpan",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 9,
+      "scene": "belt:2",
+      "who": "narrator",
+      "text": "Then finished book asks outside for a cartoon.",
+      "mood": "deadpan",
+      "from": [
+        "link:bookflow>cartoonflow",
+        "part:cartoonflow"
+      ],
+      "joke": false
+    },
+    {
+      "id": 10,
+      "scene": "belt:2",
+      "who": "traveller",
+      "text": "Good, make it move.",
+      "mood": "excited",
       "from": [],
       "joke": true
     },
@@ -109,7 +109,7 @@
       "id": 11,
       "scene": "gate:2",
       "who": "narrator",
-      "text": "A person decides. Yes makes voices and video and no leaves nothing recorded or filmed.",
+      "text": "A person chooses to record and film. Yes makes voices and video, no records nothing.",
       "mood": "deadpan",
       "from": [
         "decision:2"
@@ -120,29 +120,29 @@
       "id": 12,
       "scene": "gate:2",
       "who": "traveller",
-      "text": "I hope my voice is brave.",
-      "mood": "excited",
+      "text": "No extra voice, please.",
+      "mood": "shock",
       "from": [],
       "joke": true
     },
     {
       "id": 13,
-      "scene": "belt:2",
+      "scene": "talk:1",
       "who": "narrator",
-      "text": "After a yes, finished words and pictures sit in the film box.",
+      "text": "Those steps hand your request to the engine. It makes books and cartoons outside.",
       "mood": "deadpan",
       "from": [
-        "part:book",
-        "link:review>book"
+        "link:bookflow>filmlib",
+        "part:filmlib"
       ],
       "joke": false
     },
     {
       "id": 14,
-      "scene": "belt:2",
+      "scene": "talk:1",
       "who": "traveller",
-      "text": "I hope the book has my good side.",
-      "mood": "happy",
+      "text": "I wanted a nap.",
+      "mood": "deadpan",
       "from": [],
       "joke": true
     },
@@ -150,7 +150,7 @@
       "id": 15,
       "scene": "rooms",
       "who": "narrator",
-      "text": "Shared pieces describe people, things and drawing style.",
+      "text": "Shared pieces describe people, things, drawing.",
       "mood": "deadpan",
       "from": [
         "part:cards"
@@ -161,19 +161,20 @@
       "id": 16,
       "scene": "rooms",
       "who": "traveller",
-      "text": "I hope I am stylish.",
-      "mood": "happy",
+      "text": "Nobody draws my good side.",
+      "mood": "deadpan",
       "from": [],
       "joke": true
     },
     {
       "id": 17,
-      "scene": "end",
+      "scene": "rooms",
       "who": "narrator",
-      "text": "The notebook photo is through.",
+      "text": "Daily shows cover sport in English and Chinese, technology in English.",
       "mood": "deadpan",
       "from": [
-        "traveller"
+        "part:bounce",
+        "part:safe"
       ],
       "joke": false
     },
@@ -181,7 +182,18 @@
       "id": 18,
       "scene": "end",
       "who": "traveller",
-      "text": "I hope the outside is kind.",
+      "text": "Only now I come out.",
+      "mood": "deadpan",
+      "from": [
+        "traveller"
+      ],
+      "joke": false
+    },
+    {
+      "id": 19,
+      "scene": "end",
+      "who": "traveller",
+      "text": "Let my face rest.",
       "mood": "happy",
       "from": [],
       "joke": true

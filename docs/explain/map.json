@@ -4,8 +4,8 @@
   "focus": "",
   "kind": "collection",
   "purpose": {
-    "text": "Stores film cards, notebook sketches, storyboards and picture books, and runs workflows that turn them into books and cartoons.",
-    "for_whom": "Yang and collaborators making vdlc films",
+    "text": "Makes picture books and cartoons from film folders, and runs two daily comedy shows about sport and technology.",
+    "for_whom": "Yang and collaborators making films and daily shows",
     "evidence": [
       {
         "path": "README.md",
@@ -14,23 +14,38 @@
       },
       {
         "path": "README.md",
-        "quote": "repository holds only content plus short caller workflows that run the engine on the",
-        "line": 8
+        "quote": "films here: `.github/workflows/vdlc-book.yml` for picture books,",
+        "line": 9
+      },
+      {
+        "path": ".github/workflows/vdlc-cartoon.yml",
+        "quote": "# picture books in films/<film>/book. The engine (ly2xxx/.vdlc-films) does the work.",
+        "line": 2
+      },
+      {
+        "path": "shows/sports-daily/README.md",
+        "quote": "A daily cartoon stand-up set about one sports story. Max, a stand-up comic and the world's biggest armchair fan, tells it on a",
+        "line": 3
+      },
+      {
+        "path": "shows/tech-daily/README.md",
+        "quote": "# Safe Mode (daily technology, in English)",
+        "line": 1
       }
     ],
     "support": "unclear"
   },
   "traveller": {
-    "name": "notebook photo",
-    "look": "photo",
+    "name": "Film folder",
+    "look": "box",
     "evidence": [
       {
         "path": "README.md",
-        "quote": "`sketches/*.jpg`: the notebook sketch crops; `sources/*.jpg`: the original",
-        "line": 22
+        "quote": "- `films/<nnn-name>/`: one folder per film.",
+        "line": 19
       }
     ],
-    "support": "unclear"
+    "support": "yes"
   },
   "parts": [
     {
@@ -71,7 +86,7 @@
       "id": "bookflow",
       "label": "Book workflow",
       "plain": "A short action asks an outside helper to make a picture book.",
-      "dev": "vdlc-book.yml accepts film, start, force, image_backend and calls the vdlc-films reusable workflow.",
+      "dev": "vdlc-book.yml accepts film, start, force and image_backend, then calls ly2xxx/.vdlc-films.",
       "look": "machine",
       "path": ".github/workflows/vdlc-book.yml",
       "outside": false,
@@ -85,10 +100,27 @@
       "support": "yes"
     },
     {
-      "id": "engine",
-      "label": "Book engine",
-      "plain": "Outside work turns a storyboard into a picture book.",
-      "dev": "ly2xxx/.vdlc-films does canvas, script, reference sheets, pictures and PDF.",
+      "id": "cartoonflow",
+      "label": "Cartoon workflow",
+      "plain": "An action asks an outside helper to turn a finished book into a cartoon.",
+      "dev": "vdlc-cartoon.yml handles lines, acting and film steps, calling ly2xxx/.vdlc-films.",
+      "look": "machine",
+      "path": ".github/workflows/vdlc-cartoon.yml",
+      "outside": false,
+      "evidence": [
+        {
+          "path": ".github/workflows/vdlc-cartoon.yml",
+          "quote": "uses: ly2xxx/.vdlc-films/.github/workflows/vdlc-github-cartoon.yml@main",
+          "line": 59
+        }
+      ],
+      "support": "unclear"
+    },
+    {
+      "id": "filmlib",
+      "label": "Film engine",
+      "plain": "Outside work makes picture books and cartoons from film files.",
+      "dev": "ly2xxx/.vdlc-films runs the book and cartoon workflows.",
       "look": "cloud",
       "path": "",
       "outside": true,
@@ -99,41 +131,58 @@
           "line": 6
         }
       ],
+      "support": "yes"
+    },
+    {
+      "id": "showengine",
+      "label": "Shows engine",
+      "plain": "Outside work records, films and posts the daily shows.",
+      "dev": "ly2xxx/.vdlc-shows runs the show, voice, video, book and YouTube workflows.",
+      "look": "cloud",
+      "path": "",
+      "outside": true,
+      "evidence": [
+        {
+          "path": ".github/workflows/bounce-back.yml",
+          "quote": "uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@2e7067d9b324e4755beb563ce5d74526d6ae4f15",
+          "line": 69
+        }
+      ],
       "support": "unclear"
     },
     {
-      "id": "review",
-      "label": "Review gate",
-      "plain": "A person checks each step and lets it continue or stops it.",
-      "dev": "The vdlc-review environment's required reviewers gate each ✋ step.",
-      "look": "person",
-      "path": "README.md",
+      "id": "bounce",
+      "label": "Bounce Back",
+      "plain": "The daily sports comedy show, in English and Chinese.",
+      "dev": "shows/sports-daily holds Max's settings, ESPN sources, prompts, checks, stage and episodes.",
+      "look": "shelf",
+      "path": "shows/sports-daily",
       "outside": false,
       "evidence": [
         {
-          "path": "README.md",
-          "quote": "→ New environment → name it `vdlc-review` → tick **Required reviewers** and add",
-          "line": 48
+          "path": "shows/sports-daily/README.md",
+          "quote": "# Bounce Back (daily sports, in English and Chinese)",
+          "line": 1
         }
       ],
-      "support": "yes"
+      "support": "unclear"
     },
     {
-      "id": "book",
-      "label": "Book output",
-      "plain": "Finished words, pictures and a printable file sit in the film's folder.",
-      "dev": "book/ gets script, pictures, book.pdf and book.json after a run.",
-      "look": "desk",
-      "path": "films/001-walter-dad/book",
+      "id": "safe",
+      "label": "Safe Mode",
+      "plain": "The daily technology comedy show, in English.",
+      "dev": "shows/tech-daily holds Norbert's settings, tech feeds, prompts, checks, stage and episodes.",
+      "look": "shelf",
+      "path": "shows/tech-daily",
       "outside": false,
       "evidence": [
         {
-          "path": "README.md",
-          "quote": "- `book/`: script, pictures, `book.pdf` and `book.json`, once a run has finished.",
-          "line": 24
+          "path": "shows/tech-daily/README.md",
+          "quote": "# Safe Mode (daily technology, in English)",
+          "line": 1
         }
       ],
-      "support": "yes"
+      "support": "unclear"
     }
   ],
   "links": [
@@ -152,8 +201,21 @@
     },
     {
       "from": "bookflow",
-      "to": "engine",
-      "what": "run request",
+      "to": "cartoonflow",
+      "what": "finished book/ folder",
+      "evidence": [
+        {
+          "path": ".github/workflows/vdlc-cartoon.yml",
+          "quote": "# picture books in films/<film>/book. The engine (ly2xxx/.vdlc-films) does the work.",
+          "line": 2
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "from": "bookflow",
+      "to": "filmlib",
+      "what": "book run request",
       "evidence": [
         {
           "path": ".github/workflows/vdlc-book.yml",
@@ -164,34 +226,21 @@
       "support": "yes"
     },
     {
-      "from": "engine",
-      "to": "review",
-      "what": "stage output for approval",
+      "from": "cartoonflow",
+      "to": "filmlib",
+      "what": "cartoon run request",
       "evidence": [
         {
-          "path": "README.md",
-          "quote": "yourself → Save protection rules. This makes each ✋ step wait for your approval.",
-          "line": 49
+          "path": ".github/workflows/vdlc-cartoon.yml",
+          "quote": "uses: ly2xxx/.vdlc-films/.github/workflows/vdlc-github-cartoon.yml@main",
+          "line": 59
         }
       ],
-      "support": "unclear"
-    },
-    {
-      "from": "review",
-      "to": "book",
-      "what": "approved book files",
-      "evidence": [
-        {
-          "path": "README.md",
-          "quote": "- `book/`: script, pictures, `book.pdf` and `book.json`, once a run has finished.",
-          "line": 24
-        }
-      ],
-      "support": "unclear"
+      "support": "yes"
     },
     {
       "from": "cards",
-      "to": "engine",
+      "to": "filmlib",
       "what": "characters, props and style",
       "evidence": [
         {
@@ -201,20 +250,44 @@
         }
       ],
       "support": "unclear"
+    },
+    {
+      "from": "bounce",
+      "to": "showengine",
+      "what": "sports show folder",
+      "evidence": [
+        {
+          "path": ".github/workflows/bounce-back.yml",
+          "quote": "show: shows/sports-daily",
+          "line": 71
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "from": "safe",
+      "to": "showengine",
+      "what": "technology show folder",
+      "evidence": [
+        {
+          "path": ".github/workflows/safe-mode.yml",
+          "quote": "show: shows/tech-daily",
+          "line": 63
+        }
+      ],
+      "support": "yes"
     }
   ],
   "journey": [
     "film",
     "bookflow",
-    "engine",
-    "review",
-    "book"
+    "cartoonflow"
   ],
   "decisions": [
     {
-      "at": "review",
+      "at": "bookflow",
       "who": "person",
-      "question": "Approve this stage's files?",
+      "question": "Approve the book stage's files?",
       "yes": "the next stage runs",
       "no": "the stage is rejected",
       "evidence": [
@@ -229,10 +302,10 @@
           "line": 99
         }
       ],
-      "support": "unclear"
+      "support": "yes"
     },
     {
-      "at": "review",
+      "at": "cartoonflow",
       "who": "person",
       "question": "Record and film the cartoon now?",
       "yes": "voices and video are made",
@@ -249,7 +322,7 @@
           "line": 119
         }
       ],
-      "support": "unclear"
+      "support": "yes"
     }
   ],
   "start": {
@@ -276,7 +349,7 @@
       "support": "yes"
     },
     "change_here": {
-      "text": "Add notebook photos under films/nnn-name/sources/ before the book run.",
+      "text": "Add or replace notebook photos under films/nnn-name/sources/.",
       "evidence": [
         {
           "path": "README.md",
@@ -300,17 +373,13 @@
     "read_first": [
       "README.md",
       ".github/workflows/vdlc-book.yml",
-      "shows/tech-daily/README.md"
+      ".github/workflows/vdlc-cartoon.yml"
     ]
   },
   "words": [
     {
       "term": "vdlc",
       "plain": "Video lifecycle: making films from story to finished video."
-    },
-    {
-      "term": "vault",
-      "plain": "A folder opened as a notebook."
     },
     {
       "term": "canvas",
@@ -325,16 +394,12 @@
       "plain": "The outside project that does the making."
     },
     {
-      "term": "pull request",
-      "plain": "Proposed changes to check before keeping them."
-    },
-    {
       "term": "sketch draft",
       "plain": "A free book that uses notebook sketches as pictures."
     },
     {
-      "term": "artifact",
-      "plain": "A file left with a run to download."
+      "term": "episode",
+      "plain": "One finished daily show video and its files."
     }
   ],
   "left_out": []

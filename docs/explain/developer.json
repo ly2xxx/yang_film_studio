@@ -2,10 +2,10 @@
   "film": "developer",
   "lines": [
     {
-      "id": 19,
+      "id": 20,
       "scene": "door",
       "who": "narrator",
-      "text": "This project stores film cards, sketches and picture books. It runs workflows that make books and cartoons.",
+      "text": "First it makes picture books and cartoons from film folders.",
       "mood": "deadpan",
       "from": [
         "purpose"
@@ -13,10 +13,21 @@
       "joke": false
     },
     {
-      "id": 20,
+      "id": 21,
       "scene": "door",
       "who": "narrator",
-      "text": "A notebook photo arrives.",
+      "text": "Two daily comedy shows cover sport and technology.",
+      "mood": "deadpan",
+      "from": [
+        "purpose"
+      ],
+      "joke": false
+    },
+    {
+      "id": 22,
+      "scene": "door",
+      "who": "narrator",
+      "text": "A film folder goes in.",
       "mood": "deadpan",
       "from": [
         "traveller"
@@ -24,44 +35,22 @@
       "joke": false
     },
     {
-      "id": 21,
+      "id": 23,
       "scene": "door",
       "who": "traveller",
-      "text": "I hope the door is not a shredder.",
-      "mood": "shock",
+      "text": "My map is imaginary.",
+      "mood": "deadpan",
       "from": [],
       "joke": true
-    },
-    {
-      "id": 22,
-      "scene": "belt:1",
-      "who": "narrator",
-      "text": "Film folder is a part. It holds story and pictures.",
-      "mood": "deadpan",
-      "from": [
-        "part:film"
-      ],
-      "joke": false
-    },
-    {
-      "id": 23,
-      "scene": "belt:1",
-      "who": "narrator",
-      "text": "Book workflow is a part. It asks outside help for a picture book.",
-      "mood": "deadpan",
-      "from": [
-        "part:bookflow"
-      ],
-      "joke": false
     },
     {
       "id": 24,
       "scene": "belt:1",
       "who": "narrator",
-      "text": "Book engine is used outside. Outside work turns a storyboard into a picture book.",
+      "text": "The film folder carries story, scenes and pictures.",
       "mood": "deadpan",
       "from": [
-        "part:engine"
+        "part:film"
       ],
       "joke": false
     },
@@ -69,109 +58,18 @@
       "id": 25,
       "scene": "belt:1",
       "who": "narrator",
-      "text": "Review gate is a part. A person can stop each step.",
+      "text": "Name reaches book workflow.",
       "mood": "deadpan",
       "from": [
-        "part:review"
+        "link:film>bookflow"
       ],
       "joke": false
     },
     {
       "id": 26,
       "scene": "belt:1",
-      "who": "traveller",
-      "text": "I hope nobody presses stop.",
-      "mood": "shock",
-      "from": [],
-      "joke": true
-    },
-    {
-      "id": 27,
-      "scene": "gate:1",
       "who": "narrator",
-      "text": "A person decides. Yes runs the next stage, but no rejects this stage.",
-      "mood": "deadpan",
-      "from": [
-        "decision:1"
-      ],
-      "joke": false
-    },
-    {
-      "id": 28,
-      "scene": "gate:1",
-      "who": "traveller",
-      "text": "I hope they like me.",
-      "mood": "shock",
-      "from": [],
-      "joke": true
-    },
-    {
-      "id": 29,
-      "scene": "gate:2",
-      "who": "narrator",
-      "text": "A person decides. Yes makes voices and video, but no leaves nothing recorded or filmed.",
-      "mood": "deadpan",
-      "from": [
-        "decision:2"
-      ],
-      "joke": false
-    },
-    {
-      "id": 30,
-      "scene": "gate:2",
-      "who": "traveller",
-      "text": "I hope I sound brave.",
-      "mood": "shock",
-      "from": [],
-      "joke": true
-    },
-    {
-      "id": 31,
-      "scene": "belt:2",
-      "who": "narrator",
-      "text": "Book output is a part. Finished files sit in the film's folder.",
-      "mood": "deadpan",
-      "from": [
-        "part:book"
-      ],
-      "joke": false
-    },
-    {
-      "id": 32,
-      "scene": "belt:2",
-      "who": "traveller",
-      "text": "I hope the pages are not sticky.",
-      "mood": "shock",
-      "from": [],
-      "joke": true
-    },
-    {
-      "id": 33,
-      "scene": "rooms",
-      "who": "narrator",
-      "text": "Film folder is a part. It holds story, scenes and pictures.",
-      "mood": "deadpan",
-      "from": [
-        "part:film"
-      ],
-      "joke": false
-    },
-    {
-      "id": 34,
-      "scene": "rooms",
-      "who": "narrator",
-      "text": "Shared cards are a part. They describe people, things and style.",
-      "mood": "deadpan",
-      "from": [
-        "part:cards"
-      ],
-      "joke": false
-    },
-    {
-      "id": 35,
-      "scene": "rooms",
-      "who": "narrator",
-      "text": "Book workflow is a part. It asks outside help for a picture book.",
+      "text": "Then book workflow asks outside for a picture book.",
       "mood": "deadpan",
       "from": [
         "part:bookflow"
@@ -179,32 +77,230 @@
       "joke": false
     },
     {
-      "id": 36,
-      "scene": "rooms",
+      "id": 27,
+      "scene": "belt:1",
+      "who": "traveller",
+      "text": "Outside is just a rumour.",
+      "mood": "shock",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 28,
+      "scene": "gate:1",
       "who": "narrator",
-      "text": "Review gate is a part. A person can stop each step.",
+      "text": "A person decides whether to approve the book stage's files.",
       "mood": "deadpan",
       "from": [
-        "part:review"
+        "decision:1"
       ],
       "joke": false
     },
     {
-      "id": 37,
-      "scene": "rooms",
+      "id": 29,
+      "scene": "gate:1",
       "who": "narrator",
-      "text": "Book output is a part. Finished files sit in the film's folder.",
+      "text": "Now yes runs next stage. No rejects it.",
       "mood": "deadpan",
       "from": [
-        "part:book"
+        "decision:1"
+      ],
+      "joke": false
+    },
+    {
+      "id": 30,
+      "scene": "gate:1",
+      "who": "traveller",
+      "text": "Ready with my yes face.",
+      "mood": "excited",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 31,
+      "scene": "belt:2",
+      "who": "narrator",
+      "text": "Then finished book leaves book workflow for cartoon workflow.",
+      "mood": "deadpan",
+      "from": [
+        "link:bookflow>cartoonflow"
+      ],
+      "joke": false
+    },
+    {
+      "id": 32,
+      "scene": "belt:2",
+      "who": "narrator",
+      "text": "Cartoon workflow handles lines, acting and film steps.",
+      "mood": "deadpan",
+      "from": [
+        "part:cartoonflow"
+      ],
+      "joke": false
+    },
+    {
+      "id": 33,
+      "scene": "belt:2",
+      "who": "traveller",
+      "text": "Rehearsal makes me squeak.",
+      "mood": "deadpan",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 34,
+      "scene": "gate:2",
+      "who": "narrator",
+      "text": "Now a person decides whether to record and film.",
+      "mood": "deadpan",
+      "from": [
+        "decision:2"
+      ],
+      "joke": false
+    },
+    {
+      "id": 35,
+      "scene": "gate:2",
+      "who": "narrator",
+      "text": "Yes makes voices and video. No records nothing, films nothing.",
+      "mood": "deadpan",
+      "from": [
+        "decision:2"
+      ],
+      "joke": false
+    },
+    {
+      "id": 36,
+      "scene": "gate:2",
+      "who": "traveller",
+      "text": "No pressure, just voices.",
+      "mood": "deadpan",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 37,
+      "scene": "talk:1",
+      "who": "narrator",
+      "text": "Meanwhile book workflow hands a book request to the outside film engine.",
+      "mood": "deadpan",
+      "from": [
+        "link:bookflow>filmlib",
+        "part:filmlib"
       ],
       "joke": false
     },
     {
       "id": 38,
+      "scene": "talk:1",
+      "who": "traveller",
+      "text": "Knock first.",
+      "mood": "deadpan",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 39,
+      "scene": "talk:2",
+      "who": "narrator",
+      "text": "Meanwhile Bounce Back gives a sports show folder to the outside shows engine.",
+      "mood": "deadpan",
+      "from": [
+        "link:bounce>showengine",
+        "part:showengine"
+      ],
+      "joke": false
+    },
+    {
+      "id": 40,
+      "scene": "talk:2",
+      "who": "narrator",
+      "text": "The shows engine records, films and posts daily shows.",
+      "mood": "deadpan",
+      "from": [
+        "part:showengine"
+      ],
+      "joke": false
+    },
+    {
+      "id": 41,
+      "scene": "talk:2",
+      "who": "traveller",
+      "text": "Posting forever.",
+      "mood": "deadpan",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 42,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "Film folder also holds sketches, sources and book outputs.",
+      "mood": "deadpan",
+      "from": [
+        "part:film"
+      ],
+      "joke": false
+    },
+    {
+      "id": 43,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "Shared cards describe people, things and drawing style.",
+      "mood": "deadpan",
+      "from": [
+        "part:cards"
+      ],
+      "joke": false
+    },
+    {
+      "id": 44,
+      "scene": "rooms",
+      "who": "traveller",
+      "text": "Cards? I forgot my face.",
+      "mood": "deadpan",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 45,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "Book and cartoon workflows both call the outside helper.",
+      "mood": "deadpan",
+      "from": [
+        "part:bookflow",
+        "part:cartoonflow"
+      ],
+      "joke": false
+    },
+    {
+      "id": 46,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "Bounce Back keeps Max's settings, ESPN sources and episodes.",
+      "mood": "deadpan",
+      "from": [
+        "part:bounce"
+      ],
+      "joke": false
+    },
+    {
+      "id": 47,
       "scene": "desk",
       "who": "narrator",
-      "text": "Start it with this action. Run tests with this command.",
+      "text": "Read this file, then these two workflow files.",
+      "mood": "deadpan",
+      "from": [
+        "start:read_first"
+      ],
+      "joke": false
+    },
+    {
+      "id": 48,
+      "scene": "desk",
+      "who": "narrator",
+      "text": "Start it from the actions page. Run tests with this command.",
       "mood": "deadpan",
       "from": [
         "start:run",
@@ -213,22 +309,21 @@
       "joke": false
     },
     {
-      "id": 39,
+      "id": 49,
       "scene": "desk",
       "who": "narrator",
-      "text": "Read this file first. Add notebook photos before the book run.",
+      "text": "A typical change replaces notebook photos in sources.",
       "mood": "deadpan",
       "from": [
-        "start:read_first",
         "start:change_here"
       ],
       "joke": false
     },
     {
-      "id": 40,
+      "id": 50,
       "scene": "desk",
       "who": "narrator",
-      "text": "Keep workflow and package references equal.",
+      "text": "Keep engine ref equal here so workflow and package match.",
       "mood": "deadpan",
       "from": [
         "start:rule"
@@ -236,31 +331,30 @@
       "joke": false
     },
     {
-      "id": 41,
+      "id": 51,
       "scene": "desk",
       "who": "traveller",
-      "text": "I hope I do not break today.",
-      "mood": "shock",
+      "text": "Equal, or close enough.",
+      "mood": "deadpan",
       "from": [],
       "joke": true
     },
     {
-      "id": 42,
+      "id": 52,
       "scene": "end",
       "who": "narrator",
-      "text": "The notebook photo is through. The project turns sketches into books and cartoons.",
+      "text": "Only now the film folder comes out.",
       "mood": "deadpan",
       "from": [
-        "traveller",
-        "purpose"
+        "traveller"
       ],
       "joke": false
     },
     {
-      "id": 43,
+      "id": 53,
       "scene": "end",
       "who": "traveller",
-      "text": "I hope the outside has snacks.",
+      "text": "Out at last, folding.",
       "mood": "happy",
       "from": [],
       "joke": true
