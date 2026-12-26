@@ -52,7 +52,8 @@ Each episode's pull request ends with a hidden marker holding the story's news i
 whether you merge the pull request or close it. After an episode about AI, the next evening starts with something else.
 
 The list has fresh news, older news, then columns. Fresh means at most two days old. A column is a writer's personal story, told as "I"
-and "my": it has too few facts for a set that a viewer can follow, so it is made only when there is nothing else, or when you `/pick` it.
+and "my": it has too few facts for a set that a viewer can follow, so it is made only when no news gives a set that passes, or when
+you `/pick` it.
 
 The same news can come back in another article. Such a story goes to the end of the list with a note, and the next one is made.
 The model decides this, for episodes of that day and the day before. Something new about the same company is not a repeat.

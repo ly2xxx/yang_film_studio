@@ -25,7 +25,7 @@ TC_URL = "https://techcrunch.com/feed/"
 HN_URL = "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30"
 HOURS = 96   # in a slow week, two days hold only one or two articles with enough text
 FRESH = 48   # news up to this old comes before the rest
-ME = re.compile(r"\b(?:I(?!\.)|[Mm]y|[Mm]e|[Mm]yself|[Mm]ine)\b")
+ME = re.compile(r"\b(?:I(?!\.)|my|me|myself|mine|(?<![\w,;] )(?:My|Me|Myself|Mine))\b")   # "the My Phone app" is a name
 QUOTED = re.compile(r"“[^”]*”|\"[^\"]*\"")
 OWN = 3      # so many of those words outside quotes make it a writer's own column
 SECTION_DROP = {"culture", "health", "cars"}
