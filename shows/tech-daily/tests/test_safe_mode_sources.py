@@ -222,7 +222,7 @@ LAPTOP = "Most of the products I see have interesting features, but often not at
     (SMOKE, True), (LAPTOP, True), ("Mine broke. My house is cold. Tell me.", True), ("I'm here. I’ve seen it. I am sure.", True),
     ("i am here. i've seen it. i am sure.", False), ("J. I. Smith, K. I. Jones and L. I. Hill wrote it.", False), ("AI helped an AI firm to sell AI.", False), ("My house is mine.", False),
     ("“I took my alarm apart,” said the owner of the house, “and I liked it.” The firm refused.", False), ('"I love my phone, and my phone loves me," she said.', False),
-    ("The company launched a new phone today.", False), ("", False)])
+    ("The company launched a new phone today.", False), ("The My Phone app, My Phone Pro and a My Phone case are out.", False), ("", False)])
 def test_a_column_is_told_as_i_and_my(text, own):
     assert feeds.column(item(text=[text])) is own
     assert feeds.column({}) is feeds.column({"text": []}) is False
