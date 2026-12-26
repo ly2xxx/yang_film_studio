@@ -4,7 +4,7 @@ Design: [`docs/safe-mode-clear.md`](../../docs/safe-mode-clear.md) · Base branc
 
 | Piece | Feature | Issue | Pull request | Status |
 | :-- | :-- | :-- | :-- | :-- |
-| 1: The story banner | | | | planned |
+| 1: The story banner | `014-clear-safe-mode-piece-1-the` | [194](https://github.com/ly2xxx/yang_film_studio/issues/194) | | building |
 | 2: A plain opening | | | | planned |
 | 3: Real news first | | | | planned |
 
@@ -13,7 +13,7 @@ pipeline's pull request is open), `merged`.
 
 ## Next
 
-Start piece 1.
+Piece 1: a new plan. The first one refused the pilot two phases before it changed the pilot.
 
 ## Deviations and follow-ups
 
