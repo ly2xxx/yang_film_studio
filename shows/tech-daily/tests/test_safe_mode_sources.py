@@ -73,8 +73,8 @@ def test_an_item_without_a_title_or_a_link_is_left_out():
     assert titles(ars=rss(entry("Whole", "a"), entry("", "b"), entry("No link", "c").replace("<link>https://example.com/tech/2026/12/c/</link>", "")), hn=hacker_news({"title": " "})) == ["Whole"]
 
 
-def test_read_keeps_only_last_48_hours():
-    assert titles(ars=rss(entry("New", hours=47), entry("Old", hours=49))) == ["New"]
+def test_read_keeps_only_the_last_four_days():
+    assert titles(ars=rss(entry("New", hours=95), entry("Old", hours=97))) == ["New"]
 
 
 def test_keys_and_fields_for_three_sources():
@@ -212,6 +212,71 @@ def test_after_an_episode_about_ai_the_next_starts_with_something_else(made, fir
     rest.remove(first)
     assert [story["title"] for story in feeds.arrange(stories, listed, made)] == [first, *rest]
     assert [story["title"] for story in feeds.arrange(stories[:2], listed, made)] == ["Robots", "Chatbots"]   # all about AI: as they come
+
+
+SMOKE = "Before you do, let me tell you about my smoke alarm. In September, my smoke alarm announced that it was about to expire."
+LAPTOP = "Most of the products I see have interesting features, but often not at a price I’m willing to pay. This one has been in my house for months."
+
+
+@pytest.mark.parametrize("text, own", [
+    (SMOKE, True), (LAPTOP, True), ("Mine broke. My house is cold. Tell me.", True), ("I'm here. I’ve seen it. I am sure.", True),
+    ("i am here. i've seen it. i am sure.", False), ("J. I. Smith, K. I. Jones and L. I. Hill wrote it.", False), ("AI helped an AI firm to sell AI.", False), ("My house is mine.", False),
+    ("“I took my alarm apart,” said the owner of the house, “and I liked it.” The firm refused.", False), ('"I love my phone, and my phone loves me," she said.', False),
+    ("The company launched a new phone today.", False), ("", False)])
+def test_a_column_is_told_as_i_and_my(text, own):
+    assert feeds.column(item(text=[text])) is own
+    assert feeds.column({}) is feeds.column({"text": []}) is False
+
+
+def aged(key, hours, **more):
+    return item(key, date=(NOW - dt.timedelta(hours=hours)).isoformat(), **more)
+
+
+def order(listed, *groups, made=()):
+    """The titles in the order of the list, for the model's stories: ("Title", the numbers of its items)."""
+    stories = [topics.story(list(numbers), listed, title) for title, *numbers in groups]
+    return [story["title"] for story in feeds.arrange(stories, listed, list(made), NOW)]
+
+
+def test_window_constants():
+    assert feeds.HOURS == 96 and feeds.FRESH == 48
+
+
+def test_arrange_orders_fresh_older_columns_and_keeps_arrival_order():
+    listed = [aged("ars:column", 5, text=[SMOKE]), aged("ars:old", 90), aged("ars:new", 48), aged("ars:older", 49), aged("ars:late", 1), aged("hn:1", 2, source="Hacker News", text=[SMOKE])]
+    assert order(listed, ("Column", 1), ("Old", 2), ("New", 3), ("Older", 4), ("Late", 5)) == ["New", "Late", "Old", "Older", "Column"]
+    assert order(listed, ("Old, talked about today", 2, 6), ("New", 3)) == ["Old, talked about today", "New"]   # the newest item counts
+    assert order(listed, ("Column, talked about", 1, 6), ("Column and news", 1, 2), ("Post", 6)) == ["Column and news", "Post", "Column, talked about"]
+
+
+def test_arrange_lists_a_lone_column():
+    assert order([aged("ars:column", 5, text=[SMOKE])], ("Column", 1)) == ["Column"]   # better than an empty evening
+    assert feeds.arrange([], [], [], NOW) == feeds.arrange([], [], []) == []
+
+
+def test_without_the_model_fallback_is_grouped():
+    listed = [aged("ars:column", 5, text=[" ".join([SMOKE] * 5)]), aged("ars:old", 90), aged("ars:older", 91), aged("ars:new", 47)]
+    assert [story["sources"][0]["key"] for story in feeds.arrange([], listed, [], NOW)] == ["ars:new", "ars:old", "ars:older", "ars:column"]
+
+
+def test_arrange_after_ai_lifts_the_first_other_news_and_never_a_column():
+    listed = [aged("ars:ai", 5, section="AI"), aged("ars:column", 5, text=[SMOKE]), aged("ars:old", 90)]
+    made = ["2026-12-21 ai ars:x"]
+    assert order(listed, ("Robots", 1), ("Column", 2), ("Rockets", 3), made=made) == ["Rockets", "Robots", "Column"]
+    assert order(listed, ("Robots", 1), ("Column", 2), made=made) == ["Robots", "Column"] and order(listed, ("Column", 2), made=made) == ["Column"]
+
+
+def test_topics_prompt_requires_real_news_five_facts_and_last_resort_columns():
+    prompt = " ".join(SHOW.module("prompts").topics([aged("ars:one", 30)]).split())
+    for words in ("Choose real news: something that happened, was launched, decided, found or went wrong", "at least five separate facts",
+                  "personal columns, opinion, reviews, predictions, best-of lists and looks back at the year for last, and only when there are fewer than three real stories",
+                  '"date": "2026-12-21"', "stand-up comedy show about technology"):
+        assert words in prompt, words
+
+
+def test_docs_state_four_days_and_group_order():
+    for text in (feeds.__doc__, (FOLDER / "README.md").read_text(encoding="utf-8")):
+        assert "last four days'" in text and "fresh news, older news, then columns" in " ".join(text.split())
 
 
 def test_the_marker_says_the_day_the_kind_and_the_items():

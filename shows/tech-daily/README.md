@@ -31,7 +31,7 @@ Each stage is a job with its own page, which says what it made.
 
 | Job | Does |
 | :-- | :-- |
-| 1 · Find the stories | Reads the last two days' news from Ars Technica, TechCrunch and Hacker News. The model picks up to 8 stories, without those already made. They arrive as the issue "Safe Mode topics <date>", labelled `safe-mode-topics` and assigned to the owner, so GitHub emails it |
+| 1 · Find the stories | Reads the last four days' news from Ars Technica, TechCrunch and Hacker News. The model picks up to 8 stories, without those already made. They arrive as the issue "Safe Mode topics <date>", labelled `safe-mode-topics` and assigned to the owner, so GitHub emails it |
 | 2 · Write the script | The facts and Norbert's set, for story 1. Code checks its shape, its length and every number, up to 3 tries. If no set passes, story 2 and then story 3 have their turn |
 | 3 · Record the voice, 4 · Film the video, 5 · Make the script book | The episode's files. The video is a download from the run, for 30 days |
 | 6 · Open the pull request | The script and the book to review, a comment on the issue, and an email. Its page has a table of all that was made |
@@ -50,6 +50,9 @@ that story.
 
 Each episode's pull request ends with a hidden marker holding the story's news items, so the story isn't suggested again,
 whether you merge the pull request or close it. After an episode about AI, the next evening starts with something else.
+
+The list has fresh news, older news, then columns. Fresh means at most two days old. A column is a writer's personal story, told as "I"
+and "my": it has too few facts for a set that a viewer can follow, so it is made only when there is nothing else, or when you `/pick` it.
 
 The same news can come back in another article. Such a story goes to the end of the list with a note, and the next one is made.
 The model decides this, for episodes of that day and the day before. Something new about the same company is not a repeat.
