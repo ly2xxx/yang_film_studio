@@ -6,8 +6,9 @@ sketches, story canvases and picture books. Open this folder as a vault in Obsid
 The code that turns a storyboard into a picture book lives in the engine
 repository, [`ly2xxx/.vdlc-films`](https://github.com/ly2xxx/.vdlc-films). This
 repository holds only content plus short caller workflows that run the engine on the
-films here: `.github/workflows/vdlc-book.yml` for picture books and
-`.github/workflows/vdlc-cartoon.yml` for cartoons made from finished books.
+films here: `.github/workflows/vdlc-book.yml` for picture books,
+`.github/workflows/vdlc-cartoon.yml` for cartoons made from finished books, and
+`.github/workflows/vdlc-explain.yml` for a guide on how this repository works.
 
 ## What's in here
 
@@ -24,6 +25,8 @@ films here: `.github/workflows/vdlc-book.yml` for picture books and
   - `cartoon/`: who speaks, the lines, the acting and a still of each picture, once a
     cartoon has been started. The video is never committed; the pull request links it.
 - `shows/tech-daily/`: Safe Mode, a daily cartoon stand-up show about technology. Its [README](shows/tech-daily/README.md) says how it runs.
+- `docs/explain/`: how this repository works, once a guide has been made: a page, and the words of two short cartoon films. An issue
+  labelled `vdlc-explain` makes or renews it; its pull request says how to change it and get the videos.
 
 Film `001-walter-dad` is here, with its canvas, six scenes and sketches.
 
