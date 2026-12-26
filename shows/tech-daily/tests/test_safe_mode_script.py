@@ -21,14 +21,19 @@ def valid_facts():
             "sections": [{"title": "Ars Technica: Strava asks $80 (2026-12-21)", "lines": ["Strava now costs $80 a year."]}]}
 
 
+OPENING = "an app named Strava wants a fee before the update has finished"   # twelve words
+
+
 def valid_script():
     """Six segments of four lines of twelve words: 121 seconds without a laugh."""
     cards = [{"type": "title", "title": "Strava", "subtitle": "A summary"}, {"type": "stat", "title": "Strava", "big": "$80", "label": "a year", "button": "Oh no"},
              {"type": "list", "title": "Supplied", "items": ["The legs", "The rain"]},
              {"type": "versus", "title": "The man", "left": {"name": "Uses it", "value": "No"}, "right": {"name": "Built it", "value": "Yes"}}]
     line = {"text": "please keep your legs inside the chair until the update has finished", "mood": "deadpan"}
-    return {"title": "Your legs", "logline": "Ars Technica: Strava now costs $80 a year.", "end_card": ["The end"],
+    script = {"title": "Your legs", "logline": "Ars Technica: Strava now costs $80 a year.", "end_card": ["The end"],
             "segments": [{"name": f"Part {'abcdef'[i]}", "hook": "A short hook", "card": copy.deepcopy(cards[i % 4]), "lines": [dict(line) for _ in range(4)]} for i in range(6)]}
+    script["segments"][0]["lines"][0]["text"] = OPENING
+    return script
 
 
 def problems(change=None, known=None):
@@ -153,6 +158,89 @@ def test_problems_rejects_norbert_in_the_logline():
         assert _logline_problems(logline) == ["logline must be only the news and must not contain Norbert"]
 
 
+def told(*lines):
+    return {"sections": [{"title": "Ars Technica: A Headline Nobody Said (2026-12-25)", "lines": list(lines)}]}
+
+
+GOOGLE = "Ars Technica: A Google smoke alarm says it has expired."
+
+
+def test_first_name_finds_google_from_banner_or_facts():
+    facts = told("The alarm was a Google Nest Protect.")
+    assert checks.first_name(GOOGLE.split(": ")[1], facts) == checks.first_name(GOOGLE, facts) == checks.first_name("Google says it has expired.", facts) == "Google"
+    assert checks.first_name("Google says it has expired.", told("Google sold it.")) == ""   # a capital at the start of a sentence proves nothing
+
+
+def test_first_name_ignores_sentence_starting_only_and_the():
+    assert checks.first_name("Only one sensor wore out. The alarm must go.", told("Only one did. The rest works.")) == ""
+    assert checks.first_name("Nobody buys it.", told("He said: “Nobody buys it.”", "Nobody does.")) == ""
+
+
+@pytest.mark.parametrize("sentence, lines, name", [
+    ("A writer has had Microsoft's $4,300 laptop for months.", ["Microsoft makes it."], "Microsoft"), ("A writer has had Microsoft’s laptop for months.", [], "Microsoft"),
+    ("Google's alarm has expired.", ["The alarm was a Google Nest Protect."], "Google"), ("SpaceX caught a rocket.", ["On Monday SpaceX’s tower caught it."], "SpaceX")])
+def test_first_name_drops_possessive_and_uses_facts_for_a_banner_first_word(sentence, lines, name):
+    assert checks.first_name(sentence, told(*lines)) == name
+
+
+@pytest.mark.parametrize("sentence, name", [
+    ("A Google and Microsoft alarm has expired.", "Google"), ("On Thursday Google sold it.", "Google"), ("It broke on Christmas in May.", ""),   # days and months are nobody's name
+    ("A US firm sells AI toys.", ""), ("A set by Norbert's legs.", ""), ("", ""), ("Two people did it.", "")])
+def test_first_name_returns_first_banner_name_and_rejects_short_norbert_empty(sentence, name):
+    assert checks.first_name(sentence, told()) == checks.first_name(sentence, {"sections": []}) == name
+
+
+@pytest.mark.parametrize("mark", [". ", "! ", "? ", ": ", "… ", " “", " ‘", ' "', " (", " ["])
+def test_first_name_ignores_a_name_after_a_stopping_mark_or_quote(mark):
+    assert checks.first_name(f"A smoke alarm{mark}Google says it expired.", told()) == ""
+
+
+SENT_BACK = "Name Strava in one of the first two lines and say what happened in plain words."
+
+
+def _opening(*texts):
+    """The problems when the set opens with these lines and the facts know Strava by name."""
+    def change(script):
+        for line, text in zip(script["segments"][0]["lines"], texts):
+            line["text"] = text
+    known = valid_facts()
+    known["sections"][0]["lines"] = ["An app called Strava now costs $80 a year."]
+    return problems(change, known)
+
+
+PLAIN = OPENING.replace("Strava", "somebody")
+
+
+def test_problems_accepts_name_in_first_or_second_line_and_any_case():
+    assert _opening(OPENING) == _opening(PLAIN, OPENING) == _opening(PLAIN, OPENING.replace("Strava", "STRAVA’s")) == _opening(OPENING.replace("Strava", "strava")) == []
+
+
+def test_problems_refuses_when_name_is_only_in_third_line():
+    assert _opening(PLAIN, PLAIN, OPENING) == _opening(OPENING.replace("Strava", "Stravaganza")) == [SENT_BACK]
+
+
+def test_problems_checks_the_first_two_lines_across_segments():
+    script, known = valid_script(), valid_facts()
+    known["sections"][0]["lines"] = ["An app called Strava now costs $80 a year."]
+    first, second = script["segments"][:2]
+    first["lines"], second["lines"][0]["text"] = [{"text": PLAIN, "mood": "deadpan"}], OPENING
+    assert checks.problems(script, known, "en") == []
+    second["lines"][0]["text"], second["lines"][1]["text"] = PLAIN, OPENING
+    assert checks.problems(script, known, "en") == [SENT_BACK]
+
+
+def test_problems_asks_nothing_when_banner_has_no_name():
+    script, known = valid_script(), valid_facts()
+    script["segments"][0]["lines"][0]["text"] = PLAIN
+    assert checks.problems(script | {"logline": "Ars Technica: Only one sensor wore out."}, known, "en") == []
+
+
+def test_problems_reports_the_smoke_alarm_episode():
+    folder = FOLDER / "episodes" / "2026-12-25-your-smoke-alarm-expires"
+    script, sheet = (json.loads((folder / f"{name}.json").read_text(encoding="utf-8")) for name in ("script", "facts"))
+    assert scripts.check(SHOW, script | {"logline": GOOGLE}, sheet, "en")[0] == [SENT_BACK.replace("Strava", "Google")]
+
+
 @pytest.mark.parametrize("number, field, value, found", [
     (0, "type", "quote", "type must be one of"), (0, "type", ["title"], "type must be one of"), (0, "title", "x" * 29, "at most 28"), (0, "subtitle", "x" * 81, "at most 80"),
     (0, "subtitle", None, "must be text"), (1, "title", "x" * 29, "at most 28"), (1, "big", "x" * 8, "at most 7"), (1, "label", "x" * 61, "at most 60"),
@@ -227,6 +315,20 @@ def test_the_prompt_has_the_rules_the_facts_the_note_and_the_example():
     assert all(mood in prompt for mood in scripts.MOODS) and "THE PRODUCER ASKS" not in prompt
     noted = prompts.script(sheet | {"story": sheet["story"] | {"note": "focus on the price"}}, "en", None)
     assert noted.index("THE FACTS") < noted.index("THE PRODUCER ASKS") < noted.index("focus on the price", noted.index("THE PRODUCER ASKS")) < noted.index("AN EXAMPLE OF NORBERT")
+
+
+def test_prompt_has_the_viewer_who_knows_nothing_part_after_facts():
+    order = [prompts.RULES.index(f"\n{part}\n") for part in ("FACTS", "A VIEWER WHO KNOWS NOTHING", "SAFETY", "CRAFT")]
+    part = " ".join(prompts.RULES[order[1]:order[2]].split())
+    assert order == sorted(order)
+    for words in ("hasn't read the article or its headline", "only the banner and what Norbert has said so far", "The first two lines of the set say who did what and why it matters",
+                  "naming the company or the product", "A joke may end them", "real name before a funny one", "whose it is", '"a writer", "they": never to Norbert',
+                  "a fact the viewer hasn't heard", "except in the callback", "read the set as that viewer, and rewrite every line"):
+        assert words in part, words
+
+
+def test_craft_has_the_two_plain_lines_sentence():
+    assert "- The first two lines are plain, then a laugh about every ten seconds." in prompts.RULES and "The first line is plain" not in prompts.RULES
 
 
 def test_the_prompt_says_the_lengths_that_the_checks_use():

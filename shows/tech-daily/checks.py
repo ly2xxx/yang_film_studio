@@ -11,6 +11,9 @@ CARDS = {"title": {"title": 28, "subtitle": 80, "button?": 14},   # the most let
 HOOK = 40
 BANNER = 120   # letters of the story's one sentence, at the top of the screen
 SOURCES = ("Ars Technica", "TechCrunch", "Hacker News")   # as sources.py names its feeds
+WORD = re.compile(r"[^\W\d_][\w’'-]*")
+CALENDAR = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
+            "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Christmas"}   # capitals, but nobody's name
 BORROWED = ("bazinga", "have you tried turning it off and on", "that's my spot", "moss", "sheldon", "the it crowd", "it crowd",
             "the big bang theory", "big bang theory")   # other shows' names and catchphrases
 
@@ -43,6 +46,37 @@ def banner(logline: str) -> tuple[str, str] | None:
     return None
 
 
+def _bare(word: str) -> str:
+    return re.sub(r"['’]s$", "", word)
+
+
+def _names(text: str) -> list[str]:
+    """The words with a capital inside a sentence, where only names have one."""
+    out = []
+    for found in WORD.finditer(text):
+        before = text[:found.start()].rstrip()
+        if found[0][0].isupper() and before and before[-1] not in ".!?:…“\"‘([{":
+            out.append(_bare(found[0]))
+    return out
+
+
+def first_name(sentence: str, facts: dict) -> str:
+    """The first name of 3 letters or more in the banner's sentence, or "". Its first word is one when the facts have it inside a sentence."""
+    sentence = (banner(sentence) or ("", sentence))[1]   # the whole logline is fine too
+    known = {name for section in facts["sections"] for line in section["lines"] for name in _names(line)} | set(_names(sentence))
+    return next((name for name in map(_bare, WORD.findall(sentence)) if len(name) >= 3 and name in known - CALENDAR and name.lower() != "norbert"), "")
+
+
+def _opening_problems(script: dict, facts: dict) -> list[str]:
+    """The first two lines say who the story is about: a viewer can't laugh about somebody they haven't met."""
+    known = banner(script["logline"])
+    name = first_name(known[1], facts) if known else ""
+    opening = [line["text"] for segment in script["segments"] for line in segment["lines"]][:2]
+    if not name or any(_words_only(name) in _words_only(text) for text in opening):
+        return []
+    return [f"Name {name} in one of the first two lines and say what happened in plain words."]
+
+
 def _banner_problems(logline: str, facts: dict) -> list[str]:
     """What keeps the logline from being the banner."""
     found, allowed = [], _allowed_sources(facts)
@@ -61,7 +95,7 @@ def problems(script: dict, facts: dict, language: str) -> list[str]:
     found = [f"segment {i} hook must be in sentence case, not capitals" for i, segment in enumerate(script["segments"], 1)
              if segment["hook"].isupper() and " " in segment["hook"].strip()]
     everything = [_words_only(text) for text in _strings(script)]   # the names and directions too
-    found += _banner_problems(script["logline"], facts)
+    found += _banner_problems(script["logline"], facts) + _opening_problems(script, facts)
     return found + [f"BORROWED: {phrase!r} belongs to another show; write something of Norbert's own"
                     for phrase in BORROWED if any(_words_only(phrase) in text for text in everything)]
 
