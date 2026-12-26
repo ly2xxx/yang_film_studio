@@ -246,8 +246,8 @@ def _feed_stories(since: dt.datetime, seen: set[str]) -> dict[str, dict]:
             warning("Bounce Back news", f"could not read {site.name}: {error}")
             continue
         whole = [item for item in found if len(" ".join(_told(item)).split()) >= WORDS]
-        if found and not whole:
-            warning("Bounce Back news", f"no item of {site.name} has {WORDS} words of text, so it gives no stories")
+        if not whole:
+            warning("Bounce Back news", f"no item of {site.name} has {WORDS} words of text, so it gives no stories" if found else f"the feed of {site.name} is empty")
         for item in whole:
             if item["when"] < since or item["title"] in seen or sensitive(f"{item['title']} {item['lines'][0]}"):
                 continue

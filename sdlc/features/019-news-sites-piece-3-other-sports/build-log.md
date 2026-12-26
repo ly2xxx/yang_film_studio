@@ -38,7 +38,9 @@ Status: done. Files: `shows/sports-daily/sources.py`, `shows/sports-daily/tests/
 - The 90 words are counted without the sensitive paragraphs, because a set can't use those. An item whose first paragraph is sensitive is left out, even when that part is behind the 300 letters of the summary.
 - `news[0]["id"]` is empty: it is ESPN's number of an article, and `facts` would ask ESPN for it. The story's `key` holds the item's id.
 - The list is sorted by how much is said about a story, as before, so feed stories stand between ESPN's. An `american` site gets the few places of an American league.
-- Of two items with the same title, the second is left out.
+- Of two items with the same title, the second is left out, as for ESPN's articles.
+- After the pipeline's review: a feed that answers without any item is a warning too, `the feed of The Guard is empty`.
+- The review's other points stand as built: a file without any site says that it has no active site; the facts are the article as its feed has it now, with its present title and day, so that they fit its text; the plate and `facts_intro` keep the words around the names of the sites.
 
 ## Phase 3: Feed facts, mark and no ESPN table
 

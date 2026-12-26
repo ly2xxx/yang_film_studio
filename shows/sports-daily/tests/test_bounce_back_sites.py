@@ -270,6 +270,7 @@ def test_a_feed_without_the_articles_text_or_without_an_answer_is_a_warning(show
     said = capsys.readouterr().out
     assert "no item of The Guard has 90 words of text, so it gives no stories" in said and "could not read Other: the answer is neither RSS nor Atom" in said
     assert "- Stories from other sites: The Guard 0, Other 0\n" in said
+    assert show(CUP, more=[GUARD], pages={GUARD["url"]: rss()}).gather(TODAY) == [] and "::warning title=Bounce Back news::the feed of The Guard is empty" in capsys.readouterr().out
 
 
 def test_one_odd_item_does_not_lose_its_feed_and_a_guid_can_be_the_key(show, capsys):
