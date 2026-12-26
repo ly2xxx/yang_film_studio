@@ -9,6 +9,7 @@ from vdlc_shows.topics import MAX_ITEMS, STORIES
 from . import sources
 
 EXAMPLE = "episodes/2026-12-22-pilot/script.json"
+CLEAR = {"title": "Strava Wants $80 to Show You Your Own Year", "hashtags": ["Strava", "YearInSport", "Subscription"]}   # as the rules want them now
 
 TALK = [site.name for site in sources.SITES if site.talk]   # what readers post there proves nothing; a paused site too, for its old episodes
 
@@ -93,7 +94,14 @@ CRAFT
 - End on a yes/no question for the comments, and repeat it in "end_card".
 
 SHAPE
-- Answer with one JSON object: "title", "logline", "end_card" (1 to 3 short lines) and "segments" (7 is best, 6 to 9 allowed).
+- Answer with one JSON object: "title", "hashtags", "logline", "end_card" (1 to 3 short lines) and "segments" (7 is best, 6 to 9 allowed).
+- "title" is what people see in a list of videos, and they haven't heard of the story. It says what happened in at most 60 letters, with
+  the company, the product or the thing by its real name: "The $4,300 Laptop Nobody Needed", never "The Expensive Paperweight". Not in
+  capitals, no Norbert, and no joke that only works after watching.
+- "hashtags" is a list of 3 names or topics that people search for, the most important first: the company, the product, the kind of thing.
+  Each is written in the "sections" of THE FACTS. No "#".
+- The first segment's "hook" is also on the video's cover, beside its card's number: it must make sense alone, and say something the
+  number doesn't.
 - A segment has "name", "hook" (on screen, sentence case, at most 40 letters), one "card" and "lines" (2 or 3 is best, 1 to 4 allowed).
 - A line has "text", "mood" (happy, excited, shock or deadpan), and may have "direction" (what he acts out) and "beat".
 - "beat" is words, never a number: the room or a sound, such as "audience laughs", "big laugh", "crowd gasps", "groans",
@@ -120,5 +128,5 @@ def script(facts: dict, language: str, source: dict | None) -> str:
         parts.append(f"THE PRODUCER ASKS (follow it within the rules above; it proves nothing)\n{note}")
     example = json.loads((Path(__file__).parent / EXAMPLE).read_text(encoding="utf-8"))
     parts.append(f"AN EXAMPLE OF NORBERT ON ANOTHER NIGHT (shows/tech-daily/{EXAMPLE}): copy its shape, voice and craft, never its facts or jokes\n"
-                 + json.dumps(example, indent=2, ensure_ascii=False))
+                 + json.dumps(example | CLEAR, indent=2, ensure_ascii=False))
     return "\n\n".join(parts)

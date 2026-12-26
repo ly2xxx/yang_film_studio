@@ -11,6 +11,8 @@ from . import sources
 
 EPISODES = Path(__file__).resolve().parent / "episodes"
 TOLD = 2   # how many earlier sets about a club the writer reads
+CLEAR = {"en": {"title": "Manchester United Are Bottom at Christmas", "hashtags": ["ManchesterUnited", "PremierLeague", "Arsenal"]},   # as the rules want them now
+         "zh": {"title": "曼联圣诞节排名倒数第一"}}
 EXAMPLES = {"en": "2026-12-22-man-united", "zh": "2026-12-22-man-united-zh"}   # the finished sets the model is shown
 
 INTRO = """Today's stories for a **Bounce Back** stand-up episode, best first.
@@ -98,7 +100,14 @@ RULES
 - Shape: 7 to 9 segments, 2 or 3 lines each, about 330 to 420 spoken words in all (2-3 minutes).
   Segment 1 sets up the story; the last segment is the closer, ending on a yes/no question for the
   comments (repeat it in end_card).
-- Each segment has a hook: an on-screen line, CAPITALS, at most 34 characters, with the shocking fact.
+- "title" is what people see in a list of videos, and they haven't heard of the story. It says who and what, in at
+  most 60 letters: the club, the star or the event by name, then what happened. "Arsenal Want to Borrow Vinícius",
+  never "Borrowing Vinícius"; "Ten-Man Villa Beat Chelsea", never "Ten Men, Three Points". Not in capitals, and no joke
+  that only works after watching.
+- "hashtags" is a list of 3 names that people search for, the most important first: the club, the star, the
+  competition. Each is written in THE FACTS. No "#".
+- Each segment has a hook: an on-screen line, CAPITALS, at most 34 characters, with the shocking fact. The first one is
+  also on the video's cover, beside its card's number: it must make sense alone, and say something the number doesn't.
 - Each segment has one "card", one of:
   {{"type": "title", "title": "...", "subtitle": "..."}}   (subtitle: at most 60 characters)
   {{"type": "score", "away": {{"name": "...", "score": 2}}, "home": {{"name": "...", "score": 3}}, "note": "..."}}
@@ -140,7 +149,9 @@ CHINESE = """你是中文脱口秀节目《触底反弹》（Bounce Back）的�
 - 每句换一种笑法：小故事、现场表演、自我坦白、错误的结论、馊主意、自问自答。“这不是X，这是Y”这种句式全场最多 2 次，最好一次，程序会数。
 - 结构：7 到 9 段，每段 2 到 3 句，台词总共 400 到 600 个汉字（2 到 3 分钟）。
   第一段交代故事，让外行也听懂；最后一段收尾，用一个“会还是不会”这样的二选一问题引导评论（end_card 里再写一遍）。
-- 每段有一个钩子 "hook"：屏幕上的一行字，最多 17 个汉字，写最惊人的事实。
+- "title" 是观众在视频列表里看到的标题，他们还没听说过这件事：写清楚是谁、发生了什么，点出球队、球星或赛事的名字，最多 20 个汉字。
+  写“阿森纳想租维尼修斯”，不要写“借来的旗舰机”这种看完才懂的梗。
+- 每段有一个钩子 "hook"：屏幕上的一行字，最多 17 个汉字，写最惊人的事实。第一段的钩子也印在视频封面上，就在卡片数字旁边：单独看也要看得懂，不要重复那个数字。
 - 每段有一张卡片 "card"，四选一：
   {{"type": "title", "title": "……", "subtitle": "……"}}   （subtitle 最多 30 个汉字）
   {{"type": "score", "away": {{"name": "……", "score": 2}}, "home": {{"name": "……", "score": 3}}, "note": "……"}}
@@ -200,10 +211,10 @@ def _told(facts: dict, language: str) -> str:
     return ALREADY[language] + "\n\n".join(said) + "\n" if said else ""
 
 
-def _set(script: dict, *more: str) -> str:
-    """A finished set for the model to read, without "say", which only a person writes."""
+def _set(script: dict, *more: str, **now: object) -> str:
+    """A finished set for the model to read, without "say", which only a person writes. `now` is what a set has today that this one lacks."""
     segments = [segment | {"lines": [{key: value for key, value in line.items() if key != "say"} for line in segment["lines"]]} for segment in script["segments"]]
-    return json.dumps({key: script.get(key) for key in ("title", "logline", "end_card")} | {"segments": segments} | {key: script.get(key) for key in more},
+    return json.dumps({key: script.get(key) for key in ("title", "logline", "end_card")} | now | {"segments": segments} | {key: script.get(key) for key in more},
                       ensure_ascii=False, indent=1)
 
 
@@ -215,7 +226,7 @@ def script(facts: dict, language: str, source: dict | None) -> str:
     fields = {"story": "\n".join(f"{key}: {value}" for key, value in story.items() if value and key != "note"), "facts": _facts(facts),
               "told": _told(facts, language)}
     if not chinese:
-        return ENGLISH.format(**fields, note=f"- The producer asks: {note}\n" if note else "", example=_set(example))
+        return ENGLISH.format(**fields, note=f"- The producer asks: {note}\n" if note else "", example=_set(example, **CLEAR["en"]))
     return CHINESE.format(
         **fields, sites=sources.named("zh", sources.sites_of(facts)), note=f"- 制片人的要求：{note}\n" if note else "", source=ADAPT.format(english=_set(source)) if source else "",
-        adaptation=ADAPT_NOTES if source else "", example=_set(example, "names", *(["adaptation"] if source else [])))
+        adaptation=ADAPT_NOTES if source else "", example=_set(example, "names", *(["adaptation"] if source else []), **CLEAR["zh"]))

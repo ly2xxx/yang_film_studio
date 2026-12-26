@@ -205,13 +205,14 @@ def _arm(pen: Pen, shoulder, elbow, hand, finger: bool = False) -> None:
 
 
 def norbert(img: Image.Image, cx: float, cy: float, mood: str = "happy", talking: bool = False, free=None, mic=MIC_TALK,
-            walk: float = 0.0, blink: bool = False) -> None:
-    """Draw him with the centre of his head at (cx, cy). free and mic are (elbow, hand) from there; walk moves his legs."""
+            walk: float = 0.0, blink: bool = False, zoom: int = 1) -> None:
+    """Draw him with the centre of his head at (cx, cy). free and mic are (elbow, hand) from there; walk moves his legs. On a cover he is larger."""
     free = free or POSES[mood]
     left, top, right, bottom = BOX
     whole_x, whole_y = math.floor(cx), math.floor(cy)
-    layer = Image.new("RGBA", ((right - left) * SCALE, (bottom - top) * SCALE), (*INK, 0))
-    pen = Pen(layer, cx - whole_x - left, cy - whole_y - top, SCALE)
+    scale = SCALE * zoom
+    layer = Image.new("RGBA", ((right - left) * scale, (bottom - top) * scale), (*INK, 0))
+    pen = Pen(layer, cx - whole_x - left, cy - whole_y - top, scale)
     _legs(pen, walk)
     _body(pen)
     _head(pen, mood, talking, blink)
@@ -220,8 +221,8 @@ def norbert(img: Image.Image, cx: float, cy: float, mood: str = "happy", talking
     pen.line([(x, y), (x - 14, y - 24)], INK, 10)
     pen.shape("ellipse", (x - 28, y - 40, x - 2, y - 14), METAL, 3)
     _arm(pen, (74, 88), *mic)
-    layer = layer.resize((right - left, bottom - top), Image.Resampling.BOX)
-    img.paste(layer, (whole_x + left, whole_y + top), layer)
+    layer = layer.resize(((right - left) * zoom, (bottom - top) * zoom), Image.Resampling.BOX)
+    img.paste(layer, (whole_x + left * zoom, whole_y + top * zoom), layer)
 
 
 def host_sheet() -> Image.Image:

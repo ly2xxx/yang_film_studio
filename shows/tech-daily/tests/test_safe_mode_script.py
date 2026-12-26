@@ -287,9 +287,9 @@ def test_the_pilot_is_the_approved_one_and_passes():
 
 
 def test_a_set_that_passes_becomes_an_episode_with_its_marker(desk):
-    code, asked, folder, made = desk(valid_script())
+    code, asked, folder, made = desk(valid_script() | {"hashtags": ["Runkeeper", "Strava"]})   # only one of them is in the news
     assert code == 0 and len(asked) == 1 and sorted(path.name for path in folder.iterdir()) == ["check.json", "facts.json", "script.json"]
-    assert json.loads((folder / "script.json").read_text()) == {"lang": "en"} | valid_script()
+    assert json.loads((folder / "script.json").read_text()) == {"lang": "en"} | valid_script() | {"hashtags": ["Strava", "Comedy"]}
     assert json.loads((folder / "facts.json").read_text())["sources"] == [{"title": "Strava asks $80", "url": "https://example.com/one"}]
     assert made["marker"] == "<!-- safe-mode-story 2026-12-22 ai ars:one -->"
 
@@ -310,7 +310,7 @@ def test_the_prompt_has_the_rules_the_facts_the_note_and_the_example():
     sheet, example = (json.loads((PILOT / f"{name}.json").read_text(encoding="utf-8")) for name in ("facts", "script"))
     prompt = prompts.script(sheet, "en", None)
     for words in ("Norbert", "Safe for advertising", 'Hacker News is "someone online"', "yes/no question", "Never put numbers in his rules", 'comes from the "sections"',
-                  "a laugh about every ten seconds", "shows/tech-daily/episodes/2026-12-22-pilot/script.json", example["title"], "Vibe coders take on Strava", "At most two technical words"):
+                  "a laugh about every ten seconds", "shows/tech-daily/episodes/2026-12-22-pilot/script.json", example["logline"], f'"title": "{prompts.CLEAR["title"]}"', "Vibe coders take on Strava", "At most two technical words"):
         assert words in prompt, words
     assert all(mood in prompt for mood in scripts.MOODS) and "THE PRODUCER ASKS" not in prompt
     noted = prompts.script(sheet | {"story": sheet["story"] | {"note": "focus on the price"}}, "en", None)
@@ -347,3 +347,33 @@ def test_the_prompt_says_the_lengths_that_the_checks_use():
     ({"type": "versus", "title": "The man", "left": {"name": "Uses it", "value": "No"}, "right": {"name": "Built it", "value": "Yes"}}, "The man. Uses it: No / Built it: Yes")])
 def test_a_card_in_words_for_the_script_book(card, words):
     assert checks.describe(card, "en") == words
+
+
+# ---------------------------------------------------------------- the title and the hashtags
+
+def alarm(title, fetched="2026-12-27T00:00Z", pitch="Your smoke alarm expires", logline="Ars Technica: A writer's Google Nest Protect smoke alarm announced it was about to expire."):
+    """What the show says of this title, for the story about a smoke alarm."""
+    known = valid_facts() | {"fetched": fetched, "story": {"title": pitch}, "sections": [{"title": "Ars Technica: Goodbye (2026-12-25)", "lines": ["The Google alarm lasts ten years."]}]}
+    script = valid_script() | {"title": title, "logline": logline}
+    script["segments"][0]["lines"][0]["text"] = "Google says an alarm is about to expire"
+    return checks.problems(script, known, "en")
+
+
+@pytest.mark.parametrize("title", ["Your Smoke Alarm Has an Expiry Date", "Google's Alarm Retires", "This Smoke Detector Expires", "x" * 53 + " Google"])
+def test_a_title_that_says_what_happened_is_fine(title):
+    assert alarm(title) == []
+
+
+def test_a_title_must_tell_the_story_to_people_who_have_not_heard_of_it():
+    for joke in ("Best Before Beeping", "The Tiny Employee Retired"):
+        assert alarm(joke) == ['title must say what happened, with the real name of the company, the product or the thing, such as "Your smoke alarm expires"']
+    assert alarm("YOUR SMOKE ALARM EXPIRES") == ["title must not be in capitals"] and alarm("x" * 54 + " Google") == ["title has 61 letters; at most 60"]
+    assert alarm("Best Before Beeping", fetched="2026-12-26T23:59Z") == []   # older ones stay
+
+
+def test_the_prompt_asks_for_a_clear_title_and_the_example_follows_the_rules():
+    assert f"at most {checks.TITLE} letters" in prompts.RULES and "video's cover" in prompts.RULES and '"hashtags" is a list' in prompts.RULES
+    script, sheet = (json.loads((PILOT / f"{name}.json").read_text(encoding="utf-8")) for name in ("script", "facts"))
+    sheet["fetched"] = "2026-12-27T00:00Z"
+    assert scripts.check(SHOW, script | {"title": prompts.CLEAR["title"]}, sheet, "en")[0] == []
+    assert scripts.hashtags(SHOW, prompts.CLEAR["hashtags"], sheet) == ["Strava", "YearInSport", "Comedy"]

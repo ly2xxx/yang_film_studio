@@ -21,6 +21,8 @@ CAPTIONS = (130, 610, 1150, 700)
 CAPTION_SIZE, CAPTION_WIDTH = 30, 1000
 HOOK_SECONDS = 3.0
 LAUGHS = ("laugh", "roar", "cheer", "applause", "groan")
+FACE, ZOOM = (300, 285), 2   # on the cover: the centre of his head, and how much larger he is
+PITCH = (610, 60, 1235, 610)   # the cover's words, clear of the video's length in the corner
 DARK, CURTAIN, FOLD = (10, 9, 14), (130, 16, 28), (96, 8, 18)
 
 _language = "en"   # of the last Show: the engine asks for the host's sheet after the stills of the same episode
@@ -171,6 +173,38 @@ def hook_band(img: Image.Image, text: str, language: str) -> None:
     wide = d.textlength(text, font=face)
     d.rounded_rectangle([W / 2 - wide / 2 - 30, 18, W / 2 + wide / 2 + 30, 56 + face.size], radius=16, fill=YELLOW, outline=INK, width=5)
     d.text((W / 2 - wide / 2, 30), text, font=face, fill=INK)
+
+
+# ---------------------------------------------------------------- the cover
+
+def cover_number(card: dict) -> str:
+    """The number of a card that says something by itself in a list of videos: a stat, or a score with the winner's goals first."""
+    if card["type"] == "stat":
+        return card["big"]
+    return "–".join(str(goals) for goals in sorted((card["away"]["score"], card["home"]["score"]), reverse=True)) if card["type"] == "score" else ""
+
+
+def draw_cover(number: str, hook: str, mood: str, language: str) -> Image.Image:
+    """The picture that has to work on a phone, no larger than a stamp: his face, the number, and the hook in a few large words."""
+    img = Image.blend(_club(), Image.new("RGB", (W, H), DARK), 0.35)
+    figure = Image.new("RGBA", (W * 2, H * 2), (*INK, 0))   # at twice the size and scaled down, for smooth edges
+    look.draw_max(figure, FACE[0] / ZOOM, FACE[1] / ZOOM, mood, talking=True, zoom=ZOOM * 2)
+    figure = figure.resize((W, H), Image.Resampling.BOX)
+    img.paste(figure, (0, 0), figure)
+    d = ImageDraw.Draw(img)
+    left, top, right, bottom = PITCH
+    if number:
+        face = look.fit(d, number, right - left, 250, language, step=4)
+        box = d.textbbox((0, 0), number, font=face, stroke_width=10)
+        d.text(((left + right - box[2] - box[0]) / 2, top - box[1]), number, font=face, fill=GOLD, stroke_width=10, stroke_fill=INK)
+        top += box[3] - box[1] + 30
+    face, lines, step = look.largest(d, hook, right - left - 60, bottom - top - 40, 130, language)
+    high = step * len(lines) + 40
+    top += (bottom - top - high) / 2 if not number else 0
+    d.rounded_rectangle([left, top, right, top + high], radius=24, fill=YELLOW, outline=INK, width=8)
+    for i, line in enumerate(lines):
+        d.text(((left + right) / 2, top + 20 + step * (i + 0.5)), line, font=face, fill=INK, anchor="mm")
+    return img
 
 
 # ---------------------------------------------------------------- the show
@@ -327,6 +361,12 @@ class Show:
     def stills(self) -> list[Image.Image]:
         """One frame a segment, for the script book: the hook up, the card in, and Max talking."""
         return [self.frame(segment["start"] + 1.2) for segment in self.segments]
+
+    def cover(self) -> Image.Image:
+        """What stands for the episode in a list of videos: the first segment's number and hook, and the liveliest face of its lines."""
+        first = self.script["segments"][0]
+        moods = [line["mood"] for line in first["lines"]]
+        return draw_cover(cover_number(first["card"]), first["hook"], next((mood for mood in ("shock", "excited", "happy") if mood in moods), "deadpan"), self.language)
 
 
 def host_sheet() -> Image.Image:

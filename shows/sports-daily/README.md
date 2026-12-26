@@ -19,8 +19,8 @@ pull request, is done by the shows' engine, [`ly2xxx/.vdlc-shows`](https://githu
 | `sites.py` | Reads that file, and says what is wrong in it |
 | `sources.py` | ESPN's scores and news, the feeds of other sites, what a comedy show leaves alone, the order of the stories, and the facts of a match |
 | `prompts.py` | Max's character, and what the model is asked, in English and in Chinese |
-| `checks.py` | The cards and their lengths, and the jokes that wear out: the jogging joke, once in a set, and "That's not X, that's Y", twice |
-| `stage.py`, `look.py` | The comedy club, the pictures of a set, and Max himself |
+| `checks.py` | The cards and their lengths, and the jokes that wear out: the jogging joke, once in a set, and "That's not X, that's Y", twice. A title that names the story |
+| `stage.py`, `look.py` | The comedy club, the pictures of a set, its cover, and Max himself |
 | `install.sh` | Gets the engine, for the tests and for work by hand |
 | `episodes/` | The finished episodes. The two about Manchester United are the examples the model is shown |
 
@@ -137,7 +137,7 @@ video public, with a reply on that pull request, open or merged. Chinese videos 
 
 | Reply | Does |
 | :-- | :-- |
-| `/publish` | Uploads the video, private, when the run did not: with its title, description, source links, cover, "not made for kids" and the AI label |
+| `/publish` | Uploads the video, private, when the run did not: with its title, description, source links, hashtags, cover, "not made for kids" and the AI label |
 | `/publish public` | Makes it public, and puts the source links in the first comment |
 | `/publish Man United Are Bottom of the League` | The same with a title of your own; also after `public`, and for a video that is already there |
 | `/publish refilm` | Records and films the episode again with today's code and script, and uploads that. An earlier copy stays until you delete it |
@@ -145,6 +145,12 @@ video public, with a reply on that pull request, open or merged. Chinese videos 
 Watch the private video before you make it public. The answer is a comment on the pull request, with the link. Without `refilm` it
 posts the video that was made with the pull request, which GitHub keeps for 30 days. For an episode without a pull request of its own,
 use **Run workflow** with its folder name: it is filmed on the spot.
+
+**How people find it.** The title says what the story is, with a name from the facts, in at most 60 letters; a title that is only a joke is
+sent back to the model. The Chinese prompt asks for the same, but no code checks it. The description ends with two hashtags of the story,
+which must be in the facts, and the show's own from `hashtags` in `show.toml`. The cover is a picture of its own: Max's face, the first
+segment's number and its hook, large enough for a phone. Episodes made before 27 December 2026 keep theirs, but `refilm` gives them the
+new cover, and a title after `/publish` a clearer one.
 
 ## Settings
 

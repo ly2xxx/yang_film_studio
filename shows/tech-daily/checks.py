@@ -12,6 +12,8 @@ CARDS = {"title": {"title": 28, "subtitle": 80, "button?": 14},   # the most let
          "versus": {"title": 28, "left": SIDE, "right": SIDE, "button?": 14}}
 HOOK = 40
 BANNER = 120   # letters of the story's one sentence, at the top of the screen
+CLEAR = "2026-12-27T00:00Z"   # sets written before the rule on titles keep theirs
+TITLE = 60   # letters: a list of videos on a phone shows no more
 SOURCES = tuple(site.name for site in sources.SITES)   # a paused one too: its old episodes keep their banner
 WORD = re.compile(r"[^\W\d_][\w’'-]*")
 CALENDAR = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
@@ -94,11 +96,27 @@ def _banner_problems(logline: str, facts: dict) -> list[str]:
     return found
 
 
+def _title_problems(script: dict, facts: dict) -> list[str]:
+    """What keeps the title from telling the story to people who haven't heard of it. Beside the banner, the story's own title on the day's list is plain too."""
+    title, (_, sentence) = script["title"], banner(script["logline"]) or ("", "")
+    pitch = " ".join(str((facts.get("story") or {}).get("title") or "").split())
+    name = first_name(sentence, facts) if sentence else ""
+    plain = {word for word in _words_only(f"{sentence} {pitch}").split() if len(word) > 3 or word.isdigit()}
+    found = [f"title has {len(title)} letters; at most {TITLE}"] if len(title) > TITLE else []
+    if title.isupper():
+        found.append("title must not be in capitals")
+    if plain and not (name and _words_only(name) in _words_only(title)) and len(plain & set(_words_only(title).split())) < 2:
+        found.append("title must say what happened, with the real name of the company, the product or the thing" + (f', such as "{pitch}"' if pitch and len(pitch) <= TITLE else ""))
+    return found
+
+
 def problems(script: dict, facts: dict, language: str) -> list[str]:
     found = [f"segment {i} hook must be in sentence case, not capitals" for i, segment in enumerate(script["segments"], 1)
              if segment["hook"].isupper() and " " in segment["hook"].strip()]
     everything = [_words_only(text) for text in _strings(script)]   # the names and directions too
     found += _banner_problems(script["logline"], facts) + _opening_problems(script, facts)
+    if str(facts.get("fetched") or CLEAR) >= CLEAR:
+        found += _title_problems(script, facts)
     return found + [f"BORROWED: {phrase!r} belongs to another show; write something of Norbert's own"
                     for phrase in BORROWED if any(_words_only(phrase) in text for text in everything)]
 
