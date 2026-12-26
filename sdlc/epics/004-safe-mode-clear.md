@@ -4,7 +4,7 @@ Design: [`docs/safe-mode-clear.md`](../../docs/safe-mode-clear.md) · Base branc
 
 | Piece | Feature | Issue | Pull request | Status |
 | :-- | :-- | :-- | :-- | :-- |
-| 1: The story banner | `014-clear-safe-mode-piece-1-the` | [194](https://github.com/ly2xxx/yang_film_studio/issues/194) | | building |
+| 1: The story banner | `014-clear-safe-mode-piece-1-the` | [194](https://github.com/ly2xxx/yang_film_studio/issues/194), [196](https://github.com/ly2xxx/yang_film_studio/issues/196) | [199](https://github.com/ly2xxx/yang_film_studio/pull/199) | merged |
 | 2: A plain opening | | | | planned |
 | 3: Real news first | | | | planned |
 
@@ -13,8 +13,8 @@ pipeline's pull request is open), `merged`.
 
 ## Next
 
-Piece 1: a new plan. The first one refused the pilot two phases before it changed the pilot.
+Start piece 2.
 
 ## Deviations and follow-ups
 
-None yet.
+- Piece 1: the amber block has its own outline, as in the approved picture. A source with nothing after it is sent back too, and Norbert's name is found in any case.
