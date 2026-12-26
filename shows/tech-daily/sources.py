@@ -96,8 +96,9 @@ def _item(key: str, source: str, section: str, title: str, when: dt.datetime, ur
 
 
 def _rss_item(element: ET.Element) -> dict:
-    said = {name: (element.findtext(tag) or "").strip() for name, tag in (("title", "title"), ("link", "link"), ("section", "category"), ("guid", "guid"), ("date", "pubDate"))}
-    return said | {"html": element.findtext(ENCODED) or element.findtext("description") or "", "when": parsedate_to_datetime}
+    said = {name: (element.findtext(tag) or "").strip() for name, tag in (("title", "title"), ("section", "category"), ("guid", "guid"), ("date", "pubDate"))}
+    links = [(one.text or "").strip() for one in element.iter("link") if one.get("rel", "alternate") == "alternate"]
+    return said | {"link": links[0] if links else "", "html": element.findtext(ENCODED) or element.findtext("description") or "", "when": parsedate_to_datetime}
 
 
 def _atom_entry(element: ET.Element) -> dict:
