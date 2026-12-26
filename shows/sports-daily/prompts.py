@@ -7,6 +7,8 @@ from pathlib import Path
 
 from vdlc_shows.topics import STORIES
 
+from . import sources
+
 EPISODES = Path(__file__).resolve().parent / "episodes"
 TOLD = 2   # how many earlier sets about a club the writer reads
 EXAMPLES = {"en": "2026-12-22-man-united", "zh": "2026-12-22-man-united-zh"}   # the finished sets the model is shown
@@ -118,7 +120,7 @@ CHINESE = """你是中文脱口秀节目《触底反弹》（Bounce Back）的�
 【故事】
 {story}
 
-【事实】（唯一的依据，ESPN 英文原文）
+【事实】（唯一的依据，{sites} 英文原文）
 {facts}
 {told}{source}
 【规则】
@@ -215,5 +217,5 @@ def script(facts: dict, language: str, source: dict | None) -> str:
     if not chinese:
         return ENGLISH.format(**fields, note=f"- The producer asks: {note}\n" if note else "", example=_set(example))
     return CHINESE.format(
-        **fields, note=f"- 制片人的要求：{note}\n" if note else "", source=ADAPT.format(english=_set(source)) if source else "",
+        **fields, sites=sources.named("zh"), note=f"- 制片人的要求：{note}\n" if note else "", source=ADAPT.format(english=_set(source)) if source else "",
         adaptation=ADAPT_NOTES if source else "", example=_set(example, "names", *(["adaptation"] if source else [])))

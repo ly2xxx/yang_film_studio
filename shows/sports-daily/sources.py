@@ -1,4 +1,4 @@
-"""Where Bounce Back's stories come from: ESPN's scores and news of the last days, from the leagues in sources.json, all over the world.
+"""Where Bounce Back's stories come from: the last days' scores and news of ESPN's leagues, and the news feeds of other sites, all in sources.json.
 
 The show is for the whole world, so American leagues get few places, after everything else: the first story, which the daily run
 makes, is American only when there is nothing else.
@@ -11,19 +11,27 @@ import html
 import json
 import re
 import sys
+import textwrap
+import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from vdlc_shows import topics
-from vdlc_shows.report import warning
+from vdlc_shows.report import say, warning
 
 from . import sites
-from .sites import League
+from .sites import Feed, League
 
 SITES = sites.load(Path(__file__).parent / "sources.json")
-ESPN = next(site for site in SITES if site.type == "espn" and site.active)
+ESPN = next((site for site in SITES if site.type == "espn" and site.active), None) or next(site for site in SITES if site.type == "espn")
 # What the world follows first; an article in two of them counts for the first one named.
 LEAGUES = {league.path: league for league in ESPN.leagues}
+FEEDS = {site.key: site for site in SITES if site.type == "feed"}   # a story's path is one of these keys, or an ESPN path, which has a /
+ENCODED, ATOM = "{http://purl.org/rss/1.0/modules/content/}encoded", "{http://www.w3.org/2005/Atom}"
+BLOCK_END = re.compile(r"</(?:li|h\d|div|blockquote)>|<br\s*/?>", re.I)   # a line ends here too
+WORDS = 90   # the fewest words of an item in a feed: a set can use nothing else
 EPISODES = Path(__file__).resolve().parent / "episodes"
 US_WORDS = re.compile(r"\b(USMNT|USWNT|MLS|NWSL|USL|NCAA|U\.S\. (?:Soccer|Open Cup))\b")   # American football news inside the world feeds
 US_MAX = 2
@@ -44,13 +52,17 @@ _SPORTS_PHRASES = re.compile(r"\b(?:sudden[- ]death|death overs?|at the death|(?
                              r"charged (?:down|forward|upfield|towards?))\b", re.I)
 
 
-def get_json(url: str) -> dict:
-    request = urllib.request.Request(url, headers={"User-Agent": "bounce-back-feed/0.2", "Accept": "application/json", "Accept-Encoding": "gzip"})
+def get(url: str, accept: str = "*/*") -> bytes:
+    request = urllib.request.Request(url, headers={"User-Agent": "bounce-back-feed/0.2", "Accept": accept, "Accept-Encoding": "gzip"})
     with urllib.request.urlopen(request, timeout=30) as response:
         body = response.read()
         if response.headers.get("Content-Encoding") == "gzip" or body[:2] == b"\x1f\x8b":
             body = gzip.decompress(body)
-        return json.loads(body)
+        return body
+
+
+def get_json(url: str) -> dict:
+    return json.loads(get(url, "application/json"))
 
 
 def sensitive(text: str | None) -> bool:
@@ -62,7 +74,16 @@ def sensitive(text: str | None) -> bool:
 
 def _league(story: dict) -> League:
     """What sources.json says of the story's league. One that is no longer there has the defaults."""
-    return next((league for league in ESPN.leagues if league.name == story["league"]), League(story["league"], story.get("path", "")))
+    known = [*ESPN.leagues, *(League(site.name, site.key, site.american) for site in FEEDS.values())]
+    return next((league for league in known if league.name == story["league"]), League(story["league"], story.get("path", "")))
+
+
+def named(language: str) -> str:
+    """The sites the show reads now, for the stage and the Chinese prompt: two at most, then "and others"."""
+    names, chinese = [site.name for site in SITES if site.active], language == "zh"
+    if len(names) < 3:
+        return ("、" if chinese else " and ").join(names)
+    return "、".join(names[:2]) + " 等" if chinese else ", ".join(names[:2]) + " and others"
 
 
 def _side(side: dict) -> dict:
@@ -167,12 +188,86 @@ def _join_team_news(stories: dict[str, dict]) -> None:
         del stories[key]
 
 
+def _rss_item(element: ET.Element) -> dict:
+    said = {name: (element.findtext(tag) or "").strip() for name, tag in (("title", "title"), ("section", "category"), ("guid", "guid"))}
+    links = [one.text or "" for one in element.iter("link") if one.get("rel", "alternate") == "alternate"]
+    return said | {"link": links[0] if links else "", "when": parsedate_to_datetime(element.findtext("pubDate") or ""), "html": element.findtext(ENCODED) or element.findtext("description") or ""}
+
+
+def _atom_entry(element: ET.Element) -> dict:
+    title, category = element.find(ATOM + "title"), element.find(ATOM + "category")
+    said = title.text or "" if title is not None else ""
+    links = [one.get("href") or "" for one in element.iter(ATOM + "link") if one.get("rel", "alternate") == "alternate"]
+    return {"title": " ".join(_lines(said)) if title is not None and title.get("type") == "html" else said, "link": links[0] if links else "",
+            "section": (category.get("term") or "").strip() if category is not None else "", "guid": element.findtext(ATOM + "id") or "",
+            "when": dt.datetime.fromisoformat((element.findtext(ATOM + "published") or element.findtext(ATOM + "updated") or "").strip()),
+            "html": element.findtext(ATOM + "content") or element.findtext(ATOM + "summary") or ""}
+
+
+def _feed(site: Feed) -> list[dict]:
+    """The items of a site's RSS or Atom feed: key, title, url, when and lines. An odd one is left out alone."""
+    root = ET.fromstring(get(site.url))
+    if root.tag not in ("rss", ATOM + "feed"):
+        raise ValueError("the answer is neither RSS nor Atom")
+    out = []
+    for element in root.iter("item" if root.tag == "rss" else ATOM + "entry"):
+        try:
+            one = _rss_item(element) if root.tag == "rss" else _atom_entry(element)
+            title, link = " ".join(one["title"].split()), one["link"].strip()
+            number = urllib.parse.parse_qs(urllib.parse.urlsplit(one["guid"]).query).get("p", [""])[0] if site.id == "guid" else ""
+            known = number or urllib.parse.urlsplit(link).path.rstrip("/").rsplit("/", 1)[-1]
+            if not title or not known:
+                raise ValueError("it has no title, or no link to know it by")
+        except Exception as error:
+            warning("Bounce Back news", f"left out one {site.name} item ({type(error).__name__}: {error})")
+            continue
+        if one["section"].lower() not in site.skip_sections:
+            when = one["when"] if one["when"].tzinfo else one["when"].replace(tzinfo=dt.timezone.utc)
+            out.append({"key": f"{site.key}:news:{known}", "title": title, "url": link, "when": when.astimezone(dt.timezone.utc),
+                        "lines": [line for part in _lines(BLOCK_END.sub("</p>", one["html"])) if (line := " ".join(part.split())).lower() not in site.skip_lines]})
+    return out
+
+
+def _told(item: dict) -> list[str]:
+    """What a set may use of an item: its first paragraphs, without those a comedy show leaves alone."""
+    return [line for line in item["lines"] if not sensitive(line)][:16]
+
+
+def _feed_stories(since: dt.datetime, seen: set[str]) -> dict[str, dict]:
+    """The other sites' news since then, each item a story of its own, without a match."""
+    out: dict[str, dict] = {}
+    given = {site.name: 0 for site in FEEDS.values() if site.active}
+    for site in FEEDS.values():
+        if not site.active:
+            continue
+        try:
+            found = _feed(site)
+        except Exception as error:
+            warning("Bounce Back news", f"could not read {site.name}: {error}")
+            continue
+        whole = [item for item in found if len(" ".join(_told(item)).split()) >= WORDS]
+        if not whole:
+            warning("Bounce Back news", f"no item of {site.name} has {WORDS} words of text, so it gives no stories" if found else f"the feed of {site.name} is empty")
+        for item in whole:
+            if item["when"] < since or item["title"] in seen or sensitive(f"{item['title']} {item['lines'][0]}"):
+                continue
+            seen.add(item["title"])
+            summary = textwrap.shorten(item["lines"][0], 300, placeholder=" …")
+            news = {"headline": item["title"], "description": summary, "published": item["when"].isoformat()[:16], "id": "", "url": item["url"]}
+            out[item["key"]] = {"key": item["key"], "league": site.name, "path": site.key, "event": None, "team": None, "teams": [], "score": "", "date": "", "team_ids": [],
+                                "title": item["title"], "summary": summary, "news": [news]}
+            given[site.name] += 1
+    if given:
+        say("- Stories from other sites: " + ", ".join(f"{name} {count}" for name, count in given.items()))
+    return out
+
+
 def gather(today: dt.date) -> list[dict]:
     """Every story worth a look: matches with their news, then teams with news but no match. The most talked about come first."""
     since = dt.datetime.combine(today, dt.time(), dt.timezone.utc) - dt.timedelta(days=1)
     stories: dict[str, dict] = {}
     seen: set[str] = set()
-    for path, one in LEAGUES.items():
+    for path, one in LEAGUES.items() if ESPN.active else ():
         league = one.name
         for day in () if not one.scores else (today - dt.timedelta(days=2), today - dt.timedelta(days=1), today):
             try:
@@ -199,6 +294,7 @@ def gather(today: dt.date) -> list[dict]:
             _add_news(stories, article, league, path)
     stories = {story["key"]: story for story in _merge_events(list(stories.values()))}
     _join_team_news(stories)
+    stories |= _feed_stories(since, seen)
     for story in stories.values():   # the team the news is about, for its results and the table
         mentioned = {team: count for team, count in story.pop("mentions", {}).items() if not story.get("team_ids") or team in story["team_ids"]}
         if mentioned:
@@ -300,10 +396,13 @@ def still_to_make(stories: list[dict], done: set[str], days: dict[str, str]) -> 
 
 # ---------------------------------------------------------------- the facts of one story
 
+def _lines(story: str) -> list[str]:
+    return [line for part in re.split(r"</p>", story) if (line := html.unescape(re.sub(r"<[^>]+>", "", part)).strip())]
+
+
 def paragraphs(story: str) -> list[str]:
     """An article's paragraphs, without those a comedy show leaves alone."""
-    lines = [html.unescape(re.sub(r"<[^>]+>", "", part)).strip() for part in re.split(r"</p>", story)]
-    return [line for line in lines if line and not sensitive(line)]
+    return [line for line in _lines(story) if not sensitive(line)]
 
 
 def match(summary: dict, league: str, event: str) -> dict:
@@ -404,6 +503,18 @@ def _match_facts(league: str, path: str, event: str) -> tuple[dict | None, list[
         (f"Match report: {'' if sensitive(headline) else headline}", paragraphs(article.get("story") or ""), "")]
 
 
+def _feed_facts(story: dict) -> dict:
+    """The article as its feed has it now, and nothing else: another site has no table and no results."""
+    if not (site := FEEDS.get(story["path"])):
+        raise ValueError(f"the site {story['path']} of this story is no longer in sources.json")
+    item = next((one for one in _feed(site) if one["key"] == story.get("key")), None)
+    if not item:
+        raise ValueError(f"this story has left the feed of {site.name}")
+    day = f"{item['when']:%Y-%m-%d}"
+    sections = [{"title": "News", "lines": [f"{day} {site.name}: {item['title']}"]}, {"title": f"Article: {item['title']} ({day})", "lines": _told(item)}]
+    return {"source": site.url, "games": [], "sources": [{"title": section["title"], "url": item["url"]} for section in sections], "sections": sections}
+
+
 def _picked(topic: dict) -> dict:
     """The ESPN story behind a pick."""
     listed = topic.get("sources")
@@ -425,6 +536,8 @@ def facts(topic: dict) -> dict:
     story = _picked(topic)
     if not story:
         raise ValueError("this story has no ESPN data")
+    if "/" not in story["path"]:
+        return _feed_facts(story)
     path, event, news, game, parts = story["path"], story.get("event"), story.get("news") or [], None, []
     if event:
         try:
