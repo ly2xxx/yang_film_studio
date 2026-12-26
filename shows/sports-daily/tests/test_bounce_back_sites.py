@@ -306,3 +306,11 @@ def test_espn_can_be_paused_and_an_american_feed_comes_last(show):
 def test_the_sites_the_show_reads_are_named(show, more, espn, english, chinese):
     sources = show(CUP, more=more, espn=espn)
     assert (sources.named("en"), sources.named("zh")) == (english, chinese)
+
+
+def test_the_stage_and_the_chinese_prompt_name_todays_site_as_before():
+    today = settings.load(FOLDER)
+    words, prompts = today.module("look").WORDS, today.module("prompts")
+    assert (words["en"]["plate"], words["zh"]["plate"]) == ("AI-generated · facts: ESPN", "AI 生成 · 数据：ESPN")
+    assert "【事实】（唯一的依据，ESPN 英文原文）" in prompts.script({"story": {"title": "T"}, "sections": []}, "zh", None)
+    assert "新闻网站的英文原文" in today.book["zh"]["words"]["facts_intro"]

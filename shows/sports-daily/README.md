@@ -15,9 +15,9 @@ pull request, is done by the shows' engine, [`ly2xxx/.vdlc-shows`](https://githu
 | File | Holds |
 | :-- | :-- |
 | `show.toml` | The settings: names, languages, voices, length, the words the voice gets wrong, what the script books say about Max |
-| `sources.json` | The news site and its leagues: see [Which sports](#which-sports) |
+| `sources.json` | The news sites, and ESPN's leagues: see [Which sports](#which-sports) and [Other sites](#other-sites) |
 | `sites.py` | Reads that file, and says what is wrong in it |
-| `sources.py` | ESPN's scores and news, what a comedy show leaves alone, the order of the stories, and the facts of a match |
+| `sources.py` | ESPN's scores and news, the feeds of other sites, what a comedy show leaves alone, the order of the stories, and the facts of a match |
 | `prompts.py` | Max's character, and what the model is asked, in English and in Chinese |
 | `checks.py` | The cards and their lengths, and the jokes that wear out: the jogging joke, once in a set, and "That's not X, that's Y", twice |
 | `stage.py`, `look.py` | The comedy club, the pictures of a set, and Max himself |
@@ -31,7 +31,7 @@ Each stage is a job with its own page, which says what it made.
 
 | Job | Does |
 | :-- | :-- |
-| 1 · Find the stories | Reads ESPN's scores and news of the last three days and groups them into stories: a match with its news, or a team's news. The model picks the best 8, without those already made. They arrive as the issue "Bounce Back topics <date>", labelled `bounce-back-topics` and assigned to the owner, so GitHub emails it |
+| 1 · Find the stories | Reads ESPN's scores and news of the last three days and groups them into stories: a match with its news, or a team's news. An article of another site in `sources.json` is a story by itself. The model picks the best 8, without those already made. They arrive as the issue "Bounce Back topics <date>", labelled `bounce-back-topics` and assigned to the owner, so GitHub emails it |
 | 2 · Write the script | The facts and Max's set for story 1, in English, then adapted into Chinese. Code checks the shape, the length, the language and every number, up to 3 tries each. If no set passes, story 2 and then story 3 have their turn |
 | 3 · Record the voice, 4 · Film the video, 5 · Make the script book | The episode's files in each language. The videos are downloads from the run, for 30 days |
 | 6 · Open the pull request | The scripts and the books to review, a comment on the issue, and an email. Its page has a table of all that was made |
@@ -56,7 +56,7 @@ that story.
 
 All makes `<episode>` and `<episode>-zh` in one pull request. The Chinese set is not a translation: the facts stay, and each joke
 moves to something a Chinese audience knows. A page of its book sets each English line beside its Chinese version and says
-why it changed. Chinese alone is written straight from the facts. The fact sheet stays in ESPN's English in both books.
+why it changed. Chinese alone is written straight from the facts. The fact sheet stays in the sites' English in both books.
 
 ### Which sports
 
@@ -80,6 +80,28 @@ college football). To add, move or take out a league, change that list in a pull
 The order counts: an article that two leagues carry belongs to the first one. The site itself has a `name`, a `key`, its `type`
 (`espn`), and `api` and `articles`, the two addresses that ESPN's data comes from. `"active": false` pauses a site, but one must stay
 active. A mistake in the file stops the run, which says what to change. A league that doesn't answer is only a warning.
+
+### Other sites
+
+The show can read the news feed of any sports site beside ESPN. Add it to `sites` in `sources.json`, after ESPN, in a pull request:
+
+```json
+{"name": "My Sports Site", "key": "mysite", "type": "feed", "url": "https://example.com/sport/rss"}
+```
+
+| Field of a feed | Holds |
+| :-- | :-- |
+| `name` | Its name in the list, on the stage and in the facts. No league may have the same one |
+| `key` | A short name in small letters and digits, which starts the key of each of its stories. **Never change it**: the hidden markers of old episodes hold it |
+| `url` | The address of its RSS or Atom feed, with `https://`. An article's own page is never read |
+| `id` | Optional: what tells its items apart. `link`, the last part of the link, or `guid`, the number in a guid like `https://site.com/?p=123` |
+| `skip_sections`, `skip_lines` | Optional: sections to leave out, by an item's first category, and lines that are no news, such as "Read more" |
+| `american` | Optional: `true` gives its stories few places, as for a league |
+| `active` | Optional: `false` pauses a site, ESPN too |
+
+**The feed must carry the articles' text.** An item with fewer than 90 words is left out, because a set can use nothing else; when no
+item has them, a warning on the run's page says so. That page also says how many stories each site gave. An article is a story by
+itself: it isn't joined with ESPN's story about the same match, so both can be on the list.
 
 ### Stories already made
 
@@ -166,8 +188,8 @@ today's checks, but it can still be filmed.
 
 ## Rules
 
-- One story per episode. Every number, name, quote and claim comes from ESPN's data in `facts.json`.
+- One story per episode. Every number, name, quote and claim comes from the sites' data in `facts.json`.
 - Each story starts with one plain line, so a viewer who doesn't follow that sport still gets it.
 - Jokes are about the numbers, the situation and Max himself, never mean about a player. No crime, injuries or deaths as punchlines, no politics, no swearing.
 - No league or team logos, and no player's likeness.
-- Before earning money from the show, check that ESPN's terms allow that use of its data.
+- Before earning money from the show, check that the terms of ESPN, and of any other site in `sources.json`, allow that use of their data.
