@@ -119,7 +119,7 @@
       "id": 12,
       "scene": "talk:1",
       "who": "narrator",
-      "text": "The hard work is done elsewhere, by the film engine.",
+      "text": "The hard work is done somewhere else, by the film engine.",
       "mood": "",
       "from": [
         "part:film-engine",
