@@ -142,6 +142,45 @@ def test_hook_band_draws_amber_strip(text):
     assert changed[0] >= 262 and changed[2] <= right - 20 and top + 4 <= changed[1] and changed[3] <= bottom - 3
 
 
+def test_story_band_draws_cream_strip_amber_block_and_text(monkeypatch):
+    texts, sizes, write, face = [], [], ImageDraw.ImageDraw.text, look.font
+    monkeypatch.setattr(ImageDraw.ImageDraw, "text", lambda d, xy, text, *args, **more: (texts.append((xy, text, more["font"].size, more["fill"])), write(d, xy, text, *args, **more))[1])
+    for place in (stage, look):
+        monkeypatch.setattr(place, "font", lambda size, bold=True: (sizes.append((size, bold)), face(size, bold))[1])
+    img = drawn(stage.story_band, "Ars Technica", "Strava asks $80.")
+    left, top, right, _ = stage.STORY_BAND
+    assert img.getpixel((left + 10, top + 40)) == look.AMBER and img.getpixel((left + 300, top + 10)) == look.CREAM and img.getpixel((left + 300, top + 2)) == look.INK
+    (title, source, sentence) = texts
+    assert title[1:] == ("The story", 22, look.INK) and source[1:] == ("Ars Technica", 16, look.INK) and title[0][1] < source[0][1] and title[0][0] == source[0][0] == left + 75
+    assert sentence[1:] == ("Strava asks $80.", 25, look.INK) and sentence[0][0] == left + 170
+    assert (22, True) in sizes and (16, False) in sizes and (25, True) in sizes
+
+
+ORDINARY = ("Strava users in Mumbai can share their yearly recap without paying the eighty dollar fee. " * 2)[:120]
+
+
+@pytest.mark.parametrize("sentence", ["W" * 120, "WWWW " * 24, ORDINARY])
+def test_120_letter_sentences_stay_inside_the_story_strip(sentence, monkeypatch):
+    assert len(sentence) == checks.BANNER
+    seen, real = [], look.fit_lines
+    monkeypatch.setattr(look, "fit_lines", lambda *args, **more: (seen.append((args, more, real(*args, **more))), seen[-1][2])[1])
+    img, empty = drawn(stage.story_band, "Ars Technica", sentence), drawn(stage.story_band, "Ars Technica", " ")
+    (_, text, width, height, start), more, (face, lines, step) = seen[0]
+    left, top, right, bottom = stage.STORY_BAND
+    assert (text, height, start, more) == (sentence, 70, 25, {"bold": True}) and left + 170 + width == right - 20
+    assert "".join(lines).replace(" ", "") == sentence.replace(" ", "")   # no text is cut
+    assert all(face.getlength(line) <= width for line in lines) and step * len(lines) <= 70
+    changed = difference(img, empty)   # and so is the ink
+    assert left + 160 < changed[0] and changed[2] <= right - 10 and top + 4 <= changed[1] and changed[3] <= bottom - 3
+
+
+@pytest.mark.parametrize("source", checks.SOURCES)
+def test_the_source_stays_in_the_amber(source):
+    changed = difference(drawn(stage.story_band, source, "A story."), drawn(stage.story_band, " ", "A story."))
+    left, top, _, bottom = stage.STORY_BAND
+    assert left + 6 <= changed[0] and changed[2] <= left + 144 and top + 40 < changed[1] and changed[3] <= bottom - 4
+
+
 def test_host_sheet_shows_every_mood():
     sheet = stage.host_sheet()
     assert sheet.size == (1280, 520)
@@ -245,6 +284,44 @@ def test_hook_band_then_safe_mode_plate(monkeypatch):
         show.frame(start + 1.0)
         show.frame(start + 3.0)
     assert seen == ["Hook 1", "plate", "Hook 2", "plate"]
+
+
+def tops(monkeypatch) -> list:
+    """What is drawn at the top of the screen, in order: ("hook", its text), (the source, the sentence) or "plate"."""
+    seen = []
+    monkeypatch.setattr(stage, "hook_band", lambda img, text: seen.append(("hook", text)))
+    monkeypatch.setattr(stage, "story_band", lambda img, source, sentence: seen.append((source, sentence)))
+    monkeypatch.setattr(stage, "_plate", lambda img: seen.append("plate"))
+    return seen
+
+
+def test_frame_draws_story_band_after_hook_in_every_segment(monkeypatch):
+    seen, script, story = tops(monkeypatch), small("happy", "excited"), ("Ars Technica", "Strava now costs $80 a year.")
+    show = stage.Show(script | {"logline": ": ".join(story)})
+    show.frame(0.5)   # walking on: nothing is at the top yet
+    for segment in show.segments:
+        show.frame(segment["start"] + 1.0)
+        show.frame(segment["start"] + 3.0)
+    assert seen == [("hook", "Hook 1"), story, ("hook", "Hook 2"), story]
+    assert len(show.stills()) == 2 and "plate" not in seen
+
+
+@pytest.mark.parametrize("logline", ["A long old logline that names Norbert and has no source.", None])
+def test_old_or_missing_logline_draws_the_plate(logline, monkeypatch):
+    seen, script = tops(monkeypatch), small("happy")
+    script["logline"] = logline
+    if logline is None:
+        del script["logline"]
+    show = stage.Show(script)
+    show.frame(show.segments[0]["start"] + 3.0)
+    assert seen == ["plate"]
+
+
+def test_pilot_draws_the_story_band_after_the_hook(monkeypatch):
+    pilot = json.loads((Path(__file__).parents[1] / "episodes/2026-12-22-pilot/script.json").read_text(encoding="utf-8"))
+    seen, show = tops(monkeypatch), stage.Show(pilot)
+    show.frame(show.segments[0]["start"] + 3.0)
+    assert seen == [("Ars Technica", "Strava shows your yearly recap only if you pay $80 a year, so a man in Mumbai built another way.")]
 
 
 def test_card_slides_in(monkeypatch):
