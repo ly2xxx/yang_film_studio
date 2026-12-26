@@ -46,7 +46,7 @@ def test_mandarin_words_are_read_as_spoken(text, read):
 
 @pytest.mark.parametrize("name, words", [
     ("2026-12-22-man-united", ("Nothing on him belongs to one sport", "How to read this book", "**HOOK (on screen, first frame):**", "FINAL: ", "**Max** (happy, 0:00)")),
-    ("2026-12-22-man-united-zh", ("触底反弹 Bounce Back", "**麦克斯** (开心, 0:00)", "**钩子（屏幕上，第一帧）:", "改编说明", "全场比分：", "以下是 ESPN 的英文原文"))])
+    ("2026-12-22-man-united-zh", ("触底反弹 Bounce Back", "**麦克斯** (开心, 0:00)", "**钩子（屏幕上，第一帧）:", "改编说明", "全场比分：", "以下是新闻网站的英文原文"))])
 def test_the_script_book_says_who_max_is(tmp_path, name, words):
     shutil.copytree(FOLDER / "episodes" / name, tmp_path / name)
     pdf, pages = book.make(SHOW, tmp_path / name)

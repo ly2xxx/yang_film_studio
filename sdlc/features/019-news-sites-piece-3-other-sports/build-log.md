@@ -58,3 +58,22 @@ The facts of a feed story are the article as its feed has it now, in the two sec
 - `source` is the address of the feed, as for Safe Mode's and ESPN's facts, and `sources` has an entry for each section, as the script book needs.
 - `FEEDS` finds a story's site by its `path`, instead of a function `_feed_site`.
 - `named(language)` is here, and not in phase 4 in `look.py` and `prompts.py` both: `SITES` is in this file, and the rule is written once.
+
+## Phase 4: Active-site plate, prompt, facts_intro and README
+
+Status: done. Files: `shows/sports-daily/look.py`, `shows/sports-daily/prompts.py`, `shows/sports-daily/show.toml`, `shows/sports-daily/README.md`, `shows/sports-daily/tests/test_bounce_back_show.py`, `shows/sports-daily/tests/test_bounce_back_sites.py`.
+
+The plate on the stage and the Chinese prompt name the sites that the show reads, two at most, and with today's file they are the same as before. The README says how to add a site and that its feed must carry the articles' text.
+
+**Checks**
+
+- `python -m pytest shows/sports-daily/tests/test_bounce_back_show.py shows/sports-daily/tests/test_bounce_back_sites.py -v`: passed.
+- `ruff check shows`: no findings.
+- `sdlc_stage.py verify --phase 4 --full`: passed.
+
+**Deviations and notes**
+
+- `look.py` and `prompts.py` take the names from `sources.named`, instead of `plate` and `_sites`. The whole plate is `AI-generated · facts: ESPN`.
+- In Chinese there is a space before 等, `ESPN、The Guard 等`, because the names are in Latin letters.
+- `facts_intro` keeps the rest of its sentence.
+- The README says that the terms of each site must allow the use of its text before the show earns money, as it said of ESPN.
