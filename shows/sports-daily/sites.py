@@ -20,7 +20,7 @@ class League:
 
 
 @dataclass(frozen=True)
-class Site:
+class Espn:
     name: str
     key: str
     type: str               # how it is read, one of TYPES
@@ -30,7 +30,21 @@ class Site:
     active: bool = True
 
 
-TYPES = {"espn": Site}   # what a site of each type holds
+@dataclass(frozen=True)
+class Feed:
+    name: str                             # the league of its stories in the list
+    key: str                              # starts the key of each of its stories; old episodes hold it, so it never changes
+    type: str
+    url: str
+    id: str = "link"                      # what tells its items apart: the last part of the link, or the number in the guid
+    skip_sections: tuple[str, ...] = ()   # in small letters, like skip_lines
+    skip_lines: tuple[str, ...] = ()
+    american: bool = False
+    active: bool = True                   # a paused site isn't read for new stories
+
+
+Site = Espn | Feed
+TYPES, IDS = {"espn": Espn, "feed": Feed}, ("link", "guid")   # what a site of each type holds
 
 
 def _is_text(value: object) -> bool:
@@ -45,6 +59,12 @@ def _wrong(field: str, value: object) -> str:
         return "" if isinstance(value, str) and re.fullmatch(r"[a-z0-9]+", value) else "must be small letters and digits"
     if field == "path":
         return "" if isinstance(value, str) and re.fullmatch(r"[a-z0-9-]+/[a-z0-9.-]+", value) else "must be a sport and a league, such as soccer/eng.1"
+    if field == "url":
+        return "" if isinstance(value, str) and re.fullmatch(r"https://[^\s/]+\S*", value) else "must be an address that starts with https://"
+    if field == "id":
+        return "" if isinstance(value, str) and value in IDS else f"must be {' or '.join(IDS)}"
+    if field in ("skip_sections", "skip_lines"):
+        return "" if isinstance(value, list) and all(_is_text(one) for one in value) else "must be a list of texts"
     if field in ("api", "articles"):
         return "" if isinstance(value, str) and re.fullmatch(r"https://[^\s/]+(/[^\s/]+)*", value) else "must be an address that starts with https:// and has no / at its end"
     if field == "leagues":
@@ -70,7 +90,7 @@ def _twice(what: str, one: dict, names: tuple[str, ...], seen: set) -> list[str]
 
 
 def _problems(listed: list) -> list[str]:
-    out, seen = [], set()
+    out, seen, leagues = [], set(), set()
     for n, one in enumerate(listed, 1):
         if not isinstance(one, dict):
             out.append(f"Site #{n} is not an object with a name, a key and a type")
@@ -82,17 +102,31 @@ def _problems(listed: list) -> list[str]:
             continue
         out += _fields(where, one, TYPES[one["type"]]) + _twice("Site", one, ("name", "key"), seen)
         found: set = set()
-        for number, league in enumerate(one["leagues"] if isinstance(one.get("leagues"), list) else [], 1):
+        for number, league in enumerate(one["leagues"] if one["type"] == "espn" and isinstance(one.get("leagues"), list) else [], 1):
             spot = f"{where} league {league['name']}" if isinstance(league, dict) and _is_text(league.get("name")) else f"{where} league #{number}"
             if not isinstance(league, dict):
                 out.append(f"{spot} is not an object with a name and a path")
                 continue
             out += _fields(spot, league, League) + _twice(f"{where} league", league, ("name", "path"), found)
-    if sum(isinstance(one, dict) and one.get("type") == "espn" and one.get("active", True) is True for one in listed) > 1:
+        leagues |= found
+        if one["type"] == "feed":
+            if one.get("key") == "espn":
+                out.append(f"{where} has a bad key: espn belongs to ESPN")
+            if ("name", str(one.get("name")).lower()) in leagues:
+                out.append(f"{where} has the name of a league")
+    espn = [one.get("active", True) is True for one in listed if isinstance(one, dict) and one.get("type") == "espn"]
+    if sum(espn) > 1:
         out.append("The espn site is repeated: put the leagues in one, or pause the other")
+    if listed and not espn:
+        out.append('The file has no site of the type espn: pause it with "active": false instead')
     if not any(isinstance(one, dict) and one.get("active", True) is True for one in listed):
         out.append("The file has no active site")
     return out
+
+
+def _site(one: dict) -> Site:
+    ready = {field: tuple(League(**item) if field == "leagues" else item.lower() for item in value) if isinstance(value, list) else value for field, value in one.items()}
+    return TYPES[one["type"]](**ready)
 
 
 def load(path: Path) -> tuple[Site, ...]:
@@ -109,4 +143,4 @@ def load(path: Path) -> tuple[Site, ...]:
         raise SettingsError([f"{path.name}: The sites field is not a list" if not isinstance(data["sites"], list) else f"{path.name}: The file holds more than its sites field"])
     if problems := _problems(data["sites"]):
         raise SettingsError([f"{path.name}: {problem}" for problem in problems])
-    return tuple(TYPES[one["type"]](**one | ({"leagues": tuple(League(**league) for league in one["leagues"])} if "leagues" in one else {})) for one in data["sites"])
+    return tuple(_site(one) for one in data["sites"])
