@@ -35,6 +35,8 @@ Read from the code on 2026-12-26. Use these exactly.
 
 **Piece 2.** `checks.first_name(sentence, facts)`, and `_opening_problems(script, facts)`, which `problems` calls. Days and months are no names, and "US-based" is none either. The prompt has the part `A VIEWER WHO KNOWS NOTHING` after `FACTS`; every part is inside `prompts.RULES`. `valid_script()` opens with the line `OPENING`, which names Strava.
 
+**Piece 3.** `sources.read` keeps four days (`HOURS`), and `sources.column(item)` tells a personal column from news. `arrange` lists fresh news (`FRESH`), older news, then columns, and takes a `now` for tests. `TOPICS` asks for real news with at least five separate facts, and the items have their date.
+
 ## Piece 1: The story banner
 
 All through the set, except while a hook is up, a banner at the top says the news in one sentence, with its source.

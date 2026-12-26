@@ -20,6 +20,10 @@ many know no tech. One story per episode. The goal is a short that makes people 
 Below are today's news items (JSON), each with its number "n". Items about the same news belong together in one story.
 Choose the {stories} stories with the most comedy potential and buzz, best first. Prefer what a casual viewer gets in one line:
 a price, a promise, an absurd number, a famous company embarrassed, a gadget nobody asked for, something they use every day.
+Choose real news: something that happened, was launched, decided, found or went wrong. A set needs at least five separate facts to
+joke about, so count them in the text: who, what, how much, how it works, what comes next. Prefer the newer of two equal stories.
+Leave personal columns, opinion, reviews, predictions, best-of lists and looks back at the year for last, and only when there are
+fewer than three real stories.
 At most three stories may be mainly about AI, when there are others. Leave out party politics, crime, deaths, war,
 stories about minors, and anyone's private life.
 
@@ -39,7 +43,7 @@ Items:
 
 
 def topics(items: list[dict]) -> str:
-    news = [{"n": n, "source": item["source"], "section": item["section"], "title": item["title"], "text": " ".join(item["text"]), "url": item["url"]}
+    news = [{"n": n, "source": item["source"], "section": item["section"], "date": item["date"][:10], "title": item["title"], "text": " ".join(item["text"]), "url": item["url"]}
             for n, item in enumerate(items, 1)]
     return TOPICS.format(stories=STORIES, items=MAX_ITEMS, news=json.dumps(news, ensure_ascii=False, indent=0))
 
