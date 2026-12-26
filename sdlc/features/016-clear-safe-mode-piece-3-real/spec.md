@@ -1,55 +1,59 @@
-<!-- sdlc stage=spec model=deepseek-v4.1-flash:cloud from=intent.md,docs/safe-mode-clear.md#rules-for-every-piece,docs/safe-mode-clear.md#facts-the-plan-must-not-guess,docs/safe-mode-clear.md#done,docs/safe-mode-clear.md#piece-3@e348d34 -->
+<!-- sdlc stage=spec model=deepseek-v4.1-flash:cloud from=intent.md,docs/safe-mode-clear.md#rules-for-every-piece,docs/safe-mode-clear.md#facts-the-plan-must-not-guess,docs/safe-mode-clear.md#done,docs/safe-mode-clear.md#piece-3@7fdd192 -->
 ## Summary
-Safe Mode keeps four days of source items instead of two and orders real news before personal columns, with fresh news first. The model prompt, README and `sources.py` docstring explain the four-day window and group order.
+Safe Mode will read four days of stories instead of two, count a writer’s own column consistently even when `my`, `me`, `myself` and `mine` are lower-case, and order stories as fresh news, older news, then columns. The prompt and docs will describe the four-day window and group order, with tests updated and added in the existing Safe Mode source tests.
 
 ## Behaviour
-1. Given `sources.HOURS`, when inspected, then it is `96`.
-2. Given a feed item 95 hours old relative to the read reference time, when `sources.read` reads it, then the item is kept.
-3. Given a feed item 97 hours old relative to the read reference time, when `sources.read` reads it, then the item is not kept.
-4. Given an item with at least three qualifying first-person occurrences outside both `“…”` and `"…"` — `I` in uppercase (including `I'm` and `I’ve`) and `My`, `Me`, `Myself`, or `Mine` with a capital first letter — when `sources.column(item)` is called, then it returns `True`.
-5. Given an item where the candidate first-person occurrences are only inside `“…”` or `"…"`, when `sources.column(item)` is called, then it returns `False`.
-6. Given an item whose only candidate `I` occurrences are initials before a full stop, when `sources.column(item)` is called, then it returns `False`.
-7. Given an item whose text contains `AI`, when `sources.column(item)` is called, then it returns `False`.
-8. Given an item whose text is ordinary news, when `sources.column(item)` is called, then it returns `False`.
-9. Given an item with empty text, when `sources.column(item)` is called, then it returns `False`.
-10. Given an item with fewer than three qualifying first-person occurrences, when `sources.column(item)` is called, then it returns `False`.
-11. Given a fixed `now` and input stories covering fresh non-column news (newest item at most `FRESH = 48` hours old), older non-column news, and column stories (at least one non-Hacker-News item exists and every non-Hacker-News item returns `True` from `sources.column`), when `sources.arrange(stories, items, made, now)` is called, then it returns the fresh-news group, then the older-news group, then the columns group, preserving input order inside each group.
-12. Given a column story alone, when `sources.arrange` is called, then the column is still present in the returned list.
-13. Given empty `stories` and empty `items`, when `sources.arrange` is called, then it returns an empty list without raising.
-14. Given the existing no-model path, when `sources.arrange` is called, then it still lists every Ars Technica item with enough text newest first, and applies the same fresh-news, older-news, columns ordering.
-15. Given the existing AI signal in the data passed to `sources.arrange` says the previous episode was about AI, and there is a first non-AI, non-column story, when `sources.arrange` is called, then that story is first and the other stories keep their relative order.
-16. Given the existing AI signal says the previous episode was about AI, and there is no non-AI, non-column story, when `sources.arrange` is called, then no story is moved.
-17. Given the existing AI signal says the previous episode was about AI, and a column is the first candidate, when `sources.arrange` is called, then the column is not moved to the top.
-18. Given `prompts.TOPICS`, when inspected, then it asks for real news (something that happened, was launched, decided, found, or went wrong) and at least five separate facts per story.
-19. Given `prompts.TOPICS`, when inspected, then it leaves personal columns, opinion, reviews, predictions, best-of lists, and year-in-review for last and only when there are fewer than three real stories.
-20. Given the prompt text built with dated items, when inspected, then each item's `date` is included.
-21. Given `shows/tech-daily/README.md` and the `sources.py` module docstring, when read, then both describe the four-day window and the fresh-news, older-news, columns order.
-22. Given the repository, when `ruff check shows` is run, then it passes.
-23. Given the existing test suite with the 48-hour read test updated to 96, when run without network, secrets, or manual steps, then all tests pass.
+1. Given `shows/tech-daily/sources.py` is imported, when `HOURS` and `FRESH` are read, then `HOURS` is `96` and `FRESH` is `48`.
+2. Given items dated 95 hours and 97 hours before `sources.read` runs, when `read` runs, then the 95-hour item is kept and the 97-hour item is not kept.
+3. Given an item whose text outside `“…”` and `"…"` contains at least three occurrences of `my`, `me`, `myself` or `mine`, including lower-case forms and sentence-start capital forms, when `sources.column(item)` is called, then it returns `True`.
+4. Given an item whose text outside quotation marks contains at least three qualifying first-person tokens including capital `I`, `I'm` or `I’ve`, when `sources.column(item)` is called, then it returns `True`.
+5. Given an item whose only candidate tokens are lower-case `i`, the substring `AI`, or `I` before a full stop as an initial, when `sources.column(item)` is called, then those tokens do not count and it returns `False` if fewer than three other qualifying tokens remain.
+6. Given the same candidate words occur only inside `“…”` or `"…"`, when `sources.column(item)` is called, then it returns `False`.
+7. Given ordinary news text with fewer than three qualifying tokens outside quotation marks, when `sources.column(item)` is called, then it returns `False`.
+8. Given an item with empty or missing `text`, when `sources.column(item)` is called, then it returns `False`.
+9. Given a fixed `now` and a set of stories, when `sources.arrange(stories, items, made, now=now)` is called, then non-column stories whose newest item is at most 48 hours old come first as fresh news, non-column stories that are not fresh come next as older news, and column stories come last.
+10. Given the same fixed `now`, when `sources.arrange` groups stories, then within each group the stories stay in the order they arrived.
+11. Given a story whose newest item is exactly 48 hours old, when `sources.arrange` groups it, then it is fresh news; given its newest item is older than 48 hours and it is not a column, then it is older news.
+12. Given a story qualifies as a column because every non-Hacker News item in it satisfies `sources.column(item)` and there is at least one such item, when `sources.arrange` groups it, then it is in the columns group.
+13. Given a column is the only available story, when `sources.arrange` is called, then the column is still listed.
+14. Given no model-selected stories, when `sources.arrange` is called, then the list still contains every Ars Technica item with enough text, newest first, and then the same three groups.
+15. Given no stories and no items, when `sources.arrange` is called, then it returns an empty arrangement.
+16. Given the previous episode was about AI and at least one non-AI, non-column story exists, when `sources.arrange` is called, then the first such story is moved to the top.
+17. Given the previous episode was about AI and there is no non-AI, non-column story, when `sources.arrange` is called, then no story is moved and no column is lifted.
+18. Given `prompts.TOPICS` is read, then it asks for real news: something that happened, was launched, decided, found or went wrong.
+19. Given `prompts.TOPICS` is read, then it asks for at least five separate facts per story.
+20. Given `prompts.TOPICS` is read, then it leaves personal columns, opinion, reviews, predictions, best-of lists and year-in-review for last, and only when there are fewer than three real stories.
+21. Given the items included in the prompt, when the prompt is built, then each item includes its `date`.
+22. Given `shows/tech-daily/README.md` and the `sources.py` docstring are read, then they state the four-day window and the group order: fresh news, older news, columns.
+23. Given the existing Safe Mode source tests, when they run, then the old 48-hour read test has been updated to 96 hours and every existing test still passes.
+24. Given `ruff check shows` is run, then it passes.
 
 ## Interfaces
-- `shows/tech-daily/sources.py`
-  - `HOURS = 96`: existing module constant changed from `48`.
-  - `FRESH = 48`: new module constant.
-  - `column(item) -> bool`: new function. `item` is the existing item shape (`source`, `section`, `date`, `text`).
-  - `arrange(stories, items, made, now=None) -> list`: existing function with the optional `now` parameter added; all other parameter names, roles and the existing return list shape stay as today.
-  - `read(...)`: existing signature and return type unchanged; it uses `HOURS` for the kept window.
-  - Module docstring: updated text, no callable interface.
-- `shows/tech-daily/prompts.py`
-  - `TOPICS`: existing prompt constant; text changed. No new callable.
-- `shows/tech-daily/README.md`
-  - Prose text updated.
-- `shows/tech-daily/tests/test_safe_mode_sources.py`
-  - Update `test_read_keeps_only_last_48_hours` to assert the 96-hour window; add the source tests for the behaviour above. No production interface is added for tests.
+### `shows/tech-daily/sources.py`
+- `HOURS = 96`
+- `FRESH = 48`
+- `def column(item) -> bool:`
+- `def arrange(stories, items, made, now=None):` — adds the optional `now` parameter; all other parameters and the existing return shape stay unchanged.
+- The existing `read` function keeps its signature and uses `HOURS`.
+
+### `shows/tech-daily/prompts.py`
+- `TOPICS` — existing prompt text constant; update its text only. No name, parameter or return-type change.
+
+### `shows/tech-daily/README.md`
+- Update the source-window text from “the last two days’ news” to four days, including the group order.
+
+### `shows/tech-daily/tests/test_safe_mode_sources.py`
+- Update the existing `test_read_keeps_only_last_48_hours` so it asserts retention at 96 hours.
+- Add tests for `sources.column`, `sources.arrange` with a fixed `now`, the lone-column case, the AI follow-up rule, and prompt dates.
 
 ## Out of scope
-- The other show in `shows/`, the engine `ly2xxx/.vdlc-shows`, workflows, voice, and cards.
-- New news sources or reading an article's page.
-- Other Safe Mode pieces and any changes to `checks.py`, `stage.py`, the script format, committed episodes, or the pilot.
-- New AI classification, new enum values, or a new `arrange` return shape or fields.
+- The other show in `shows/`.
+- The engine, workflows, voice, cards, new news sources, and reading an article’s page.
+- Other Safe Mode pieces and any changes to the stage, checks, script format, committed episodes, or the pilot.
+- A new AI classifier or any new AI-recognition mechanism.
 
 ## Open questions
-- The design does not show the exact AI signal used by `arrange`. Assumption: use the show's existing story/topic signal for AI already present in the data `arrange` receives; add no new AI classifier, field, or enum.
-- The design says columns are last resort in ordering but the prompt allows them when fewer than three real stories exist. Assumption: columns always sort after all real news in `arrange`; the prompt's "fewer than three real stories" is the model-facing version of that rule, and no other column rule is added.
-- The facts do not give the element type of `arrange`'s return list. Assumption: its existing return shape is unchanged; only the order and the optional `now` parameter change.
-- The design does not specify how `arrange` treats an item with a missing or unparsable `date`. Assumption: no new missing-date policy is introduced; tests use valid ISO dates with zones, and existing handling stays as it is.
+- The idea says an episode “about AI” but does not say how that is recognised. Assumption: `sources.arrange` uses the show’s existing story/topic signal for AI, with no new AI classifier.
+- “A personal column only when there is nothing else” could sound absolute, while the prompt allows columns when there are fewer than three real stories. Assumption: columns always sort after all real news, and the prompt’s “fewer than three real stories” is the model-facing version of “last resort”; no other column rule is added.
+- This revision changes `sources.column` so `my`, `me`, `myself` and `mine` count in small letters as well as with a capital first letter at the start of a sentence. Assumption: the rest of the column rule and the rest of the intent are unchanged.
+- The approved facts do not give a return annotation for `sources.arrange`; assumption: its existing return shape is unchanged and only the optional `now` parameter is added.
