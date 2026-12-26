@@ -17,6 +17,8 @@ Status: done. Files: `shows/sports-daily/sources.json`, `shows/sports-daily/site
 - `leagues` is a tuple, because the dataclass is frozen.
 - As the plan says, a second site of the type `espn` is refused only when both are active.
 - Some of the plan's tests are cases of one test, and a few names differ. Each case that the plan names is tested.
+- After the pipeline's review: a site without a `type`, or with an unknown one, also has its missing `name` and `key` named. What else it needs depends on its type.
+- The review's other points stand as built: `sites.load` is strict about addresses and paths, so that a slip is found in the pull request and not at night; a story's league is found by name, as before; two `espn` sites are refused when both are active, as the plan says. The exact key of an old story is checked in `test_bounce_back_sources.py`.
 
 ## Phase 2: Sources use SITES and league flags
 
