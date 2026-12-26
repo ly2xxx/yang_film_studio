@@ -33,6 +33,8 @@ Read from the code on 2026-12-26. Use these exactly.
 
 **Piece 1.** `checks.banner(logline) -> (source, sentence) | None` with `BANNER` and `SOURCES`. `checks._banner_problems(logline, facts)` holds the three refusals, and `problems` calls it. `stage.story_band` draws the banner, and `Show.banner` holds it. The prompt says what a logline is, at the end of `RULES`. The pilot's logline in both copies is a banner. In `test_safe_mode_script.py`, `valid_script()` has the logline "Ars Technica: Strava now costs $80 a year.", and `_logline_problems(logline, known=None)` gives the problems of the valid script with another logline.
 
+**Piece 2.** `checks.first_name(sentence, facts)`, and `_opening_problems(script, facts)`, which `problems` calls. Days and months are no names, and "US-based" is none either. The prompt has the part `A VIEWER WHO KNOWS NOTHING` after `FACTS`; every part is inside `prompts.RULES`. `valid_script()` opens with the line `OPENING`, which names Strava.
+
 ## Piece 1: The story banner
 
 All through the set, except while a hook is up, a banner at the top says the news in one sentence, with its source.

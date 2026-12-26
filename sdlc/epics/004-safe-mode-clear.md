@@ -5,7 +5,7 @@ Design: [`docs/safe-mode-clear.md`](../../docs/safe-mode-clear.md) · Base branc
 | Piece | Feature | Issue | Pull request | Status |
 | :-- | :-- | :-- | :-- | :-- |
 | 1: The story banner | `014-clear-safe-mode-piece-1-the` | [194](https://github.com/ly2xxx/yang_film_studio/issues/194), [196](https://github.com/ly2xxx/yang_film_studio/issues/196) | [199](https://github.com/ly2xxx/yang_film_studio/pull/199) | merged |
-| 2: A plain opening | | | | planned |
+| 2: A plain opening | `015-clear-safe-mode-piece-2-a` | [203](https://github.com/ly2xxx/yang_film_studio/issues/203) | [205](https://github.com/ly2xxx/yang_film_studio/pull/205) | merged |
 | 3: Real news first | | | | planned |
 
 Status is one of: `planned`, `building` (the run has started), `in review` (the
@@ -13,8 +13,9 @@ pipeline's pull request is open), `merged`.
 
 ## Next
 
-Start piece 2.
+Start piece 3.
 
 ## Deviations and follow-ups
 
 - Piece 1: the amber block has its own outline, as in the approved picture. A source with nothing after it is sent back too, and Norbert's name is found in any case.
+- Piece 2: days, months and compound words such as "AI-powered" are not names that Norbert must say.
