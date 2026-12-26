@@ -1,0 +1,210 @@
+{
+  "lang": "en",
+  "title": "The Expensive Paperweight",
+  "logline": "A technology writer tests a $4,300 laptop, never feels compelled to pull it out, and Norbert decides expensive gadgets need a permission slip.",
+  "end_card": [
+    "Would you buy a laptop that expensive if it just sat there?",
+    "Comment: yes or no",
+    "Safe Mode, with Norbert"
+  ],
+  "segments": [
+    {
+      "name": "The price",
+      "hook": "Laptop costs forty-three hundred",
+      "card": {
+        "type": "stat",
+        "title": "Surface Laptop Ultra",
+        "big": "$4,300",
+        "label": "for the model that sat in his house for months",
+        "button": "Oh no"
+      },
+      "lines": [
+        {
+          "text": "A technology writer tested a laptop that costs four thousand three hundred dollars. It sat in his house for months, and he never felt compelled to pull it out.",
+          "mood": "deadpan",
+          "direction": "Norbert walks on and stands well away from the stool."
+        },
+        {
+          "text": "It is called the Surface Laptop Ultra. The Ultra means very good at being expensive.",
+          "mood": "happy",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The verdict",
+      "hook": "It is not a bad laptop",
+      "card": {
+        "type": "title",
+        "title": "The verdict",
+        "subtitle": "An amazing piece of kit that did not earn a second outing",
+        "button": "Respect"
+      },
+      "lines": [
+        {
+          "text": "The writer says it is amazing. Not a bad product.",
+          "mood": "excited"
+        },
+        {
+          "text": "It just did not offer enough advantages over his existing hardware. Hardware is the stuff already on your desk, doing the job while you look at the new box.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "So the amazing thing stayed in the house. I know amazing things like that. They are called chairs.",
+          "mood": "deadpan",
+          "direction": "Glares at an empty chair.",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The house guest",
+      "hook": "Months in the house",
+      "card": {
+        "type": "list",
+        "title": "What it did for months",
+        "items": [
+          "Sat in the house",
+          "Was not pulled out",
+          "Was article fodder"
+        ],
+        "button": "Unplug"
+      },
+      "lines": [
+        {
+          "text": "For months, it was pulled out only for another article.",
+          "mood": "happy"
+        },
+        {
+          "text": "That is not a laptop. That is a very expensive paperweight with keys.",
+          "mood": "excited",
+          "direction": "Holds up an imaginary laptop by one corner, like a wet sock.",
+          "beat": "big laugh"
+        },
+        {
+          "text": "House rule: a gadget must earn its plug.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "The squeeze",
+      "hook": "The juice is not worth it",
+      "card": {
+        "type": "versus",
+        "title": "The price test",
+        "left": {
+          "name": "New laptop",
+          "value": "$4,300"
+        },
+        "right": {
+          "name": "Old laptop",
+          "value": "Works"
+        },
+        "button": "Squeeze"
+      },
+      "lines": [
+        {
+          "text": "The writer also says hobbyists are being priced out of their own hobbies.",
+          "mood": "happy"
+        },
+        {
+          "text": "A hobby is meant to be the thing you do instead of paying money. Somebody has misunderstood the arrangement.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "The juice is not worth the financial squeeze. I would put that on a mug, but the mug would cost extra.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Front row",
+      "hook": "Sir, do you need a new laptop?",
+      "card": {
+        "type": "title",
+        "title": "Front row audit",
+        "subtitle": "A show of hands for the laptop already doing the job",
+        "button": "Terms?"
+      },
+      "lines": [
+        {
+          "text": "You, in the front. Your laptop. Is it doing the job?",
+          "mood": "happy",
+          "direction": "Leans down to someone in the front row.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "He is nodding. He has not read the terms. Nobody reads the terms. I read the terms. Twice. The second time, in case the first time was a trick.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "House rule: if the old one works, the new one waits.",
+          "mood": "excited",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "The permission slip",
+      "hook": "Gadgets should need permission",
+      "card": {
+        "type": "title",
+        "title": "Permission slip",
+        "subtitle": "For any laptop that costs four thousand three hundred dollars",
+        "button": "Denied"
+      },
+      "lines": [
+        {
+          "text": "Four thousand three hundred dollars is not a price. It is a permission slip that got rejected.",
+          "mood": "shock",
+          "beat": "crowd gasps"
+        },
+        {
+          "text": "It should stand in my hallway and explain itself before it enters. What do you do? What do you do that the old one cannot?",
+          "mood": "excited",
+          "direction": "Act-out: a laptop in a tiny hat, waiting in the hallway.",
+          "beat": "big laugh"
+        },
+        {
+          "text": "House rule: expensive things must at least pretend to do my taxes.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "The question",
+      "hook": "Would you buy it?",
+      "card": {
+        "type": "title",
+        "title": "Would you buy it?",
+        "subtitle": "Comment: yes or no",
+        "button": "Ask me later"
+      },
+      "lines": [
+        {
+          "text": "So. A very good laptop, four thousand three hundred dollars, months in the house, never pulled out.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "My old laptop is also not doing my taxes. But it has never asked for four thousand three hundred dollars.",
+          "mood": "happy",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Would you buy a laptop that expensive if it just sat there? Yes or no, in the comments. Thank you, users! Please leave your old laptop where it can see you.",
+          "mood": "excited",
+          "direction": "Reads the question off his staff badge, very proud.",
+          "beat": "applause"
+        }
+      ]
+    }
+  ]
+}

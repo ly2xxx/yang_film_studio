@@ -1,0 +1,27 @@
+{
+  "fetched": "2026-12-26T01:13Z",
+  "rule": "Every number, name and claim in the script comes from the sections below.",
+  "story": {
+    "title": "The $4,300 laptop nobody needed",
+    "why": "A wildly expensive laptop from a famous company sitting unused is a relatable price-and-gadget story.",
+    "angle": "Norbert fixates on the $4,300 price and the unused laptop as proof that gadgets should come with a permission slip.",
+    "hook": "A $4,300 laptop?",
+    "joke": "Four thousand three hundred dollars for a Surface Laptop Ultra, and it sat in the house unused for months. House rule: any laptop that expensive must at least pretend to do my taxes."
+  },
+  "sources": [
+    {
+      "title": "The best tech of 2026 wasn't the stuff companies wanted me to buy",
+      "url": "https://arstechnica.com/gadgets/2026/12/what-2026-taught-me-about-doing-more-with-less/"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Ars Technica: The best tech of 2026 wasn't the stuff companies wanted me to buy (2026-12-24)",
+      "lines": [
+        "It's easy to look back on this year in tech and be frustrated. Hobbyists and PC enthusiasts are being priced out of their own hobbies in a market that seems more concerned with meeting the demands of enterprise customers. Most of the new products I see offer interesting capabilities, but often not at a price I'm willing to pay.",
+        "Even when the price is right, that new functionality often feels like a novelty more than something that improves my life. Microsoft's Surface Laptop Ultra was an amazing piece of kit, but at $4,300 for the unit I tested, who can afford it? It's been sitting in my house for months, and I've never felt compelled to pull it out other than for additional article fodder. It's not that it's a bad product—far from it. It just doesn't offer enough advantages over my existing hardware.",
+        "In 2026, the juice just isn't worth the financial squeeze."
+      ]
+    }
+  ]
+}
