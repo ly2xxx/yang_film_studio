@@ -1,0 +1,192 @@
+{
+  "lang": "en",
+  "title": "Tottenham's Hug Therapy",
+  "logline": "Tottenham boss De Zerbi is fighting Dominic Solanke's one-goal-in-nine drought with repeated hugs, and Max wonders if the striker needs a tactic or a performance review.",
+  "end_card": [
+    "Will a hug fix Solanke?",
+    "Comment: YES or NO",
+    "New show every day"
+  ],
+  "segments": [
+    {
+      "name": "Many hugs",
+      "hook": "ONE GOAL, MANY HUGS",
+      "card": {
+        "type": "stat",
+        "big": "1 in 9",
+        "label": "Solanke's goals in his last nine matches · De Zerbi's response: many hugs"
+      },
+      "lines": [
+        {
+          "text": "One goal in nine matches, many hugs: Tottenham boss Roberto De Zerbi is responding to Dominic Solanke's goal drought by hugging him.",
+          "mood": "happy",
+          "direction": "Max hugs an imaginary striker, then checks a clipboard."
+        },
+        {
+          "text": "The striker, the man paid to score, has one goal in nine, and the tactical masterplan is a performance review that ends with, 'Come here, you.'",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Two goals",
+      "hook": "TWO PREMIER LEAGUE GOALS",
+      "card": {
+        "type": "stat",
+        "big": "2",
+        "label": "Premier League goals this season · five in last 30 league games"
+      },
+      "lines": [
+        {
+          "text": "Solanke has two Premier League goals this season. Across his last thirty appearances in this league, he has five.",
+          "mood": "shock"
+        },
+        {
+          "text": "At my work, after one good email, my manager did not hug me. He forwarded it to the team and wrote 'great'. That's a hug with extra steps.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "Liverpool misses",
+      "hook": "TWO BIG MISSES AT LIVERPOOL",
+      "card": {
+        "type": "score",
+        "away": {
+          "name": "Tottenham Hotspur",
+          "score": 1
+        },
+        "home": {
+          "name": "Liverpool",
+          "score": 2
+        },
+        "note": "Solanke missed two excellent chances"
+      },
+      "lines": [
+        {
+          "text": "At Liverpool on Saturday, Solanke missed two excellent chances and Tottenham lost two-one.",
+          "mood": "shock"
+        },
+        {
+          "text": "I once missed two buses in a row, then hugged the third bus driver when it arrived. He did not hug back. That is why I work in comedy.",
+          "mood": "deadpan",
+          "direction": "Act-out: sprinting after a bus, then hugging an imaginary driver.",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Winless run",
+      "hook": "FOUR GAMES WITHOUT A WIN",
+      "card": {
+        "type": "stat",
+        "big": "20",
+        "label": "points · Tottenham 12th before Boxing Day visit of Bournemouth"
+      },
+      "lines": [
+        {
+          "text": "Tottenham are twelfth on twenty points, four games without a win, and next up on Boxing Day: Bournemouth, Solanke's old club.",
+          "mood": "happy"
+        },
+        {
+          "text": "My old office had a Boxing Day party. I went back, and my former boss hugged me for four seconds. It was the most tactical thing I have ever seen.",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The hug plan",
+      "hook": "DE ZERBI: I HUGGED HIM MANY TIMES",
+      "card": {
+        "type": "title",
+        "title": "THE HUG PLAN",
+        "subtitle": "De Zerbi: 'I would like to transfer my confidence'"
+      },
+      "lines": [
+        {
+          "text": "De Zerbi said, 'I hugged him many times. I would like to transfer my confidence to him, but you can't change people.'",
+          "mood": "deadpan"
+        },
+        {
+          "text": "My dad tried to transfer confidence to me before a school race by hugging me. I came last, but I felt very supported.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "The fee",
+      "hook": "£65 MILLION STRIKER",
+      "card": {
+        "type": "stat",
+        "big": "£65m",
+        "label": "Solanke's fee · De Zerbi says money is not enough"
+      },
+      "lines": [
+        {
+          "text": "This is a sixty-five-million-pound striker. De Zerbi says money is important, but not enough. He also says other clubs spend money, 'not candies.'",
+          "mood": "shock"
+        },
+        {
+          "text": "I once spent sixty-five pounds on a blender that could not crush ice. I kept it on the counter and hugged it.",
+          "mood": "happy",
+          "direction": "Act-out: cradles an imaginary blender.",
+          "beat": "big laugh"
+        },
+        {
+          "text": "The blender is still in my kitchen. It has not scored either.",
+          "mood": "deadpan"
+        }
+      ]
+    },
+    {
+      "name": "The numbers",
+      "hook": "THE MASTERPLAN: HUGS",
+      "card": {
+        "type": "list",
+        "title": "SOLANKE'S NUMBERS",
+        "items": [
+          "One goal in nine matches",
+          "Two Premier League goals this season",
+          "Five in last 30 league games",
+          "Four games without a win"
+        ]
+      },
+      "lines": [
+        {
+          "text": "So the masterplan: one goal in nine, two Premier League goals this season, five in thirty league games, and a manager who says the performances are good.",
+          "mood": "excited"
+        },
+        {
+          "text": "Sir, front row, in the Tottenham shirt. Would you hug your striker after one goal in nine? Be honest. You would hug anyone who got you twenty points.",
+          "mood": "happy",
+          "direction": "Crowd work: points to a fan in a Tottenham shirt in the front row.",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Closer",
+      "hook": "WILL A HUG FIX SOLANKE?",
+      "card": {
+        "type": "title",
+        "title": "WILL A HUG FIX SOLANKE?",
+        "subtitle": "Comment: YES or NO"
+      },
+      "lines": [
+        {
+          "text": "De Zerbi says Solanke must focus on performance, not goals. And the last performances are good.",
+          "mood": "deadpan"
+        },
+        {
+          "text": "So will a hug fix Solanke? Comment yes or no. I'm Max. This was Bounce Back. And would you hug him? Yes or no?",
+          "mood": "excited",
+          "beat": "cheers"
+        }
+      ]
+    }
+  ]
+}
