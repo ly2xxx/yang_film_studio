@@ -3,6 +3,9 @@
 Yang's film studio for the vdlc (video lifecycle) project: the cards, notebook
 sketches, story canvases and picture books. Open this folder as a vault in Obsidian.
 
+**New here?** Watch [how this studio works](docs/explain/yang-film-studio-for-developers.mp4), a cartoon for a new developer (1:50, with
+sound), or read [the page that goes with it](docs/explain/README.md), which links every statement to the code.
+
 The code that turns a storyboard into a picture book lives in the engine
 repository, [`ly2xxx/.vdlc-films`](https://github.com/ly2xxx/.vdlc-films). This
 repository holds only content plus short caller workflows that run the engine on the
@@ -131,3 +134,4 @@ heard. It uses the secret `OLLAMA_API_KEY` and nothing that is paid for.
 
 Pictures are JPEG only. `.gitignore` keeps `*.png`, `*.mp4`, `*.mov` and `*.wav` out
 of git, so video and audio never go in this repository.
+The one exception is the guide's film for a new developer, in `docs/explain/`.

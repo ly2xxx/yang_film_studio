@@ -1,4 +1,5 @@
 *.mp4
+!docs/explain/yang-film-studio-for-developers.mp4
 *.mov
 *.wav
 *.png
