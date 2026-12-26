@@ -1,74 +1,69 @@
 # How yang\_film\_studio works
 
-**Makes picture books and cartoons from film folders, and runs two daily comedy shows about sport and technology.** (?) It is for Yang and collaborators making films and daily shows.
+**It turns notebook sketches into picture books and cartoons, and makes two daily comedy shows.** It is for Yang and anybody who draws a story.
 
 ## The way through
 
-Film folder goes in: Film folder → Book workflow → Cartoon workflow.
+A notebook sketch goes in: Film folders → Book maker → Cartoon maker.
 
 ```mermaid
 flowchart LR
-  in(["Film folder"]) --> p1
-  p1["Film folder"]
-  p2["Shared cards"]
-  p3["Book workflow"]
-  p4["Cartoon workflow"]
-  p5[/"Film engine"/]
-  p6[/"Shows engine"/]
-  p7["Bounce Back"]
-  p8["Safe Mode"]
-  d1{"Approve the book stage's files?"}
-  p3 -.- d1
-  d2{"Record and film the cartoon now?"}
-  p4 -.- d2
-  p1 ==>|"film folder name"| p3
-  p3 ==>|"finished book#47; folder"| p4
-  p3 -->|"book run request"| p5
-  p4 -->|"cartoon run request"| p5
-  p2 -->|"characters, props and style"| p5
-  p7 -->|"sports show folder"| p6
-  p8 -->|"technology show folder"| p6
+  in(["a notebook sketch"]) --> p1
+  p1["Film folders"]
+  p2["Book maker"]
+  p3["Cartoon maker"]
+  p4["Bounce Back"]
+  p5["Safe Mode"]
+  p6["Shared cards"]
+  p7[/"Film engine"/]
+  p8[/"Show engine"/]
+  d1{"Is this step of the book good enough?"}
+  p2 -.- d1
+  d2{"Are the spoken lines right?"}
+  p3 -.- d2
+  p1 ==>|"the film's sketches and scene cards"| p2
+  p2 ==>|"the finished picture book"| p3
+  p6 -->|"who appears and the look"| p2
+  p3 -->|"the film's name and the next step"| p7
+  p4 -->|"the show's folder"| p8
+  p5 -->|"the show's folder"| p8
   classDef outside stroke-dasharray: 5 4
-  class p5,p6 outside
+  class p7,p8 outside
 ```
 
 ## The parts
 
 | Part | What it does | For developers | Where |
 | :-- | :-- | :-- | :-- |
-| **Film folder** | One folder holds a film's story, scenes and pictures. | films/nnn-name/ holds story.canvas, scenes/\*.md, sketches, sources and book outputs. | [`films`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/films)<br>shown by [`README.md:19`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L19) |
-| **Shared cards** | Shared pieces describe the people, things and drawing style. | cards/characters, props, styles and rules are shared by every film. | [`cards`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/cards)<br>shown by [`README.md:15`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L15) |
-| **Book workflow** | A short action asks an outside helper to make a picture book. | vdlc-book.yml accepts film, start, force and image\_backend, then calls ly2xxx/.vdlc-films. | [`.github/workflows/vdlc-book.yml`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/vdlc-book.yml)<br>shown by [`.github/workflows/vdlc-book.yml:42`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/vdlc-book.yml#L42) |
-| **Cartoon workflow** (?) | An action asks an outside helper to turn a finished book into a cartoon. | vdlc-cartoon.yml handles lines, acting and film steps, calling ly2xxx/.vdlc-films. | [`.github/workflows/vdlc-cartoon.yml`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/vdlc-cartoon.yml)<br>shown by [`.github/workflows/vdlc-cartoon.yml:59`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/vdlc-cartoon.yml#L59) |
-| **Film engine** | Outside work makes picture books and cartoons from film files. | ly2xxx/.vdlc-films runs the book and cartoon workflows. | outside this repository<br>shown by [`README.md:6`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L6) |
-| **Shows engine** (?) | Outside work records, films and posts the daily shows. | ly2xxx/.vdlc-shows runs the show, voice, video, book and YouTube workflows. | outside this repository<br>shown by [`.github/workflows/bounce-back.yml:69`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/bounce-back.yml#L69) |
-| **Bounce Back** (?) | The daily sports comedy show, in English and Chinese. | shows/sports-daily holds Max's settings, ESPN sources, prompts, checks, stage and episodes. | [`shows/sports-daily`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/shows/sports-daily)<br>shown by [`shows/sports-daily/README.md:1`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/shows/sports-daily/README.md#L1) |
-| **Safe Mode** (?) | The daily technology comedy show, in English. | shows/tech-daily holds Norbert's settings, tech feeds, prompts, checks, stage and episodes. | [`shows/tech-daily`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/shows/tech-daily)<br>shown by [`shows/tech-daily/README.md:1`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/shows/tech-daily/README.md#L1) |
+| **Film folders** | Every film has a folder for its sketches, scenes and finished book. | films/nnn-name/ holds sources, story.canvas, scene cards, then book/ and cartoon/. | [`films`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/films)<br>shown by [`README.md:19`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L19) |
+| **Book maker** | It writes the script, makes the pictures and binds the book. | vdlc-book.yml calls the engine's workflow: canvas, script, sheets, pictures, PDF, pull request. | [`.github/workflows/vdlc-book.yml`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/vdlc-book.yml)<br>shown by [`.github/workflows/vdlc-book.yml:42`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/vdlc-book.yml#L42) |
+| **Cartoon maker** | It gives a finished book voices and makes its pictures move. | vdlc-cartoon.yml starts from an issue labelled vdlc-cartoon and answers replies on its pull request. | [`.github/workflows/vdlc-cartoon.yml`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/vdlc-cartoon.yml)<br>shown by [`.github/workflows/vdlc-cartoon.yml:4`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/vdlc-cartoon.yml#L4) |
+| **Bounce Back** | A daily comedy show about one sports story, told by Max. | show.toml, sources, prompts and stage; bounce-back.yml runs it on the shows' engine. | [`shows/sports-daily`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/shows/sports-daily)<br>shown by [`.github/workflows/bounce-back.yml:1`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/bounce-back.yml#L1) |
+| **Safe Mode** | A daily comedy show about one technology story, told by Norbert. | show.toml, sources, prompts and stage; safe-mode.yml runs it on the shows' engine. | [`shows/tech-daily`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/shows/tech-daily)<br>shown by [`.github/workflows/safe-mode.yml:1`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/safe-mode.yml#L1) |
+| **Shared cards** | They say who and what appears, and how it should look. | Characters, props, styles and the IP blocklist, shared by every film. | [`cards`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/cards)<br>shown by [`README.md:15`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L15) |
+| **Film engine** | Another repository that does the work for books and cartoons. | ly2xxx/.vdlc-films, called at main by both film workflows. | outside this repository<br>shown by [`README.md:6`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L6) |
+| **Show engine** | Another repository that records and films both shows. | ly2xxx/.vdlc-shows, pinned to one commit in each show's workflow. | outside this repository<br>shown by [`.github/workflows/safe-mode.yml:3`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/safe-mode.yml#L3) |
 
 ## Who decides
 
-- **Approve the book stage's files?** A person decides. Yes: the next stage runs No: the stage is rejected ([`README.md:98`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L98) · [`README.md:99`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L99))
-- **Record and film the cartoon now?** A person decides. Yes: voices and video are made No: nothing is recorded or filmed ([`README.md:117`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L117) · [`README.md:119`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L119))
+- **Is this step of the book good enough?** A person decides. Yes: The next step starts. No: It is made again or stopped. ([`README.md:98`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L98))
+- **Are the spoken lines right?** A person decides. Yes: Voices are recorded and the film is made. No: A person changes the lines first. ([`README.md:119`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L119))
 
 ## Your first day
 
 1. Run it: `Actions → VDLC Picture Book → Run workflow` ([`README.md:76`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L76))
-2. Test it: `python -m pytest -q shows/tech-daily/tests` ([`.github/workflows/safe-mode-tests.yml:30`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/safe-mode-tests.yml#L30))
-3. Read first: [`README.md`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md), [`.github/workflows/vdlc-book.yml`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/vdlc-book.yml), [`.github/workflows/vdlc-cartoon.yml`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/vdlc-cartoon.yml)
-4. Where a change goes: Add or replace notebook photos under films/nnn-name/sources/. ([`README.md:124`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L124))
-5. A rule to keep: Keep engine\_ref equal to the @​ref here so workflow and Python package match. ([`.github/workflows/vdlc-book.yml:41`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/vdlc-book.yml#L41))
+2. Test it: `python -m pytest -q shows/tech-daily/tests` ([`shows/tech-daily/README.md:118`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/shows/tech-daily/README.md#L118))
+3. Read first: [`README.md`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md), [`shows/tech-daily/README.md`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/shows/tech-daily/README.md), [`.github/workflows/safe-mode.yml`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/.github/workflows/safe-mode.yml)
+4. Where a change goes: A new film starts as photos in films/nnn-name/sources/. ([`README.md:124`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L124))
+5. A rule to keep: Video and audio never go into this repository. ([`README.md:133`](https://github.com/ly2xxx/yang_film_studio/blob/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e/README.md#L133))
 
 ## Words to know
 
 | Word | Meaning |
 | :-- | :-- |
-| **vdlc** | Video lifecycle: making films from story to finished video. |
-| **canvas** | A storyboard file for a notebook program. |
-| **caller workflow** | A short set of steps that asks another place to do the work. |
-| **engine** | The outside project that does the making. |
-| **sketch draft** | A free book that uses notebook sketches as pictures. |
-| **episode** | One finished daily show video and its files. |
-
-(?) marks what the quoted code only partly shows.
+| **canvas** | the story board, with one card for each scene |
+| **engine** | the repository whose code does the work for this one |
+| **pull request** | a page where a person looks at new work before it is kept |
+| **episode** | one finished set of a daily show |
 
 Made from commit [`3a0183a`](https://github.com/ly2xxx/yang_film_studio/commit/3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e). Every statement has a quote from the code behind it, in `map.json`.
