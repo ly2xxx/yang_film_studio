@@ -66,7 +66,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@dcf9b89c28071c8fcec9d3fd1463976ad8edd0fc   # the engine's full commit: a change there reaches the show only when this changes
+    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@8efe256c8880fff4d8cae13d3fec569cfeced319   # the engine's full commit: a change there reaches the show only when this changes
     with:
       show: shows/sports-daily
       language: ${{ inputs.language }}
@@ -80,7 +80,7 @@ jobs:
       MAIL_TO: ${{ secrets.MAIL_TO }}
       MAIL_SERVER: ${{ secrets.MAIL_SERVER }}
 
-  youtube:   # the English video goes to the show's channel by itself, private: a person watches it, then replies "/publish public" on the pull request
+  youtube:   # the English video and its Short go to the show's channel by themselves, private: a person watches them, then replies "/publish public" and "/publish short public" on the pull request
     name: Bounce Back on YouTube
     needs: show
     if: ${{ !cancelled() && needs.show.outputs.pull != '' }}
@@ -91,7 +91,7 @@ jobs:
       actions: read
       contents: read
       pull-requests: write
-    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-youtube.yml@dcf9b89c28071c8fcec9d3fd1463976ad8edd0fc
+    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-youtube.yml@8efe256c8880fff4d8cae13d3fec569cfeced319
     with:
       show: shows/sports-daily
       pull: ${{ needs.show.outputs.pull }}

@@ -7,7 +7,7 @@ import random
 
 from PIL import Image, ImageDraw
 
-from vdlc_shows import timing, words
+from vdlc_shows import tall, timing, words
 from vdlc_shows.timing import CJK, END_CARD, FPS, LEAD, WALK_OFF
 
 from . import look, sources
@@ -22,6 +22,7 @@ CAPTION_SIZE, CAPTION_WIDTH = 30, 1000
 HOOK_SECONDS = 3.0
 LAUGHS = ("laugh", "roar", "cheer", "applause", "groan")
 FACE, ZOOM = (300, 285), 2   # on the cover: the centre of his head, and how much larger he is
+UPRIGHT, UPRIGHT_FACE = 3, 1115   # in a Short: how much larger he is, and how far down the centre of his head is
 PITCH = (610, 60, 1235, 610)   # the cover's words, clear of the video's length in the corner
 DARK, CURTAIN, FOLD = (10, 9, 14), (130, 16, 28), (96, 8, 18)
 
@@ -154,9 +155,9 @@ def _title(d: ImageDraw.ImageDraw, card: dict, language: str, middle) -> None:
         middle(line, top + 200 + i * 38, small, CREAM)
 
 
-def draw_card(img: Image.Image, card: dict, language: str) -> None:
-    """The segment's card: a screen to the right of Max."""
-    d = ImageDraw.Draw(img)
+def draw_card(img: Image.Image, card: dict, language: str, d=None) -> None:
+    """The segment's card: a screen to the right of Max. `d` draws it at another size."""
+    d = d or ImageDraw.Draw(img)
     left, top, right, bottom = SCREEN
     d.rounded_rectangle([left - 10, top - 10, right + 10, bottom + 10], radius=22, fill=INK)
     d.rounded_rectangle([left, top, right, bottom], radius=16, fill=look.NAVY, outline=GOLD, width=4)
@@ -231,6 +232,20 @@ def _pages(pieces: list[str], language: str, chinese: bool) -> list[list[tuple[i
     return [lines[i:i + 2] for i in range(0, len(lines), 2)]
 
 
+def _standing(t: float, row: dict | None, before: dict | None, speaking: bool):
+    """How he stands and acts at his spot: (how far his head bobs, his mood, his free arm, the arm with the mic, whether he blinks)."""
+    mood, bob = row["line"]["mood"] if row else "happy", 0.0
+    target, source = look.POSES[mood], look.POSES[before["line"]["mood"] if before else "happy"]
+    k = ease((t - row["start"]) / 0.3) if row else 1.0
+    free = tuple(_between(source[i], target[i], k) for i in (0, 1))
+    if speaking:
+        bob = 3 * math.sin(t * 9)
+        if mood == "excited":
+            wave = 16 * math.sin(t * 6)
+            free = (free[0], (free[1][0] + wave, free[1][1] - abs(wave)))
+    return bob, mood, free, look.MIC_TALK if speaking or not row else look.MIC_REST, t % 3.7 < 0.13
+
+
 class Show:
     """The whole set. frame(t) is the picture at t seconds; `mouth`, one bool a frame, opens his mouth with the recorded voice."""
 
@@ -288,18 +303,10 @@ class Show:
             x, walk = x - (x + 200) * ease((t - self.end) / WALK_OFF), (t - self.end) * 9
         else:
             x += 6 * math.sin(t * 1.1)
-        mood = row["line"]["mood"] if row else "happy"
-        target, source = look.POSES[mood], look.POSES[before["line"]["mood"] if before else "happy"]
-        k = ease((t - row["start"]) / 0.3) if row else 1.0
-        free = tuple(_between(source[i], target[i], k) for i in (0, 1))
-        if speaking:
-            y += 3 * math.sin(t * 9)
-            if mood == "excited":
-                wave = 16 * math.sin(t * 6)
-                free = (free[0], (free[1][0] + wave, free[1][1] - abs(wave)))
+        bob, mood, free, mic, blink = _standing(t, row, before, speaking)
         n = int(t * FPS)
         talking = speaking and (int(t * 8) % 2 == 0 if self.mouth is None else n < len(self.mouth) and bool(self.mouth[n]))
-        look.draw_max(img, x, y, mood, talking, free, look.MIC_TALK if speaking or not row else look.MIC_REST, walk, t % 3.7 < 0.13)
+        look.draw_max(img, x, y + bob, mood, talking, free, mic, walk, blink)
 
     def _laugh(self, d: ImageDraw.ImageDraw, t: float, row: dict | None, speaking: bool) -> None:
         """The audience, bobbing on a laugh, with a few "HA" floating up."""
@@ -367,6 +374,43 @@ class Show:
         first = self.script["segments"][0]
         moods = [line["mood"] for line in first["lines"]]
         return draw_cover(cover_number(first["card"]), first["hook"], next((mood for mood in ("shock", "excited", "happy") if mood in moods), "deadpan"), self.language)
+
+
+# ---------------------------------------------------------------- the Short
+
+@functools.lru_cache(maxsize=80)
+def _large_max(mood: str, talking: bool, free, mic, blink: bool) -> Image.Image:
+    """Max in the middle of an upright picture, at twice the size and scaled down, for smooth edges. Kept, because he often looks the same."""
+    big = Image.new("RGBA", (tall.W * 2, tall.H * 2), (*INK, 0))
+    look.draw_max(big, tall.W / 2 / UPRIGHT, UPRIGHT_FACE / UPRIGHT, mood, talking, free, mic, 0.0, blink, zoom=UPRIGHT * 2)
+    return big.resize((tall.W, tall.H), Image.Resampling.BOX)
+
+
+class Short(tall.Short):
+    """The best parts of a set, upright, for a phone. The engine chooses them and gives the times."""
+
+    NAME, INK, CREAM, LIGHT, LAUGHS = "Bounce Back", INK, CREAM, YELLOW, LAUGHS
+
+    def font(self, size: int, bold: bool = True):
+        return font(size, "en", "bold" if bold else "plain")
+
+    def room(self, t: float, beat: str, laughing: float) -> Image.Image:
+        img = _club().copy()
+        _audience(ImageDraw.Draw(img), t, laughing)
+        return img
+
+    def card(self, card: dict) -> Image.Image:
+        zoom, (left, top, right, bottom) = 2.5, SCREEN
+        layer = Image.new("RGBA", (int(W * zoom), int(H * zoom)), (*INK, 0))
+        draw_card(layer, card, "en", tall.Zoomed(layer, zoom))
+        return layer.crop(tuple(int(edge * zoom) for edge in (left - 10, top - 10, right + 10, bottom + 10)))
+
+    def host(self, img: Image.Image, t: float, row: dict, before: dict | None, speaking: bool, talking: bool) -> None:
+        bob, mood, free, mic, _ = _standing(t, row, before, speaking)
+        blink = (t + 1) % 3.7 < 0.13   # not in the first picture: it is the one that people see while they scroll
+        near = tuple(tuple(map(round, point)) for point in free)   # a pixel's difference is not worth a new drawing
+        figure = _large_max(mood, talking, near, mic, blink)
+        img.paste(figure, (round(13 * math.sin(t * 1.1)), round(bob * 2.2)), figure)
 
 
 def host_sheet() -> Image.Image:

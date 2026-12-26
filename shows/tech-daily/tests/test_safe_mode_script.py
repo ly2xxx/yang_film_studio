@@ -255,6 +255,8 @@ def test_check_cards_and_button_limits(number, field, value, found):
 
 # ---------------------------------------------------------------- the pilot, the prompt and the command
 
+BEST = [{"part": 2, "from": 3, "to": 4}]   # the clip that the model gives for the Short
+
 def item(words=95, title="Strava asks $80", key="ars:one"):
     return {"key": key, "source": "Ars Technica", "section": "AI", "title": title, "date": "2026-12-21T21:44:38+00:00", "url": "https://example.com/one",
             "text": [" ".join(["word"] * words)], "points": 0, "comments": 0}
@@ -268,7 +270,13 @@ def desk(tmp_path, monkeypatch):
     def use(*answers, items=None, note=""):
         asked = []
         monkeypatch.setattr(sources, "read", lambda: [item()] if items is None else items)
-        monkeypatch.setattr(llm, "chat_json", lambda prompt, *more: asked.append(prompt) or copy.deepcopy(answers[len(asked) - 1]))
+
+        def answer(prompt, *more):
+            if prompt.startswith("Choose the best moments"):   # for the Short, once a set has passed
+                return {"clips": BEST}
+            asked.append(prompt)
+            return copy.deepcopy(answers[len(asked) - 1])
+        monkeypatch.setattr(llm, "chat_json", answer)
         topic = {"title": "A pitch", "sources": [{"key": "ars:one", "section": "AI", "title": "Stale title"}]}
         pick, made = tmp_path / "topic.json", tmp_path / "made.json"
         pick.write_text(json.dumps({"episode": "2026-12-22-strava", "day": "2026-12-22", "number": 1, "languages": ["en"], "topic": topic} | ({"note": note} if note else {})))
@@ -287,9 +295,11 @@ def test_the_pilot_is_the_approved_one_and_passes():
 
 
 def test_a_set_that_passes_becomes_an_episode_with_its_marker(desk):
-    code, asked, folder, made = desk(valid_script() | {"hashtags": ["Runkeeper", "Strava"]})   # only one of them is in the news
+    script = valid_script()
+    script["segments"][1]["lines"][3]["beat"] = "big laugh"
+    code, asked, folder, made = desk(script | {"hashtags": ["Runkeeper", "Strava"]})   # only one of them is in the news
     assert code == 0 and len(asked) == 1 and sorted(path.name for path in folder.iterdir()) == ["check.json", "facts.json", "script.json"]
-    assert json.loads((folder / "script.json").read_text()) == {"lang": "en"} | valid_script() | {"hashtags": ["Strava", "Comedy"]}
+    assert json.loads((folder / "script.json").read_text()) == {"lang": "en"} | script | {"hashtags": ["Strava", "Comedy"], "short": BEST}
     assert json.loads((folder / "facts.json").read_text())["sources"] == [{"title": "Strava asks $80", "url": "https://example.com/one"}]
     assert made["marker"] == "<!-- safe-mode-story 2026-12-22 ai ars:one -->"
 

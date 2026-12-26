@@ -4,6 +4,7 @@ prefix = "bounce-back"
 languages = ["en", "zh"]
 seconds = [120, 188]
 hashtags = ["Comedy"]   # under every video, after two of the story
+short = 45   # seconds, the longest: every new English episode also gets an upright video of its best parts
 [voices]
 en = "am_puck"
 zh = "zm_yunxi"

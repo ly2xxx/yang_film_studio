@@ -141,6 +141,7 @@ video public, with a reply on that pull request, open or merged. Chinese videos 
 | `/publish public` | Makes it public, and puts the source links in the first comment |
 | `/publish Man United Are Bottom of the League` | The same with a title of your own; also after `public`, and for a video that is already there |
 | `/publish refilm` | Records and films the episode again with today's code and script, and uploads that. An earlier copy stays until you delete it |
+| `/publish short public` | Makes only the [Short](#the-short) public: `/publish public` never does. `/publish short`, with `refilm` or a title of your own, works in the same way |
 
 Watch the private video before you make it public. The answer is a comment on the pull request, with the link. Without `refilm` it
 posts the video that was made with the pull request, which GitHub keeps for 30 days. For an episode without a pull request of its own,
@@ -151,6 +152,18 @@ sent back to the model. The Chinese prompt asks for the same, but no code checks
 which must be in the facts, and the show's own from `hashtags` in `show.toml`. The cover is a picture of its own: Max's face, the first
 segment's number and its hook, large enough for a phone. Episodes made before 27 December 2026 keep theirs, but `refilm` gives them the
 new cover, and a title after `/publish` a clearer one.
+
+### The Short
+
+Every new English episode also gets a Short: an upright video of at most 45 seconds with its **best parts**, not simply its opening
+(`short = 45` in `show.toml`). When the script has passed its checks, the model reads the finished set and ranks its five best jokes, each
+of which must work for someone who has read only the headline. The best one plays first, then as many more as fit, then the question.
+The episode's title stays at the top nearly all the time. Chinese episodes have none, because they are not posted.
+
+The run uploads it beside the episode, private too, and the pull request's table says which parts are in it. To choose others, edit
+`"short"` in the pull request's `script.json`: a part's number and its first and last line, the best first. Then reply
+`/publish short refilm`. YouTube has no key for the link from a Short to the full video: once both are public, open the Short in
+YouTube Studio and choose the episode under **Related video**.
 
 ## Settings
 
