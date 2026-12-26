@@ -39,3 +39,22 @@ Status: done. Files: `shows/sports-daily/sources.py`, `shows/sports-daily/tests/
 - `news[0]["id"]` is empty: it is ESPN's number of an article, and `facts` would ask ESPN for it. The story's `key` holds the item's id.
 - The list is sorted by how much is said about a story, as before, so feed stories stand between ESPN's. An `american` site gets the few places of an American league.
 - Of two items with the same title, the second is left out.
+
+## Phase 3: Feed facts, mark and no ESPN table
+
+Status: done. Files: `shows/sports-daily/sources.py`, `shows/sports-daily/tests/test_bounce_back_sites.py`.
+
+The facts of a feed story are the article as its feed has it now, in the two sections of the design, and ESPN is not asked. An item that has left its feed, or a site that has left the file, is refused with a clear error, so that the run goes on to the next story.
+
+**Checks**
+
+- `python -m pytest shows/sports-daily/tests/test_bounce_back_sites.py -v`: passed.
+- `ruff check shows`: no findings.
+- `sdlc_stage.py verify --phase 3`: passed.
+
+**Deviations and notes**
+
+- The line of "News" is `2026-12-21 The Guard: <headline>`, in the form of ESPN's news lines. The summary is the start of the article, which is the next section, so it isn't said twice.
+- `source` is the address of the feed, as for Safe Mode's and ESPN's facts, and `sources` has an entry for each section, as the script book needs.
+- `FEEDS` finds a story's site by its `path`, instead of a function `_feed_site`.
+- `named(language)` is here, and not in phase 4 in `look.py` and `prompts.py` both: `SITES` is in this file, and the rule is written once.

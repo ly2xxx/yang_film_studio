@@ -219,7 +219,7 @@ def test_every_mistake_of_a_feed_is_told_at_once(tmp_path):
     assert [site.active for site in load(tmp_path, ESPN | {"active": False}, GUARD)] == [False, True]
 
 
-def test_a_feed_goes_through_the_list_and_the_marker(show, monkeypatch, capsys):
+def test_a_feed_goes_through_the_list_the_marker_and_the_facts(show, monkeypatch, capsys):
     class Clock(dt.datetime):
         @classmethod
         def now(cls, tz=None):
@@ -235,6 +235,24 @@ def test_a_feed_goes_through_the_list_and_the_marker(show, monkeypatch, capsys):
     marker = sources.mark(picked, {"games": []}, "2026-12-22")
     assert marker == "guard:news:captain-walks 2026-12-22" and sources.items([marker]) == [] and sources.above(picked) == "*The Guard*"
     assert "[Captain & walks](<https://example.com/captain-walks>)" in sources.below(picked)
+    sources.asked.clear()
+    sheet = sources.facts(picked)
+    assert sheet["sections"] == [{"title": "News", "lines": ["2026-12-21 The Guard: Captain & walks"]}, {"title": "Article: Captain & walks (2026-12-21)", "lines": [LONG.strip(), "One", "Two"]}]
+    assert sheet["sources"] == [{"title": part["title"], "url": "https://example.com/captain-walks"} for part in sheet["sections"]] and sheet["games"] == [] and sources.asked == []
+
+
+def test_the_facts_have_at_most_sixteen_paragraphs_without_the_sensitive_ones(show):
+    text = "<p>He was arrested.</p>" + "".join(f"<p>Step {n} of the long way home.</p>" for n in range(20))
+    sources = show(CUP, more=[GUARD], pages={GUARD["url"]: rss(("Walk", "walk", text))})
+    told = sources.facts({"sources": [{"key": "guard:news:walk", "path": "guard"}]})["sections"][1]["lines"]
+    assert told == [f"Step {n} of the long way home." for n in range(16)]
+
+
+def test_an_article_that_left_its_feed_and_a_site_that_left_the_file_are_refused(show):
+    sources = show(CUP, more=[GUARD], pages={GUARD["url"]: rss(("Other", "other", LONG))})
+    for path, problem in (("guard", "has left the feed of The Guard"), ("gone", "the site gone of this story is no longer in sources.json")):
+        with pytest.raises(ValueError, match=problem):
+            sources.facts({"sources": [{"key": f"{path}:news:captain", "path": path}]})
 
 
 @pytest.mark.parametrize("item", [("Captain arrested", "a", LONG), ("Captain walks", "a", f"<p>Police came.</p><p>{LONG}</p>"), ("Old", "a", LONG, "Sun, 20 Dec 2026 23:59:00 GMT"),
@@ -280,3 +298,11 @@ def test_espn_can_be_paused_and_an_american_feed_comes_last(show):
     more = [GUARD | {"name": "US Sport", "key": "us", "url": "https://example.com/us", "american": True}, GUARD]
     sources = show(CUP, more=more, espn=False, pages=pages)
     assert [one["title"] for one in sources.gather(TODAY)] == ["Here", "There"] and sources.asked == []
+
+
+@pytest.mark.parametrize("more, espn, english, chinese", [
+    ([], True, "ESPN", "ESPN"), ([GUARD], True, "ESPN and The Guard", "ESPN、The Guard"), ([GUARD], False, "The Guard", "The Guard"),
+    ([GUARD, GUARD | {"name": "Third", "key": "third"}], True, "ESPN, The Guard and others", "ESPN、The Guard 等")])
+def test_the_sites_the_show_reads_are_named(show, more, espn, english, chinese):
+    sources = show(CUP, more=more, espn=espn)
+    assert (sources.named("en"), sources.named("zh")) == (english, chinese)
