@@ -217,5 +217,5 @@ def script(facts: dict, language: str, source: dict | None) -> str:
     if not chinese:
         return ENGLISH.format(**fields, note=f"- The producer asks: {note}\n" if note else "", example=_set(example))
     return CHINESE.format(
-        **fields, sites=sources.named("zh"), note=f"- 制片人的要求：{note}\n" if note else "", source=ADAPT.format(english=_set(source)) if source else "",
+        **fields, sites=sources.named("zh", sources.sites_of(facts)), note=f"- 制片人的要求：{note}\n" if note else "", source=ADAPT.format(english=_set(source)) if source else "",
         adaptation=ADAPT_NOTES if source else "", example=_set(example, "names", *(["adaptation"] if source else [])))

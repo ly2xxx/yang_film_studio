@@ -13,16 +13,14 @@ from reportlab.pdfbase.ttfonts import TTFont
 
 from vdlc_shows.timing import CJK, tokens
 
-from . import sources
-
 TRUETYPE = "/usr/share/fonts/truetype/"
 CHINESE = f"{TRUETYPE}wqy/wqy-zenhei.ttc"
 FONTS = {"en": {"plain": f"{TRUETYPE}dejavu/DejaVuSans.ttf", "bold": f"{TRUETYPE}dejavu/DejaVuSans-Bold.ttf", "italic": f"{TRUETYPE}liberation/LiberationSans-Italic.ttf"},
          "zh": dict.fromkeys(("plain", "bold", "italic"), CHINESE)}
 WORDS = {
-    "en": {"brand": "BOUNCE BACK", "plate": f"AI-generated · facts: {sources.named('en')}", "final": "FINAL", "ha": ("HA", "HA!"), "bullet": "•  ",
+    "en": {"brand": "BOUNCE BACK", "plate": "AI-generated · facts: {sites}", "final": "FINAL", "ha": ("HA", "HA!"), "bullet": "•  ",
            "happy": "happy", "excited": "excited", "shock": "shock", "deadpan": "deadpan"},
-    "zh": {"brand": "触底反弹", "plate": f"AI 生成 · 数据：{sources.named('zh')}", "final": "全场结束", "ha": ("哈", "哈哈！"), "bullet": "·  ",   # the Chinese font has no •
+    "zh": {"brand": "触底反弹", "plate": "AI 生成 · 数据：{sites}", "final": "全场结束", "ha": ("哈", "哈哈！"), "bullet": "·  ",   # the Chinese font has no •
            "happy": "开心", "excited": "兴奋", "shock": "震惊", "deadpan": "冷面"},
 }
 

@@ -53,6 +53,7 @@ def espn(monkeypatch, tmp_path):
                 raise found
             return found
         monkeypatch.setattr(sources, "get_json", get)
+        monkeypatch.setattr(sources, "get", lambda url, *_: b'<rss version="2.0"><channel/></rss>')   # the other sites say nothing
     use()
     return use
 

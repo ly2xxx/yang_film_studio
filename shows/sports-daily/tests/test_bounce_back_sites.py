@@ -66,8 +66,9 @@ def show(tmp_path):
     return use
 
 
-def test_the_real_file_has_the_same_one_site_and_seventeen_leagues_in_order():
-    (espn,) = sites.load(FOLDER / "sources.json")
+def test_the_real_file_has_espn_with_its_seventeen_leagues_in_order_and_bbc_sport():
+    espn, bbc = sites.load(FOLDER / "sources.json")
+    assert (bbc.name, bbc.key, bbc.type, bbc.url, bbc.active) == ("BBC Sport", "bbc", "feed", "https://feeds.bbci.co.uk/sport/rss.xml", True)
     assert (espn.name, espn.key, espn.type, espn.active) == ("ESPN", "espn", "espn", True)
     assert (espn.api, espn.articles) == ("https://site.api.espn.com/apis", "https://content.core.api.espn.com/v1/sports/news")
     assert [(league.name, league.path) for league in espn.leagues] == [
@@ -268,7 +269,7 @@ def test_a_feed_without_the_articles_text_or_without_an_answer_is_a_warning(show
     sources = show(CUP, more=[GUARD, other, third], pages={GUARD["url"]: rss(("Short", "a", "One line.")), other["url"]: b"<html/>"})
     assert sources.gather(TODAY) == []
     said = capsys.readouterr().out
-    assert "no item of The Guard has 90 words of text, so it gives no stories" in said and "could not read Other: the answer is neither RSS nor Atom" in said
+    assert "no item of The Guard has 90 words of text or is about a match of ESPN's, so it gives nothing" in said and "could not read Other: the answer is neither RSS nor Atom" in said
     assert "- Stories from other sites: The Guard 0, Other 0\n" in said
     assert show(CUP, more=[GUARD], pages={GUARD["url"]: rss()}).gather(TODAY) == [] and "::warning title=Bounce Back news::the feed of The Guard is empty" in capsys.readouterr().out
 
@@ -282,7 +283,7 @@ def test_one_odd_item_does_not_lose_its_feed_and_a_guid_can_be_the_key(show, cap
 def test_an_article_is_not_joined_with_espns_story_of_the_same_match(show):
     sources = show(CUP, more=[GUARD], pages={GUARD["url"]: rss(("Reds 1-1 Blues", "reds-blues", LONG))}, scoreboard={"events": [game("7")]}, **{"/news": {"articles": [news("Late goal", "1", "7")]}})
     found = sources.gather(TODAY)
-    assert {one["key"]: len(one["news"]) for one in found} == {"guard:news:reds-blues": 1, "soccer/cup:7": 1}
+    assert {one["key"]: len(one["news"]) for one in found} == {"guard:news:reds-blues": 1, "soccer/cup:7": 1} and not any("backup" in one for one in found)
     assert {one["sources"][0]["key"] for one in sources.arrange([], found, [])} == {"guard:news:reds-blues", "soccer/cup:7"}
 
 
@@ -301,17 +302,88 @@ def test_espn_can_be_paused_and_an_american_feed_comes_last(show):
     assert [one["title"] for one in sources.gather(TODAY)] == ["Here", "There"] and sources.asked == []
 
 
-@pytest.mark.parametrize("more, espn, english, chinese", [
-    ([], True, "ESPN", "ESPN"), ([GUARD], True, "ESPN and The Guard", "ESPN、The Guard"), ([GUARD], False, "The Guard", "The Guard"),
-    ([GUARD, GUARD | {"name": "Third", "key": "third"}], True, "ESPN, The Guard and others", "ESPN、The Guard 等")])
-def test_the_sites_the_show_reads_are_named(show, more, espn, english, chinese):
-    sources = show(CUP, more=more, espn=espn)
-    assert (sources.named("en"), sources.named("zh")) == (english, chinese)
+@pytest.mark.parametrize("names, english, chinese", [
+    (["ESPN"], "ESPN", "ESPN"), (["ESPN", "The Guard"], "ESPN and The Guard", "ESPN、The Guard"), (["ESPN", "The Guard", "Third"], "ESPN, The Guard and others", "ESPN、The Guard 等")])
+def test_the_sites_of_an_episode_are_named(names, english, chinese):
+    sources = settings.load(FOLDER).module("sources")
+    assert (sources.named("en", names), sources.named("zh", names)) == (english, chinese)
 
 
-def test_the_stage_and_the_chinese_prompt_name_todays_site_as_before():
+# ---------------------------------------------------------------- a short item beside ESPN's match
+
+LEEDS, HULL = ("Leeds United", "Aston Villa"), ("Hull City", "Atlético Madrid")
+
+
+def played(number, away, home, day="2026-12-21"):
+    one = game(number)
+    for side, name in zip(one["competitions"][0]["competitors"], (home, away)):
+        side["team"] = {"id": name, "displayName": name}
+    return one | {"date": f"{day}T16:30Z"}
+
+
+def short(title, text="They met again.", place="football/articles/", when="Mon, 21 Dec 2026 20:00:00 GMT"):
+    return title, place + title.replace(" ", "-"), text, when, "Report"
+
+
+@pytest.mark.parametrize("item, backs", [
+    (short("Leeds United lose at Aston Villa"), True), (short("Own goals", "Leeds were beaten by Villa's rivals, Aston Villa."), True),
+    (short("Leeds lose again"), False), (short("Leeds beat Aston Villa", place="rugby-union/articles/"), False), (short("Leeds beat Aston Villa", place="articles/"), False),
+    (short("Leeds Women beat Aston Villa"), False), (short("Leeds v Aston Villan"), False), (short("Leeds v Aston Villa", when="Sun, 20 Dec 2026 23:59:00 GMT"), False),
+    (short("Leeds v Aston Villa", "A fan was arrested."), False), (short("Leeds v Aston Villa", ""), False)])
+def test_a_short_item_backs_up_the_match_whose_two_teams_it_names(show, item, backs):
+    sources = show({"name": "The Cup", "path": "soccer/cup"}, more=[GUARD], pages={GUARD["url"]: rss(item)}, scoreboard={"events": [played("7", *LEEDS)]})
+    assert [(one["key"], [beside["headline"] for beside in one["backup"]]) for one in sources.gather(TODAY)] == ([("soccer/cup:7", [item[0]])] if backs else [])
+
+
+def test_names_without_an_accent_or_an_ending_are_known_but_never_a_shared_one():
+    names = settings.load(FOLDER).module("sources")._names
+    assert names("Atlético Madrid") == {"Atletico Madrid"} and names("Hull City") == {"Hull City", "Hull"} and names("AFC Bournemouth") == {"AFC Bournemouth", "Bournemouth"}
+    assert names("Brighton & Hove Albion") == {"Brighton & Hove Albion", "Brighton"} and names("Manchester City") == {"Manchester City", "Man City"}
+
+
+def test_a_site_counts_like_one_article_and_the_facts_name_it(show, capsys):
+    pages = {GUARD["url"]: rss(*(short(f"Hull v Atletico Madrid, part {n}", when=f"Mon, 21 Dec 2026 2{n}:00:00 GMT") for n in range(4)))}
+    answers = {"scoreboard": {"events": [played("6", *HULL, day="2026-12-19"), played("7", *HULL), played("8", *LEEDS)]}, "/news": {"articles": [news("Villa win", 1, "8")]}}
+    sources = show(CUP, more=[GUARD], pages=pages, **answers)
+    backed, plain = sources.gather(TODAY)   # and the match of the 19th, which nothing is said about, is not in the list
+    assert (plain["key"], plain["heat"], backed["key"], backed["heat"]) == ("soccer/cup:8", 2, "soccer/cup:7", 2) and "backup" not in plain
+    assert [one["headline"] for one in backed["backup"]] == ["Hull v Atletico Madrid, part 3", "Hull v Atletico Madrid, part 2"]
+    assert "- Stories from other sites: The Guard 0 (and 1 of ESPN's matches backed up)\n" in capsys.readouterr().out
+    with pytest.raises(ValueError, match="no result yet, and there is no news"):   # a sentence of another site alone is no set
+        sources.facts({"sources": [backed]})
+    backed["news"] = plain["news"]
+    sheet = sources.facts({"sources": [backed]})
+    assert sheet["sites"] == ["ESPN", "The Guard"] and sheet["sections"][1] == {"title": "The Guard: Hull v Atletico Madrid, part 3 (2026-12-21)", "lines": ["They met again."]}
+    assert sheet["sources"][1]["url"] == backed["backup"][0]["url"] and "[The Guard: Hull v Atletico Madrid, part 3](<https://example.com/football/" in sources.below({"sources": [backed]})
+    assert sources.facts({"sources": [plain]})["sites"] == ["ESPN"]
+
+
+def test_the_list_keeps_what_backs_up_a_match_and_later_news_of_a_club_does_not_have_it(show, monkeypatch):
+    sources = show(CUP)
+    beside = {"site": "The Guard", "headline": "Reds walk", "description": "Slowly.", "published": "2026-12-21T20:00", "url": "https://example.com/a"}
+    club = {"headline": "Red sale", "description": "Cheap.", "published": "2026-12-22T09:00", "id": "", "url": "", "club": ["r", "Reds"]}
+    story = {"key": "soccer/cup:7", "league": "The Cup", "path": "soccer/cup", "event": "7", "title": "Reds 1-1 Blues", "summary": "Even.", "news": [club], "backup": [beside]}
+    monkeypatch.setattr(sources, "gather", lambda today: [story])
+    (one,) = sources.items([])
+    assert one["backup"] == [beside] and one["text"][-1] == "The Guard: Reds walk: Slowly."
+    (later,) = sources.still_to_make([story], {"soccer/cup:7"}, {"7": "2026-12-21"})
+    assert later["key"] == "soccer/cup:team:r" and later["backup"] == []
+
+
+def test_the_stage_and_the_chinese_prompt_name_the_sites_of_their_episode(show):
+    script = {"lang": "en", "title": "T", "segments": [{"lines": [{"text": "One."}, {"text": "Two."}]}]}
+    sources = show(CUP)
+    folder = sources.EPISODES / "one"
+    folder.mkdir(parents=True)
+    (folder / "script.json").write_text(json.dumps(script), encoding="utf-8")
+    (folder / "facts.json").write_text(json.dumps({"sites": ["ESPN", "The Guard"]}), encoding="utf-8")
+    recorded = script | {"segments": [{"lines": [{"text": "One.", "parts": [1]}, {"text": "Two."}]}]}   # the film's script has the voice's times too
+    assert sources.sites_of(sources.facts_of(recorded)) == ["ESPN", "The Guard"]
+    assert sources.sites_of(sources.facts_of(script | {"title": "Another"})) == ["ESPN"]
     today = settings.load(FOLDER)
-    words, prompts = today.module("look").WORDS, today.module("prompts")
-    assert (words["en"]["plate"], words["zh"]["plate"]) == ("AI-generated · facts: ESPN", "AI 生成 · 数据：ESPN")
-    assert "【事实】（唯一的依据，ESPN 英文原文）" in prompts.script({"story": {"title": "T"}, "sections": []}, "zh", None)
+    told = {language: today.module("prompts").script({"story": {"title": "T"}, "sections": []} | more, language, None) for language, more in (("zh", {}), ("en", {}))}
+    assert "【事实】（唯一的依据，ESPN 英文原文）" in told["zh"]
+    assert "【事实】（唯一的依据，ESPN、The Guard 英文原文）" in today.module("prompts").script({"story": {"title": "T"}, "sections": [], "sites": ["ESPN", "The Guard"]}, "zh", None)
+    old = json.loads((FOLDER / "episodes" / "2026-12-22-man-united" / "script.json").read_text(encoding="utf-8"))
+    assert today.module("stage").Show(old).plate == "AI-generated · facts: ESPN" and today.module("stage").Show(old | {"lang": "zh"}).plate == "AI 生成 · 数据：ESPN"
     assert "新闻网站的英文原文" in today.book["zh"]["words"]["facts_intro"]
