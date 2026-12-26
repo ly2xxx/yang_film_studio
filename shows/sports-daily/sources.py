@@ -78,6 +78,14 @@ def _league(story: dict) -> League:
     return next((league for league in known if league.name == story["league"]), League(story["league"], story.get("path", "")))
 
 
+def named(language: str) -> str:
+    """The sites the show reads now, for the stage and the Chinese prompt: two at most, then "and others"."""
+    names, chinese = [site.name for site in SITES if site.active], language == "zh"
+    if len(names) < 3:
+        return ("、" if chinese else " and ").join(names)
+    return "、".join(names[:2]) + " 等" if chinese else ", ".join(names[:2]) + " and others"
+
+
 def _side(side: dict) -> dict:
     return {"name": side["team"]["displayName"], "id": str(side["team"].get("id", "")), "score": side.get("score", "")}
 
@@ -495,6 +503,18 @@ def _match_facts(league: str, path: str, event: str) -> tuple[dict | None, list[
         (f"Match report: {'' if sensitive(headline) else headline}", paragraphs(article.get("story") or ""), "")]
 
 
+def _feed_facts(story: dict) -> dict:
+    """The article as its feed has it now, and nothing else: another site has no table and no results."""
+    if not (site := FEEDS.get(story["path"])):
+        raise ValueError(f"the site {story['path']} of this story is no longer in sources.json")
+    item = next((one for one in _feed(site) if one["key"] == story.get("key")), None)
+    if not item:
+        raise ValueError(f"this story has left the feed of {site.name}")
+    day = f"{item['when']:%Y-%m-%d}"
+    sections = [{"title": "News", "lines": [f"{day} {site.name}: {item['title']}"]}, {"title": f"Article: {item['title']} ({day})", "lines": _told(item)}]
+    return {"source": site.url, "games": [], "sources": [{"title": section["title"], "url": item["url"]} for section in sections], "sections": sections}
+
+
 def _picked(topic: dict) -> dict:
     """The ESPN story behind a pick."""
     listed = topic.get("sources")
@@ -516,6 +536,8 @@ def facts(topic: dict) -> dict:
     story = _picked(topic)
     if not story:
         raise ValueError("this story has no ESPN data")
+    if "/" not in story["path"]:
+        return _feed_facts(story)
     path, event, news, game, parts = story["path"], story.get("event"), story.get("news") or [], None, []
     if event:
         try:
