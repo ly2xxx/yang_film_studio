@@ -6,6 +6,9 @@ on him. He is an original character, not anyone from television.
 
 Each episode is two to three minutes: a script book (PDF) for whoever makes the video, and a video with Norbert's voice.
 
+The script's `logline` is the on-screen story banner: the source, a colon, and one plain sentence of at most 120 letters. The first
+episodes have a longer summary, and show the name "Safe Mode" there.
+
 ## What is here
 
 The show's own part is in this folder. The work that every show needs, such as the voice, the video, the script book and the
@@ -16,7 +19,7 @@ pull request, is done by the shows' engine, [`ly2xxx/.vdlc-shows`](https://githu
 | `show.toml` | The settings: names, voice, length, the words the voice gets wrong, what the script book says about Norbert |
 | `sources.py` | The three news feeds, what a comedy show leaves alone, and the order of the stories |
 | `prompts.py` | Norbert's character, and what the model is asked |
-| `checks.py` | The cards and their lengths, and the phrases that belong to other shows |
+| `checks.py` | The cards and their lengths, the banner's sentence, and the phrases that belong to other shows |
 | `stage.py`, `look.py` | The server room, the pictures of a set, and Norbert himself |
 | `install.sh` | Gets the engine, for the tests and for work by hand |
 | `episodes/` | The finished episodes. The pilot is the example the model is shown |

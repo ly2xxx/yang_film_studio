@@ -1,4 +1,4 @@
-"""What only Safe Mode asks of a script: its cards, and that Norbert is nobody else."""
+"""What only Safe Mode asks of a script: its cards, the story in one sentence, and that Norbert is nobody else."""
 from __future__ import annotations
 
 import re
@@ -9,6 +9,8 @@ CARDS = {"title": {"title": 28, "subtitle": 80, "button?": 14},   # the most let
          "list": {"title": 28, "items": (2, 4, 30), "button?": 14},
          "versus": {"title": 28, "left": SIDE, "right": SIDE, "button?": 14}}
 HOOK = 40
+BANNER = 120   # letters of the story's one sentence, at the top of the screen
+SOURCES = ("Ars Technica", "TechCrunch", "Hacker News")   # as sources.py names its feeds
 BORROWED = ("bazinga", "have you tried turning it off and on", "that's my spot", "moss", "sheldon", "the it crowd", "it crowd",
             "the big bang theory", "big bang theory")   # other shows' names and catchphrases
 
@@ -26,10 +28,38 @@ def _words_only(text: str) -> str:
     return f" {' '.join(re.findall(r'[a-z0-9]+', text.lower()))} "
 
 
+def _allowed_sources(facts: dict) -> list[str]:
+    """The sources this story came from, in the order of the facts."""
+    return list(dict.fromkeys(section["title"].split(": ", 1)[0] for section in facts["sections"] if ": " in section["title"]))
+
+
+def banner(logline: str) -> tuple[str, str] | None:
+    """(the source, the sentence) from "Ars Technica: One plain sentence.", or None for a summary that isn't made for the banner."""
+    for source in SOURCES:
+        prefix = f"{source}: "
+        if logline.startswith(prefix):
+            sentence = logline[len(prefix):]
+            return (source, sentence) if 1 <= len(sentence) <= BANNER else None
+    return None
+
+
+def _banner_problems(logline: str, facts: dict) -> list[str]:
+    """What keeps the logline from being the banner."""
+    found, allowed = [], _allowed_sources(facts)
+    if not any(logline.startswith(f"{name}: ") and logline[len(name) + 2:].strip() for name in allowed):
+        found.append(f"logline must start with one of the sources in the facts, then a colon and a space: {', '.join(allowed)}")
+    elif len(sentence := logline.split(": ", 1)[1]) > BANNER:
+        found.append(f"logline sentence is too long: {len(sentence)} letters, but the banner allows at most {BANNER}")
+    if re.search(r"\bNorbert\b", logline):
+        found.append("logline must be only the news and must not contain Norbert")
+    return found
+
+
 def problems(script: dict, facts: dict, language: str) -> list[str]:
     found = [f"segment {i} hook must be in sentence case, not capitals" for i, segment in enumerate(script["segments"], 1)
              if segment["hook"].isupper() and " " in segment["hook"].strip()]
     everything = [_words_only(text) for text in _strings(script)]   # the names and directions too
+    found += _banner_problems(script["logline"], facts)
     return found + [f"BORROWED: {phrase!r} belongs to another show; write something of Norbert's own"
                     for phrase in BORROWED if any(_words_only(phrase) in text for text in everything)]
 
