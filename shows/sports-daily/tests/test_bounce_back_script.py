@@ -201,6 +201,8 @@ def test_the_prompts_keep_the_shows_rules():
 
 # ---------------------------------------------------------------- the engine's write command
 
+BEST = [{"part": 3, "from": 1, "to": 2}, {"part": 5, "from": 1, "to": 2}]   # the clips that the model gives for the Short
+
 @pytest.fixture
 def desk(tmp_path, monkeypatch):
     """Runs `write` on a pick with the example's facts and these model answers: the exit code, the prompts, the episodes' folder and made.json."""
@@ -210,7 +212,13 @@ def desk(tmp_path, monkeypatch):
 
     def use(*answers, languages=("en", "zh")):
         asked = []
-        monkeypatch.setattr(llm, "chat_json", lambda prompt, *more: asked.append(prompt) or copy.deepcopy(answers[len(asked) - 1]))
+
+        def answer(prompt, *more):
+            if prompt.startswith("Choose the best moments"):   # for the Short, once a set has passed
+                return {"clips": BEST}
+            asked.append(prompt)
+            return copy.deepcopy(answers[len(asked) - 1])
+        monkeypatch.setattr(llm, "chat_json", answer)
         pick, made = tmp_path / "topic.json", tmp_path / "made.json"
         topic = {"title": "A pitch", "sources": [{"key": "soccer/eng.1:401879204", "path": "soccer/eng.1", "score": "Manchester United 2, Arsenal 3 (FT)"}]}
         pick.write_text(json.dumps({"episode": "2026-12-22-united", "day": "2026-12-22", "number": 1, "languages": list(languages), "topic": topic}))
@@ -224,6 +232,8 @@ def test_both_languages_are_made_and_the_chinese_set_adapts_the_english(desk):
     assert code == 0 and [path.name for path in sorted(root.iterdir())] == ["2026-12-22-united", "2026-12-22-united-zh"] and len(asked) == 2
     assert "【英文版】" in asked[1] and load("en")["title"] in asked[1] and made["marker"] == "<!-- bounce-back-story soccer/eng.1:401879204 2026-12-22 -->"
     chinese = json.loads((root / "2026-12-22-united-zh" / "script.json").read_text(encoding="utf-8"))
+    english = json.loads((root / "2026-12-22-united" / "script.json").read_text(encoding="utf-8"))
+    assert english["short"] == BEST and "short" not in chinese   # only the English set has a Short
     assert chinese["lang"] == "zh" and chinese["adapted_from"] == "2026-12-22-united" and chinese["names"] and chinese["adaptation"]
 
 

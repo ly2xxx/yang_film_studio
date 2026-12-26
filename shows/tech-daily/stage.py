@@ -10,7 +10,7 @@ import random
 
 from PIL import Image, ImageDraw
 
-from vdlc_shows import timing
+from vdlc_shows import tall, timing
 from vdlc_shows.timing import END_CARD, LEAD, WALK_OFF
 
 from . import checks, look
@@ -30,6 +30,7 @@ MONITOR = (680, 130, 1120, 612)            # the monitor and its trolley
 CAPTIONS = (130, 610, 1150, 700)
 CAPTION_SIZE = 30
 FACE, ZOOM = (300, 300), 2                 # on the cover: the centre of his head, and how much larger he is
+UPRIGHT, UPRIGHT_FACE = 3, 1145            # in a Short: how much larger he is, and how far down the centre of his head is
 PITCH = (600, 60, 1235, 610)               # the cover's words, clear of the video's length in the corner
 
 
@@ -150,9 +151,9 @@ def _block(d: ImageDraw.ImageDraw, text: str, box, start: int, bold: bool = Fals
     return top + step * len(lines)
 
 
-def card(img: Image.Image, card: dict) -> None:
-    """The segment's card: a window on a beige monitor, on a trolley, to the right of Norbert."""
-    d = ImageDraw.Draw(img)
+def card(img: Image.Image, card: dict, d=None) -> None:
+    """The segment's card: a window on a beige monitor, on a trolley, to the right of Norbert. `d` draws it at another size."""
+    d = d or ImageDraw.Draw(img)
     d.rectangle([880, 500, 1000, 566], fill=look.RACK_DARK, outline=INK, width=4)
     d.rectangle([760, 562, 1100, 582], fill=look.METAL, outline=INK, width=4)
     for x in (790, 1070):
@@ -302,6 +303,19 @@ def draw_cover(number: str, hook: str, mood: str) -> Image.Image:
     return img
 
 
+def _standing(t: float, row: dict | None, before: dict | None, speaking: bool):
+    """How he stands and acts at his spot: (how far his head bobs, his mood, his free arm, the arm with the mic, whether he blinks)."""
+    mood, bob = row["line"]["mood"] if row else "happy", 0.0
+    target, source = look.POSES[mood], look.POSES[before["line"]["mood"] if before else "happy"]
+    k = ease((t - row["start"]) / 0.3) if row else 1.0
+    free = tuple(_between(source[i], target[i], k) for i in (0, 1))
+    if speaking:
+        bob = 3 * math.sin(t * 9)
+        if mood == "excited":
+            free = (free[0], (free[1][0] + 10 * math.sin(t * 6), free[1][1] - 6 * abs(math.sin(t * 6))))
+    return bob, mood, free, look.MIC_TALK if speaking or not row else look.MIC_REST, t % 3.7 < 0.13
+
+
 class Show:
     """The whole set. frame(t) is the picture at t seconds; `mouth`, one bool a frame, opens his mouth with the recorded voice."""
 
@@ -358,18 +372,10 @@ class Show:
             x, walk = x - (x + 180) * ease((t - self.end) / WALK_OFF), (t - self.end) * 9
         else:
             x += 5 * math.sin(t * 1.1)
-        mood = row["line"]["mood"] if row else "happy"
-        target, source = look.POSES[mood], look.POSES[before["line"]["mood"] if before else "happy"]
-        k = ease((t - row["start"]) / 0.3) if row else 1.0
-        free = tuple(_between(source[i], target[i], k) for i in (0, 1))
-        if speaking:
-            y += 3 * math.sin(t * 9)
-            if mood == "excited":
-                free = (free[0], (free[1][0] + 10 * math.sin(t * 6), free[1][1] - 6 * abs(math.sin(t * 6))))
+        bob, mood, free, mic, blink = _standing(t, row, before, speaking)
         n = int(t * timing.FPS)
         talking = speaking and (int(t * 8) % 2 == 0 if self.mouth is None else n < len(self.mouth) and bool(self.mouth[n]))
-        look.norbert(img, cx=x, cy=y, mood=mood, talking=talking, free=free, mic=look.MIC_TALK if speaking or not row else look.MIC_REST,
-                     walk=walk, blink=t % 3.7 < 0.13)
+        look.norbert(img, cx=x, cy=y + bob, mood=mood, talking=talking, free=free, mic=mic, walk=walk, blink=blink)
 
     @staticmethod
     def _caption(img: Image.Image, row: dict, t: float) -> None:
@@ -410,3 +416,43 @@ class Show:
         first = self.script["segments"][0]
         moods = [line["mood"] for line in first["lines"]]
         return draw_cover(first["card"].get("big", ""), first["hook"], next((mood for mood in ("shock", "excited", "deadpan") if mood in moods), "happy"))
+
+
+# ---------------------------------------------------------------- the Short
+
+class Short(tall.Short):
+    """The best parts of a set, upright, for a phone. The engine chooses them and gives the times."""
+
+    NAME, INK, CREAM, LIGHT, SCREEN = "Safe Mode", INK, CREAM, AMBER, BLUE
+
+    def __init__(self, script: dict):
+        super().__init__(look.drawable(script))
+        self.banner = checks.banner(self.script.get("logline") or "")
+
+    def font(self, size: int, bold: bool = True):
+        return font(size, bold)
+
+    def room(self, t: float, beat: str, laughing: float) -> Image.Image:
+        return background(_rack_state(beat, t), t, laughing)
+
+    def card(self, segment_card: dict) -> Image.Image:
+        """Only the window: the monitor around it has no room here."""
+        zoom, (left, top, right, bottom) = 2.5, WINDOW
+        layer = Image.new("RGBA", (int(W * zoom), int(H * zoom)), (*INK, 0))
+        card(layer, segment_card, tall.Zoomed(layer, zoom))
+        return layer.crop(tuple(int(edge * zoom) for edge in (left - 2, top - 2, right + 2, bottom + 2)))
+
+    def host(self, img: Image.Image, t: float, row: dict, before: dict | None, speaking: bool, talking: bool) -> None:
+        bob, mood, free, mic, _ = _standing(t, row, before, speaking)
+        blink = (t + 1) % 3.7 < 0.13   # not in the first picture: it is the one that people see while they scroll
+        look.norbert(img, cx=tall.W // 2 + round(11 * math.sin(t * 1.1)), cy=UPRIGHT_FACE + round(bob * 2.2), mood=mood, talking=talking, free=free, mic=mic, blink=blink, zoom=UPRIGHT)
+
+    def headline(self, d: ImageDraw.ImageDraw) -> None:
+        """The story's banner, as in the show: the news in one sentence, and where it comes from."""
+        if not self.banner:
+            return super().headline(d)
+        (left, top, right, bottom), (source, sentence) = tall.BAND, self.banner
+        d.rounded_rectangle(tall.BAND, 14, fill=CREAM, outline=INK, width=7)
+        d.rounded_rectangle([left, top, right, top + 46], 14, fill=AMBER, outline=INK, width=7)
+        d.text(((left + right) / 2, top + 24), f"The story, from {source}", font=font(26), fill=INK, anchor="mm")
+        return self.block(d, sentence, (left + 20, top + 52, right - 20, bottom - 18), 44, INK)

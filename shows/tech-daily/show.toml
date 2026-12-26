@@ -5,6 +5,7 @@ languages = ["en"]
 seconds = [120, 185]
 min_words = 90   # with fewer there is no set in the story
 hashtags = ["Comedy"]   # under every video, after two of the story
+short = 45   # seconds, the longest: every new English episode also gets an upright video of its best parts
 
 [voices]
 en = "bm_daniel"   # British

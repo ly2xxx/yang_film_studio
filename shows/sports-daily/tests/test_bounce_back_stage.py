@@ -6,9 +6,9 @@ import json
 from pathlib import Path
 
 import pytest
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 
-from vdlc_shows import scripts, settings, timing
+from vdlc_shows import scripts, settings, short, tall, timing
 
 FOLDER = Path(__file__).resolve().parents[1]
 SHOW = settings.load(FOLDER)
@@ -334,3 +334,54 @@ def test_max_is_the_same_only_larger_on_a_cover():
     look.draw_max(two, 200, 150, zoom=2)
     small_box, large_box = difference(one, Image.new("RGB", one.size, look.CREAM)), difference(two, Image.new("RGB", two.size, look.CREAM))
     assert all(abs(2 * a - b) <= 4 for a, b in zip(small_box, large_box))
+
+# ---------------------------------------------------------------- the Short
+
+@pytest.fixture(scope="module")
+def upright():
+    """The stage of a Short with two parts of a finished set, the third first."""
+    script = SETS["en"] | {"short": [{"part": 3, "from": 1, "to": 2}, {"part": 5, "from": 1, "to": 2}]}
+    return stage.Short(short.cut(SHOW, script))
+
+
+def test_a_short_is_upright_and_short_enough(upright):
+    assert SHOW.short == 45 and upright.frame(0).size == (1080, 1920) and upright.duration <= 45
+    assert [segment["name"] for segment in upright.script["segments"]] == [SETS["en"]["segments"][n]["name"] for n in (2, 4)]
+
+
+@pytest.mark.parametrize("kind", sorted(checks.CARDS))
+def test_a_shorts_card_is_the_shows_own_only_larger(upright, kind):
+    card = widest(kind, "en")
+    edges = (stage.SCREEN[0] - 10, stage.SCREEN[1] - 10, stage.SCREEN[2] + 10, stage.SCREEN[3] + 10)
+    wide, large = picture(stage.draw_card, card, "en").crop(edges), upright.card(card)
+    assert large.width == pytest.approx(2.5 * wide.width, abs=2) and large.height > tall.CARD[1] - tall.CARD[0]   # it is made smaller, so it stays sharp
+    soft = [img.filter(ImageFilter.GaussianBlur(5)) for img in (wide, large.convert("RGB").resize(wide.size, Image.Resampling.BOX))]   # not letter by letter: small ones are spaced by whole pixels
+    assert ImageStat.Stat(ImageChops.difference(*soft).convert("L")).mean[0] < 4 and large.width * (tall.CARD[1] - tall.CARD[0]) / large.height < tall.W - 200
+
+
+@pytest.mark.parametrize("mood", sorted(scripts.MOODS))
+def test_he_stands_large_and_leaves_the_card_free(upright, mood):
+    row, empty = {"start": 0.0, "line": {"mood": mood}}, Image.new("RGB", (tall.W, tall.H), look.CREAM)
+    for t in (0.5, 1.2, 5.76, 6.4):   # his head goes up and down while he speaks
+        img = empty.copy()
+        upright.host(img, t, row, None, True, True)
+        head = (330, 0, 750, tall.H)   # between his hands, which may be higher
+        top = difference(img.crop(head), empty.crop(head))[1]
+        assert tall.CARD[1] - 8 < top < tall.CARD[1] + 80
+
+
+def test_the_first_picture_of_a_short_has_open_eyes(upright, monkeypatch):
+    seen, real = [], stage._large_max
+    monkeypatch.setattr(stage, "_large_max", lambda *how, **more: (seen.append(how[-1]), real(*how, **more))[1])
+    row = {"start": 0.0, "line": {"mood": "happy"}}
+    for t in (0.0, 2.75):
+        upright.host(Image.new("RGB", (tall.W, tall.H)), t, row, None, True, True)
+    assert seen == [False, True]
+
+
+def test_a_shorts_mouth_follows_the_voice(upright, monkeypatch):
+    t, box = upright.rows[0]["start"] + 1.0, (0, tall.CARD[1] + 80, tall.W, tall.CAPTIONS[0])
+    monkeypatch.setattr(upright, "mouth", [True] * 2000)
+    spoken = upright.frame(t).crop(box)
+    monkeypatch.setattr(upright, "mouth", [False] * 2000)
+    assert difference(spoken, upright.frame(t).crop(box))
