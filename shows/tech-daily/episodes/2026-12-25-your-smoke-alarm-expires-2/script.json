@@ -1,0 +1,211 @@
+{
+  "lang": "en",
+  "title": "The Tiny Employee Retired",
+  "logline": "Ars Technica: A writer's Google Nest Protect alarm neared its 10-year limit; Google recommends a $120 replacement.",
+  "end_card": [
+    "Users, would you replace the whole device for one expired sensor?",
+    "Comment: yes or no",
+    "Safe Mode, with Norbert"
+  ],
+  "segments": [
+    {
+      "name": "The notice",
+      "hook": "Google says your alarm expires",
+      "card": {
+        "type": "stat",
+        "title": "Google Nest Protect",
+        "big": "$120",
+        "label": "Google's recommended replacement for the alarm",
+        "button": "Oh no"
+      },
+      "lines": [
+        {
+          "text": "A writer's Google Nest Protect smoke alarm announced it was about to expire.",
+          "mood": "deadpan"
+        },
+        {
+          "text": "Google says its carbon monoxide sensor wears out; the whole device must be replaced ten years after it was made. Google recommends a US$120 replacement.",
+          "mood": "deadpan"
+        },
+        {
+          "text": "The writer says it expired like a carton of milk. A carton of milk never asks for a new fridge.",
+          "mood": "happy",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The disassembly",
+      "hook": "The writer took it apart",
+      "card": {
+        "type": "list",
+        "title": "Inside the alarm",
+        "items": [
+          "Two circuit boards",
+          "A speaker",
+          "A sturdy plastic shell"
+        ],
+        "button": "Still works"
+      },
+      "lines": [
+        {
+          "text": "The writer took it apart. Two circuit boards, a speaker and a sturdy plastic shell were still working.",
+          "mood": "excited",
+          "direction": "Act-out: carefully unscrewing an imaginary alarm."
+        },
+        {
+          "text": "A circuit board is a tiny city where all the traffic lights are green and nobody makes small talk.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "The retired sensor",
+      "hook": "Only the sniffer had expired",
+      "card": {
+        "type": "stat",
+        "title": "Carbon monoxide sensor",
+        "big": "Expired",
+        "label": "Only this part reached the end of its life",
+        "button": "Retire"
+      },
+      "lines": [
+        {
+          "text": "Only the carbon monoxide sensor had reached the end of its life.",
+          "mood": "deadpan"
+        },
+        {
+          "text": "A sensor is a tiny employee who sniffs the air and raises a hand. This one retired; the rest stayed at their desks.",
+          "mood": "happy",
+          "direction": "Act-out: a tiny employee sniffing the air, then clocking out.",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Google says replace the whole device. My translation: buy a new office for one retired sniffer.",
+          "mood": "deadpan",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "The house rule",
+      "hook": "House rule for retired employees",
+      "card": {
+        "type": "title",
+        "title": "House rule",
+        "subtitle": "A retired sensor is not a building emergency",
+        "button": "Agreed"
+      },
+      "lines": [
+        {
+          "text": "House rule: when one tiny employee retires, we do not throw away the whole office.",
+          "mood": "excited"
+        },
+        {
+          "text": "We give the retired employee a small plaque. It says: thank you for sniffing.",
+          "mood": "happy",
+          "direction": "Act-out: presenting a tiny plaque to an empty chair, from a safe distance.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "The recommendation is a whole new device. I have never been so glad to be uncertified.",
+          "mood": "deadpan",
+          "beat": "rimshot"
+        }
+      ]
+    },
+    {
+      "name": "The crowd",
+      "hook": "What would you replace?",
+      "card": {
+        "type": "versus",
+        "title": "The choice",
+        "left": {
+          "name": "One sensor",
+          "value": "Expired"
+        },
+        "right": {
+          "name": "Whole alarm",
+          "value": "Replace"
+        },
+        "button": "Ask later"
+      },
+      "lines": [
+        {
+          "text": "You, in the front row. When one small part expires, do you read the terms and conditions, or just replace the whole gadget?",
+          "mood": "happy",
+          "direction": "Leans down to someone in the front row."
+        },
+        {
+          "text": "They are laughing. That is not an answer. In my building, laughter is an unauthorised answer.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "I would read them. Then I would read the reply. Twice.",
+          "mood": "excited",
+          "beat": "audience laughs"
+        }
+      ]
+    },
+    {
+      "name": "Norbert's alarm",
+      "hook": "A gadget should not speak",
+      "card": {
+        "type": "list",
+        "title": "Norbert's checks",
+        "items": [
+          "Read the terms",
+          "Avoid small talk",
+          "Do not trust chairs"
+        ],
+        "button": "Continue"
+      },
+      "lines": [
+        {
+          "text": "I do not trust gadgets that announce their own expiry. A gadget should be seen and not heard.",
+          "mood": "deadpan"
+        },
+        {
+          "text": "My own smoke alarm has never spoken to me. It stays on the ceiling; I stay on the floor; we never discuss feelings.",
+          "mood": "happy",
+          "direction": "Act-out: keeping a polite distance from the ceiling.",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "But if it says one tiny employee has retired, I will ask it to fill in a form.",
+          "mood": "excited",
+          "beat": "big laugh"
+        }
+      ]
+    },
+    {
+      "name": "The question",
+      "hook": "Would you replace the whole alarm?",
+      "card": {
+        "type": "title",
+        "title": "Would you replace it?",
+        "subtitle": "Comment: yes or no",
+        "button": "Ask me later"
+      },
+      "lines": [
+        {
+          "text": "So: the writer took the alarm apart. The tiny employee had retired. The office was still open.",
+          "mood": "deadpan",
+          "beat": "big laugh"
+        },
+        {
+          "text": "Google recommends a US$120 replacement. I recommend a small plaque and a stiff letter.",
+          "mood": "happy",
+          "beat": "audience laughs"
+        },
+        {
+          "text": "Users, would you replace the whole device for one expired sensor? Yes or no?",
+          "mood": "excited",
+          "beat": "applause"
+        }
+      ]
+    }
+  ]
+}
