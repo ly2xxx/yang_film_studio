@@ -6,7 +6,16 @@ from pathlib import Path
 
 from vdlc_shows.topics import MAX_ITEMS, STORIES
 
+from . import sources
+
 EXAMPLE = "episodes/2026-12-22-pilot/script.json"
+
+TALK = [site.name for site in sources.SITES if site.talk]   # what readers post there proves nothing; a paused site too, for its old episodes
+
+
+def _join(names: list[str], word: str) -> str:
+    return f" {word} ".join([", ".join(names[:-1]), names[-1]] if names[1:] else names)
+
 
 INTRO = """Tonight's stories for a **Safe Mode** stand-up episode, best first.
 
@@ -30,7 +39,7 @@ stories about minors, and anyone's private life.
 Rules
 - Each story needs at least one item with a few paragraphs of text: the comic can only use facts from its items.
 - "items" holds 1 to {items} numbers, all about the same news. Never put an item in two stories.
-- Use only what the items say; never add a number, a name or a claim. A Hacker News title is only what somebody posted.
+- Use only what the items say; never add a number, a name or a claim.{talk}
 - Jokes are about the situation, the numbers and Norbert, never mean about a person.
 
 Answer JSON: {{"stories": [{{"items": [1, 5], "title": "<short punchy title>", "why": "<one sentence: why people care today>",
@@ -45,7 +54,8 @@ Items:
 def topics(items: list[dict]) -> str:
     news = [{"n": n, "source": item["source"], "section": item["section"], "date": item["date"][:10], "title": item["title"], "text": " ".join(item["text"]), "url": item["url"]}
             for n, item in enumerate(items, 1)]
-    return TOPICS.format(stories=STORIES, items=MAX_ITEMS, news=json.dumps(news, ensure_ascii=False, indent=0))
+    talk = f" A {_join(TALK, 'or')} title is only what somebody posted." if TALK else ""
+    return TOPICS.format(stories=STORIES, items=MAX_ITEMS, talk=talk, news=json.dumps(news, ensure_ascii=False, indent=0))
 
 
 RULES = """You write "Safe Mode", a daily 2 to 3 minute cartoon stand-up comedy short about ONE technology story.
@@ -61,7 +71,7 @@ FACTS
 - Every number, name and claim comes from the "sections" of THE FACTS. "story" is only a pitch: it proves nothing.
 - Never invent, round or exaggerate a number: no "a million times", no "a hundred percent". 0 to 3 are free for small counts.
 - If a fact isn't there, joke about one that is. Norbert's own mishaps may be invented; claims about the story may not.
-- Hacker News is "someone online": what a reader posted there is never proof.
+TALK_SITES
 
 A VIEWER WHO KNOWS NOTHING
 - The viewer hasn't read the article or its headline, and knows only the banner and what Norbert has said so far.
@@ -99,7 +109,7 @@ SHAPE
 THE LOGLINE IS THE ON-SCREEN STORY BANNER: start it with the source's name exactly as the facts section title has it, then a colon and a
 space, then one plain sentence of at most 120 letters. Say who did what, with the company's or product's name and the number that
 matters; no joke, no Norbert, and understandable without the article or its headline.
-"""
+""".replace("TALK_SITES\n", f"- {_join(TALK, 'and')} {'is' if len(TALK) == 1 else 'are'} \"someone online\": what a reader posted there is never proof.\n" if TALK else "")
 
 
 def script(facts: dict, language: str, source: dict | None) -> str:

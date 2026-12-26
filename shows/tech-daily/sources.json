@@ -1,0 +1,35 @@
+{
+  "sites": [
+    {
+      "name": "Ars Technica",
+      "key": "ars",
+      "type": "feed",
+      "url": "https://feeds.arstechnica.com/arstechnica/index",
+      "skip_sections": ["Culture", "Health", "Cars"],
+      "skip_lines": ["Read full article", "Comments"],
+      "talk": false,
+      "active": true
+    },
+    {
+      "name": "TechCrunch",
+      "key": "tc",
+      "type": "feed",
+      "url": "https://techcrunch.com/feed/",
+      "id": "guid",
+      "skip_sections": ["Culture", "Health", "Cars"],
+      "skip_lines": [],
+      "talk": false,
+      "active": true
+    },
+    {
+      "name": "Hacker News",
+      "key": "hn",
+      "type": "hacker-news",
+      "url": "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30",
+      "skip_sections": [],
+      "skip_lines": [],
+      "talk": true,
+      "active": true
+    }
+  ]
+}

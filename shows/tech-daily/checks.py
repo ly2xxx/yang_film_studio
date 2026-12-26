@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import re
 
+from . import sources
+
 SIDE = {"name": 14, "value": 7}
 CARDS = {"title": {"title": 28, "subtitle": 80, "button?": 14},   # the most letters each text may have, spaces included
          "stat": {"title": 28, "big": 7, "label": 60, "button?": 14},
@@ -10,7 +12,7 @@ CARDS = {"title": {"title": 28, "subtitle": 80, "button?": 14},   # the most let
          "versus": {"title": 28, "left": SIDE, "right": SIDE, "button?": 14}}
 HOOK = 40
 BANNER = 120   # letters of the story's one sentence, at the top of the screen
-SOURCES = ("Ars Technica", "TechCrunch", "Hacker News")   # as sources.py names its feeds
+SOURCES = tuple(site.name for site in sources.SITES)   # a paused one too: its old episodes keep their banner
 WORD = re.compile(r"[^\W\d_][\w’'-]*")
 CALENDAR = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December",
             "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Christmas"}   # capitals, but nobody's name
