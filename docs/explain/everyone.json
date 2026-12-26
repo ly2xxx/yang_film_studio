@@ -1,0 +1,190 @@
+{
+  "film": "everyone",
+  "lines": [
+    {
+      "id": 1,
+      "scene": "door",
+      "who": "narrator",
+      "text": "This place turns notebook sketches into books and cartoons.",
+      "mood": "deadpan",
+      "from": [
+        "purpose"
+      ],
+      "joke": false
+    },
+    {
+      "id": 2,
+      "scene": "door",
+      "who": "traveller",
+      "text": "I am a notebook photo.",
+      "mood": "deadpan",
+      "from": [
+        "traveller"
+      ],
+      "joke": false
+    },
+    {
+      "id": 3,
+      "scene": "door",
+      "who": "traveller",
+      "text": "I hope I am flattering.",
+      "mood": "happy",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 4,
+      "scene": "belt:1",
+      "who": "narrator",
+      "text": "One film box holds its story and pictures.",
+      "mood": "deadpan",
+      "from": [
+        "part:film"
+      ],
+      "joke": false
+    },
+    {
+      "id": 5,
+      "scene": "belt:1",
+      "who": "narrator",
+      "text": "A short set of steps asks an outside helper to make a picture book.",
+      "mood": "deadpan",
+      "from": [
+        "part:bookflow"
+      ],
+      "joke": false
+    },
+    {
+      "id": 6,
+      "scene": "belt:1",
+      "who": "narrator",
+      "text": "Outside work makes the picture book.",
+      "mood": "deadpan",
+      "from": [
+        "part:engine"
+      ],
+      "joke": false
+    },
+    {
+      "id": 7,
+      "scene": "belt:1",
+      "who": "narrator",
+      "text": "A person checks each step and can stop it.",
+      "mood": "deadpan",
+      "from": [
+        "part:review"
+      ],
+      "joke": false
+    },
+    {
+      "id": 8,
+      "scene": "belt:1",
+      "who": "traveller",
+      "text": "I hope the belt is gentle.",
+      "mood": "shock",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 9,
+      "scene": "gate:1",
+      "who": "narrator",
+      "text": "A person decides. Yes runs the next step and no rejects this step.",
+      "mood": "deadpan",
+      "from": [
+        "decision:1"
+      ],
+      "joke": false
+    },
+    {
+      "id": 10,
+      "scene": "gate:1",
+      "who": "traveller",
+      "text": "I hope they say yes.",
+      "mood": "happy",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 11,
+      "scene": "gate:2",
+      "who": "narrator",
+      "text": "A person decides. Yes makes voices and video and no leaves nothing recorded or filmed.",
+      "mood": "deadpan",
+      "from": [
+        "decision:2"
+      ],
+      "joke": false
+    },
+    {
+      "id": 12,
+      "scene": "gate:2",
+      "who": "traveller",
+      "text": "I hope my voice is brave.",
+      "mood": "excited",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 13,
+      "scene": "belt:2",
+      "who": "narrator",
+      "text": "After a yes, finished words and pictures sit in the film box.",
+      "mood": "deadpan",
+      "from": [
+        "part:book",
+        "link:review>book"
+      ],
+      "joke": false
+    },
+    {
+      "id": 14,
+      "scene": "belt:2",
+      "who": "traveller",
+      "text": "I hope the book has my good side.",
+      "mood": "happy",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 15,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "Shared pieces describe people, things and drawing style.",
+      "mood": "deadpan",
+      "from": [
+        "part:cards"
+      ],
+      "joke": false
+    },
+    {
+      "id": 16,
+      "scene": "rooms",
+      "who": "traveller",
+      "text": "I hope I am stylish.",
+      "mood": "happy",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 17,
+      "scene": "end",
+      "who": "narrator",
+      "text": "The notebook photo is through.",
+      "mood": "deadpan",
+      "from": [
+        "traveller"
+      ],
+      "joke": false
+    },
+    {
+      "id": 18,
+      "scene": "end",
+      "who": "traveller",
+      "text": "I hope the outside is kind.",
+      "mood": "happy",
+      "from": [],
+      "joke": true
+    }
+  ]
+}

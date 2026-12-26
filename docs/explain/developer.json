@@ -1,0 +1,269 @@
+{
+  "film": "developer",
+  "lines": [
+    {
+      "id": 19,
+      "scene": "door",
+      "who": "narrator",
+      "text": "This project stores film cards, sketches and picture books. It runs workflows that make books and cartoons.",
+      "mood": "deadpan",
+      "from": [
+        "purpose"
+      ],
+      "joke": false
+    },
+    {
+      "id": 20,
+      "scene": "door",
+      "who": "narrator",
+      "text": "A notebook photo arrives.",
+      "mood": "deadpan",
+      "from": [
+        "traveller"
+      ],
+      "joke": false
+    },
+    {
+      "id": 21,
+      "scene": "door",
+      "who": "traveller",
+      "text": "I hope the door is not a shredder.",
+      "mood": "shock",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 22,
+      "scene": "belt:1",
+      "who": "narrator",
+      "text": "Film folder is a part. It holds story and pictures.",
+      "mood": "deadpan",
+      "from": [
+        "part:film"
+      ],
+      "joke": false
+    },
+    {
+      "id": 23,
+      "scene": "belt:1",
+      "who": "narrator",
+      "text": "Book workflow is a part. It asks outside help for a picture book.",
+      "mood": "deadpan",
+      "from": [
+        "part:bookflow"
+      ],
+      "joke": false
+    },
+    {
+      "id": 24,
+      "scene": "belt:1",
+      "who": "narrator",
+      "text": "Book engine is used outside. Outside work turns a storyboard into a picture book.",
+      "mood": "deadpan",
+      "from": [
+        "part:engine"
+      ],
+      "joke": false
+    },
+    {
+      "id": 25,
+      "scene": "belt:1",
+      "who": "narrator",
+      "text": "Review gate is a part. A person can stop each step.",
+      "mood": "deadpan",
+      "from": [
+        "part:review"
+      ],
+      "joke": false
+    },
+    {
+      "id": 26,
+      "scene": "belt:1",
+      "who": "traveller",
+      "text": "I hope nobody presses stop.",
+      "mood": "shock",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 27,
+      "scene": "gate:1",
+      "who": "narrator",
+      "text": "A person decides. Yes runs the next stage, but no rejects this stage.",
+      "mood": "deadpan",
+      "from": [
+        "decision:1"
+      ],
+      "joke": false
+    },
+    {
+      "id": 28,
+      "scene": "gate:1",
+      "who": "traveller",
+      "text": "I hope they like me.",
+      "mood": "shock",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 29,
+      "scene": "gate:2",
+      "who": "narrator",
+      "text": "A person decides. Yes makes voices and video, but no leaves nothing recorded or filmed.",
+      "mood": "deadpan",
+      "from": [
+        "decision:2"
+      ],
+      "joke": false
+    },
+    {
+      "id": 30,
+      "scene": "gate:2",
+      "who": "traveller",
+      "text": "I hope I sound brave.",
+      "mood": "shock",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 31,
+      "scene": "belt:2",
+      "who": "narrator",
+      "text": "Book output is a part. Finished files sit in the film's folder.",
+      "mood": "deadpan",
+      "from": [
+        "part:book"
+      ],
+      "joke": false
+    },
+    {
+      "id": 32,
+      "scene": "belt:2",
+      "who": "traveller",
+      "text": "I hope the pages are not sticky.",
+      "mood": "shock",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 33,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "Film folder is a part. It holds story, scenes and pictures.",
+      "mood": "deadpan",
+      "from": [
+        "part:film"
+      ],
+      "joke": false
+    },
+    {
+      "id": 34,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "Shared cards are a part. They describe people, things and style.",
+      "mood": "deadpan",
+      "from": [
+        "part:cards"
+      ],
+      "joke": false
+    },
+    {
+      "id": 35,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "Book workflow is a part. It asks outside help for a picture book.",
+      "mood": "deadpan",
+      "from": [
+        "part:bookflow"
+      ],
+      "joke": false
+    },
+    {
+      "id": 36,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "Review gate is a part. A person can stop each step.",
+      "mood": "deadpan",
+      "from": [
+        "part:review"
+      ],
+      "joke": false
+    },
+    {
+      "id": 37,
+      "scene": "rooms",
+      "who": "narrator",
+      "text": "Book output is a part. Finished files sit in the film's folder.",
+      "mood": "deadpan",
+      "from": [
+        "part:book"
+      ],
+      "joke": false
+    },
+    {
+      "id": 38,
+      "scene": "desk",
+      "who": "narrator",
+      "text": "Start it with this action. Run tests with this command.",
+      "mood": "deadpan",
+      "from": [
+        "start:run",
+        "start:test"
+      ],
+      "joke": false
+    },
+    {
+      "id": 39,
+      "scene": "desk",
+      "who": "narrator",
+      "text": "Read this file first. Add notebook photos before the book run.",
+      "mood": "deadpan",
+      "from": [
+        "start:read_first",
+        "start:change_here"
+      ],
+      "joke": false
+    },
+    {
+      "id": 40,
+      "scene": "desk",
+      "who": "narrator",
+      "text": "Keep workflow and package references equal.",
+      "mood": "deadpan",
+      "from": [
+        "start:rule"
+      ],
+      "joke": false
+    },
+    {
+      "id": 41,
+      "scene": "desk",
+      "who": "traveller",
+      "text": "I hope I do not break today.",
+      "mood": "shock",
+      "from": [],
+      "joke": true
+    },
+    {
+      "id": 42,
+      "scene": "end",
+      "who": "narrator",
+      "text": "The notebook photo is through. The project turns sketches into books and cartoons.",
+      "mood": "deadpan",
+      "from": [
+        "traveller",
+        "purpose"
+      ],
+      "joke": false
+    },
+    {
+      "id": 43,
+      "scene": "end",
+      "who": "traveller",
+      "text": "I hope the outside has snacks.",
+      "mood": "happy",
+      "from": [],
+      "joke": true
+    }
+  ]
+}

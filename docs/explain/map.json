@@ -1,0 +1,341 @@
+{
+  "repo": "ly2xxx/yang_film_studio",
+  "commit": "3a0183aa8fc33c8e70616a0207f9dc4bbd3be86e",
+  "focus": "",
+  "kind": "collection",
+  "purpose": {
+    "text": "Stores film cards, notebook sketches, storyboards and picture books, and runs workflows that turn them into books and cartoons.",
+    "for_whom": "Yang and collaborators making vdlc films",
+    "evidence": [
+      {
+        "path": "README.md",
+        "quote": "Yang's film studio for the vdlc (video lifecycle) project: the cards, notebook",
+        "line": 3
+      },
+      {
+        "path": "README.md",
+        "quote": "repository holds only content plus short caller workflows that run the engine on the",
+        "line": 8
+      }
+    ],
+    "support": "unclear"
+  },
+  "traveller": {
+    "name": "notebook photo",
+    "look": "photo",
+    "evidence": [
+      {
+        "path": "README.md",
+        "quote": "`sketches/*.jpg`: the notebook sketch crops; `sources/*.jpg`: the original",
+        "line": 22
+      }
+    ],
+    "support": "unclear"
+  },
+  "parts": [
+    {
+      "id": "film",
+      "label": "Film folder",
+      "plain": "One folder holds a film's story, scenes and pictures.",
+      "dev": "films/nnn-name/ holds story.canvas, scenes/*.md, sketches, sources and book outputs.",
+      "look": "shelf",
+      "path": "films",
+      "outside": false,
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "- `films/<nnn-name>/`: one folder per film.",
+          "line": 19
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "id": "cards",
+      "label": "Shared cards",
+      "plain": "Shared pieces describe the people, things and drawing style.",
+      "dev": "cards/characters, props, styles and rules are shared by every film.",
+      "look": "shelf",
+      "path": "cards",
+      "outside": false,
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "- `cards/`: reusable cards shared by every film.",
+          "line": 15
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "id": "bookflow",
+      "label": "Book workflow",
+      "plain": "A short action asks an outside helper to make a picture book.",
+      "dev": "vdlc-book.yml accepts film, start, force, image_backend and calls the vdlc-films reusable workflow.",
+      "look": "machine",
+      "path": ".github/workflows/vdlc-book.yml",
+      "outside": false,
+      "evidence": [
+        {
+          "path": ".github/workflows/vdlc-book.yml",
+          "quote": "uses: ly2xxx/.vdlc-films/.github/workflows/vdlc-github-book.yml@main",
+          "line": 42
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "id": "engine",
+      "label": "Book engine",
+      "plain": "Outside work turns a storyboard into a picture book.",
+      "dev": "ly2xxx/.vdlc-films does canvas, script, reference sheets, pictures and PDF.",
+      "look": "cloud",
+      "path": "",
+      "outside": true,
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "The code that turns a storyboard into a picture book lives in the engine",
+          "line": 6
+        }
+      ],
+      "support": "unclear"
+    },
+    {
+      "id": "review",
+      "label": "Review gate",
+      "plain": "A person checks each step and lets it continue or stops it.",
+      "dev": "The vdlc-review environment's required reviewers gate each ✋ step.",
+      "look": "person",
+      "path": "README.md",
+      "outside": false,
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "→ New environment → name it `vdlc-review` → tick **Required reviewers** and add",
+          "line": 48
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "id": "book",
+      "label": "Book output",
+      "plain": "Finished words, pictures and a printable file sit in the film's folder.",
+      "dev": "book/ gets script, pictures, book.pdf and book.json after a run.",
+      "look": "desk",
+      "path": "films/001-walter-dad/book",
+      "outside": false,
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "- `book/`: script, pictures, `book.pdf` and `book.json`, once a run has finished.",
+          "line": 24
+        }
+      ],
+      "support": "yes"
+    }
+  ],
+  "links": [
+    {
+      "from": "film",
+      "to": "bookflow",
+      "what": "film folder name",
+      "evidence": [
+        {
+          "path": ".github/workflows/vdlc-book.yml",
+          "quote": "description: \"Film folder name, e.g. 001-walter-dad\"",
+          "line": 11
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "from": "bookflow",
+      "to": "engine",
+      "what": "run request",
+      "evidence": [
+        {
+          "path": ".github/workflows/vdlc-book.yml",
+          "quote": "uses: ly2xxx/.vdlc-films/.github/workflows/vdlc-github-book.yml@main",
+          "line": 42
+        }
+      ],
+      "support": "yes"
+    },
+    {
+      "from": "engine",
+      "to": "review",
+      "what": "stage output for approval",
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "yourself → Save protection rules. This makes each ✋ step wait for your approval.",
+          "line": 49
+        }
+      ],
+      "support": "unclear"
+    },
+    {
+      "from": "review",
+      "to": "book",
+      "what": "approved book files",
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "- `book/`: script, pictures, `book.pdf` and `book.json`, once a run has finished.",
+          "line": 24
+        }
+      ],
+      "support": "unclear"
+    },
+    {
+      "from": "cards",
+      "to": "engine",
+      "what": "characters, props and style",
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "- `characters/`, `props/`, `styles/`: who and what appears, and the look.",
+          "line": 16
+        }
+      ],
+      "support": "unclear"
+    }
+  ],
+  "journey": [
+    "film",
+    "bookflow",
+    "engine",
+    "review",
+    "book"
+  ],
+  "decisions": [
+    {
+      "at": "review",
+      "who": "person",
+      "question": "Approve this stage's files?",
+      "yes": "the next stage runs",
+      "no": "the stage is rejected",
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "At each ✋ step, look at the files on the branch `vdlc/<film>`, then approve or",
+          "line": 98
+        },
+        {
+          "path": "README.md",
+          "quote": "reject the step on the run page. Every stage writes its report into the run's",
+          "line": 99
+        }
+      ],
+      "support": "unclear"
+    },
+    {
+      "at": "review",
+      "who": "person",
+      "question": "Record and film the cartoon now?",
+      "yes": "voices and video are made",
+      "no": "nothing is recorded or filmed",
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "| `/film` | records the voices, makes the video and links it, to download for 30 days |",
+          "line": 117
+        },
+        {
+          "path": "README.md",
+          "quote": "Nothing is recorded or filmed before `/film`. Only an owner, a member or a collaborator is",
+          "line": 119
+        }
+      ],
+      "support": "unclear"
+    }
+  ],
+  "start": {
+    "run": {
+      "text": "Actions → VDLC Picture Book → Run workflow",
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "**From the Actions tab**: Actions → **VDLC Picture Book** → Run workflow, then fill in:",
+          "line": 76
+        }
+      ],
+      "support": "yes"
+    },
+    "test": {
+      "text": "python -m pytest -q shows/tech-daily/tests",
+      "evidence": [
+        {
+          "path": ".github/workflows/safe-mode-tests.yml",
+          "quote": "run: python -m pytest -q shows/tech-daily/tests",
+          "line": 30
+        }
+      ],
+      "support": "yes"
+    },
+    "change_here": {
+      "text": "Add notebook photos under films/nnn-name/sources/ before the book run.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "quote": "1. Create `films/<nnn-name>/sources/` and put the notebook photos there, or draw the",
+          "line": 124
+        }
+      ],
+      "support": "yes"
+    },
+    "rule": {
+      "text": "Keep engine_ref equal to the @ref here so workflow and Python package match.",
+      "evidence": [
+        {
+          "path": ".github/workflows/vdlc-book.yml",
+          "quote": "# Keep engine_ref equal to the @ref here, so the workflow and the Python package match.",
+          "line": 41
+        }
+      ],
+      "support": "yes"
+    },
+    "read_first": [
+      "README.md",
+      ".github/workflows/vdlc-book.yml",
+      "shows/tech-daily/README.md"
+    ]
+  },
+  "words": [
+    {
+      "term": "vdlc",
+      "plain": "Video lifecycle: making films from story to finished video."
+    },
+    {
+      "term": "vault",
+      "plain": "A folder opened as a notebook."
+    },
+    {
+      "term": "canvas",
+      "plain": "A storyboard file for a notebook program."
+    },
+    {
+      "term": "caller workflow",
+      "plain": "A short set of steps that asks another place to do the work."
+    },
+    {
+      "term": "engine",
+      "plain": "The outside project that does the making."
+    },
+    {
+      "term": "pull request",
+      "plain": "Proposed changes to check before keeping them."
+    },
+    {
+      "term": "sketch draft",
+      "plain": "A free book that uses notebook sketches as pictures."
+    },
+    {
+      "term": "artifact",
+      "plain": "A file left with a run to download."
+    }
+  ],
+  "left_out": []
+}
