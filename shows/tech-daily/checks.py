@@ -47,7 +47,8 @@ def banner(logline: str) -> tuple[str, str] | None:
 
 
 def _bare(word: str) -> str:
-    return re.sub(r"['’]s$", "", word)
+    """The name in a word: "Google" in "Google's" and "Google-owned", "AI" in "AI-powered", but all of "GPT-5"."""
+    return re.sub(r"['’]s$|-[^\W\dA-Z_].*$", "", word)
 
 
 def _names(text: str) -> list[str]:
@@ -55,7 +56,7 @@ def _names(text: str) -> list[str]:
     out = []
     for found in WORD.finditer(text):
         before = text[:found.start()].rstrip()
-        if found[0][0].isupper() and before and before[-1] not in ".!?:…“\"‘([{":
+        if found[0][0].isupper() and before and before[-1] not in ".!?:…“\"‘'([{":
             out.append(_bare(found[0]))
     return out
 
@@ -64,7 +65,7 @@ def first_name(sentence: str, facts: dict) -> str:
     """The first name of 3 letters or more in the banner's sentence, or "". Its first word is one when the facts have it inside a sentence."""
     sentence = (banner(sentence) or ("", sentence))[1]   # the whole logline is fine too
     known = {name for section in facts["sections"] for line in section["lines"] for name in _names(line)} | set(_names(sentence))
-    return next((name for name in map(_bare, WORD.findall(sentence)) if len(name) >= 3 and name in known - CALENDAR and name.lower() != "norbert"), "")
+    return next((name for name in map(_bare, WORD.findall(sentence)) if sum(map(str.isalpha, name)) >= 3 and name in known - CALENDAR and name.lower() != "norbert"), "")
 
 
 def _opening_problems(script: dict, facts: dict) -> list[str]:

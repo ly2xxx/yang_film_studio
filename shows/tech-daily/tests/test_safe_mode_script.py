@@ -185,12 +185,12 @@ def test_first_name_drops_possessive_and_uses_facts_for_a_banner_first_word(sent
 
 @pytest.mark.parametrize("sentence, name", [
     ("A Google and Microsoft alarm has expired.", "Google"), ("On Thursday Google sold it.", "Google"), ("It broke on Christmas in May.", ""),   # days and months are nobody's name
-    ("A US firm sells AI toys.", ""), ("A set by Norbert's legs.", ""), ("", ""), ("Two people did it.", "")])
+    ("A US firm sells AI toys.", ""), ("A US-based firm sells an AI-powered PS5.", ""), ("A Google-owned firm sells it.", "Google"), ("The new GPT-5 is out.", "GPT-5"), ("A set by Norbert's legs.", ""), ("", ""), ("Two people did it.", "")])
 def test_first_name_returns_first_banner_name_and_rejects_short_norbert_empty(sentence, name):
     assert checks.first_name(sentence, told()) == checks.first_name(sentence, {"sections": []}) == name
 
 
-@pytest.mark.parametrize("mark", [". ", "! ", "? ", ": ", "… ", " “", " ‘", ' "', " (", " ["])
+@pytest.mark.parametrize("mark", [". ", "! ", "? ", ": ", "… ", " “", " ‘", " '", ' "', " (", " ["])
 def test_first_name_ignores_a_name_after_a_stopping_mark_or_quote(mark):
     assert checks.first_name(f"A smoke alarm{mark}Google says it expired.", told()) == ""
 
