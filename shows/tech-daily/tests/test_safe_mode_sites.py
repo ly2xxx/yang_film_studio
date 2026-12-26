@@ -184,3 +184,42 @@ def test_paused_site_is_not_read_but_banner_works(show, capsys):
 def test_the_show_says_which_line_of_the_file_is_wrong(show):
     with pytest.raises(settings.SettingsError, match="Site New Site has a bad url"):
         show(NEW | {"url": "example.com"}).module("sources")
+
+
+# ---------------------------------------------------------------- the prompts and the README
+
+def asked(found):
+    """All the model reads that names a site, from a real episode's facts."""
+    prompts, facts = found.module("prompts"), FOLDER / "episodes/2026-12-26-the-4-300-laptop-nobody-needed/facts.json"
+    prompts.EXAMPLE = FOLDER / prompts.EXAMPLE   # a copied show has no episodes
+    return prompts.topics([]) + prompts.script(json.loads(facts.read_text(encoding="utf-8")), "en", None)
+
+
+TITLE, RULE = "never add a number, a name or a claim. A {} title is only what somebody posted.\n", '- {} "someone online": what a reader posted there is never proof.\n\nA VIEWER'
+
+
+def test_real_prompts_name_hacker_news_talk_sentences():
+    text = asked(settings.load(FOLDER))
+    assert TITLE.format("Hacker News") in text and RULE.format("Hacker News is") in text
+
+
+@pytest.mark.parametrize("more, title, rule", [(1, "Hacker News or Lobsters", "Hacker News and Lobsters are"), (2, "Hacker News, Lobsters or Third", "Hacker News, Lobsters and Third are")])
+def test_two_talk_sites_change_the_sentences(show, more, title, rule):
+    new = [NEW | {"name": "Lobsters", "key": "lo", "talk": True}, NEW | {"name": "Third", "key": "third", "talk": True, "active": False}]   # a paused one proves nothing either
+    text = asked(show(*REAL, *new[:more]))
+    assert TITLE.format(title) in text and RULE.format(rule) in text
+
+
+def test_no_talk_sites_omit_the_sentences(show):
+    text = asked(show(*(site | {"talk": False} for site in REAL)))
+    assert "somebody posted" not in text and "someone online" not in text and "TALK" not in text and "never add a number, a name or a claim.\n" in text
+
+
+def test_fourth_rss_and_atom_sites_still_build_prompts(show):
+    text = asked(show(*REAL, NEW, NEW | {"name": "Example Atom", "key": "exa"}))
+    assert text == asked(settings.load(FOLDER))
+
+
+def test_readme_documents_the_news_site_fields():
+    part = (FOLDER / "README.md").read_text(encoding="utf-8").split("## News sites")[1].split("\n## ")[0]
+    assert all(f"| `{field}` |" in part for field in sites.FIELDS) and "To add one" in part and '`"active": false`' in part and "Never change" in part

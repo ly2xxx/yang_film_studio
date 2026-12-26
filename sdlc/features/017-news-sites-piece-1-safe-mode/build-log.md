@@ -37,3 +37,21 @@ Safe Mode reads the active sites of `sources.json`, in its order, with one reade
 - The plan's banner examples have no colon after the source. A banner needs one (`Example RSS: …`), so the tests use it.
 - The two tests for a fourth site, RSS and Atom, are one test with two cases.
 - `_group` compares with the talk sites only to leave them out when it asks whether a story is a writer's column. That is what the grouping test checks.
+
+## Phase 3: Talk-site prompts and the README’s News sites part
+
+Status: done. Files: `shows/tech-daily/prompts.py`, `shows/tech-daily/README.md`, `shows/tech-daily/tests/test_safe_mode_sites.py`.
+
+The two sentences about Hacker News are now made from the sites marked `talk`, and go when there are none. The README says what each field holds, and how to add or pause a site.
+
+**Checks**
+
+- `python -m pytest` on the plan's three test files: passed. The whole suite, with `sdlc_stage.py verify --phase 3 --full`: passed.
+- `ruff check shows`: no findings.
+- Beside the plan: with today's file, both prompts are the same as the old code's, letter for letter, on the saved answers of the three sites.
+
+**Deviations and notes**
+
+- A paused talk site stays in the two sentences, as the plan says: an old episode can be written again from its posts.
+- The test for a fourth site compares the whole prompt with today's, which says more than the two sentences do.
+- Every new README part was checked by hand against `sites.py`. The addresses of the three feeds were not changed.
