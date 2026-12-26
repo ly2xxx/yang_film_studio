@@ -58,7 +58,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@2e7067d9b324e4755beb563ce5d74526d6ae4f15   # the engine's full commit: a change there reaches the show only when this changes
+    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-show.yml@7d0f68e7e277399d688b53a5e173ca234a5f5a9f   # the engine's full commit: a change there reaches the show only when this changes
     with:
       show: shows/tech-daily
       issue: ${{ inputs.issue }}
@@ -82,7 +82,7 @@ jobs:
       actions: read
       contents: read
       pull-requests: write
-    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-youtube.yml@2e7067d9b324e4755beb563ce5d74526d6ae4f15
+    uses: ly2xxx/.vdlc-shows/.github/workflows/vdlc-github-youtube.yml@7d0f68e7e277399d688b53a5e173ca234a5f5a9f
     with:
       show: shows/tech-daily
       pull: ${{ needs.show.outputs.pull }}
