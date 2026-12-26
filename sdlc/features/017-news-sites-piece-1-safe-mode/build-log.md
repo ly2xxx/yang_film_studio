@@ -37,6 +37,8 @@ Safe Mode reads the active sites of `sources.json`, in its order, with one reade
 - The plan's banner examples have no colon after the source. A banner needs one (`Example RSS: …`), so the tests use it.
 - The two tests for a fourth site, RSS and Atom, are one test with two cases.
 - `_group` compares with the talk sites only to leave them out when it asks whether a story is a writer's column. That is what the grouping test checks.
+- After the pipeline's review: an RSS item's link is the first one that is `alternate` or has no `rel`, as for Atom. The test has an item with another link before it.
+- The review's other points stand as built. `sites.load` is stricter than the plan about blank texts, addresses and capitals, so that a slip is found in the pull request and not at night. TechCrunch's text is the paragraphs of its description, as the design says; today each has one. `arrange` gets only what `read` gave, which has no paused site.
 
 ## Phase 3: Talk-site prompts and the README’s News sites part
 

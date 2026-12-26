@@ -111,7 +111,7 @@ def show(tmp_path):
 
 
 def test_rss_feed_uses_the_required_fields(show):
-    whole = RSS.replace("<rss ", '<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" ').replace("<description>", "<content:encoded>&lt;p&gt;First.&lt;/p&gt;&lt;p&gt;Second.&lt;/p&gt;</content:encoded><description>")
+    whole = RSS.replace("<rss ", '<rss xmlns:content="http://purl.org/rss/1.0/modules/content/" ').replace("<link>", '<link rel="self">https://example.com/self</link><link>').replace("<description>", "<content:encoded>&lt;p&gt;First.&lt;/p&gt;&lt;p&gt;Second.&lt;/p&gt;</content:encoded><description>")
     feeds = show(NEW, new=whole).module("sources")
     assert feeds.read(NOW) == [{"key": "new:a-phone", "source": "New Site", "section": "Phones", "title": "A phone folds", "date": "2026-12-22T10:00:00+00:00", "url": "https://example.com/a-phone/",
                                 "text": ["First.", "Second."], "points": 0, "comments": 0}]
