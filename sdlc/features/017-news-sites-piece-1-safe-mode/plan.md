@@ -1,75 +1,36 @@
-<!-- sdlc stage=plan model=deepseek-v4.1-flash:cloud from=intent.md,spec.md,docs/news-sites.md#rules-for-every-piece,docs/news-sites.md#facts-the-plan-must-not-guess,docs/news-sites.md#piece-1@1200fbb -->
+<!-- sdlc stage=plan model=deepseek-v4.1-flash:cloud from=intent.md,spec.md,docs/news-sites.md#rules-for-every-piece,docs/news-sites.md#facts-the-plan-must-not-guess,docs/news-sites.md#piece-1@4e1483a -->
 ## Approach
-Add a validated `sources.json` and `sites.py` under `shows/tech-daily/`, then move `sources.py` and `checks.py` onto that file while preserving today’s URLs, order, keys, items, facts and prompts. Finish by deriving talk-site prompt wording from the file and documenting the schema, with tests covering every refusal, RSS/Atom, paused sites, fourth sites, banners and the unchanged existing behaviour.
+Add a validated `shows/tech-daily/sources.json` and `sites.py` without changing today’s three sites, then point `sources.py` at the active `Site` records with one RSS/Atom reader plus the existing Hacker News reader, keeping every item key and field. `checks.py` keeps every site name for banners, `prompts.py` derives only the two talk-site sentences, and the README documents the file. Tests cover every refusal, the real file, RSS and Atom fourth sites, paused banners, grouping, prompts, and lint.
 
 ## Coverage
 
 | Done when (intent.md) | Spec behaviours | Phase |
 | :-- | :-- | :-- |
-| `sources.json` is accepted with `ars`, `tc` and `hn` in today's order and values, and `sites.load` refuses a non-JSON file, a missing or unknown field, a wrong type or value, a repeated name or key, or a file with no active site, raising `SettingsError` with every problem as one plain sentence naming the site and field. | 1–8 | 1 |
-| Reading the active sites gives the same addresses, items, keys, order and facts as before; keys such as `ars:<last part of the link>`, `tc:<p number or last part of the link>` and `hn:<objectID>` do not change, and no new site is added. | 9–10 | 2 |
-| The feed reader handles RSS 2.0 and Atom, uses `id`, `skip_sections`, `skip_lines`, `talk` and `active` as specified, leaves out an empty id alone with a warning, warns and continues when a site does not answer, and `items` reports how many each active site gave. | 11–19, 23 | 2 |
-| `talk` sites drive grouping and prompts; without the model the fallback lists enough-text items from every non-`talk` site; `checks.SOURCES` names every site in the file, paused ones too, so old-episode banners still work; `README.md` documents each field, how to add a site, pausing with `"active": false`, and never changing a `key`. | 20–22, 24–27, 30 | 2, 3 |
-| A fourth site, RSS and then Atom, goes through read, banner and prompts with no code change; tests cover each refusal, the real file, and a paused site that is not read but whose banner still works; lint passes with `ruff check shows`. | 28–32 | 3 |
-| The existing tests still pass. | 33 | 1, 2, 3 |
+| `sources.json` is accepted with `ars`, `tc` and `hn` in today's order and values, and `sites.load` refuses a non-JSON file, a missing or unknown field, a wrong type or value, a repeated name or key, or a file with no active site, raising `SettingsError` with every problem as one plain sentence naming the site and field. | 1-8 | Phase 1 |
+| Reading the active sites gives the same addresses, items, keys, order and facts as before; keys such as `ars:<last part of the link>`, `tc:<p number or last part of the link>` and `hn:<objectID>` do not change, and no new site is added. | 2, 9, 10 | Phase 2 |
+| The feed reader handles RSS 2.0 and Atom, uses `id`, `skip_sections`, `skip_lines`, `talk` and `active` as specified, leaves out an empty id alone with a warning, warns and continues when a site does not answer, and `items` reports how many each active site gave. | 3, 9, 11-19, 23 | Phase 2 |
+| `talk` sites drive grouping and prompts; without the model the fallback lists enough-text items from every non-`talk` site; `checks.SOURCES` names every site in the file, paused ones too, so old-episode banners still work; `README.md` documents each field, how to add a site, pausing with `"active": false`, and never changing a `key`. | 20-22, 25-27, 30 | Phase 2, Phase 3 |
+| A fourth site, RSS and then Atom, goes through read, banner and prompts with no code change; tests cover each refusal, the real file, and a paused site that is not read but whose banner still works; lint passes with `ruff check shows`. | 28-29, 31-32 | Phase 2, Phase 3 |
+| The existing tests still pass. | 33 | Phase 2, Phase 3 |
 
-## Phase 1: Validated site file and loader
+## Phase 1: Validated site file
+
 <!-- phase: 1 -->
-<!-- targets: shows/tech-daily/sources.json, shows/tech-daily/sites.py, shows/tech-daily/tests/test_safe_mode_sites.py -->
-<!-- frozen: shows/tech-daily/sources.py, shows/tech-daily/checks.py, shows/tech-daily/prompts.py, shows/tech-daily/README.md, shows/tech-daily/tests/test_safe_mode_sources.py, shows/tech-daily/tests/test_safe_mode_script.py, shows/tech-daily/tests/test_safe_mode_show.py, shows/tech-daily/tests/test_safe_mode_daily.py, shows/tech-daily/tests/test_safe_mode_stage.py -->
+<!-- targets: shows/tech-daily/sources.json, shows/tech-daily/sites.py, shows/tech-daily/README.md, shows/tech-daily/tests/test_safe_mode_sites.py -->
+<!-- frozen: shows/tech-daily/sources.py, shows/tech-daily/checks.py, shows/tech-daily/prompts.py, shows/tech-daily/tests/test_safe_mode_sources.py, shows/tech-daily/tests/test_safe_mode_script.py, shows/tech-daily/tests/test_safe_mode_show.py -->
 
-**Goal:** A new `sites.py` loads and strictly validates `sources.json`, returning the three real sites in file order without changing any existing show behaviour.
+**Goal:** `sites.load` accepts the real file and refuses every malformed file in one test run, and the README lists the two new files.
 
 **Changes:**
-- `shows/tech-daily/sources.json`: create exactly:
-  ```json
-  {
-    "sites": [
-      {
-        "name": "Ars Technica",
-        "key": "ars",
-        "type": "feed",
-        "url": "<copy exact ARS_URL from shows/tech-daily/sources.py>",
-        "skip_sections": ["Culture", "Health", "Cars"],
-        "skip_lines": ["Read full article", "Comments"],
-        "talk": false,
-        "active": true
-      },
-      {
-        "name": "TechCrunch",
-        "key": "tc",
-        "type": "feed",
-        "url": "<copy exact TC_URL from shows/tech-daily/sources.py>",
-        "id": "guid",
-        "skip_sections": ["Culture", "Health", "Cars"],
-        "skip_lines": [],
-        "talk": false,
-        "active": true
-      },
-      {
-        "name": "Hacker News",
-        "key": "hn",
-        "type": "hacker-news",
-        "url": "<copy exact HN_URL from shows/tech-daily/sources.py>",
-        "skip_sections": [],
-        "skip_lines": [],
-        "talk": true,
-        "active": true
-      }
-    ]
-  }
-  ```
-  The three URL strings must be copied unchanged from the approved tag’s `shows/tech-daily/sources.py`; do not rewrite or guess them.
-- `shows/tech-daily/sites.py`: new file with:
+- `shows/tech-daily/sources.json`: create `{"sites": [...]}` in exactly this file order: `ars`, `tc`, `hn`. Copy the exact current `ARS_URL`, `TC_URL`, `HN_URL` string literals from `shows/tech-daily/sources.py`; do not retype them from memory. Use the values from the approved spec: `ars` is `feed` with `skip_sections` `["Culture", "Health", "Cars"]`, `skip_lines` `["Read full article", "Comments"]`, `talk: false`, `active: true`; `tc` is `feed` with `id: "guid"`, the same `skip_sections`, empty `skip_lines`, `talk: false`, `active: true`; `hn` is `hacker-news` with empty `skip_sections`, empty `skip_lines`, `talk: true`, `active: true`.
+- `shows/tech-daily/sites.py`: add exactly:
   ```python
   from __future__ import annotations
-
   import json
   import re
   from dataclasses import dataclass, field
   from pathlib import Path
   from typing import Literal
-
   from vdlc_shows.settings import SettingsError
 
   @dataclass(frozen=True)
@@ -87,155 +48,149 @@ Add a validated `sources.json` and `sites.py` under `shows/tech-daily/`, then mo
   def load(path: Path) -> tuple[Site, ...]:
       ...
   ```
-  `load` must:
-  - Read `path.read_text(encoding="utf-8")`; catch `json.JSONDecodeError` and `UnicodeDecodeError` and raise `SettingsError([f"{path.name} is not JSON"])`.
-  - Require a JSON object with `sites`; missing top-level `sites` adds `"The file is missing the sites field"`.
-  - Require `sites` to be a list; otherwise add `"The sites field is not a list"`.
-  - Reject non-object site entries with `f"Site {index} is not an object"`.
-  - Allowed site fields exactly: `name`, `key`, `type`, `url`, `id`, `skip_sections`, `skip_lines`, `talk`, `active`.
-  - Required site fields exactly: `name`, `key`, `type`, `url`. For each missing field add `f"Site {label} is missing the {field} field"`, where `label` is the site name when it is a non-empty string, otherwise the index.
-  - For each unknown field add `f"Site {label} has an unknown field {field}"`.
-  - Validate present fields and add `f"Site {label} has an invalid {field}"` for each failure:
-    - `name`: string, length 1–24, no `:`.
-    - `key`: string matching `^[a-z0-9]+$`.
-    - `type`: exactly `"feed"` or `"hacker-news"`.
-    - `url`: string starting `https://`.
-    - `id`: exactly `"link"` or `"guid"`.
-    - `skip_sections` and `skip_lines`: list of strings.
-    - `talk` and `active`: actual `bool`, not integer.
-  - Track repeated names and keys; add `f"Site name {value!r} is repeated"` or `f"Site key {value!r} is repeated"`.
-  - Track `active`; if no site has `active is True` (missing defaults to `True`), add `"The file has no active site"`.
-  - Accumulate every problem, then `raise SettingsError(problems)` if non-empty.
-  - Return `tuple(Site(...))` in file order, including inactive sites, copying list fields.
-- `shows/tech-daily/tests/test_safe_mode_sites.py`: new pytest file. Obtain the module as neighbouring tests do: `sites = SHOW.module("sites")` using the existing `SHOW` from `conftest.py`. Import `SettingsError` from `vdlc_shows.settings`. Use `tmp_path` and `json.dumps` for malformed files; no network, no threads, no teardown beyond pytest’s `tmp_path`/`monkeypatch`.
+  `load` reads UTF-8 text, calls `json.loads`, and catches `json.JSONDecodeError` to raise `SettingsError(["sources.json is not JSON"])`. It collects every other problem in file order and raises once with `SettingsError(problems)`. Use these exact sentence forms:
+  - missing top-level: `The file has no sites field`
+  - `sites` not a list: `The sites field is not a list`
+  - site not an object: `Site #<1-based index> is not an object`
+  - missing required field: `Site <label> is missing <field>`, where `<label>` is the site `name` when it is a non-empty string, otherwise `#<1-based index>`
+  - unknown field: `Site <label> has unknown field <field>`
+  - bad value: `Site <label> has a bad <field>`
+  - repeated: `Site name <value> is repeated` or `Site key <value> is repeated`
+  - no active site: `The file has no active site`
+  Required fields are exactly `name`, `key`, `type`, `url`. Optional fields are exactly `id`, `skip_sections`, `skip_lines`, `talk`, `active`. Validate `name` as a string of length 1 to 24 with no `:`; `key` as a string matching `^[a-z0-9]+$`; `type` as `"feed"` or `"hacker-news"`; `url` as a string starting `https://`; `id` as `"link"` or `"guid"`; `skip_sections` and `skip_lines` as lists of strings; `talk` and `active` as real booleans. Default `id` to `"link"`, the two lists to empty lists, `talk` to `False`, and `active` to `True`. Detect repeated names and keys in file order. After validation, if no site has `active is True`, append `The file has no active site`.
+- `shows/tech-daily/README.md`: in the existing files/settings table, add rows for `sites.py` and `sources.json`, using the same column format as the neighbouring rows. State that `sites.py` validates and loads the news sites, and that `sources.json` is the site list. Do not add the `News sites` section yet.
+- `shows/tech-daily/tests/test_safe_mode_sites.py`: create the file with `from vdlc_shows import settings`, `from vdlc_shows.settings import SettingsError`, `FOLDER = Path(__file__).parents[1]`, and `SHOW = settings.load(FOLDER)`. Use `sites = SHOW.module("sites")`, `tmp_path` for bad files, and helper `write_json(tmp_path, value) -> Path`. Include tests named exactly:
+  - `test_the_real_file_loads_three_sites_in_order`: load `FOLDER / "sources.json"` and assert keys `("ars", "tc", "hn")`, names `("Ars Technica", "TechCrunch", "Hacker News")`, types `("feed", "feed", "hacker-news")`, `tc.id == "guid"`, `ars.skip_sections == ["Culture", "Health", "Cars"]`, `tc.skip_sections == ["Culture", "Health", "Cars"]`, `ars.skip_lines == ["Read full article", "Comments"]`, `hn.talk is True`, all `active is True`, and URLs equal the three literal old URL strings copied from the approved pre-change `sources.py`.
+  - `test_load_refuses_a_file_that_is_not_json`: write `{not json`; assert `.problems == ["sources.json is not JSON"]`.
+  - `test_load_reports_missing_top_level_and_site_fields`: test `{}` and a site missing `url`; assert `The file has no sites field` and `Site <label> is missing url`.
+  - `test_load_reports_unknown_fields`: add `"colour": "red"`; assert `Site <label> has unknown field colour`.
+  - `test_load_reports_wrong_types_and_values`: one file with bad `name`, `key`, `type`, `url`, `id`, `skip_sections`, `skip_lines`, `talk`, `active`; assert every `Site <label> has a bad <field>` sentence is in `.problems`.
+  - `test_load_reports_repeated_names_and_keys`: two sites with the same name and two with the same key; assert both repeated sentences.
+  - `test_load_reports_no_active_site_and_every_problem`: assert `{"sites": []}`, all-`false` file, and a multi-problem file all report their expected sentences.
+  - `test_load_applies_defaults`: a minimal site with only `name`, `key`, `type`, `url` loads with `id == "link"`, empty lists, `talk is False`, `active is True`.
 
 **Definition of done:**
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_load_real_sources_json`: loads `Path(__file__).resolve().parents[1] / "sources.json"`; asserts three `Site` records in order `Ars Technica`, `TechCrunch`, `Hacker News`; keys `ars`, `tc`, `hn`; types `feed`, `feed`, `hacker-news`; URLs equal local constants copied unchanged from the approved `sources.py` `ARS_URL`, `TC_URL`, `HN_URL`; `tc.id == "guid"`; `ars.skip_sections == ["Culture", "Health", "Cars"]`; `tc.skip_sections == ["Culture", "Health", "Cars"]`; `ars.skip_lines == ["Read full article", "Comments"]`; `tc.skip_lines == []`; `hn.talk is True`; all `active is True`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_load_rejects_non_json`: write `b"{not json"` to `tmp_path / "sources.json"`; assert `pytest.raises(SettingsError)` and one problem containing `"not JSON"`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_load_reports_missing_sites_field`: write `{"other": []}`; assert one problem containing `"sites"` and `"missing"`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_load_reports_missing_required_field`: parameterize field `name`, `key`, `type`, `url`; remove that field from one site; assert one problem containing the site label and the field name.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_load_reports_unknown_field`: add `"colour": "blue"` to one site; assert one problem containing the site name and `"colour"`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_load_reports_invalid_values`: parameterize each invalid case from spec behaviour 5; assert one problem containing the site label and the field name. Cases: empty name, 25-character name, name containing `:`, key `Ars-1`, key `ars_1`, type `rss`, URL `http://example.com`, id `url`, `skip_sections` as `"Culture"`, `skip_lines` as `[1]`, `talk` as `"yes"`, `active` as `0`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_load_reports_duplicate_name_and_key`: two sites sharing `name` and two sharing `key`; assert problems naming repeated `name` and repeated `key`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_load_reports_no_active_site`: parameterize `{"sites": []}` and a valid site with `"active": false`; assert one problem containing `"no active site"`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_load_reports_every_problem`: one JSON file with a missing required field, an unknown field, an invalid key, a duplicate name, and no active site; assert all expected problem sentences are present, not just the first.
-- [ ] `ruff check shows` passes.
+- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, tests `test_the_real_file_loads_three_sites_in_order`, `test_load_refuses_a_file_that_is_not_json`, `test_load_reports_missing_top_level_and_site_fields`, `test_load_reports_unknown_fields`, `test_load_reports_wrong_types_and_values`, `test_load_reports_repeated_names_and_keys`, `test_load_reports_no_active_site_and_every_problem`, and `test_load_applies_defaults`: prove spec behaviours 1-8 with `tmp_path`, exact `.problems` membership, and no network or background processes.
+- [ ] `shows/tech-daily/README.md` names `sites.py` and `sources.json` in its file table, so the existing README coverage test still passes.
+- [ ] `ruff check shows` exits 0.
 
 **Verify:**
 ```bash
-python -m pytest shows/tech-daily/tests/test_safe_mode_sites.py -k load -v
+python -m pytest shows/tech-daily/tests/test_safe_mode_sites.py -v
 ruff check shows
 ```
 
 **Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
 
-## Phase 2: Read, group and banner from the site file
+## Phase 2: Read the active sites from the file
+
 <!-- phase: 2 -->
 <!-- targets: shows/tech-daily/sources.py, shows/tech-daily/checks.py, shows/tech-daily/tests/test_safe_mode_sites.py, shows/tech-daily/tests/test_safe_mode_sources.py, shows/tech-daily/tests/test_safe_mode_script.py -->
-<!-- frozen: shows/tech-daily/sites.py, shows/tech-daily/sources.json, shows/tech-daily/prompts.py, shows/tech-daily/README.md, shows/tech-daily/tests/test_safe_mode_show.py, shows/tech-daily/tests/test_safe_mode_daily.py, shows/tech-daily/tests/test_safe_mode_stage.py -->
+<!-- frozen: shows/tech-daily/sites.py, shows/tech-daily/sources.json, shows/tech-daily/README.md, shows/tech-daily/prompts.py, shows/tech-daily/tests/test_safe_mode_show.py, shows/tech-daily/tests/test_safe_mode_daily.py, shows/tech-daily/tests/test_safe_mode_stage.py, shows/tech-daily/tests/conftest.py -->
 
-**Goal:** Safe Mode reads only active sites in file order through one RSS/Atom feed reader, preserves all current keys/items/facts, treats paused sites as known to banners, and groups talk sites by the `talk` field.
+**Goal:** Safe Mode reads only the active sites from `SITES`, produces the same item keys and facts as before, supports RSS and Atom fourth sites, and banners accept every site name including paused ones.
 
 **Changes:**
-- `shows/tech-daily/sources.py`:
-  - Add `from pathlib import Path`, `import re`, `import email.utils`, and `from . import sites`.
-  - Replace the three URL constants and `FEEDS` with:
-    ```python
-    SITES: tuple[sites.Site, ...] = sites.load(Path(__file__).with_name("sources.json"))
-    ```
-  - Remove `ARS_URL`, `TC_URL`, `HN_URL`, `FEEDS`, `SECTION_DROP` and `CLOSING`. Keep `get`, `_Paragraphs`, `_paragraphs`, `_last_part`, `_utc`, `_item`, the existing four-day window constants, and all other public signatures named in the spec.
-  - Add private helpers:
-    - `def _site_for(source: str) -> sites.Site | None` returns the matching `Site` by `name` from `SITES`.
-    - `def _is_talk(source: str) -> bool` returns `True` only when that `Site.talk is True`.
-    - `def _key(site: sites.Site, link: str, guid: str = "") -> str`: choose `guid` when `site.id == "guid"` and `guid` is non-empty, otherwise `link`; if the chosen text contains `?p=<digits>` or `&p=<digits>`, use those digits; otherwise use existing `_last_part`; return `f"{site.key}:{suffix}"`.
-    - `def _feed(data: bytes, site: sites.Site) -> list[dict]`: parse XML with `xml.etree.ElementTree`; on `ET.ParseError` emit `report.warning("Safe Mode news", f"{site.name} is not RSS or Atom")` and return `[]`. Accept root local names `rss` and `feed`; any other root emits the same warning and returns `[]`.
-    - RSS 2.0 path: iterate `channel/item`; use first non-empty `<title>`; choose `<link>` with no `rel` or `rel="alternate"`; use `<pubDate>`; use first `<category>` text as section; text HTML is first non-empty `<content:encoded>` then `<description>`. Omit items with no title or no link as today. Omit an item when `section.lower()` is in `{s.lower() for s in site.skip_sections}`. Split text via `_paragraphs` and drop paragraphs whose stripped lower-case text is in `{s.lower() for s in site.skip_lines}`.
-    - Atom path: entries are `{http://www.w3.org/2005/Atom}entry`; use entry `title`, the `link` whose `rel` is absent or `alternate`, `published` else `updated`, first `category`’s `term`, and `content` else `summary`. Apply the same section and line skipping.
-    - Compute each feed item key with `_key(site, link, guid)`; if the suffix after `:` is empty, emit `report.warning("Safe Mode news", f"{site.name} has an item with no id")` and skip that item alone.
-    - `def _hacker_news(data: bytes, site: sites.Site) -> list[dict]`: parse JSON; on `json.JSONDecodeError` emit `report.warning("Safe Mode news", f"{site.name} is not JSON")` and return `[]`; keep existing HN field extraction, but use `site.name` as `source` and `f"{site.key}:{objectID}"` as key. If `objectID` is empty, emit `report.warning("Safe Mode news", f"{site.name} has an item with no id")` and skip that hit.
-  - Rewrite `read(now: dt.datetime | None = None) -> list[dict]` to iterate `SITES` in file order, skip `not site.active`, call `get(site.url)`, on `OSError` emit exactly `report.warning("Safe Mode news", f"could not read {site.name}")` and continue, dispatch `site.type` to `_hacker_news(data, site)` or `_feed(data, site)`, collect results, and keep the existing four-day filtering with `now`.
-  - In `items(made: list[str]) -> list[dict]`, keep the existing made-filtering return shape, but before returning call `read()`, count returned items per active site name in file order, and `report.say("- News read: " + ", ".join(f"{site.name} {counts[site.name]}" for site in SITES if site.active))`. Exact example: `- News read: Ars Technica 12, TechCrunch 18, Hacker News 29`.
-  - In `_group(story: dict, items: list[dict], now: dt.datetime) -> int`, replace the literal `Hacker News` check with `_is_talk(story["source"])`; keep the existing talk group index.
-  - In `arrange(...)`, change only the no-model fallback condition from “Ars Technica” to: site exists from `_site_for(story["source"])`, site is active, and `site.talk is False`.
-- `shows/tech-daily/checks.py`: add `from pathlib import Path` and `from . import sites`; replace the fixed `SOURCES` literal with the same collection type, currently:
+- `shows/tech-daily/sources.py`: keep the existing imports plus `import email.utils`, `import json`, `import re`, `import xml.etree.ElementTree as ET`, `from vdlc_shows import report`, and `from . import sites`. Add exactly:
   ```python
-  SOURCES = tuple(site.name for site in sites.load(Path(__file__).with_name("sources.json")))
+  SITES: tuple[sites.Site, ...] = sites.load(Path(__file__).with_name("sources.json"))
   ```
-  This includes paused sites and preserves file order.
-- `shows/tech-daily/tests/test_safe_mode_sources.py`: update only how it finds addresses/names now that constants are gone. Replace `sources.ARS_URL`, `sources.TC_URL`, `sources.HN_URL` and `sources.FEEDS` with values derived from `sources.SITES` (for example a local `SITE_URL = {site.key: site.url for site in sources.SITES}`). Change the existing no-model fallback test that leaves out a 95-word TechCrunch item so it now expects that TechCrunch item to be listed.
-- `shows/tech-daily/tests/test_safe_mode_script.py`: update `test_banner_sources_match_feeds` to assert `checks.SOURCES == tuple(site.name for site in sources.SITES)` instead of using removed `sources.FEEDS`. Keep the test’s meaning.
-- `shows/tech-daily/tests/test_safe_mode_sites.py`: extend with the read/grouping/checks tests below. Use `monkeypatch.setattr(sources, "get", fake_get)` and `monkeypatch.setattr(sources, "SITES", ...)`; never use real network. Use fixed UTC datetimes such as `dt.datetime(2026, 12, 22, 12, tzinfo=dt.timezone.utc)`.
+  Remove `ARS_URL`, `TC_URL`, `HN_URL`, `FEEDS`, `SECTION_DROP`, and `CLOSING`. Keep `get`, `_Paragraphs`, `_paragraphs`, `_last_part`, `_utc`, `_item`, and the public signatures `read(now: dt.datetime | None = None) -> list[dict]`, `items(made: list[str]) -> list[dict]`, `_group(story: dict, items: list[dict], now: dt.datetime) -> int`, and `arrange(stories: list[dict], items: list[dict], made: list[str], now: dt.datetime | None = None) -> list[dict]`.
+  Add private helpers:
+  ```python
+  def _local(tag: str) -> str
+  def _first_text(element: ET.Element, name: str) -> str
+  def _feed_link(element: ET.Element, atom: bool) -> str
+  def _feed_category(element: ET.Element, atom: bool) -> str
+  def _when(text: str) -> dt.datetime | None
+  def _key(site: sites.Site, link: str, guid: str) -> str
+  def _feed(data: bytes, site: sites.Site, now: dt.datetime) -> list[dict]
+  def _hacker_news(data: bytes, site: sites.Site) -> list[dict]
+  def _is_talk(source: str) -> bool
+  def _is_active_non_talk(source: str) -> bool
+  ```
+  `_local` returns the part after the last `}` in an ElementTree tag. `_first_text` returns the first non-empty stripped text of a descendant whose local tag equals `name`. `_feed_link` returns the first `link` descendant whose `rel` is absent or `alternate`, using `href` for Atom and text for RSS. `_feed_category` returns the first `category` text for RSS or `term` attribute for Atom. `_when` tries `email.utils.parsedate_to_datetime(text)` then `dt.datetime.fromisoformat(text.replace("Z", "+00:00"))`, normalises with `_utc`, and returns `None` on failure. `_key` returns `site.key + ":" + value`, where `value` is `_last_part(link)` for `site.id == "link"`; for `site.id == "guid"` use the first `[?&]p=(\d+)` number in `guid`, otherwise `_last_part(link)`.
+  `_feed` parses the root: local tag neither `rss` nor `feed` calls `report.warning("Safe Mode news", f"could not read {site.name}")` and returns `[]`. For RSS use `item` descendants; for Atom use `entry` descendants. For each entry: require non-empty `title` and `link`, otherwise skip silently; compute `section` from `_feed_category`; skip when `section.casefold()` is in `{value.casefold() for value in site.skip_sections}`; compute `guid` from `guid` (RSS) or `id` (Atom); compute the key with `_key`; if the part after the first `:` is empty, call `report.warning("Safe Mode news", f"{site.name} item has no id")` and skip that item alone; parse date from `pubDate` (RSS) or `published` then `updated` (Atom); skip when missing or older than `now - dt.timedelta(days=4)`; choose raw text from `encoded` (RSS) or `content` (Atom), else `description` (RSS) or `summary` (Atom); turn raw text into paragraphs with `_paragraphs`, then remove paragraphs whose `casefold()` matches any `site.skip_lines` `casefold()`; append `_item(key, site.name, section, title, when, link, text)`.
+  `_hacker_news(data, site)` keeps the existing Hacker News JSON parsing body unchanged except it uses `site.name` as `source`, `site.key + ":"` as the key prefix, and leaves the existing broken-entry isolation in place.
+  `read(now)` normalises `now` with `_utc` and `dt.datetime.now(dt.timezone.utc)` when `None`, iterates `SITES` in file order, skips `not site.active`, calls `_hacker_news` for `hacker-news` and `_feed` for `feed`, and catches `OSError`, `ET.ParseError`, `ValueError`, `TypeError`, `KeyError`, and `json.JSONDecodeError` per site to call `report.warning("Safe Mode news", f"could not read {site.name}")` and continue. It returns the concatenated items in site order.
+  `items(made)` calls `read()`, builds `counts = {site.name: 0 for site in SITES if site.active}`, increments `counts[story["source"]]` for each story whose source is a key, calls `report.say("- News read: " + ", ".join(f"{name} {count}" for name, count in counts.items()))`, and returns `[story for story in read_result if story["key"] not in made]`.
+  `_group` replaces any literal comparison against `"Hacker News"` with `_is_talk(story["source"])`, leaving the existing returned group index unchanged. `arrange`'s no-model fallback replaces any literal source check with `_is_active_non_talk(story["source"])`, leaving the existing enough-text and ordering rules unchanged.
+- `shows/tech-daily/checks.py`: add `from . import sources` if absent. Replace the literal `SOURCES` right-hand side with every `Site.name` from `sources.SITES` in file order, including paused sites. Keep the exact existing collection constructor: if the current line uses parentheses use `SOURCES = tuple(site.name for site in sources.SITES)`, if it uses square brackets use `SOURCES = [site.name for site in sources.SITES]`.
+- `shows/tech-daily/tests/test_safe_mode_sources.py`: update `FakeFetch` to map `sources.SITES[0].url`, `sources.SITES[1].url`, and `sources.SITES[2].url` to the existing `ars`, `techcrunch`, and `hn` pages. Replace every use of `ARS_URL`, `TC_URL`, or `HN_URL` with the matching `sources.SITES[i].url`. In the no-model fallback test, rename it to `test_without_the_model_the_newest_long_stories_of_non_talk_sites_are_listed`, add a 95-word TechCrunch item with `source="TechCrunch"`, and assert `arrange(...)` includes it while still excluding talk-site items.
+- `shows/tech-daily/tests/test_safe_mode_script.py`: change only `test_banner_sources_match_feeds` to assert `list(checks.SOURCES) == [site.name for site in sources.SITES]` instead of using `sources.FEEDS`.
+- `shows/tech-daily/tests/test_safe_mode_sites.py`: add a helper `custom_show(tmp_path, data) -> SHOW` that copies every `*.py` file and `show.toml` from `FOLDER` into `tmp_path`, writes `tmp_path / "sources.json"` with `json.dumps(data)`, and returns `settings.load(tmp_path)`. Add tests named exactly:
+  - `test_rss_feed_uses_the_required_fields`: custom one-site file; fake `get` returns RSS 2.0 with `title`, `link rel="alternate"`, `pubDate`, first `category`, and `content:encoded`; call `read(now=dt.datetime(2026, 12, 26, 12, tzinfo=dt.timezone.utc))`; assert `key == "ex:rss-story"`, source, section, title, URL, `text == ["First.", "Second."]`, `points == 0`, `comments == 0`, and `date` is not `None`.
+  - `test_atom_feed_uses_the_required_fields`: same shape with `<feed><entry>`, `link rel="alternate" href`, `published`, first `category term`, and `content`; assert key `ex:atom-story`, source, section, title, URL, and text.
+  - `test_skip_sections_and_skip_lines_drop_matching_parts`: site with `skip_sections: ["Culture"]`, `skip_lines: ["Comments"]`; feed has a Culture item and a Tech item with paragraphs `["Read full article", "Comments", "Keep this"]`; assert the Culture item is absent and the Tech item text is `["Read full article", "Keep this"]`.
+  - `test_other_feed_root_warns_and_other_sites_continue`: two active sites; first returns `<html/>`, second returns one valid RSS item; assert the second item is returned and captured stdout contains the first site name and `Safe Mode news`.
+  - `test_empty_id_warns_and_omits_only_that_item`: one site; RSS has one item whose link is `https://example.com/` and one valid link; assert only the valid item is returned and captured stdout contains the site name and `no id`.
+  - `test_items_count_line_has_each_active_site_in_file_order`: monkeypatch `sources.read` to return exactly 12 Ars Technica items, 18 TechCrunch items, and 29 Hacker News items with keys; call `sources.items([])`; assert `captured.out` contains exactly `- News read: Ars Technica 12, TechCrunch 18, Hacker News 29`.
+  - `test_talk_field_drives_grouping_not_the_name_hacker_news`: custom show with `Hacker News` `talk: false` and `Lobsters` `talk: true`; build complete items with `sources._item`; compare `custom_sources._group(lobsters_item, [], now)` to the real show’s `_group` result for its real Hacker News talk item; assert the custom `Hacker News` item does not get that group.
+  - `test_fourth_rss_site_is_read_and_banner_accepted`: start from `json.loads((FOLDER / "sources.json").read_text())`, append a fourth `feed` site `Example RSS`, fake other URLs with empty RSS, return one RSS item for the fourth; assert its key, source and title, and `checks.banner("Example RSS " + "a" * 120) == ("Example RSS", "a" * 120)`.
+  - `test_fourth_atom_site_is_read_and_banner_accepted`: same with an Atom fourth site named `Example Atom`; assert its item and banner.
+  - `test_paused_site_is_not_read_but_banner_works`: append a paused site named `Paused Site`; fake `get` records URLs and returns empty RSS for active sites; assert the paused URL is not in the recorded URLs, `list(checks.SOURCES)` contains every site name in file order including `Paused Site`, and `checks.banner("Paused Site " + "a" * 120)` is accepted.
 
 **Definition of done:**
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_read_uses_active_sites_in_file_order_and_keeps_keys_and_fields`: with real `sources.SITES` and a fake `get`, record requested URLs; assert they equal `[site.url for site in sources.SITES if site.active]` in order. Return RSS for `ars` with link `https://arstechnica.com/story`, RSS for `tc` with guid `https://techcrunch.com/?p=3203703`, and HN JSON with `objectID: 123`; assert keys `ars:story`, `tc:3203703`, `hn:123`, sources/order `Ars Technica`, `TechCrunch`, `Hacker News`, and all item dictionaries contain exactly `key`, `source`, `section`, `title`, `date`, `url`, `text`, `points`, `comments`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_read_parses_rss_2_0_and_atom`: use two temporary `Site` records and fake XML. RSS asserts title, alternate/no-rel link, `pubDate`, first category, `content:encoded` preferred over description, paragraph skipping, and section skipping. Atom asserts entry title, alternate/no-rel link, `published` preferred over `updated`, first category `term`, `content` preferred over `summary`, paragraph skipping, and section skipping.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_read_warns_and_continues_when_site_does_not_answer`: two active sites; first `get` raises `OSError`, second returns a good feed; assert combined captured output contains `could not read <first site name>` and the second site’s item is returned.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_read_bad_root_warns_and_continues`: one active site returns `<html />`, another returns a good feed; assert warning names the bad site and good site items continue.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_read_empty_id_warns_and_continues`: HN JSON has one hit with empty `objectID` and one hit with `objectID: 123`; assert one warning naming the site, only the good hit is returned, and other sites continue when present.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_all_active_sites_fail_returns_empty_and_warns_each`: two active sites both raise `OSError`; assert `read() == []` and combined output contains one `could not read <name>` per active site.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_items_prints_exact_news_read_line`: monkeypatch `sources.read` to return dicts with `source` counts 12 `Ars Technica`, 18 `TechCrunch`, 29 `Hacker News` and keys present; call `sources.items([])`; assert combined captured output contains exactly `- News read: Ars Technica 12, TechCrunch 18, Hacker News 29`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_talk_grouping_uses_talk_field_not_name`: monkeypatch `sources.SITES` with a talk `Hacker News`, a talk `Lobsters`, and a non-talk `Ars Technica`; build equivalent `_item(...)` stories; assert `_group` gives the same group for both talk-site stories and a different group for the non-talk story.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_paused_site_is_not_fetched`: monkeypatch `sources.SITES` with one active and one inactive site and a fake `get`; assert only the active URL was requested and only active items are returned.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_checks_sources_include_paused_and_banner_accepts_it`: monkeypatch `checks.SOURCES` to tuple containing active and paused names, assert the paused name is present, and build a banner logline exactly as the existing `test_banner_accepts_120_letters_for_every_source` helper does, substituting the paused name; assert `checks.banner(...) is not None`.
-- [ ] Existing `shows/tech-daily/tests/test_safe_mode_sources.py` and `test_safe_mode_script.py` pass after the constant-reference updates and the new 95-word TechCrunch fallback expectation.
+- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, tests `test_rss_feed_uses_the_required_fields`, `test_atom_feed_uses_the_required_fields`, `test_skip_sections_and_skip_lines_drop_matching_parts`, `test_other_feed_root_warns_and_other_sites_continue`, `test_empty_id_warns_and_omits_only_that_item`, and `test_items_count_line_has_each_active_site_in_file_order`: prove spec behaviours 11-19 with fixed `now`, fake `get`, `capsys`, and no real HTTP.
+- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, tests `test_talk_field_drives_grouping_not_the_name_hacker_news`, `test_fourth_rss_site_is_read_and_banner_accepted`, `test_fourth_atom_site_is_read_and_banner_accepted`, and `test_paused_site_is_not_read_but_banner_works`: prove spec behaviours 20, 22-23, 28-29 with copied show modules and custom `sources.json`.
+- [ ] `shows/tech-daily/tests/test_safe_mode_sources.py`: the updated `FakeFetch`, failure tests, key tests, feed tests, fallback test, and existing tests all pass.
+- [ ] `shows/tech-daily/tests/test_safe_mode_script.py::test_banner_sources_match_feeds` passes using `sources.SITES`.
+- [ ] `ruff check shows` exits 0.
 
 **Verify:**
 ```bash
-python -m pytest shows/tech-daily/tests/test_safe_mode_sites.py shows/tech-daily/tests/test_safe_mode_sources.py shows/tech-daily/tests/test_safe_mode_script.py shows/tech-daily/tests/test_safe_mode_show.py shows/tech-daily/tests/test_safe_mode_daily.py shows/tech-daily/tests/test_safe_mode_stage.py -v
+python -m pytest shows/tech-daily/tests/test_safe_mode_sites.py shows/tech-daily/tests/test_safe_mode_sources.py shows/tech-daily/tests/test_safe_mode_script.py -v
 ruff check shows
 ```
 
 **Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
 
-## Phase 3: Talk prompts, README and fourth-site proof
+## Phase 3: Talk-site prompts and the README’s News sites part
+
 <!-- phase: 3 -->
 <!-- targets: shows/tech-daily/prompts.py, shows/tech-daily/README.md, shows/tech-daily/tests/test_safe_mode_sites.py -->
-<!-- frozen: shows/tech-daily/sites.py, shows/tech-daily/sources.json, shows/tech-daily/sources.py, shows/tech-daily/checks.py, shows/tech-daily/tests/test_safe_mode_sources.py, shows/tech-daily/tests/test_safe_mode_script.py, shows/tech-daily/tests/test_safe_mode_show.py, shows/tech-daily/tests/test_safe_mode_daily.py, shows/tech-daily/tests/test_safe_mode_stage.py -->
+<!-- frozen: shows/tech-daily/sites.py, shows/tech-daily/sources.json, shows/tech-daily/sources.py, shows/tech-daily/checks.py, shows/tech-daily/tests/test_safe_mode_sources.py, shows/tech-daily/tests/test_safe_mode_script.py, shows/tech-daily/tests/test_safe_mode_show.py -->
 
-**Goal:** Prompt talk sentences come from the file’s `talk` sites, the README explains the schema, and a fourth RSS or Atom site works through read, banner and prompts with no code change.
+**Goal:** The two talk sentences are derived from `talk` sites, disappear when there are none, and the README documents the site file.
 
 **Changes:**
-- `shows/tech-daily/prompts.py`: add `from . import sources`. Do not change public signatures. Build the talk fragment at call time from `talk_names = tuple(site.name for site in sources.SITES if site.talk)`.
-  - `or_phrase`: empty → omit; one → that name; two → `"Name1 or Name2"`; more → comma-separated with `or` before the last.
-  - `and_phrase`: empty → omit; one → that name; two → `"Name1 and Name2"`; more → comma-separated with `and` before the last.
-  - The two existing sentences become:
-    - `f"A {or_phrase} title"`
-    - `f"{and_phrase} {'is' if len(talk_names) == 1 else 'are'}"`
-  - With the real file, produce exactly `A Hacker News title` and `Hacker News is`. With `Hacker News` and `Lobsters`, produce exactly `A Hacker News or Lobsters title` and `Hacker News and Lobsters are`. With no talk sites, omit both sentences entirely. Leave `RULES` a plain string that is never `%`/`.format`-ed; keep `TOPICS` doubled braces.
-- `shows/tech-daily/README.md`: add a `## News sites` section documenting every field (`name`, `key`, `type`, `url`, `id`, `skip_sections`, `skip_lines`, `talk`, `active`), how to add a site, pausing with `"active": false` instead of deleting, and never changing a `key`.
-- `shows/tech-daily/tests/test_safe_mode_sites.py`: extend with prompt, fourth-site and README tests. Use `prompts = SHOW.module("prompts")` and `sources = SHOW.module("sources")`. For prompt tests, load the committed pilot facts with `json.loads((Path(__file__).resolve().parents[1] / "episodes/2026-12-22-pilot/facts.json").read_text())` and pass `language="en"`, `source=None`. Use a fake item with exactly the item keys `key`, `source`, `section`, `title`, `date`, `url`, `text`, `points`, `comments`.
+- `shows/tech-daily/prompts.py`: add `from . import sources` if absent. At module load, compute the talk-site names in file order: `tuple(site.name for site in sources.SITES if site.talk)`. Replace the two literal Hacker News sentences wherever they currently appear in the prompt text with values derived from those names:
+  - no talk names: omit both sentences entirely;
+  - one name: exactly `A <name> title` and `<name> is`;
+  - two names: exactly `A <first> or <second> title` and `<first> and <second> are`;
+  - more than two names: join all but the last with `, `, then use ` or <last>` for the title sentence and ` and <last>` for the “is/are” sentence.
+  Keep `RULES` a plain string that is never formatted, and keep `TOPICS` braces doubled. Do not change any other prompt wording, order, or signatures.
+- `shows/tech-daily/README.md`: add a `## News sites` part. Include a field table with rows for `name`, `key`, `type`, `url`, `id`, `skip_sections`, `skip_lines`, `talk`, and `active`. State that `name` is 1-24 characters with no colon and unique; `key` uses lower-case letters and digits and is unique; `type` is `feed` or `hacker-news`; `url` starts with `https://`; `id` is `link` or `guid`; skip lists are matched in lower case; `talk` marks reader-discussion sites; `active` defaults to true. Add prose: to add a site, append an object to `sites` with a new unique `name` and `key`; to pause a site, set `"active": false` instead of deleting it; never change a `key` because it is stored in old episodes’ hidden markers.
+- `shows/tech-daily/tests/test_safe_mode_sites.py`: add tests named exactly:
+  - `test_readme_documents_the_news_site_fields`: read `FOLDER / "README.md"`, split on `## News sites`, and assert the part contains every field name `name`, `key`, `type`, `url`, `id`, `skip_sections`, `skip_lines`, `talk`, `active`, plus `"active": false`, `add`, and `never change`.
+  - `test_real_prompts_name_hacker_news_talk_sentences`: use the real `SHOW.module("prompts")`, load one committed facts JSON from `FOLDER / "episodes/2026-12-26-the-4-300-laptop-nobody-needed/facts.json"`, build `topics([]) + script(facts, "en", None)`, and assert both `A Hacker News title` and `Hacker News is` are present.
+  - `test_two_talk_sites_change_the_sentences`: custom show from the real file with Hacker News still `talk: true` and a new `Lobsters` site `talk: true`; build the same prompt text from its `prompts` module; assert exactly `A Hacker News or Lobsters title` and `Hacker News and Lobsters are` are present.
+  - `test_no_talk_sites_omit_the_sentences`: custom show where every site has `"talk": false`; build the same prompt text; assert `A Hacker News title` and `Hacker News is` are absent.
+  - `test_fourth_rss_and_atom_sites_still_build_prompts`: custom show with the real three sites plus the fourth RSS site, then plus the fourth Atom site; for each, build the prompt text and assert it contains `A Hacker News title` and `Hacker News is`, proving the fourth site does not break prompt construction.
 
 **Definition of done:**
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_prompts_one_talk_site_matches_today`: with real `sources.SITES`, assert `"A Hacker News title"` is in `prompts.topics([fake_item])` and `"Hacker News is"` is in `prompts.script(pilot_facts, "en", None)`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_prompts_two_talk_sites`: monkeypatch `sources.SITES` to include talk `Hacker News` and talk `Lobsters`; assert `"A Hacker News or Lobsters title"` is in `prompts.topics([fake_item])` and `"Hacker News and Lobsters are"` is in `prompts.script(pilot_facts, "en", None)`.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_prompts_omit_talk_sentences_without_talk_sites`: monkeypatch `sources.SITES` to active non-talk sites only; assert neither `"A Hacker News title"` nor `"Hacker News is"` appears in the built topic/script prompts.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_fourth_rss_site_works_without_code_change`: create a fourth `Site(name="Example RSS", key="exr", type="feed", url="https://example.com/rss", active=True)`, monkeypatch `sources.SITES` to that site, monkeypatch `sources.get` to return RSS with link `https://example.com/story`; assert `read()` returns key `exr:story`; monkeypatch `checks.SOURCES` to include `"Example RSS"` and assert the existing banner helper accepts a logline naming it; assert `prompts.topics([item])` and `prompts.script(pilot_facts, "en", None)` both build strings.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_fourth_atom_site_works_without_code_change`: same as above with an Atom feed, key `exa:story`, name `Example Atom`, `checks.SOURCES` accepted, and prompts build.
-- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, test `test_readme_documents_news_sites`: read `Path(__file__).resolve().parents[1] / "README.md"`; assert it contains `"News sites"`, every field name, `'"active": false'`, and wording that a `key` must never change.
-- [ ] `ruff check shows` passes.
+- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py`, tests `test_real_prompts_name_hacker_news_talk_sentences`, `test_two_talk_sites_change_the_sentences`, `test_no_talk_sites_omit_the_sentences`, and `test_fourth_rss_and_atom_sites_still_build_prompts`: prove spec behaviours 25-29 with copied show modules, real facts JSON, and no network.
+- [ ] `shows/tech-daily/tests/test_safe_mode_sites.py::test_readme_documents_the_news_site_fields`: proves the README documents every field, adding, pausing with `"active": false`, and never changing `key`.
+- [ ] Existing prompt tests in `shows/tech-daily/tests/test_safe_mode_script.py` and the README coverage test in `shows/tech-daily/tests/test_safe_mode_show.py` still pass.
+- [ ] `ruff check shows` exits 0.
 
 **Verify:**
 ```bash
-python -m pytest shows/tech-daily/tests/test_safe_mode_sites.py shows/tech-daily/tests/test_safe_mode_sources.py shows/tech-daily/tests/test_safe_mode_script.py shows/tech-daily/tests/test_safe_mode_show.py shows/tech-daily/tests/test_safe_mode_daily.py shows/tech-daily/tests/test_safe_mode_stage.py -v
+python -m pytest shows/tech-daily/tests/test_safe_mode_sites.py shows/tech-daily/tests/test_safe_mode_script.py shows/tech-daily/tests/test_safe_mode_show.py -v
 ruff check shows
 ```
 
 **Attempt budget:** 3 failed attempts, then stop and revise this plan instead of retrying.
 
 ## Risks
-- Phase 1 validation may miss one refusal or stop at the first problem; the Phase 1 parameterized refusal tests and `test_load_reports_every_problem` catch this.
-- Phase 2 removes `ARS_URL`, `TC_URL`, `HN_URL`, `FEEDS`, `SECTION_DROP` and `CLOSING`, which existing tests use; Phase 2 targets those tests and runs all Safe Mode test files.
-- Feed parsing can drift on namespaces, link `rel`, date preference or text fallback; the RSS/Atom tests in Phase 2 assert each named rule.
-- The exact count line can gain different punctuation or ordering; `test_items_prints_exact_news_read_line` catches it.
-- Removing the literal `Hacker News` from grouping can leave a non-talk site in the talk group; the talk-field test in Phase 2 catches it.
-- Prompt wording can change by one letter; Phase 3’s one-talk-site test and existing `test_safe_mode_script.py` prompt tests catch it.
-- A paused site may be fetched accidentally or dropped from banners; Phase 2 tests cover both sides.
-- Later phases re-run Phase 1’s `-k load` verify, so Phase 1 tests must not import removed `sources.py` constants; the plan copies the pre-change URL strings into local test constants instead.
+- Removing `FEEDS`, `ARS_URL`, `TC_URL`, or `HN_URL` can break existing tests that import them; Phase 2’s updates to `test_safe_mode_sources.py` and `test_safe_mode_script.py` plus its Verify block catch this.
+- A generic RSS/Atom reader can change item order, keys, section filtering, or text paragraphs; Phase 2’s key tests, existing source tests, and fourth-site tests catch regressions.
+- `checks.SOURCES` can accidentally omit paused sites; the Phase 2 paused-banner test catches it.
+- Prompt edits can change today’s wording; Phase 3’s real-file prompt assertion and the existing prompt tests catch it.
+- A copied custom show can miss a module or `show.toml`; the Phase 2/3 custom-show tests fail immediately if `settings.load(tmp_path)` cannot import the package.
 
 ## Open questions
-- The exact three URL strings are not repeated in this plan; the assumption is that the builder copies them unchanged from `shows/tech-daily/sources.py` as it exists on the approved tag.
-- A present but non-array top-level `sites` value is treated as a malformed file with `The sites field is not a list`; the spec explicitly names only the missing-field and no-active cases.
-- The paused-banner test reuses the existing banner logline shape from `test_safe_mode_script.py`; no new banner format is assumed.
+None.
 
 ## Hand back
 When every phase is built and its Verify block passes:
