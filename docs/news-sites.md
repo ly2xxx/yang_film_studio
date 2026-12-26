@@ -40,10 +40,15 @@ Read from the code and the real feeds on 2026-12-26. Use these exactly.
 - `prompts.TALK` names the `talk` sites; `checks.SOURCES` names all, a paused one too.
 - `tests/test_safe_mode_sites.py`: its fixture `show` copies the show's `.py` files and `show.toml` into `tmp_path` with a `sources.json` of its own.
 
-**Piece 2, Bounce Back** (`shows/sports-daily/`). `sources.json` holds ESPN and its 17 leagues. `sites.py` has the frozen dataclasses `League` (`name`, `path`, `american=False`, `never_first=False`, `scores=True`, `table=True`) and `Site` (`name`, `key`, `type`, `api`, `articles`, `leagues`, `active=True`), `TYPES = {"espn": Site}` with the dataclass of each type, and `load(path)`. `_fields` and `_twice` check any dataclass. Two `espn` sites are refused only when both are active.
+**Piece 2, Bounce Back** (`shows/sports-daily/`). `sources.json` holds ESPN and its 17 leagues. `sites.py` has the frozen dataclasses `League` (`name`, `path`, `american=False`, `never_first=False`, `scores=True`, `table=True`) and `Espn` (`name`, `key`, `type`, `api`, `articles`, `leagues`, `active=True`), `TYPES` with the dataclass of each type, and `load(path)`. `_fields` and `_twice` check any dataclass. Two `espn` sites are refused only when both are active.
 
-- `sources.py`: `SITES`; `ESPN`, the active ESPN site; `LEAGUES`, its leagues by path; `_league(story)`, the league of a story by its name, or one with the defaults.
+- `sources.py`: `SITES`; `ESPN`, the active ESPN site, or else the paused one; `LEAGUES`, its leagues by path; `_league(story)`, the league of a story by its name, or one with the defaults.
 - `tests/test_bounce_back_sites.py`: its fixture `show(*leagues, **answers)` makes a copied show, and `show(...).asked` lists the addresses that `get_json` was asked for.
+
+**Piece 3, other sports sites** (`shows/sports-daily/`). Beside `Espn`, `sites.py` has `Feed` (`name`, `key`, `type`, `url`, `id="link"`, `skip_sections=()`, `skip_lines=()`, `american=False`, `active=True`); `Site` is either. ESPN may be paused, but stays in the file.
+
+- `sources.py`: `FEEDS`, the feed sites by key; `_feed(site)` reads RSS or Atom; `_feed_stories` makes a story of each item with `WORDS = 90` words; `_feed_facts` gives its facts; `named(language)` names the active sites for the stage and the Chinese prompt.
+- `README.md`, "Other sites": how to add one. None is added yet.
 
 ## Piece 3: Other sports sites
 
