@@ -1,4 +1,4 @@
-"""Where Bounce Back's stories come from: ESPN's scores and news of the last days, from sports all over the world.
+"""Where Bounce Back's stories come from: ESPN's scores and news of the last days, from the leagues in sources.json, all over the world.
 
 The show is for the whole world, so American leagues get few places, after everything else: the first story, which the daily run
 makes, is American only when there is nothing else.
@@ -17,22 +17,16 @@ from pathlib import Path
 from vdlc_shows import topics
 from vdlc_shows.report import warning
 
-API = "https://site.api.espn.com/apis"
-SCOREBOARD = API + "/site/v2/sports/{path}/scoreboard?dates={day}"
-NEWS = API + "/site/v2/sports/{path}/news?limit=40"
-ARTICLE = "https://content.core.api.espn.com/v1/sports/news/{id}"
-EPISODES = Path(__file__).resolve().parent / "episodes"
+from . import sites
+from .sites import League
+
+SITES = sites.load(Path(__file__).parent / "sources.json")
+ESPN = next(site for site in SITES if site.type == "espn" and site.active)
 # What the world follows first; an article in two of them counts for the first one named.
-SPORTS = {
-    "Premier League": "soccer/eng.1", "LaLiga": "soccer/esp.1", "Serie A": "soccer/ita.1", "Bundesliga": "soccer/ger.1",
-    "Ligue 1": "soccer/fra.1", "Champions League": "soccer/uefa.champions", "Formula 1": "racing/f1", "Cricket": "cricket/8039",
-    "Tennis (men)": "tennis/atp", "Tennis (women)": "tennis/wta", "World football": "soccer/all", "Golf": "golf/pga", "UFC": "mma/ufc",
-    "NBA": "basketball/nba", "NFL": "football/nfl", "NHL": "hockey/nhl", "College football": "football/college-football",
-}
-US_LEAGUES = {"NBA", "NFL", "NHL", "College football"}
+LEAGUES = {league.path: league for league in ESPN.leagues}
+EPISODES = Path(__file__).resolve().parent / "episodes"
 US_WORDS = re.compile(r"\b(USMNT|USWNT|MLS|NWSL|USL|NCAA|U\.S\. (?:Soccer|Open Cup))\b")   # American football news inside the world feeds
 US_MAX = 2
-NEVER_FIRST = {"Cricket"}   # huge in some countries, unknown in China: worth a pick, wrong for the daily episode in both languages
 CANDIDATES, US_CANDIDATES = 26, 5   # what the model chooses from
 BEFORE = ":before"   # after the key of a match whose episode was made before it was played
 GATHERED = "T07:00"   # a run set for 20:17 UTC often starts after midnight: news after this hour was not in that day's list (after a run on time, the check for the same news catches a repeat)
@@ -65,6 +59,11 @@ def sensitive(text: str | None) -> bool:
 
 
 # ---------------------------------------------------------------- the day's stories
+
+def _league(story: dict) -> League:
+    """What sources.json says of the story's league. One that is no longer there has the defaults."""
+    return next((league for league in ESPN.leagues if league.name == story["league"]), League(story["league"], story.get("path", "")))
+
 
 def _side(side: dict) -> dict:
     return {"name": side["team"]["displayName"], "id": str(side["team"].get("id", "")), "score": side.get("score", "")}
@@ -106,7 +105,7 @@ def _team_names(article: dict) -> list[str]:
 
 
 def is_american(story: dict) -> bool:
-    return story["league"] in US_LEAGUES or bool(US_WORDS.search(story["title"]))
+    return _league(story).american or bool(US_WORDS.search(story["title"]))
 
 
 def event_id(key: str) -> str | None:
@@ -142,8 +141,8 @@ def _add_news(stories: dict[str, dict], article: dict, league: str, path: str) -
     events, teams, players = (_ids(article, kind) for kind in ("event", "team", "athlete"))
     key = (f"{path}:{events[0]}" if events else f"{path}:team:{teams[0]}" if teams else
            f"{path}:athlete:{players[0]}" if players else f"{path}:news:{article.get('id') or article['headline']}")
-    if events and path == "soccer/all":   # the same match in its own league
-        key = next((k for k, story in stories.items() if story["event"] == events[0] and k.startswith("soccer/")), key)
+    if events and not LEAGUES[path].scores:   # the same match in its own league
+        key = next((k for k, story in stories.items() if story["event"] == events[0] and k.startswith(path.split("/")[0] + "/")), key)
     story = stories.setdefault(key, {
         "key": key, "league": league, "path": path, "event": events[0] if events else None, "team": teams[0] if teams else None,
         "teams": _team_names(article), "score": "", "date": "", "team_ids": teams, "title": article["headline"], "summary": article.get("description", ""), "news": []})
@@ -173,17 +172,18 @@ def gather(today: dt.date) -> list[dict]:
     since = dt.datetime.combine(today, dt.time(), dt.timezone.utc) - dt.timedelta(days=1)
     stories: dict[str, dict] = {}
     seen: set[str] = set()
-    for league, path in SPORTS.items():
-        for day in () if path == "soccer/all" else (today - dt.timedelta(days=2), today - dt.timedelta(days=1), today):
+    for path, one in LEAGUES.items():
+        league = one.name
+        for day in () if not one.scores else (today - dt.timedelta(days=2), today - dt.timedelta(days=1), today):
             try:
-                games = finals(get_json(SCOREBOARD.format(path=path, day=day.strftime("%Y%m%d"))))
+                games = finals(get_json(f"{ESPN.api}/site/v2/sports/{path}/scoreboard?dates={day:%Y%m%d}"))
             except Exception as error:   # one league failing must not stop the list
                 warning("Bounce Back news", f"could not read the {league} scores of {day}: {error}")
                 continue
             for game in games:
                 stories[f"{path}:{game['id']}"] = _match_story(game, league, path)
         try:
-            articles = get_json(NEWS.format(path=path)).get("articles", [])
+            articles = get_json(f"{ESPN.api}/site/v2/sports/{path}/news?limit=40").get("articles", [])
         except Exception as error:
             warning("Bounce Back news", f"could not read the {league} news: {error}")
             continue
@@ -217,7 +217,7 @@ def _world_first(stories: list[dict], most: int, american: int) -> list[dict]:
     """The stories in their order, but the first is one China and Britain both follow, and American ones are few and last."""
     us = [story for story in stories if is_american(story)][:american]
     world = [story for story in stories if not is_american(story)][:most - len(us)]
-    first = next((i for i, story in enumerate(world) if story["league"] not in NEVER_FIRST), 0)
+    first = next((i for i, story in enumerate(world) if not _league(story).never_first), 0)
     return [world[first]] + world[:first] + world[first + 1:] + us if world else us
 
 
@@ -377,7 +377,7 @@ def _articles(news: list[dict]) -> list[tuple[str, list[str], str]]:
     out = []
     for item in [one for one in news if one.get("id")][:3]:
         try:
-            text = (get_json(ARTICLE.format(id=item["id"])).get("headlines") or [{}])[0].get("story", "")
+            text = (get_json(f"{ESPN.articles}/{item['id']}").get("headlines") or [{}])[0].get("story", "")
         except Exception as error:
             warning("Bounce Back facts", f"could not read an article: {error}")
             continue
@@ -391,7 +391,7 @@ def _over(summary: dict) -> bool:
 
 def _match_facts(league: str, path: str, event: str) -> tuple[dict | None, list[tuple[str, list[str], str]]]:
     """(the match, its parts of the fact sheet), or nothing for one that is not over: a preview has no score to joke about yet."""
-    summary = get_json(f"{API}/site/v2/sports/{path}/summary?event={event}")
+    summary = get_json(f"{ESPN.api}/site/v2/sports/{path}/summary?event={event}")
     if not _over(summary):
         print(f"match {event} is not over; using the news", file=sys.stderr)
         return None, []
@@ -435,19 +435,19 @@ def facts(topic: dict) -> dict:
             raise ValueError(f"match {event} has no result yet, and there is no news about it")
     if news:
         parts += [("News", [f"{n.get('published', '')[:10]} {n['headline']}: {n.get('description', '')}".strip(": ") for n in news], ""), *_articles(news)]
-    if not path.startswith("cricket/"):   # its table is an old tournament's
+    if path not in LEAGUES or LEAGUES[path].table:
         try:
-            parts.append(("Standings", table(get_json(f"{API}/v2/sports/{path}/standings")), ""))
+            parts.append(("Standings", table(get_json(f"{ESPN.api}/v2/sports/{path}/standings")), ""))
         except Exception as error:   # some leagues (college) have no standings feed
             print(f"standings: {type(error).__name__} {error}", file=sys.stderr)
     if story.get("team"):
         try:
-            schedule = get_json(f"{API}/site/v2/sports/{path}/teams/{story['team']}/schedule")
+            schedule = get_json(f"{ESPN.api}/site/v2/sports/{path}/teams/{story['team']}/schedule")
             parts.append((f"{schedule.get('team', {}).get('displayName', 'Team')}: results this season", results(schedule), ""))
         except Exception as error:   # cricket and Formula 1 teams have none in this shape
             print(f"schedule: {type(error).__name__} {error}", file=sys.stderr)
     parts = [part for part in parts if part[1]]
-    return {"source": f"{API}/…/{path}/(summary, news, standings, team schedule)", "games": [game] if game else [],
+    return {"source": f"{ESPN.api}/…/{path}/(summary, news, standings, team schedule)", "games": [game] if game else [],
             "sources": [{"title": title, "url": url} for title, _, url in parts], "sections": [{"title": title, "lines": lines} for title, lines, _ in parts]}
 
 
