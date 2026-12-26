@@ -27,7 +27,7 @@ def valid_script():
              {"type": "list", "title": "Supplied", "items": ["The legs", "The rain"]},
              {"type": "versus", "title": "The man", "left": {"name": "Uses it", "value": "No"}, "right": {"name": "Built it", "value": "Yes"}}]
     line = {"text": "please keep your legs inside the chair until the update has finished", "mood": "deadpan"}
-    return {"title": "Your legs", "logline": "A short set.", "end_card": ["The end"],
+    return {"title": "Your legs", "logline": "Ars Technica: Strava now costs $80 a year.", "end_card": ["The end"],
             "segments": [{"name": f"Part {'abcdef'[i]}", "hook": "A short hook", "card": copy.deepcopy(cards[i % 4]), "lines": [dict(line) for _ in range(4)]} for i in range(6)]}
 
 
@@ -95,6 +95,64 @@ def test_check_leaves_innocent_words_alone():
     assert problems(line(text="the mossy chair by the exit crowded me and my spot is not that one")) == []
 
 
+def test_banner_accepts_120_letters_for_every_source():
+    for source in checks.SOURCES:
+        assert checks.banner(f"{source}: {'W' * 120}") == (source, "W" * 120)
+    assert checks.banner("TechCrunch: W") == ("TechCrunch", "W") and checks.banner("TechCrunch: A phone: now smaller.") == ("TechCrunch", "A phone: now smaller.")
+
+
+def test_banner_rejects_missing_source():
+    assert checks.banner("W" * 120) is None and checks.banner("A short set.") is None
+
+
+def test_banner_rejects_unknown_source():
+    assert checks.banner("The Verge: A short set.") is None
+
+
+def test_banner_rejects_121_letters():
+    assert checks.banner(f"Ars Technica: {'W' * 121}") is None
+
+
+def test_banner_rejects_empty_sentence():
+    assert checks.banner("Ars Technica: ") is None
+
+
+def test_banner_sources_match_feeds():
+    assert checks.SOURCES == tuple(feed[0] for feed in sources.FEEDS[:3])
+
+
+def _logline_problems(logline, known=None):
+    return checks.problems(valid_script() | {"logline": logline}, known or valid_facts(), "en")
+
+
+NO_SOURCE = "logline must start with one of the sources in the facts, then a colon and a space: Ars Technica"
+
+
+def test_problems_names_allowed_sources_for_a_missing_source():
+    assert _logline_problems("A short set.") == [NO_SOURCE]
+
+
+def test_problems_asks_for_the_sentence_after_the_source():
+    for logline in ("Ars Technica: ", "Ars Technica:   "):
+        assert _logline_problems(logline) == ["logline has nothing after the source's name: write the story there in one plain sentence"]
+
+
+def test_problems_names_allowed_sources_for_an_unknown_source():
+    assert _logline_problems("The Verge: A short set.") == [NO_SOURCE]
+    known = valid_facts()
+    known["sections"] += [{"title": f"{name}: A story (2026-12-21)", "lines": []} for name in ("Hacker News", "Ars Technica")]
+    assert _logline_problems("TechCrunch: A short set.", known) == [NO_SOURCE + ", Hacker News"] and _logline_problems("Hacker News: A short set.", known) == []
+
+
+def test_problems_reports_a_121_letter_sentence_with_its_length():
+    assert _logline_problems("Ars Technica: " + "W" * 121) == ["logline sentence is too long: 121 letters, but the banner allows at most 120"]
+
+
+def test_problems_rejects_norbert_in_the_logline():
+    for logline in ("Ars Technica: Norbert tries the Strava recap.", "Ars Technica: Norbert’s legs cost $80.", "Ars Technica: norbert pays $80.", "Ars Technica: NORBERT pays $80."):
+        assert _logline_problems(logline) == ["logline must be only the news and must not contain Norbert"]
+
+
 @pytest.mark.parametrize("number, field, value, found", [
     (0, "type", "quote", "type must be one of"), (0, "type", ["title"], "type must be one of"), (0, "title", "x" * 29, "at most 28"), (0, "subtitle", "x" * 81, "at most 80"),
     (0, "subtitle", None, "must be text"), (1, "title", "x" * 29, "at most 28"), (1, "big", "x" * 8, "at most 7"), (1, "label", "x" * 61, "at most 60"),
@@ -149,7 +207,7 @@ def test_a_set_that_passes_becomes_an_episode_with_its_marker(desk):
 
 
 def test_a_second_try_is_told_what_was_wrong(desk):
-    code, asked, folder, _ = desk(valid_script() | {"logline": "Bazinga, said the legs."}, valid_script())
+    code, asked, folder, _ = desk(valid_script() | {"logline": "Ars Technica: Bazinga, said the legs."}, valid_script())
     assert code == 0 and asked[1].startswith(asked[0]) and "BORROWED: 'bazinga'" in asked[1] and "BORROWED" not in asked[0]
     assert json.loads((folder / "check.json").read_text())["tries"] == 2
 
@@ -178,6 +236,7 @@ def test_the_prompt_says_the_lengths_that_the_checks_use():
     for words in (f'"subtitle": {checks.CARDS["title"]["subtitle"]}', f'"big": {checks.CARDS["stat"]["big"]}, "label": {checks.CARDS["stat"]["label"]}', "2 to 4 texts of 30",
                   f'"name": {versus["name"]}, "value": {versus["value"]}', f"at most {checks.HOOK} letters", '"button" (14 letters)', f"{SHOW.seconds[0]} to {SHOW.seconds[1]} seconds"):
         assert words in prompts.RULES, words
+    assert f"THE LOGLINE IS THE ON-SCREEN STORY BANNER: start it with the source's name exactly as the facts section title has it, then a colon and a space, then one plain sentence of at most {checks.BANNER} letters." in " ".join(prompts.RULES.split())
 
 
 @pytest.mark.parametrize("card, words", [

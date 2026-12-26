@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw
 from vdlc_shows import timing
 from vdlc_shows.timing import END_CARD, LEAD, WALK_OFF
 
-from . import look
+from . import checks, look
 from .look import AMBER, BLUE, CREAM, INK, PAPER, RACK, font, host_sheet as host_sheet   # the engine asks the stage for it
 
 W, H = 1280, 720
@@ -25,6 +25,7 @@ DARK = (24, 22, 34)
 LAUGHS = ("laugh", "applause", "cheer")
 WINDOW = (734, 186, 1068, 446)             # the card's window on the monitor, frame included
 BAND = (170, 14, 1110, 82)
+STORY_BAND = (170, 14, 1110, 96)
 MONITOR = (680, 130, 1120, 612)            # the monitor and its trolley
 CAPTIONS = (130, 610, 1150, 700)
 CAPTION_SIZE = 30
@@ -215,8 +216,21 @@ def hook_band(img: Image.Image, text: str) -> None:
         d.text((262, (top + bottom) / 2 + step * (i - (len(lines) - 1) / 2)), line, font=face, fill=INK, anchor="lm")
 
 
+def story_band(img: Image.Image, source: str, sentence: str) -> None:
+    """The news in one sentence and where it comes from, where the hook was: for whoever joins late or loses the thread."""
+    d = ImageDraw.Draw(img)
+    left, top, right, bottom = STORY_BAND
+    d.rounded_rectangle(STORY_BAND, 8, fill=CREAM, outline=INK, width=4)
+    d.rounded_rectangle([left, top, left + 150, bottom], 8, fill=AMBER, outline=INK, width=4)
+    d.text((left + 75, top + 28), "The story", font=font(22), fill=INK, anchor="mm")
+    d.text((left + 75, top + 57), source, font=font(16, False), fill=INK, anchor="mm")
+    face, lines, step = look.fit_lines(d, sentence, right - left - 190, 70, 25, bold=True)
+    for i, line in enumerate(lines):
+        d.text((left + 170, (top + bottom) / 2 + step * (i - (len(lines) - 1) / 2)), line, font=face, fill=INK, anchor="lm")
+
+
 def _plate(img: Image.Image) -> None:
-    """The show's name, where the hook was."""
+    """The show's name, where the hook was: for a script whose summary isn't made for the banner."""
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([170, 14, 334, 56], 8, fill=AMBER, outline=INK, width=3)
     d.text((252, 35), "Safe Mode", font=font(22), fill=INK, anchor="mm")
@@ -278,6 +292,7 @@ class Show:
         self.end = self.rows[-1]["start"] + self.rows[-1]["seconds"] if self.rows else LEAD
         self.duration = self.end + WALK_OFF + END_CARD
         self.mouth: list[bool] | None = None
+        self.banner = checks.banner(script.get("logline") or "")
         self.segments = []
         for index, segment in enumerate(script["segments"]):
             layer = Image.new("RGBA", (W, H), (*INK, 0))
@@ -301,6 +316,8 @@ class Show:
         self._host(img, t, row, before, speaking)
         if segment and t - segment["start"] < HOOK_SECONDS and not leaving:
             hook_band(img, segment["hook"])
+        elif t > LEAD and self.banner:
+            story_band(img, *self.banner)
         elif t > LEAD:
             _plate(img)
         if row and not leaving:

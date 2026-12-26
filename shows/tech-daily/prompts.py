@@ -82,6 +82,10 @@ SHAPE
   {"type": "list", "title": 28, "items": 2 to 4 texts of 30}
   {"type": "versus", "title": 28, "left": {"name": 14, "value": 7}, "right": {"name": 14, "value": 7}}
   Any card may have a "button" (14 letters): a joke answer, such as "Oh no".
+
+THE LOGLINE IS THE ON-SCREEN STORY BANNER: start it with the source's name exactly as the facts section title has it, then a colon and a
+space, then one plain sentence of at most 120 letters. Say who did what, with the company's or product's name and the number that
+matters; no joke, no Norbert, and understandable without the article or its headline.
 """
 
 
