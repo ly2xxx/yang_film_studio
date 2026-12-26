@@ -1,4 +1,5 @@
-"""Where Safe Mode's stories come from: the last two days' technology news of three public feeds, Ars Technica, TechCrunch and Hacker News.
+"""Where Safe Mode's stories come from: the last four days' technology news of three public feeds, Ars Technica, TechCrunch and Hacker News.
+They are listed as fresh news, older news, then columns.
 
 Only the feeds are read, never an article's page: the sites ask crawlers to stay away from those.
 """
@@ -22,7 +23,11 @@ MIN_WORDS = settings.load(Path(__file__).parent).min_words
 ARS_URL = "https://feeds.arstechnica.com/arstechnica/index"
 TC_URL = "https://techcrunch.com/feed/"
 HN_URL = "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30"
-HOURS = 48
+HOURS = 96   # in a slow week, two days hold only one or two articles with enough text
+FRESH = 48   # news up to this old comes before the rest
+ME = re.compile(r"\b(?:I(?!\.)|[Mm]y|[Mm]e|[Mm]yself|[Mm]ine)\b")
+QUOTED = re.compile(r"“[^”]*”|\"[^\"]*\"")
+OWN = 3      # so many of those words outside quotes make it a writer's own column
 SECTION_DROP = {"culture", "health", "cars"}
 CLOSING = {"read full article", "comments"}   # the last lines of every Ars Technica excerpt
 ENCODED = "{http://purl.org/rss/1.0/modules/content/}encoded"
@@ -139,7 +144,7 @@ FEEDS = (("Ars Technica", ARS_URL, _ars), ("TechCrunch", TC_URL, _techcrunch), (
 
 
 def read(now: dt.datetime | None = None) -> list[dict]:
-    """The safe items of the last 48 hours. A feed that fails is reported, and the others go on."""
+    """The safe items of the last four days. A feed that fails is reported, and the others go on."""
     cutoff = _utc(now or dt.datetime.now(dt.timezone.utc)) - dt.timedelta(hours=HOURS)
     out = []
     for source, url, parse in FEEDS:
@@ -183,15 +188,31 @@ def _about_ai(story: dict) -> bool:
     return any(str(source.get("section")).lower() == "ai" for source in (listed if isinstance(listed, list) else []) if isinstance(source, dict))
 
 
-def arrange(stories: list[dict], items: list[dict], made: list[str]) -> list[dict]:
-    """The model's stories, or without them each Ars Technica item with enough text, newest first.
-    After an episode about AI, the first story about something else moves to the top."""
+def column(item: dict) -> bool:
+    """Is it a writer's own column, told as "I" and "my", and not news? What people say in quotes doesn't count."""
+    return len(ME.findall(QUOTED.sub(" ", "\n".join(item.get("text") or [])))) >= OWN
+
+
+def _group(story: dict, items: list[dict], now: dt.datetime) -> int:
+    """0 for fresh news, 1 for older news, 2 for a column: too few facts for a set that a viewer can follow."""
+    own = [items[n - 1] for n in story["items"]]
+    told = [item for item in own if item["source"] != "Hacker News"]
+    if told and all(column(item) for item in told):
+        return 2
+    return 0 if max(dt.datetime.fromisoformat(item["date"]) for item in own) >= now - dt.timedelta(hours=FRESH) else 1
+
+
+def arrange(stories: list[dict], items: list[dict], made: list[str], now: dt.datetime | None = None) -> list[dict]:
+    """The model's stories, or without them each Ars Technica item with enough text, newest first: fresh news, then older news, then columns.
+    After an episode about AI, the first news about something else moves to the top."""
     if not stories:
         alone = [n for n, item in enumerate(items, 1) if item["source"] == "Ars Technica" and topics.words(item["title"], [item]) >= MIN_WORDS]
         stories = [topics.story([n], items) for n in sorted(alone, key=lambda n: items[n - 1]["date"], reverse=True)]
+    groups = {id(story): _group(story, items, _utc(now or dt.datetime.now(dt.timezone.utc))) for story in stories}
+    stories = sorted(stories, key=lambda story: groups[id(story)])
     days = [(marker.split()[0], n, marker.split()[1].lower()) for n, marker in enumerate(made) if re.match(r"\d{4}-\d\d-\d\d (ai|other)\b", marker, re.I)]
     newest = max(days)[2] if days else ""
-    first = next((n for n, story in enumerate(stories) if not _about_ai(story)), 0) if newest == "ai" else 0
+    first = next((n for n, story in enumerate(stories) if not _about_ai(story) and groups[id(story)] < 2), 0) if newest == "ai" else 0
     return stories[first:first + 1] + stories[:first] + stories[first + 1:]
 
 
