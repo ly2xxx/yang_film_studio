@@ -163,7 +163,7 @@ READERS = {"feed": _feed, "hacker-news": _hacker_news}   # one for each of sites
 def read(now: dt.datetime | None = None) -> list[dict]:
     """The safe items of the last four days. A site that fails is reported, and the others go on."""
     cutoff = _utc(now or dt.datetime.now(dt.timezone.utc)) - dt.timedelta(hours=HOURS)
-    out = []
+    out, given = [], set()   # an article in two feeds of one website has the same key: the first feed gives it
     for site in SITES:
         if not site.active:
             continue
@@ -172,7 +172,9 @@ def read(now: dt.datetime | None = None) -> list[dict]:
         except Exception as error:
             warning("Safe Mode news", f"could not read {site.name}: {error}")
             continue
-        out += [item for item in found if dt.datetime.fromisoformat(item["date"]) >= cutoff and item["section"].lower() not in _small(site.skip_sections)
+        fresh = [item for item in found if item["key"] not in given]
+        given |= {item["key"] for item in fresh}
+        out += [item for item in fresh if dt.datetime.fromisoformat(item["date"]) >= cutoff and item["section"].lower() not in _small(site.skip_sections)
                 and not UNSAFE.search("\n".join([item["title"], *item["text"]]))]
     return out
 

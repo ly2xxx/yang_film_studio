@@ -16,7 +16,7 @@ NAME = 24   # letters, so that it fits beside the banner
 @dataclass(frozen=True)
 class Site:
     name: str                             # on the banner and in the facts
-    key: str                              # starts the key of each of its items; old episodes hold it, so it never changes
+    key: str                              # starts the key of each of its items; old episodes hold it, so it never changes. Two feeds of one website share it
     type: str                             # how the answer is read, one of TYPES
     url: str
     id: str = "link"                      # what tells its items apart: the last part of the link, or the number in the guid
@@ -50,8 +50,14 @@ def _wrong(field: str, value: object) -> str:
     return "" if isinstance(value, bool) else "must be true or false"
 
 
+def _one_website(one: dict, other: dict) -> bool:
+    """Are they two feeds of one website, which tell their items apart in the same way?"""
+    first, second = ((str(site.get("url")).lower().split("/")[2:3], site.get("type"), site.get("id", "link")) for site in (one, other))
+    return first == second and one.get("url") != other.get("url")
+
+
 def _problems(listed: list) -> list[str]:
-    out, seen = [], set()
+    out, seen = [], {}
     for n, one in enumerate(listed, 1):
         if not isinstance(one, dict):
             out.append(f"Site #{n} is not an object with a name, a key, a type and a url")
@@ -62,9 +68,10 @@ def _problems(listed: list) -> list[str]:
         out += [f"{where} has a bad {field}: it {wrong}" for field, value in one.items() if field in FIELDS and (wrong := _wrong(field, value))]
         for field in ("name", "key"):
             if isinstance(value := one.get(field), str):
-                if (field, value.lower()) in seen:
+                before = seen.setdefault((field, value.lower()), [])
+                if before and not (field == "key" and all(_one_website(one, other) for other in before)):
                     out.append(f"Site {field} {value} is repeated")
-                seen.add((field, value.lower()))
+                before.append(one)
     if not any(isinstance(one, dict) and one.get("active", True) is True for one in listed):
         out.append("The file has no active site")
     return out

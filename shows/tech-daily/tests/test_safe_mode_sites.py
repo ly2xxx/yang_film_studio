@@ -36,12 +36,12 @@ def refused(tmp_path, *listed, **more):
     return error.value.problems
 
 
-def test_the_real_file_loads_three_sites_in_order():
+def test_the_real_file_loads_its_sites_in_order():
     found = sites.load(FOLDER / "sources.json")
     assert [(site.name, site.key, site.type, site.id, site.talk, site.active) for site in found] == [
-        ("Ars Technica", "ars", "feed", "link", False, True), ("TechCrunch", "tc", "feed", "guid", False, True), ("Hacker News", "hn", "hacker-news", "link", True, True)]
-    assert found[0].skip_lines == ["Read full article", "Comments"] and found[0].skip_sections == found[1].skip_sections == ["Culture", "Health", "Cars"]
-    assert [site.url for site in found] == ["https://feeds.arstechnica.com/arstechnica/index", "https://techcrunch.com/feed/", "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30"]
+        ("Ars Technica", "ars", "feed", "link", False, True), ("TechCrunch", "tc", "feed", "guid", False, True), ("TechCrunch AI", "tc", "feed", "guid", False, True), ("Hacker News", "hn", "hacker-news", "link", True, True)]
+    assert found[0].skip_lines == ["Read full article", "Comments"] and found[0].skip_sections == found[1].skip_sections == found[2].skip_sections == ["Culture", "Health", "Cars"]
+    assert [site.url for site in found] == ["https://feeds.arstechnica.com/arstechnica/index", "https://techcrunch.com/feed/", "https://techcrunch.com/category/artificial-intelligence/feed/", "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30"]
 
 
 def test_load_refuses_a_file_that_is_not_json(tmp_path):
@@ -78,6 +78,13 @@ def test_load_reports_wrong_types_and_values(tmp_path, field, values, right):
 
 def test_load_reports_repeated_names_and_keys(tmp_path):
     assert refused(tmp_path, ARS, NEW | {"name": "ars technica"}, NEW) == ["sources.json: Site name ars technica is repeated", "sources.json: Site key new is repeated"]
+
+
+def test_two_feeds_of_one_website_may_share_a_key(tmp_path):
+    two = ARS | {"name": "Ars AI", "url": "https://example.com/ars/ai"}
+    assert [site.key for site in load(tmp_path, ARS, two)] == ["ars", "ars"]
+    for change in ({"url": ARS["url"]}, {"url": "https://other.com/ai"}, {"id": "guid"}, {"type": "hacker-news"}):
+        assert refused(tmp_path, ARS, two | change) == ["sources.json: Site key ars is repeated"]
 
 
 def test_load_reports_no_active_site_and_every_problem(tmp_path):
@@ -150,10 +157,10 @@ def test_empty_id_warns_and_omits_only_that_item(show, capsys):
 
 def test_items_count_line_has_each_active_site_in_file_order(monkeypatch, capsys):
     feeds = settings.load(FOLDER).module("sources")
-    found = [{"key": f"{name}:{n}", "source": name} for name, count in (("Hacker News", 29), ("Ars Technica", 12), ("TechCrunch", 18)) for n in range(count)]
+    found = [{"key": f"{name}:{n}", "source": name} for name, count in (("Hacker News", 29), ("Ars Technica", 12), ("TechCrunch", 18), ("TechCrunch AI", 9)) for n in range(count)]
     monkeypatch.setattr(feeds, "read", lambda: found)
-    assert len(feeds.items(["2026-12-22 other TechCrunch:3"])) == 58
-    assert "- News read: Ars Technica 12, TechCrunch 18, Hacker News 29\n" in capsys.readouterr().out
+    assert len(feeds.items(["2026-12-22 other TechCrunch:3"])) == 67
+    assert "- News read: Ars Technica 12, TechCrunch 18, TechCrunch AI 9, Hacker News 29\n" in capsys.readouterr().out
 
 
 def test_talk_field_drives_grouping_not_the_name_hacker_news(show):

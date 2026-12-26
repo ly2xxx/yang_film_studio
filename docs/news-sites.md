@@ -7,7 +7,7 @@ It is built in 3 pieces, one SDLC feature each, in order. Each piece builds on t
 
 - **Where**: piece 1 only `shows/tech-daily/`, pieces 2 and 3 only `shows/sports-daily/`. Python 3.12, standard library only, `from __future__ import annotations`, short docstrings in plain English as in the files beside.
 - **The shows stay separate**: each has its own `sources.json`, its own `sites.py` that reads it, and its own tests. Neither imports from the other, though some lines are then in both.
-- **Tonight's news stays the same**: with the `sources.json` of this epic, each show reads the same addresses and gives the same items, keys, order and facts as before. A key is in the hidden marker of old episodes, so it must never change. No new site is added.
+- **Tonight's news stays the same**: with the `sources.json` of this epic, each show reads the same addresses and gives the same items, keys, order and facts as before. A key is in the hidden marker of old episodes, so it must never change. This epic adds no new site; the owner added TechCrunch's AI feed to Safe Mode on 2026-12-26.
 - **Only feeds and data addresses**: RSS, Atom, Hacker News' search and ESPN's data. An article's web page is never read, because the sites ask crawlers to stay away. No key, no password: a site that needs one is out of scope.
 - **What stays in code**: the words a comedy show leaves alone (`UNSAFE_TERMS`, `SENSITIVE`), the hours and days, the limits, and the order of the stories. They hold for every site.
 - **A wrong file stops the run and says why**: `sites.load` raises `vdlc_shows.settings.SettingsError` with every problem in the file, one plain sentence each, naming the site and the field. A site that is right in the file but doesn't answer is a warning, as today, and the others go on.
@@ -33,7 +33,7 @@ Read from the code and the real feeds on 2026-12-26. Use these exactly.
 
 ## Done
 
-**Piece 1, Safe Mode** (`shows/tech-daily/`). `sources.json` holds its three sites. `sites.py` has the frozen dataclass `Site` (`name`, `key`, `type`, `url`, `id="link"`, `skip_sections=[]`, `skip_lines=[]`, `talk=False`, `active=True`) and `load(path)`.
+**Piece 1, Safe Mode** (`shows/tech-daily/`). `sources.json` holds its sites: Ars Technica, TechCrunch, TechCrunch AI and Hacker News. Two feeds of one website share a key, and an article in both counts once. `sites.py` has the frozen dataclass `Site` (`name`, `key`, `type`, `url`, `id="link"`, `skip_sections=[]`, `skip_lines=[]`, `talk=False`, `active=True`) and `load(path)`.
 
 - A refused file gives problems such as `sources.json: Site TechCrunch has a bad key: it must be small letters and digits`, `… is missing url`, `… has unknown field colour`, `sources.json: Site key tc is repeated`, `sources.json: The file has no active site`. Bounce Back's `sites.py` uses the same sentences.
 - `sources.py`: `SITES`; `_feed(data, site)` reads RSS 2.0 and Atom, `_rss_item` and `_atom_entry` one entry each, `_id(site, guid, link)` gives the id, and an odd item is left out alone with a warning. `read` asks the active sites, in the file's order, and one failing site is a warning.

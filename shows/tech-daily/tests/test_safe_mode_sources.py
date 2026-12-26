@@ -18,7 +18,7 @@ SHOW = settings.load(FOLDER)
 feeds = SHOW.module("sources")
 GET = feeds.get
 NOW = dt.datetime(2026, 12, 22, 18, 0, tzinfo=dt.timezone.utc)
-URLS = {site.key: site.url for site in feeds.SITES}
+URLS = {site.name: site.url for site in feeds.SITES}
 FIELDS = {"key", "source", "section", "title", "date", "url", "text", "points", "comments"}
 
 
@@ -40,8 +40,8 @@ def hacker_news(*hits):
 
 
 class FakeFetch:
-    def __init__(self, ars=rss(), techcrunch=rss(), hn=hacker_news(), fail=()):
-        self.pages, self.fail = {URLS["ars"]: ars, URLS["tc"]: techcrunch, URLS["hn"]: hn}, set(fail)
+    def __init__(self, ars=rss(), techcrunch=rss(), hn=hacker_news(), fail=(), ai=rss()):
+        self.pages, self.fail = {URLS["Ars Technica"]: ars, URLS["TechCrunch"]: techcrunch, URLS["TechCrunch AI"]: ai, URLS["Hacker News"]: hn}, set(fail)
 
     def __call__(self, url):
         if url in self.fail:
@@ -103,7 +103,7 @@ def test_techcrunch_and_hacker_news_text():
 
 
 def test_feed_failure_warns_and_continues(capsys):
-    found = read(rss(entry("Ars")), rss(entry("TC")), hacker_news({}), fail=[URLS["tc"]])
+    found = read(rss(entry("Ars")), rss(entry("TC")), hacker_news({}), fail=[URLS["TechCrunch"]])
     assert [item["source"] for item in found] == ["Ars Technica", "Hacker News"]
     assert "::warning title=Safe Mode news::could not read TechCrunch" in capsys.readouterr().out
 
@@ -116,7 +116,14 @@ def test_an_unreadable_feed_or_item_does_not_stop_the_others(capsys):
 
 def test_all_feeds_failure_returns_empty(capsys):
     assert read(fail=URLS.values()) == []
-    assert capsys.readouterr().out.count("::warning ") == 3
+    assert capsys.readouterr().out.count("::warning ") == len(feeds.SITES) == 4
+
+
+def test_an_article_in_both_techcrunch_feeds_is_one_item():
+    both, sport, new = (entry(title, slug, guid=f"https://techcrunch.com/?p={n}", section=section) for title, slug, n, section in (("Both", "both", 301, "AI"), ("Film", "film", 302, "Culture"), ("New", "new", 303, "AI")))
+    found = read(techcrunch=rss(both, sport), ai=rss(new, sport, both))
+    assert [(item["key"], item["source"]) for item in found] == [("tc:301", "TechCrunch"), ("tc:303", "TechCrunch AI")]
+    assert [item["key"] for item in read(ai=rss(both), fail=[URLS["TechCrunch"]])] == ["tc:301"]   # an episode's marker knows it from either feed
 
 
 def test_ars_section_filter():
