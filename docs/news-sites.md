@@ -20,15 +20,15 @@ Read from the code and the real feeds on 2026-12-26. Use these exactly.
 
 - The engine loads a show's folder as a package: `from . import sites` works in `sources.py`, `checks.py`, `prompts.py` and `look.py`. Tests get a module with `SHOW.module("sites")`, where `SHOW = settings.load(FOLDER)`. `settings.SettingsError(problems: list[str])` keeps the list in `.problems`.
 - `report.say(text)` prints and adds to the run's page; `report.warning(title, text)` makes a warning. Safe Mode's title is `"Safe Mode news"`, Bounce Back's `"Bounce Back news"`.
-- An item is `{"key", "source", "section", "title", "date", "url", "text", "points", "comments"}`; `source` is the site's name, and a key is `ars:<last part of the link>`, `tc:<number>` or `hn:<objectID>`.
-- Ars Technica's feed has the article in `content:encoded` and ends it with the lines "Read full article" and "Comments". TechCrunch's has only a `description` of one paragraph, and its `guid` is `https://techcrunch.com/?p=3203703`: the key's number is that `p`, or without it the link's last part. So for both sites, the paragraphs of `content:encoded`, or else of `description`, are today's text.
-- `prompts.RULES` in Safe Mode is a plain string that is never formatted. `TOPICS` is formatted, so its braces are doubled.
-- `checks.banner` must know the name of a site that is no longer read: old episodes are filmed again on request.
 - **Bounce Back**: an ESPN path always has a `/`, and ESPN's keys start with the path: `soccer/eng.1:401879204`.
 - `event_id(key)` finds a match only in a key with a `/` before the colon. `done_stories` leaves any other key out for seven days.
 - **A test in each show, `test_safe_mode_show.py` and `test_bounce_back_show.py`, fails unless `README.md` names every `.py` file of the show.** So the table in the README gets the rows for `sites.py` and `sources.json` in the same phase that adds `sites.py`: `README.md` is a target of that phase, never frozen there.
-- `prompts.RULES`, `prompts.TOPICS` and `checks.SOURCES` are made when the module is loaded, so a test with other sites copies the show's `.py` files and `show.toml` into `tmp_path`, writes its own `sources.json` there, and loads that folder with `settings.load`.
+- What a module works out from `SITES` is made when it is loaded, so a test with other sites copies the show's `.py` files and `show.toml` into `tmp_path`, writes its own `sources.json` there, and loads that folder with `settings.load`.
 - `test_bounce_back_show.py` quotes the start of `facts_intro`, "以下是 ESPN 的英文原文".
+- **A story in `gather`** is `{"key", "league", "path", "event", "team", "teams", "score", "date", "team_ids", "title", "summary", "news"}`: without a match `event` and `team` are `None`, `teams` and `team_ids` are `[]`, `score` and `date` are `""`. An entry of `news` is `{"headline", "description", "published", "id", "url"}`, `published` as `"2026-12-21T10:00"`. No other keys: `items`, `arrange`, `above`, `below`, `mark` and the page read these.
+- **`facts(topic)`** takes the engine's topic, `{"sources": [story]}`, and `_picked(topic)` gives the story. It returns `{"source": str, "games": list, "sources": [{"title", "url"}], "sections": [{"title", "lines": [str]}]}`. There are no `parts` and no `table` in it: the engine's prompts, checks and script book read `sections`.
+- `get_json(url)` reads an address, gzip too, with the show's `User-Agent`. `paragraphs(html)` gives an article's paragraphs without the sensitive ones; `sensitive(text)` says if a comedy show leaves a text alone. `gather` reads from yesterday 00:00 UTC.
+- **`test_bounce_back_sites.py` has to change when `TYPES` gets a second type**: it quotes "it must be espn", which becomes "it must be espn or feed". It is a target of that phase, and no phase freezes it. Its fixture `show` and its helpers `load` and `refused` are the place for the feed tests: no new test file.
 - The engine never saves an item's `text`; what must reach `facts` is in the item's other fields (`FIELDS`).
 
 ## Done
@@ -45,42 +45,15 @@ Read from the code and the real feeds on 2026-12-26. Use these exactly.
 - `sources.py`: `SITES`; `ESPN`, the active ESPN site; `LEAGUES`, its leagues by path; `_league(story)`, the league of a story by its name, or one with the defaults.
 - `tests/test_bounce_back_sites.py`: its fixture `show(*leagues, **answers)` makes a copied show, and `show(...).asked` lists the addresses that `get_json` was asked for.
 
-## Piece 1: Safe Mode's sites
-
-Safe Mode reads the sites that `shows/tech-daily/sources.json` lists. Three phases: the file, `sites.py` and the README's two rows; `sources.py` and `checks.py`; `prompts.py` and the README's part "News sites".
-
-- **`sources.json`**: `{"sites": [...]}`, in today's order. A site has `name` (1 to 24 letters, no colon, each once), `key` (small letters and digits, each once), `type` (`"feed"` or `"hacker-news"`) and `url` (starts with `https://`). It may have `id` (`"link"`, the default, or `"guid"`; see the Facts), `skip_sections` and `skip_lines` (lists of texts, compared in small letters), `talk` (default false: readers post there, so it proves nothing) and `active` (default true).
-- **Values**: `ars`: feed, `skip_lines` as today; `tc`: feed, `"id": "guid"`; both `skip_sections` Culture, Health, Cars. `hn`: hacker-news, `"talk": true`. The addresses are today's.
-- **`sites.py`**: a frozen dataclass `Site` with those fields, and `load(path: Path) -> tuple[Site, ...]`, which refuses a file that isn't JSON, a missing or unknown field, a wrong type or value, a repeated name or key, and a file with no active site.
-- **`sources.py`**: `SITES = sites.load(...)` replaces the three addresses, `FEEDS`, `SECTION_DROP` and `CLOSING`. `read` goes through the active sites. One reader for `feed` reads RSS 2.0 and Atom: `entry`, `title`, the `link` that is `alternate` or has no `rel`, `published` or else `updated`, the first `category`'s `term`, `content` or else `summary`. Another root than `rss` or `feed` is an error, so a warning. An item whose id is empty is left out alone, with a warning, as an odd one today.
-- `items` says how many each active site gave: `- News read: Ars Technica 12, TechCrunch 18, Hacker News 29`.
-- `_group` asks for `talk` instead of the name Hacker News. Without the model, `arrange` lists items with enough text from every site that isn't `talk`; the test that leaves out a TechCrunch item with 95 words now expects it.
-- **`checks.py`**: `SOURCES` is the name of every site in the file, paused ones too.
-- **`prompts.py`**: the two sentences about Hacker News name the `talk` sites: "A Hacker News title", "Hacker News is"; with two, "A Hacker News or Lobsters title", "Hacker News and Lobsters are". With none, both are left out. With today's file both prompts stay the same, letter for letter.
-- **`README.md`**: a part "News sites" with each field, how to add one, and: pause with `"active": false` instead of deleting, never change a `key`.
-- **Tests**: `tests/test_safe_mode_sites.py` for each refusal and the real file; a fourth site, RSS and then Atom, goes through `read`, `banner` and the prompts with no code changed; a paused site isn't read, but its banner still works.
-
-## Piece 2: Bounce Back's sites and leagues
-
-Bounce Back reads ESPN and the leagues that `shows/sports-daily/sources.json` lists. Two phases: the file, `sites.py` and the README's two rows; `sources.py` and the README's part "Which sports".
-
-- **`sources.json`**: `{"sites": [...]}` with one site: `name` `"ESPN"`, `key` `"espn"`, `type` `"espn"`, `api` and `articles` (today's `API`, and `ARTICLE` without `/{id}`), and `leagues`, the 17 of `SPORTS` in today's order.
-- A league has `name` and `path` (`sport/league`), each once. It may have `american` (default false), `never_first` (default false), `scores` (default true: it has matches of its own) and `table` (default true). Today's values: the four of `US_LEAGUES` are `american`; Cricket is `never_first` and has no `table`; World football has no `scores`.
-- **`sites.py`**: frozen dataclasses `League` and `Site`, and `load(path: Path) -> tuple[Site, ...]`, with refusals as in piece 1: the same kinds of mistakes, more than one `espn` site, a site with no league, no active site. `active` works as in piece 1. A site's `type` decides which fields it has, so that piece 3 can add one.
-- **`sources.py`**: `SITES` and what is worked out from it replace `API`, `ARTICLE`, `SPORTS`, `US_LEAGUES` and `NEVER_FIRST`. The checks for `soccer/all` ask for `scores`; the one for `cricket/` asks for `table`. A pick from an old issue whose league is no longer in the file is still made, with the defaults.
-- `US_WORDS`, `US_MAX`, `CANDIDATES` and the rest stay in code.
-- **`README.md`**: "Which sports" says how to add, reorder or take out a league, and what each field does.
-- **Tests**: `tests/test_bounce_back_sites.py` for each refusal and the real file, with its 17 leagues in order; a league added in a test's file is read, and its `american`, `never_first`, `scores` and `table` do what they say.
-
 ## Piece 3: Other sports sites
 
 Bounce Back can read the news feed of any sports site beside ESPN. Two phases: `sites.py` and `sources.py` with their tests; the texts that name ESPN, and `README.md`.
 
-- **A site of type `"feed"`**, a dataclass `Feed` beside ESPN's, in `TYPES`: `name`, `key` (never `espn`), `url`, and `id`, `skip_sections`, `skip_lines` and `active` as in Safe Mode's file, and `american` (default false). None is added to the file.
-- **`sources.py`**: a reader for RSS and Atom, as piece 1 describes it. `gather` adds each item since yesterday as a story of its own: key `<site key>:news:<id>`, `path` the site's key, `league` the site's name, no match and no team, `summary` the first paragraph cut to 300 letters at a word, and one entry in `news`. `sensitive` items are left out, by title and by summary.
+- **A site of type `"feed"`**, a dataclass `Feed` beside ESPN's, in `TYPES`: `name`, `key` (never `espn`), `type`, `url`, and `id` (`"link"`, the default: the last part of the item's link; `"guid"`: the number `p` in a guid like `https://site.com/?p=123`, or without it the link's last part), `skip_sections`, `skip_lines` and `active` as in Safe Mode's file, and `american` (default false). None is added to the file.
+- **`sources.py`**: a reader for RSS 2.0 and Atom that works as `_feed` in `shows/tech-daily/sources.py` does (copied, not imported): `content:encoded` or else `description` for RSS, `content` or else `summary` for Atom, the link that is `alternate` or has no `rel`, and an odd item left out alone with a warning. `gather` adds each item since yesterday as a story of its own: key `<site key>:news:<id>`, `path` the site's key, `league` the site's name, no match and no team, `summary` the first paragraph cut to 300 letters at a word (with " …"), and one entry in `news`. `sensitive` items are left out, by title and by summary.
 - An item needs `WORDS = 90` words of text, because a set can use nothing else. When a feed answers but no item has them, a warning says so. The run's page says how many stories each feed site gave.
 - ESPN may be paused, but not taken out of the file: `sites.load` says so. Then only the feeds are read, and `ESPN` is still there for a pick from an old issue.
-- **`facts`**: a story whose `path` is a feed site's key has the parts "News" and "Article: <headline> (<day>)", with the paragraphs from the feed, without sensitive ones, at most 16. An item that has left the feed raises a `ValueError` that says so. ESPN is not asked for a table.
+- **`facts`**: a story whose `path` is a feed site's key has two `sections`, "News" with one line, and "Article: <headline> (<day>)" with the paragraphs from the feed, without sensitive ones, at most 16. An item that has left the feed raises a `ValueError` that says so. ESPN is not asked for a table.
 - An article of a feed is not joined with ESPN's story about the same match: both can be on the list.
 - **Texts**: the plate in `look.py` ("facts: ESPN", "数据：ESPN") and the Chinese prompt name the active sites, two at most, then "and others" / "等". With today's file they don't change. `facts_intro` in `show.toml` says "以下是新闻网站的英文原文" instead of "以下是 ESPN 的英文原文", and so does the test that quotes it, `test_bounce_back_show.py`: a target of that phase.
 - **`README.md`**: how to add a site, and that its feed must carry the articles' text.
