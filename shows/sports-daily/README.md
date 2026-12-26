@@ -31,7 +31,7 @@ Each stage is a job with its own page, which says what it made.
 
 | Job | Does |
 | :-- | :-- |
-| 1 · Find the stories | Reads ESPN's scores and news of the last three days and groups them into stories: a match with its news, or a team's news. An article of another site in `sources.json` is a story by itself. The model picks the best 8, without those already made. They arrive as the issue "Bounce Back topics <date>", labelled `bounce-back-topics` and assigned to the owner, so GitHub emails it |
+| 1 · Find the stories | Reads ESPN's scores and news of the last three days and groups them into stories: a match with its news, or a team's news. A long article of another site in `sources.json` is a story by itself, and a short one backs up ESPN's story about the same match. The model picks the best 8, without those already made. They arrive as the issue "Bounce Back topics <date>", labelled `bounce-back-topics` and assigned to the owner, so GitHub emails it |
 | 2 · Write the script | The facts and Max's set for story 1, in English, then adapted into Chinese. Code checks the shape, the length, the language and every number, up to 3 tries each. If no set passes, story 2 and then story 3 have their turn |
 | 3 · Record the voice, 4 · Film the video, 5 · Make the script book | The episode's files in each language. The videos are downloads from the run, for 30 days |
 | 6 · Open the pull request | The scripts and the books to review, a comment on the issue, and an email. Its page has a table of all that was made |
@@ -91,7 +91,7 @@ The show can read the news feed of any sports site beside ESPN. Add it to `sites
 
 | Field of a feed | Holds |
 | :-- | :-- |
-| `name` | Its name in the list, on the stage and in the facts. No league may have the same one |
+| `name` | Its name in the list and in the facts, and on the stage of an episode that has its words in the facts. No league may have the same one |
 | `key` | A short name in small letters and digits, which starts the key of each of its stories. **Never change it**: the hidden markers of old episodes hold it |
 | `url` | The address of its RSS or Atom feed, with `https://`. An article's own page is never read |
 | `id` | Optional: what tells its items apart. `link`, the last part of the link, or `guid`, the number in a guid like `https://site.com/?p=123` |
@@ -99,9 +99,17 @@ The show can read the news feed of any sports site beside ESPN. Add it to `sites
 | `american` | Optional: `true` gives its stories few places, as for a league |
 | `active` | Optional: `false` pauses a site, ESPN too |
 
-**The feed must carry the articles' text.** An item with fewer than 90 words is left out, because a set can use nothing else; when no
-item has them, a warning on the run's page says so. That page also says how many stories each site gave. An article is a story by
-itself: it isn't joined with ESPN's story about the same match, so both can be on the list.
+What an item of the feed does depends on its text, because the article's page is never read:
+
+- **90 words or more**: it is a story by itself. It isn't joined with ESPN's story about the same match, so both can be on the list.
+- **Fewer**: it is no story, but it can **back up a match of ESPN's**. BBC Sport, whose feed has a sentence or two for each article, does
+  this. The match moves up the list, by as much as one more ESPN article would move it, and the sentence joins its facts, with a link.
+
+An item backs up a match when it names both teams, its address or its section says the same sport, and both are about women's sport or
+neither is. In doubt it is left out: a wrong pair would put a wrong fact in a set. The names a team goes by, such as Man Utd, are in
+`NICKNAMES` in `sources.py`. A site has two items at most beside a match.
+
+The run's page says how many stories each site gave and how many matches it backed up. When it gave nothing at all, a warning says so.
 
 ### Stories already made
 

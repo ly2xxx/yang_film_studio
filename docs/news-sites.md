@@ -48,7 +48,9 @@ Read from the code and the real feeds on 2026-12-26. Use these exactly.
 **Piece 3, other sports sites** (`shows/sports-daily/`). Beside `Espn`, `sites.py` has `Feed` (`name`, `key`, `type`, `url`, `id="link"`, `skip_sections=()`, `skip_lines=()`, `american=False`, `active=True`); `Site` is either. ESPN may be paused, but stays in the file.
 
 - `sources.py`: `FEEDS`, the feed sites by key; `_feed(site)` reads RSS or Atom; `_feed_stories` makes a story of each item with `WORDS = 90` words; `_feed_facts` gives its facts; `named(language)` names the active sites for the stage and the Chinese prompt.
-- `README.md`, "Other sites": how to add one. None is added yet.
+- `README.md`, "Other sites": how to add one.
+
+**After the epic, BBC Sport** (`shows/sports-daily/`). Its feed has a sentence or two for each article, too little for a story, so a short item now backs up ESPN's match whose two teams it names (`_back_up` and `_match_of` in `sources.py`): the match moves up the list, and the sentence joins its facts. `facts` says in `sites` which sites it used, and the stage and the Chinese prompt name those, where piece 3 named the active ones.
 
 ## Piece 3: Other sports sites
 

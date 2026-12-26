@@ -25,6 +25,7 @@
         {"name": "NHL", "path": "hockey/nhl", "american": true},
         {"name": "College football", "path": "football/college-football", "american": true}
       ]
-    }
+    },
+    {"name": "BBC Sport", "key": "bbc", "type": "feed", "url": "https://feeds.bbci.co.uk/sport/rss.xml"}
   ]
 }

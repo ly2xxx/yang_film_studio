@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 from vdlc_shows import timing, words
 from vdlc_shows.timing import CJK, END_CARD, FPS, LEAD, WALK_OFF
 
-from . import look
+from . import look, sources
 from .look import CABLE, CREAM, GOLD, INK, WORDS, YELLOW, font
 
 W, H = 1280, 720
@@ -203,6 +203,7 @@ class Show:
     def __init__(self, script: dict):
         global _language
         self.language = _language = "zh" if script.get("lang") == "zh" else "en"
+        self.plate = WORDS[self.language]["plate"].format(sites=sources.named(self.language, sources.sites_of(sources.facts_of(script))))
         self.script = script = look.drawable(script, self.language)
         self.rows = timing.timeline(script)
         for row in self.rows:
@@ -289,7 +290,7 @@ class Show:
         brand, face = WORDS[self.language]["brand"], font(22, self.language)
         d.rounded_rectangle([112, 44, max(316, 136 + d.textlength(brand, font=face)), 84], radius=10, fill=look.ORANGE, outline=INK, width=3)
         d.text((124, 51), brand, font=face, fill=CREAM)
-        d.text((114, 90), WORDS[self.language]["plate"], font=font(13, self.language, "plain"), fill=(230, 220, 210))
+        d.text((114, 90), self.plate, font=font(13, self.language, "plain"), fill=(230, 220, 210))
 
     def _caption(self, img: Image.Image, row: dict, t: float) -> None:
         """The words he says, yellow once he has said them; then the sound, once he has stopped."""
