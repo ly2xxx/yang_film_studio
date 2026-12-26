@@ -4,7 +4,7 @@ Design: [`docs/news-sites.md`](../../docs/news-sites.md) · Base branch: `main` 
 
 | Piece | Feature | Issue | Pull request | Status |
 | :-- | :-- | :-- | :-- | :-- |
-| 1: Safe Mode's sites | | | | planned |
+| 1: Safe Mode's sites | `017-news-sites-piece-1-safe-mode` | [218](https://github.com/ly2xxx/yang_film_studio/issues/218) | | building |
 | 2: Bounce Back's sites and leagues | | | | planned |
 | 3: Other sports sites | | | | planned |
 
@@ -13,8 +13,8 @@ pipeline's pull request is open), `merged`.
 
 ## Next
 
-Merge the design, then start piece 1.
+Piece 1: a new plan is asked for.
 
 ## Deviations and follow-ups
 
-None yet.
+- Piece 1: the first plan left the README for the last phase, but a test wants it to name every code file. The design now says so, and the plan was made again.

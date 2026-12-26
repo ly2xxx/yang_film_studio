@@ -27,15 +27,18 @@ Read from the code and the real feeds on 2026-12-26. Use these exactly.
 - `checks.banner` must know the name of a site that is no longer read: old episodes are filmed again on request.
 - **Bounce Back**: `API`, `ARTICLE`, `SPORTS`, `US_LEAGUES` and `NEVER_FIRST` in `sources.py`. No test uses these names. The world football feed `soccer/all` has no scores of its own. `facts` skips the table for a path that starts with `cricket/`. An ESPN path always has a `/`, and ESPN's keys start with the path: `soccer/eng.1:401879204`.
 - `event_id(key)` finds a match only in a key with a `/` before the colon. `done_stories` leaves any other key out for seven days.
+- **A test in each show, `test_safe_mode_show.py` and `test_bounce_back_show.py`, fails unless `README.md` names every `.py` file of the show.** So the table in the README gets the rows for `sites.py` and `sources.json` in the same phase that adds `sites.py`: `README.md` is a target of that phase, never frozen there.
+- `prompts.RULES`, `prompts.TOPICS` and `checks.SOURCES` are made when the module is loaded, so a test with other sites copies the show's `.py` files and `show.toml` into `tmp_path`, writes its own `sources.json` there, and loads that folder with `settings.load`.
+- `test_bounce_back_show.py` quotes the start of `facts_intro`, "以下是 ESPN 的英文原文".
 - The engine never saves an item's `text`; what must reach `facts` is in the item's other fields (`FIELDS`).
 
 ## Done
 
 ## Piece 1: Safe Mode's sites
 
-Safe Mode reads the sites that `shows/tech-daily/sources.json` lists. Three phases: the file and `sites.py`; `sources.py` and `checks.py`; `prompts.py` and `README.md`.
+Safe Mode reads the sites that `shows/tech-daily/sources.json` lists. Three phases: the file, `sites.py` and the README's two rows; `sources.py` and `checks.py`; `prompts.py` and the README's part "News sites".
 
-- **`sources.json`**: `{"sites": [...]}`, in today's order. A site has `name` (1 to 24 letters, no colon, each once), `key` (small letters and digits, each once), `type` (`"feed"` or `"hacker-news"`) and `url` (starts with `https://`). It may have `id` (`"link"`, the default, or `"guid"`), `skip_sections` and `skip_lines` (lists of texts, compared in small letters), `talk` (default false: readers post there, so it proves nothing) and `active` (default true).
+- **`sources.json`**: `{"sites": [...]}`, in today's order. A site has `name` (1 to 24 letters, no colon, each once), `key` (small letters and digits, each once), `type` (`"feed"` or `"hacker-news"`) and `url` (starts with `https://`). It may have `id` (`"link"`, the default, or `"guid"`; see the Facts), `skip_sections` and `skip_lines` (lists of texts, compared in small letters), `talk` (default false: readers post there, so it proves nothing) and `active` (default true).
 - **Values**: `ars`: feed, `skip_lines` as today; `tc`: feed, `"id": "guid"`; both `skip_sections` Culture, Health, Cars. `hn`: hacker-news, `"talk": true`. The addresses are today's.
 - **`sites.py`**: a frozen dataclass `Site` with those fields, and `load(path: Path) -> tuple[Site, ...]`, which refuses a file that isn't JSON, a missing or unknown field, a wrong type or value, a repeated name or key, and a file with no active site.
 - **`sources.py`**: `SITES = sites.load(...)` replaces the three addresses, `FEEDS`, `SECTION_DROP` and `CLOSING`. `read` goes through the active sites. One reader for `feed` reads RSS 2.0 and Atom: `entry`, `title`, the `link` that is `alternate` or has no `rel`, `published` or else `updated`, the first `category`'s `term`, `content` or else `summary`. Another root than `rss` or `feed` is an error, so a warning. An item whose id is empty is left out alone, with a warning, as an odd one today.
@@ -48,7 +51,7 @@ Safe Mode reads the sites that `shows/tech-daily/sources.json` lists. Three phas
 
 ## Piece 2: Bounce Back's sites and leagues
 
-Bounce Back reads ESPN and the leagues that `shows/sports-daily/sources.json` lists. Two phases: the file and `sites.py`; `sources.py` and `README.md`.
+Bounce Back reads ESPN and the leagues that `shows/sports-daily/sources.json` lists. Two phases: the file, `sites.py` and the README's two rows; `sources.py` and the README's part "Which sports".
 
 - **`sources.json`**: `{"sites": [...]}` with one site: `name` `"ESPN"`, `key` `"espn"`, `type` `"espn"`, `api` and `articles` (today's `API`, and `ARTICLE` without `/{id}`), and `leagues`, the 17 of `SPORTS` in today's order.
 - A league has `name` and `path` (`sport/league`), each once. It may have `american` (default false), `never_first` (default false), `scores` (default true: it has matches of its own) and `table` (default true). Today's values: the four of `US_LEAGUES` are `american`; Cricket is `never_first` and has no `table`; World football has no `scores`.
