@@ -31,7 +31,7 @@ Read from the code on 2026-12-26. Use these exactly.
 
 ## Done
 
-Nothing yet.
+**Piece 1.** `checks.banner(logline) -> (source, sentence) | None` with `BANNER` and `SOURCES`. `checks._banner_problems(logline, facts)` holds the three refusals, and `problems` calls it. `stage.story_band` draws the banner, and `Show.banner` holds it. The prompt says what a logline is, at the end of `RULES`. The pilot's logline in both copies is a banner. In `test_safe_mode_script.py`, `valid_script()` has the logline "Ars Technica: Strava now costs $80 a year.", and `_logline_problems(logline, known=None)` gives the problems of the valid script with another logline.
 
 ## Piece 1: The story banner
 
