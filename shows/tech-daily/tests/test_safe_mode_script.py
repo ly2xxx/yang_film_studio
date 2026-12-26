@@ -129,7 +129,12 @@ NO_SOURCE = "logline must start with one of the sources in the facts, then a col
 
 
 def test_problems_names_allowed_sources_for_a_missing_source():
-    assert _logline_problems("A short set.") == _logline_problems("Ars Technica: ") == _logline_problems("Ars Technica:  ") == [NO_SOURCE]
+    assert _logline_problems("A short set.") == [NO_SOURCE]
+
+
+def test_problems_asks_for_the_sentence_after_the_source():
+    for logline in ("Ars Technica: ", "Ars Technica:   "):
+        assert _logline_problems(logline) == ["logline has nothing after the source's name: write the story there in one plain sentence"]
 
 
 def test_problems_names_allowed_sources_for_an_unknown_source():
@@ -144,7 +149,7 @@ def test_problems_reports_a_121_letter_sentence_with_its_length():
 
 
 def test_problems_rejects_norbert_in_the_logline():
-    for logline in ("Ars Technica: Norbert tries the Strava recap.", "Ars Technica: Norbert’s legs cost $80."):
+    for logline in ("Ars Technica: Norbert tries the Strava recap.", "Ars Technica: Norbert’s legs cost $80.", "Ars Technica: norbert pays $80.", "Ars Technica: NORBERT pays $80."):
         assert _logline_problems(logline) == ["logline must be only the news and must not contain Norbert"]
 
 
