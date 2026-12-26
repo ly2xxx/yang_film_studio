@@ -12,7 +12,9 @@ A script's summary (`logline`) is now one sentence of news with its source. `che
 
 **Deviations and notes**
 
-- A source with nothing after it is sent back too, with the message for a missing source. The plan let it through, and the episode would have had no banner.
+- A source with nothing after it is sent back too, with its own message. The plan let it through, and the episode would have had no banner.
+- Norbert's name is found in small letters and capitals too, as the check for other shows' phrases does.
+- Both were put right after the pipeline's review: the first had the message for a missing source, and only "Norbert" was found.
 - The prompt's test also reads the letters from `checks.BANNER`, so the two can't drift apart. `test_a_second_try…` got a sentence with a source, as `valid_script()` did.
 - The README also says why the first episodes show "Safe Mode" there, and names the sentence in its table of files.
 
@@ -24,7 +26,7 @@ After each hook, the news and its source now stand at the top of the screen: "Th
 
 **Checks**
 
-- `python -m pytest shows/tech-daily/tests -q`: 198 passed
+- `python -m pytest shows/tech-daily/tests -q`: 199 passed
 - `ruff check shows`: exit 0
 - `sdlc_stage.py verify --phase 2 --full`: exit 0
 

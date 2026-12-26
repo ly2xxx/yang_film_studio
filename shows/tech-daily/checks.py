@@ -46,11 +46,13 @@ def banner(logline: str) -> tuple[str, str] | None:
 def _banner_problems(logline: str, facts: dict) -> list[str]:
     """What keeps the logline from being the banner."""
     found, allowed = [], _allowed_sources(facts)
-    if not any(logline.startswith(f"{name}: ") and logline[len(name) + 2:].strip() for name in allowed):
+    if not any(logline.startswith(f"{name}: ") for name in allowed):
         found.append(f"logline must start with one of the sources in the facts, then a colon and a space: {', '.join(allowed)}")
-    elif len(sentence := logline.split(": ", 1)[1]) > BANNER:
+    elif not (sentence := logline.split(": ", 1)[1]).strip():
+        found.append("logline has nothing after the source's name: write the story there in one plain sentence")
+    elif len(sentence) > BANNER:
         found.append(f"logline sentence is too long: {len(sentence)} letters, but the banner allows at most {BANNER}")
-    if re.search(r"\bNorbert\b", logline):
+    if " norbert " in _words_only(logline):
         found.append("logline must be only the news and must not contain Norbert")
     return found
 
